@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from numpy import *
+from scipy import *
 from numpy import testing
 
 # indices: -1 - (m, n) node number
@@ -13,12 +14,14 @@ class BaseElement(object):
 
     Classes which inherit from this class should define:
 
-        shpf     -  method returning values of shape functions at given *local* point
-        shpd    -  method returning derivatives of shape functions at given *local* point
+        shpf     -  method returning values of shape functions at given 
+                    *local* point
+        shpd     -  method returning derivatives of shape functions at given 
+                    *local* point
         gcoor    -  array of Gauss points in *local* coordinates
         gweights - array of Gauss points' weights
     """
-    
+
     def __init__(self, x):
         """
         x  -  array of global nodal coordinates [ndime x nnode]
@@ -28,13 +31,13 @@ class BaseElement(object):
             ndime   -  space dimension
             nnode   -  number of element nodes
             ngauss  -  number of Gauss points
-            gshp    -  array of values of shape functions at Gauss points *locally* 
+            gshp    -  array of values of shape functions at Gauss points *locally*
                        [ngauss, nnode]
-            gshpd   -  array of derivatives of shape functions at Gauss points *locally* 
+            gshpd   -  array of derivatives of shape functions at Gauss points *locally*
                        [ngauss, ndime, nnode]
-            cshp    -  array of values of shape functions at Gauss points *globally* 
+            cshp    -  array of values of shape functions at Gauss points *globally*
                        [ngauss, nnode]
-            cshpd   -  array of derivatives of shape functions at Gauss points *globally* 
+            cshpd   -  array of derivatives of shape functions at Gauss points *globally*
                        [ngauss, ndime, nnode]
             jac     -  jacobian for each Gauss point [ngauss, ndime, ndime]
             jaci    -  inverse of jacobian [ngauss, ndime, ndime]
@@ -47,22 +50,22 @@ class BaseElement(object):
         **Methods**:
             ke      -  generates "stiffness operator" array
         """
-        self.ndime, self.nnode = x.shape #TODO: Check with element definition
+        self.ndime, self.nnode = x.shape  # TODO: Check with element definition
         self.ngauss = len(self.gcoors)
-        
+
         self.gshp = array([self.shpf(xloc) for xloc in self.gcoors])
         self.gshpd = array([self.shpd(xloc) for xloc in self.gcoors])
-        
+
         self.jac = einsum('in, gjn -> gij', x, self.gshpd)
         self.detj = array([linalg.det(j) for j in self.jac])
         self.ijac = array([linalg.inv(j) for j in self.jac])
-        
+
         self.gvol = self.detj * self.gweights
         self.vol = self.gvol.sum()
-        
+
         self.cshp = self.gshp #einsum('in, gn -> gi', x, self.gshp)
         self.cshpd = einsum('gij, gin -> gjn', self.ijac, self.gshpd)
-        
+
         self.b = zeros((self.ndime,self.ndime,self.ngauss,self.ndime,self.nnode))
         for i in xrange(self.ndime):
             for j in xrange(self.ndime):
@@ -86,7 +89,7 @@ class BaseElement(object):
         return ik
 
 
-### Fortran code can run 30-40 times faster calculating jacobian!
+## Fortran code can run 30-40 times faster calculating jacobian!
 #from _core import gradsh
 #x = rand(2,6)
 #def gradsh2(x):
@@ -308,7 +311,7 @@ class Line3n2g(BaseElement):
         dshp = zeros((1,3))
         dshp[0,0]=xi-0.5
         dshp[0,1]=-2.0*xi
-        dshp[0,2]=xi+0.5 
+        dshp[0,2]=xi+0.5
         return dshp
 
     #Coordinates and weights of Gauss points
@@ -334,7 +337,7 @@ if __name__ == '__main__':
     print e.shpf([0.5,0])
     print e.shpf([0.5,0.5])
     print e.shpf([0,0.5])
-=
+
     # Strain testing
     # generate small displacements vector
     u = rand(2,6)/10.
@@ -374,11 +377,11 @@ if __name__ == '__main__':
     # matrix creation and stiffness calculation
     #%timeit Tria6n3g(x)
     #%timeit e.ke(c)
-    
+
     # Create other elements
     x3_2d = array([[0., 0.], [1., 0.], [0., 1.]])
     e3_ed = Tria3n1g(x3_2d.T)
-    
+
     x10_3d = array([[ 0.0378376 , -0.0326851 ,  0.0060657 ],
                  [ 0.0353553 , -0.0353553 ,  0.        ],
                  [ 0.0331691 , -0.037414  ,  0.00617272],
@@ -390,7 +393,7 @@ if __name__ == '__main__':
                  [ 0.0312179 , -0.0335312 ,  0.        ],
                  [ 0.0301248 , -0.0345606 ,  0.00308636]])
     e10_3d = Tetr10n4g(x10_3d.T)
-    
+
     x4_3d = array([[-0.0360863,  0.0346089,  0.0914278],
                 [-0.0390916,  0.0311745,  0.1      ],
                 [-0.0419472,  0.0272109,  0.091066 ],
@@ -402,7 +405,3 @@ if __name__ == '__main__':
 
     x3_1d = array([[2.], [5.], [8.]])
     e3_1d = Line3n2g(x3_1d.T)
-
-
-
-
