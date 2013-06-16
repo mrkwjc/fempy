@@ -1,0 +1,408 @@
+# -*- coding: utf-8 -*-
+
+from numpy import *
+from numpy import testing
+
+# indices: -1 - (m, n) node number
+#          -2 - (i, j, k, l, a, b) spatial coordinates
+#          -3 - (g) gauss point number
+
+class BaseElement(object):
+    """
+    Finite element base class. Do not instantiate directly!
+
+    Classes which inherit from this class should define:
+
+        shpf     -  method returning values of shape functions at given *local* point
+        shpd    -  method returning derivatives of shape functions at given *local* point
+        gcoor    -  array of Gauss points in *local* coordinates
+        gweights - array of Gauss points' weights
+    """
+    
+    def __init__(self, x):
+        """
+        x  -  array of global nodal coordinates [ndime x nnode]
+
+        The following **attributes** are defined:
+
+            ndime   -  space dimension
+            nnode   -  number of element nodes
+            ngauss  -  number of Gauss points
+            gshp    -  array of values of shape functions at Gauss points *locally* 
+                       [ngauss, nnode]
+            gshpd   -  array of derivatives of shape functions at Gauss points *locally* 
+                       [ngauss, ndime, nnode]
+            cshp    -  array of values of shape functions at Gauss points *globally* 
+                       [ngauss, nnode]
+            cshpd   -  array of derivatives of shape functions at Gauss points *globally* 
+                       [ngauss, ndime, nnode]
+            jac     -  jacobian for each Gauss point [ngauss, ndime, ndime]
+            jaci    -  inverse of jacobian [ngauss, ndime, ndime]
+            detj    -  determinant of jacobian [ngauss]
+            gvol    -  volumes associated with Gauss points [ngauss]
+            vol     -  volume of the element
+            b       -  "strain operator" array [ndime, ndime, ngauss, ndime, nnode]
+            ib      -  integrated "strain operator" array [ndime, ndime, ndime, nnode]
+
+        **Methods**:
+            ke      -  generates "stiffness operator" array
+        """
+        self.ndime, self.nnode = x.shape #TODO: Check with element definition
+        self.ngauss = len(self.gcoors)
+        
+        self.gshp = array([self.shpf(xloc) for xloc in self.gcoors])
+        self.gshpd = array([self.shpd(xloc) for xloc in self.gcoors])
+        
+        self.jac = einsum('in, gjn -> gij', x, self.gshpd)
+        self.detj = array([linalg.det(j) for j in self.jac])
+        self.ijac = array([linalg.inv(j) for j in self.jac])
+        
+        self.gvol = self.detj * self.gweights
+        self.vol = self.gvol.sum()
+        
+        self.cshp = self.gshp #einsum('in, gn -> gi', x, self.gshp)
+        self.cshpd = einsum('gij, gin -> gjn', self.ijac, self.gshpd)
+        
+        self.b = zeros((self.ndime,self.ndime,self.ngauss,self.ndime,self.nnode))
+        for i in xrange(self.ndime):
+            for j in xrange(self.ndime):
+                if i==j:
+                    self.b[i,j,:,i,:] = self.cshpd[:,i,:]
+                else:
+                    self.b[i,j,:,i,:] = 0.5*self.cshpd[:,j,:]
+                    self.b[i,j,:,j,:] = 0.5*self.cshpd[:,i,:]
+        # it would be nice to avoid iterations, but... HOW?
+        self.ib = einsum('ijgkn, g -> ijkn', self.b, self.gvol)
+        # cheaper would be to integrate cshpd and then create ib
+
+    def ke(self, c):
+        """
+        c  -  fourth order tensor (elastic tensor)
+
+        Returns element stiffness array ke [nnode, nnode, ndime, ndime]
+        """
+        k = einsum('ijgam, ijkl, klgbn -> gmnab', self.b, c, self.b) # in Gauss points
+        ik = einsum('gmnab, g -> mnab', k, self.gvol) # integrated
+        return ik
+
+
+### Fortran code can run 30-40 times faster calculating jacobian!
+#from _core import gradsh
+#x = rand(2,6)
+#def gradsh2(x):
+#   return [gradsh(gshpdi, x.T) for gshpdi in gshpd]
+# gradsh2(x)
+
+class Tria6n3g(BaseElement):
+    """
+    Implements 6-noded triangular element with 3 Gauss points
+    """
+    # Shape functions...
+    def shpf(self, xloc):
+        xi, et = xloc
+        shp = zeros(6)
+        shp[0]=2.*(0.5-xi-et)*(1.-xi-et)
+        shp[1]=xi*(2.*xi-1.)
+        shp[2]=et*(2.*et-1.)
+        shp[3]=4.*xi*(1.-xi-et)
+        shp[4]=4.*xi*et
+        shp[5]=4.*et*(1.-xi-et)
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, et = xloc
+        dshp = zeros((2,6))
+        dshp[0,0]=4.*(xi+et)-3.
+        dshp[0,1]=4.*xi-1.
+        dshp[0,2]=0.
+        dshp[0,3]=4.*(1.-2.*xi-et)
+        dshp[0,4]=4.*et
+        dshp[0,5]=-4.*et
+        dshp[1,0]=4.*(xi+et)-3.
+        dshp[1,1]=0.
+        dshp[1,2]=4.*et-1.
+        dshp[1,3]=-4.*xi
+        dshp[1,4]=4.*xi
+        dshp[1,5]=4.*(1.-xi-2.*et)
+        return dshp
+
+    # Coordinates and weights of Gauss points
+    gcoors = array([[0.166666666666667, 0.166666666666667], \
+                    [0.666666666666667, 0.166666666666667], \
+                    [0.166666666666667, 0.666666666666667]])
+    gweights = array([0.166666666666666, 0.166666666666666, 0.166666666666666])
+
+
+class Tria3n1g(BaseElement):
+    """
+    Implements 3-noded triangular element with 1 Gauss point
+    """
+    # Shape functions...
+    def shpf(self, xloc):
+        xi, et = xloc
+        shp = zeros(3)
+        shp[0]=1.-xi-et
+        shp[1]=xi
+        shp[2]=et
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, et = xloc
+        dshp = zeros((2,3))
+        dshp[0,0]=-1.
+        dshp[0,1]=1.
+        dshp[0,2]=0.
+        dshp[1,0]=-1.
+        dshp[1,1]=0.
+        dshp[1,2]=1.
+        return dshp
+
+    #Coordinates and weights of Gauss points
+    gcoors = array([ [  0.333333333333333,  0.333333333333333 ] ])
+    gweights = array([ 0.5 ])
+
+
+class Tetr10n4g(BaseElement):
+    """
+    Implements 10-noded tetrahedra element with 4 Gauss points
+    """
+    # Shape functions...
+    def shpf(self, xloc):
+        xi, et, ze = xloc
+        a=1.-xi-et-ze
+        shp = zeros(10)
+        shp[0]=(2.*a-1.)*a
+        shp[1]=xi*(2.*xi-1.)
+        shp[2]=et*(2.*et-1.)
+        shp[3]=ze*(2.*ze-1.)
+        shp[4]=4.*xi*a
+        shp[5]=4.*xi*et
+        shp[6]=4.*et*a
+        shp[7]=4.*ze*a
+        shp[8]=4.*xi*ze
+        shp[9]=4.*et*ze
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, et, ze = xloc
+        dshp = zeros((3,10))
+        dshp[0, 0]=1.-4.*(1.-xi-et-ze)
+        dshp[0, 1]=4.*xi-1.
+        dshp[0, 2]=0.
+        dshp[0, 3]=0.
+        dshp[0, 4]=4.*(1.-2.*xi-et-ze)
+        dshp[0, 5]=4.*et
+        dshp[0, 6]=-4.*et
+        dshp[0, 7]=-4.*ze
+        dshp[0, 8]=4.*ze
+        dshp[0, 9]=0.
+        dshp[1, 0]=1.-4.*(1.-xi-et-ze)
+        dshp[1, 1]=0.
+        dshp[1, 2]=4.*et-1.
+        dshp[1, 3]=0.
+        dshp[1, 4]=-4.*xi
+        dshp[1, 5]=4.*xi
+        dshp[1, 6]=4.*(1.-xi-2.*et-ze)
+        dshp[1, 7]=-4.*ze
+        dshp[1, 8]=0.
+        dshp[1, 9]=4.*ze
+        dshp[2, 0]=1.-4.*(1.-xi-et-ze)
+        dshp[2, 1]=0.
+        dshp[2, 2]=0.
+        dshp[2, 3]=4.*ze-1.
+        dshp[2, 4]=-4.*xi
+        dshp[2, 5]=0.
+        dshp[2, 6]=-4.*et
+        dshp[2, 7]=4.*(1.-xi-et-2.*ze)
+        dshp[2, 8]=4.*xi
+        dshp[2, 9]=4.*et
+        return dshp
+
+    #Coordinates and weights of Gauss points
+    gcoors = array([ [  0.138196601125011,  0.138196601125011,  0.138196601125011 ], \
+                     [  0.585410196624968,  0.138196601125011,  0.138196601125011 ], \
+                     [  0.138196601125011,  0.585410196624968,  0.138196601125011 ], \
+                     [  0.138196601125011,  0.138196601125011,  0.585410196624968 ] ])
+    gweights = array([ 0.041666666666667, 0.041666666666667, 0.041666666666667, \
+                       0.041666666666667 ])
+
+class Tetr4n1g(BaseElement):
+    """
+    Implements 4-noded tetrahedra element with 1 Gauss points
+    """
+    # Shape functions...
+    def shpf(self, xloc):
+        xi, et, ze = xloc
+        shp = zeros(4)
+        shp[0]=1.-xi-et-ze
+        shp[1]=xi
+        shp[2]=et
+        shp[3]=ze
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, et, ze = xloc
+        dshp = zeros((3,4))
+        dshp[0,0]=-1.
+        dshp[0,1]=1.
+        dshp[0,2]=0.
+        dshp[0,3]=0.
+        dshp[1,0]=-1.
+        dshp[1,1]=0.
+        dshp[1,2]=1.
+        dshp[1,3]=0.
+        dshp[2,0]=-1.
+        dshp[2,1]=0.
+        dshp[2,2]=0.
+        dshp[2,3]=1.
+        return dshp
+
+    #Coordinates and weights of Gauss points
+    gcoors = array([ [  0.250000000000000,  0.250000000000000,  0.250000000000000 ] ])
+    gweights = array([ 0.166666666666667 ])
+
+class Line2n1g(BaseElement):
+    """
+    Implements 2-noded line element with 1 Gauss points
+    """
+    # Shape functions...
+    def shpf(self, xloc):
+        xi, = xloc
+        shp = zeros(2)
+        shp[0]=0.5 * (1.0-xi)
+        shp[1]=0.5 * (1.0+xi)
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, = xloc
+        dshp = zeros((1,2))
+        dshp[0,0]=-0.5
+        dshp[0,1]=0.5
+        return dshp
+
+    #Coordinates and weights of Gauss points
+    gcoors = array([ [ 0.000000000000000 ] ])
+    gweights = array([ 2. ])
+
+class Line3n2g(BaseElement):
+    """
+    Implements 2-noded line element with 1 Gauss points
+    """
+    # Shape functions...
+    def shpf(self, xloc):
+        xi, = xloc
+        shp = zeros(3)
+        shp[0] = 0.5*xi* (xi-1.0)
+        shp[1] = 1.0 - xi*xi
+        shp[2] = 0.5*xi* (xi+1.0)
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, = xloc
+        dshp = zeros((1,3))
+        dshp[0,0]=xi-0.5
+        dshp[0,1]=-2.0*xi
+        dshp[0,2]=xi+0.5 
+        return dshp
+
+    #Coordinates and weights of Gauss points
+    gcoors = array([ [ -0.577350269189626 ], \
+                     [  0.577350269189626 ] ])
+    gweights = array([ 1., 1.])
+
+
+# Testing
+if __name__ == '__main__':
+    # Create Tria6n3g element
+    # take some coordinates
+    x0=array([[0,0],[2,0],[0,2],[1,0],[1,1],[0,1.]]).T/2
+    alpha = deg2rad(25)
+    R=array([[cos(alpha), -sin(alpha)],[sin(alpha), cos(alpha)]])
+    x = einsum('ij, jn -> in', R, (x0+10.)*2) # rotate, move, scale a bit
+    # create element
+    e = Tria6n3g(x)
+    # shape funstions some tests
+    print e.shpf([0,0])
+    print e.shpf([1,0])
+    print e.shpf([0,1])
+    print e.shpf([0.5,0])
+    print e.shpf([0.5,0.5])
+    print e.shpf([0,0.5])
+=
+    # Strain testing
+    # generate small displacements vector
+    u = rand(2,6)/10.
+    # calculate strain
+    uij =  einsum('in, gjn -> gij', u, e.cshpd)
+    uji = einsum('jn, gin -> gij', u, e.cshpd)
+    eps = 0.5*(uij + uji)
+    # calculate strain with "strain operator" b
+    eps2 = einsum('kn, ijgkn -> gij', u, e.b)
+    # TEST IT
+    testing.assert_almost_equal(eps, eps2) # this is quiet if arrays are equal
+
+    # Integrated strain testing (integrated b matrix --> FOR RVE)
+    ieps = einsum('gij, g, g -> ij', eps, e.detj, e.gweights)
+    ieps2 = einsum('kn, ijkn -> ij', u, e.ib)
+    # TEST IT
+    testing.assert_almost_equal(ieps, ieps2) # this is quiet if arrays are equal
+
+    # Stiffness matrix integration test
+    # elastic tensor (generally could be different for each Gauss point)
+    c = zeros((e.ndime,)*4)
+    lam = 1.; mu = 0.1
+    for i in xrange(e.ndime):
+        for j in xrange(e.ndime):
+            c[i,i,j,j]+=lam
+            c[j,i,j,i]+=mu
+            c[j,i,i,j]+=mu
+    k = e.ke(c)
+    # TEST IT
+    print k.shape
+    kt = einsum('mnij -> nmji', k) # transposed
+    testing.assert_almost_equal(k, kt) # test for symmetry
+    #print einsum('ij, jk, kl', R.T, ike[3,1], R) # This rotates stiffness properly!
+    #print einsum('mnij, jm -> in', ike, u) # This gives nodal forces in element
+
+    # Speed testing
+    # matrix creation and stiffness calculation
+    #%timeit Tria6n3g(x)
+    #%timeit e.ke(c)
+    
+    # Create other elements
+    x3_2d = array([[0., 0.], [1., 0.], [0., 1.]])
+    e3_ed = Tria3n1g(x3_2d.T)
+    
+    x10_3d = array([[ 0.0378376 , -0.0326851 ,  0.0060657 ],
+                 [ 0.0353553 , -0.0353553 ,  0.        ],
+                 [ 0.0331691 , -0.037414  ,  0.00617272],
+                 [ 0.0270804 , -0.0317071 ,  0.        ],
+                 [ 0.0366212 , -0.0340424 ,  0.00303285],
+                 [ 0.0342774 , -0.0364013 ,  0.00308636],
+                 [ 0.0355822 , -0.035127  ,  0.00611921],
+                 [ 0.032459  , -0.0321961 ,  0.00303285],
+                 [ 0.0312179 , -0.0335312 ,  0.        ],
+                 [ 0.0301248 , -0.0345606 ,  0.00308636]])
+    e10_3d = Tetr10n4g(x10_3d.T)
+    
+    x4_3d = array([[-0.0360863,  0.0346089,  0.0914278],
+                [-0.0390916,  0.0311745,  0.1      ],
+                [-0.0419472,  0.0272109,  0.091066 ],
+                [-0.0269108,  0.0269108,  0.1      ]])
+    e4_3d = Tetr4n1g(x4_3d.T)
+
+    x2_1d = array([[2.], [5.]])
+    e2_1d = Line2n1g(x2_1d.T)
+
+    x3_1d = array([[2.], [5.], [8.]])
+    e3_1d = Line3n2g(x3_1d.T)
+
+
+
+
