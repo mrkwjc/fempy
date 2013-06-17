@@ -52,11 +52,13 @@ class BaseElement(object):
         **Methods**:
             ke      -  generates "stiffness operator" array
         """
-        self.ngauss = len(self.gcoors)
         self.gshp = np.array([self.shpf(xloc) for xloc in self.gcoors])
         self.gshpd = np.array([self.shpd(xloc) for xloc in self.gcoors])
-        self.ndime, self.nnode = x.shape  # TODO: Check with element definition
-        self.jac = np.einsum('in, gjn -> gij', x, self.gshpd)
+        self.ngauss, self.nnode, self.ndime = self.gshpd.shape
+        
+        assert x.shape == (self.nnode, self.ndime)  # Check x shape
+        
+        self.jac = np.einsum('ni, gnj -> gij', x, self.gshpd)
         self.detj = np.array([np.linalg.det(j) for j in self.jac])
         self.ijac = np.array([np.linalg.inv(j) for j in self.jac])
 
@@ -64,21 +66,24 @@ class BaseElement(object):
         self.vol = self.gvol.sum()
 
         self.cshp = self.gshp  # einsum('in, gn -> gi', x, self.gshp)
-        self.cshpd = np.einsum('gij, gin -> gjn', self.ijac, self.gshpd)
+        self.cshpd = np.einsum('gij, gni -> gnj', self.ijac, self.gshpd)
 
-        self.b = np.zeros((self.ndime, self.ndime, self.ngauss, self.ndime,
-                           self.nnode))
+        # TODO: this part should not be here - specific to elast. only!
+        self.b = np.zeros((self.ngauss, self.nnode, self.ndime, self.ndime,
+                           self.ndime))
         for i in xrange(self.ndime):
             for j in xrange(self.ndime):
                 if i == j:
-                    self.b[i, j, :, i, :] = self.cshpd[:, i, :]
+                    self.b[:, :, i, i, j] = self.cshpd[:, :, i]
                 else:
-                    self.b[i, j, :, i, :] = 0.5*self.cshpd[:, j, :]
-                    self.b[i, j, :, j, :] = 0.5*self.cshpd[:, i, :]
+                    self.b[:, :, i, i, j] = 0.5*self.cshpd[:, :, j]
+                    self.b[:, :, j, i, j] = 0.5*self.cshpd[:, :, i]
         # it would be nice to avoid iterations, but... HOW?
-        self.ib = np.einsum('ijgkn, g -> ijkn', self.b, self.gvol)
+
+        self.ib = np.einsum('gnkij, g -> nkij', self.b, self.gvol)
         # cheaper would be to integrate cshpd and then create ib
 
+    # TODO: should not be here   
     def ke(self, c):
         """
         c  -  fourth order tensor (elastic tensor)
@@ -86,7 +91,7 @@ class BaseElement(object):
         Returns element stiffness np.array ke [nnode, nnode, ndime, ndime]
         """
         # in Gauss points
-        k = np.einsum('ijgam, ijkl, klgbn -> gmnab', self.b, c, self.b)
+        k = np.einsum('gmaij, ijkl, gnbkl -> gmnab', self.b, c, self.b)
         ik = np.einsum('gmnab, g -> mnab', k, self.gvol)  # integrated
         return ik
 
@@ -117,19 +122,19 @@ class Tria6n3g(BaseElement):
     #...and their derivatives
     def shpd(self, xloc):
         xi, et = xloc
-        dshp = np.zeros((2, 6))
+        dshp = np.zeros((6, 2))
         dshp[0, 0] = 4.*(xi+et)-3.
-        dshp[0, 1] = 4.*xi-1.
-        dshp[0, 2] = 0.
-        dshp[0, 3] = 4.*(1.-2.*xi-et)
-        dshp[0, 4] = 4.*et
-        dshp[0, 5] = -4.*et
-        dshp[1, 0] = 4.*(xi+et)-3.
+        dshp[1, 0] = 4.*xi-1.
+        dshp[2, 0] = 0.
+        dshp[3, 0] = 4.*(1.-2.*xi-et)
+        dshp[4, 0] = 4.*et
+        dshp[5, 0] = -4.*et
+        dshp[0, 1] = 4.*(xi+et)-3.
         dshp[1, 1] = 0.
-        dshp[1, 2] = 4.*et-1.
-        dshp[1, 3] = -4.*xi
-        dshp[1, 4] = 4.*xi
-        dshp[1, 5] = 4.*(1.-xi-2.*et)
+        dshp[2, 1] = 4.*et-1.
+        dshp[3, 1] = -4.*xi
+        dshp[4, 1] = 4.*xi
+        dshp[5, 1] = 4.*(1.-xi-2.*et)
         return dshp
 
     # Coordinates and weights of Gauss points
@@ -156,13 +161,13 @@ class Tria3n1g(BaseElement):
     #...and their derivatives
     def shpd(self, xloc):
         xi, et = xloc
-        dshp = np.zeros((2, 3))
+        dshp = np.zeros((3, 2))
         dshp[0, 0] = -1.
-        dshp[0, 1] = 1.
-        dshp[0, 2] = 0.
-        dshp[1, 0] = -1.
+        dshp[1, 0] = 1.
+        dshp[2, 0] = 0.
+        dshp[0, 1] = -1.
         dshp[1, 1] = 0.
-        dshp[1, 2] = 1.
+        dshp[2, 1] = 1.
         return dshp
 
     #Coordinates and weights of Gauss points
@@ -194,37 +199,37 @@ class Tetr10n4g(BaseElement):
     #...and their derivatives
     def shpd(self, xloc):
         xi, et, ze = xloc
-        dshp = np.zeros((3, 10))
+        dshp = np.zeros((10, 3))
         dshp[0, 0] = 1.-4.*(1.-xi-et-ze)
-        dshp[0, 1] = 4.*xi-1.
-        dshp[0, 2] = 0.
-        dshp[0, 3] = 0.
-        dshp[0, 4] = 4.*(1.-2.*xi-et-ze)
-        dshp[0, 5] = 4.*et
-        dshp[0, 6] = -4.*et
-        dshp[0, 7] = -4.*ze
-        dshp[0, 8] = 4.*ze
-        dshp[0, 9] = 0.
-        dshp[1, 0] = 1.-4.*(1.-xi-et-ze)
+        dshp[1, 0] = 4.*xi-1.
+        dshp[2, 0] = 0.
+        dshp[3, 0] = 0.
+        dshp[4, 0] = 4.*(1.-2.*xi-et-ze)
+        dshp[5, 0] = 4.*et
+        dshp[6, 0] = -4.*et
+        dshp[7, 0] = -4.*ze
+        dshp[8, 0] = 4.*ze
+        dshp[9, 0] = 0.
+        dshp[0, 1] = 1.-4.*(1.-xi-et-ze)
         dshp[1, 1] = 0.
-        dshp[1, 2] = 4.*et-1.
-        dshp[1, 3] = 0.
-        dshp[1, 4] = -4.*xi
-        dshp[1, 5] = 4.*xi
-        dshp[1, 6] = 4.*(1.-xi-2.*et-ze)
-        dshp[1, 7] = -4.*ze
-        dshp[1, 8] = 0.
-        dshp[1, 9] = 4.*ze
-        dshp[2, 0] = 1.-4.*(1.-xi-et-ze)
-        dshp[2, 1] = 0.
+        dshp[2, 1] = 4.*et-1.
+        dshp[3, 1] = 0.
+        dshp[4, 1] = -4.*xi
+        dshp[5, 1] = 4.*xi
+        dshp[6, 1] = 4.*(1.-xi-2.*et-ze)
+        dshp[7, 1] = -4.*ze
+        dshp[8, 1] = 0.
+        dshp[9, 1] = 4.*ze
+        dshp[0, 2] = 1.-4.*(1.-xi-et-ze)
+        dshp[1, 2] = 0.
         dshp[2, 2] = 0.
-        dshp[2, 3] = 4.*ze-1.
-        dshp[2, 4] = -4.*xi
-        dshp[2, 5] = 0.
-        dshp[2, 6] = -4.*et
-        dshp[2, 7] = 4.*(1.-xi-et-2.*ze)
-        dshp[2, 8] = 4.*xi
-        dshp[2, 9] = 4.*et
+        dshp[3, 2] = 4.*ze-1.
+        dshp[4, 2] = -4.*xi
+        dshp[5, 2] = 0.
+        dshp[6, 2] = -4.*et
+        dshp[7, 2] = 4.*(1.-xi-et-2.*ze)
+        dshp[8, 2] = 4.*xi
+        dshp[9, 2] = 4.*et
         return dshp
 
     #Coordinates and weights of Gauss points
@@ -255,19 +260,19 @@ class Tetr4n1g(BaseElement):
     #...and their derivatives
     def shpd(self, xloc):
         xi, et, ze = xloc
-        dshp = np.zeros((3, 4))
+        dshp = np.zeros((4, 3))
         dshp[0, 0] = -1.
-        dshp[0, 1] = 1.
-        dshp[0, 2] = 0.
-        dshp[0, 3] = 0.
-        dshp[1, 0] = -1.
+        dshp[1, 0] = 1.
+        dshp[2, 0] = 0.
+        dshp[3, 0] = 0.
+        dshp[0, 1] = -1.
         dshp[1, 1] = 0.
-        dshp[1, 2] = 1.
-        dshp[1, 3] = 0.
-        dshp[2, 0] = -1.
-        dshp[2, 1] = 0.
+        dshp[2, 1] = 1.
+        dshp[3, 1] = 0.
+        dshp[0, 2] = -1.
+        dshp[1, 2] = 0.
         dshp[2, 2] = 0.
-        dshp[2, 3] = 1.
+        dshp[3, 2] = 1.
         return dshp
 
     #Coordinates and weights of Gauss points
@@ -291,9 +296,9 @@ class Line2n1g(BaseElement):
     #...and their derivatives
     def shpd(self, xloc):
         xi, = xloc
-        dshp = np.zeros((1, 2))
+        dshp = np.zeros((2, 1))
         dshp[0, 0] = -0.5
-        dshp[0, 1] = 0.5
+        dshp[1, 0] = 0.5
         return dshp
 
     #Coordinates and weights of Gauss points
@@ -317,10 +322,10 @@ class Line3n2g(BaseElement):
     #...and their derivatives
     def shpd(self, xloc):
         xi, = xloc
-        dshp = np.zeros((1, 3))
+        dshp = np.zeros((3, 1))
         dshp[0, 0] = xi-0.5
-        dshp[0, 1] = -2.0*xi
-        dshp[0, 2] = xi+0.5
+        dshp[1, 0] = -2.0*xi
+        dshp[2, 0] = xi+0.5
         return dshp
 
     #Coordinates and weights of Gauss points
@@ -332,11 +337,11 @@ class Line3n2g(BaseElement):
 if __name__ == '__main__':
     # Create Tria6n3g element
     # take some coordinates
-    x0 = np.array([[0, 0], [2, 0], [0, 2], [1, 0], [1, 1], [0, 1.]]).T/2
+    x0 = np.array([[0, 0], [2, 0], [0, 2], [1, 0], [1, 1], [0, 1.]])/2
     alpha = np.deg2rad(25)
     R = np.array([[np.cos(alpha), -np.sin(alpha)],
                   [np.sin(alpha),  np.cos(alpha)]])
-    x = np.einsum('ij, jn -> in', R, (x0+10.)*2)  # rotate, move, scale a bit
+    x = np.einsum('ij, nj -> ni', R, (x0+10.)*2)  # rotate, move, scale a bit
     # create element
     e = Tria6n3g(x)
     # shape funstions some tests
@@ -349,20 +354,20 @@ if __name__ == '__main__':
 
     # Strain testing
     # generate small displacements vector
-    u = sp.rand(2, 6)/10.
+    u = sp.rand(6, 2)/10.
     # calculate strain
-    uij = np.einsum('in, gjn -> gij', u, e.cshpd)
-    uji = np.einsum('jn, gin -> gij', u, e.cshpd)
+    uij = np.einsum('ni, gnj -> gij', u, e.cshpd)
+    uji = np.einsum('nj, gni -> gij', u, e.cshpd)
     eps = 0.5*(uij + uji)
     # calculate strain with "strain operator" b
-    eps2 = np.einsum('kn, ijgkn -> gij', u, e.b)
+    eps2 = np.einsum('nk, gnkij -> gij', u, e.b)
     # TEST IT
     # this is quiet if arrays are equal
     np.testing.assert_almost_equal(eps, eps2)
 
     # Integrated strain testing (integrated b matrix --> FOR RVE)
     ieps = np.einsum('gij, g, g -> ij', eps, e.detj, e.gweights)
-    ieps2 = np.einsum('kn, ijkn -> ij', u, e.ib)
+    ieps2 = np.einsum('nk, nkij -> ij', u, e.ib)
     # TEST IT
     np.testing.assert_almost_equal(ieps, ieps2)
 
@@ -391,9 +396,9 @@ if __name__ == '__main__':
     #%timeit Tria6n3g(x)
     #%timeit e.ke(c)
 
-    # Create other elements
+#     Create other elements
     x3_2d = np.array([[0., 0.], [1., 0.], [0., 1.]])
-    e3_ed = Tria3n1g(x3_2d.T)
+    e3_ed = Tria3n1g(x3_2d)
 
     x10_3d = np.array([[0.0378376, -0.0326851, 0.0060657],
                        [0.0353553, -0.0353553, 0.0000000],
@@ -405,16 +410,16 @@ if __name__ == '__main__':
                        [0.032459, -0.0321961, 0.00303285],
                        [0.0312179, -0.0335312, 0.0000000],
                        [0.0301248, -0.0345606, 0.00308636]])
-    e10_3d = Tetr10n4g(x10_3d.T)
+    e10_3d = Tetr10n4g(x10_3d)
 
     x4_3d = np.array([[-0.0360863, 0.0346089, 0.0914278],
                       [-0.0390916, 0.0311745, 0.1000000],
                       [-0.0419472, 0.0272109, 0.091066],
                       [-0.0269108, 0.0269108, 0.100000]])
-    e4_3d = Tetr4n1g(x4_3d.T)
+    e4_3d = Tetr4n1g(x4_3d)
 
     x2_1d = np.array([[2.], [5.]])
-    e2_1d = Line2n1g(x2_1d.T)
+    e2_1d = Line2n1g(x2_1d)
 
     x3_1d = np.array([[2.], [5.], [8.]])
-    e3_1d = Line3n2g(x3_1d.T)
+    e3_1d = Line3n2g(x3_1d)

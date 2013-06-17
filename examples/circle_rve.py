@@ -4,25 +4,29 @@ from numpy import testing
 from scipy import linalg
 from scipy import sparse
 from scipy.sparse import linalg as splinalg
-from fem.fempy.elems import Tria6n3g, Tria3n1g
+from fempy.elems import Tria6n3g, Tria3n1g
 
 # Load coors and conec
 #coors = loadtxt('meshes/square.coors'); ncoors = len(coors)
 #conec = loadtxt('meshes/square.conec', dtype='int'); nconec = len(conec)
 #coors = loadtxt('meshes/circle3n.coors'); ncoors = len(coors)
 #conec = loadtxt('meshes/circle3n.conec', dtype='int'); nconec = len(conec)
-coors = loadtxt('meshes/circle.coors'); ncoors = len(coors)
-conec = loadtxt('meshes/circle.conec', dtype='int'); nconec = len(conec)
-ndof = 2; ndime = 2
+coors = loadtxt('meshes/circle.coors')
+conec = loadtxt('meshes/circle.conec', dtype='int')
+ncoors = len(coors)
+nconec = len(conec)
+ndof = 2
+ndime = 2
 
 # Stiffness
-c = zeros((ndime,)*4)
-lam = 2.; mu = 0.2
+c = zeros((ndime,) * 4)
+lam = 2.
+mu = 0.2
 for i in xrange(ndime):
     for j in xrange(ndime):
-        c[i,i,j,j]+=lam
-        c[j,i,j,i]+=mu
-        c[j,i,i,j]+=mu
+        c[i, i, j, j] += lam
+        c[j, i, j, i] += mu
+        c[j, i, i, j] += mu
 
 # Assembly global K (again) and B matrix - for RVE
 K = zeros((ncoors, ncoors, ndof, ndof))
@@ -30,11 +34,10 @@ B = zeros((ncoors, ndime, ndime, ndime))
 vol = 0.
 xall = coors[conec]
 for con, x in zip(conec, xall):
-    e = Tria6n3g(x.T)
+    e = Tria6n3g(x)
     #e = Tria3n1g(x.T)
-    ib = e.ib; ib = einsum('ijkn -> nkij', ib) # TODO: rearrange in element definition!
     M, N = meshgrid(con,range(ndime))
-    B[M.T, N.T] += ib
+    B[M.T, N.T] += e.ib
     k = e.ke(c)
     M, N = meshgrid(con,con) # meshgrid gives transposed indexes!
     K[M.T, N.T] += k
@@ -47,8 +50,8 @@ rbdi2 = where(abs(coors[bdi][:,0] + 1.) <= 1e-7)[0]; rbdi2 = bdi[rbdi2] #left
 LARGE = K.max() * 1e15
 K[rbdi2, rbdi2] = LARGE*eye(2)
 K[rbdi1, rbdi1, 1, 1] = LARGE
-print rbdi1
-print rbdi2
+#print rbdi1
+#print rbdi2
 
 # Solve MKBC problem
 Kg = einsum('MNij -> MiNj', K).reshape((ncoors*ndof, ncoors*ndof))
@@ -64,9 +67,10 @@ testing.assert_almost_equal(LKg, LKg.T)
 f = zeros((ncoors+ndime, ndof))
 #EPS = array([[0, 0.02], [0.02, 0]]) # pure shear
 #EPS = array([[0.02, 0], [0, 0.02]]) # uniform expansion
-#EPS = array([[-0.02, 0], [0, 0]])   # x direction squeeze
-EPS = array([[-0.01, 0.015], [0.015, 0.005]]) # arbitrary deformation
-f[-2:] = EPS*vol 
+EPS = array([[-0.02, 0], [0, 0]])   # x direction squeeze
+#EPS = array([[-0.01, 0.015], [0.015, 0.005]]) # arbitrary deformation
+print EPS
+f[-2:] = EPS*vol
 fg = f.reshape((ncoors+ndime)*ndof)
 # Remove repeated (shear) equation (otherwise SINGULAR MATRIX!)
 LKg = delete(LKg, -2, 0)
@@ -78,18 +82,20 @@ fg = delete(fg, -2)
 ug = linalg.solve(LKg, fg)
 u = ug[:-3].reshape((ncoors,ndof))
 lmbd = ug[-3:]
-print lmbd # Lagrange multipliers calculated
+#print lmbd # Lagrange multipliers calculated
 
 
 #Plotting
+import matplotlib.pyplot as plt
+import pylab
 x = coors.T[0] + u.T[0]*5
 y = coors.T[1] + u.T[1]*5
 z = sqrt((u**2).sum(1)) #u[:,1] # vertical displacement
 xi = linspace(x.min(), x.max(), 500)
 yi = linspace(y.min(), y.max(), 500)
-zi = griddata(x, y, z, xi, yi) #,interp='linear')
+zi = pylab.griddata(x, y, z, xi, yi) #,interp='linear')
 
-pylab.imshow(zi, interpolation='bicubic', origin='lower', cmap=pylab.cm.RdYlGn_r,
+plt.imshow(zi, interpolation='bicubic', origin='lower', cmap=pylab.cm.RdYlGn_r,
                   extent=(x.min(), x.max(), y.min(), y.max()))
 plt.contour(xi,yi,zi, 10, colors=['black'])
 plt.scatter(coors[rbdi1].T[0], coors[rbdi1].T[1], c='r')
@@ -99,6 +105,7 @@ plt.xlim(x.min()-0.2*abs(x.min()), x.max()+0.2*abs(x.max()))
 plt.ylim(y.min()-0.2*abs(y.min()), y.max()+0.2*abs(y.max()))
 plt.xlabel('Total displacement')
 
+plt.show()
 
 # Solver speed test
 # %timeit linalg.solve(LKg, fg)
