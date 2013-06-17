@@ -4,7 +4,7 @@ from numpy import testing
 from scipy import linalg
 from scipy import sparse
 from scipy.sparse import linalg as splinalg
-from fem.fempy.elems import Tria6n3g, Tria3n1g
+from fempy.elems import Tria6n3g, Tria3n1g
 
 # Load coors and conec
 #coors = loadtxt('meshes/square.coors'); ncoors = len(coors)
@@ -18,8 +18,8 @@ ndof = 2; ndime = 2
 # Stiffness - randomized!
 def cfun():
     c = zeros((ndime,)*4)
-    #lam = random.uniform(1.,2.); mu = random.uniform(0.1,0.2)
-    lam = 2.; mu=0.2
+    lam = random.uniform(.1, 10.); mu = random.uniform(0.05, 0.5)
+    #lam = 2.; mu=0.2
     for i in xrange(ndime):
         for j in xrange(ndime):
             c[i,i,j,j]+=lam
@@ -36,11 +36,10 @@ B = zeros((ncoors, ndime, ndime, ndime))
 vol = 0.
 xall = coors[conec]
 for con, x, c in zip(conec, xall, call):
-    e = Tria6n3g(x.T)
+    e = Tria6n3g(x)
     #e = Tria3n1g(x.T)
-    ib = e.ib; ib = einsum('ijkn -> nkij', ib) # TODO: rearrange in element definition!
     M, N = meshgrid(con,range(ndime))
-    B[M.T, N.T] += ib
+    B[M.T, N.T] += e.ib
     k = e.ke(c)
     M, N = meshgrid(con,con) # meshgrid gives transposed indexes!
     K[M.T, N.T] += k
@@ -113,8 +112,8 @@ IEPS = zeros((ndime, ndime))
 ISIGMA = zeros((ndime, ndime))
 C = zeros((ndime,)*4)
 for con, x, c in zip(conec, xall, call):
-    e = Tria6n3g(x.T)
-    ieps = einsum('kn, ijkn -> ij', u[con].T, e.ib)
+    e = Tria6n3g(x)
+    ieps = einsum('nk, nkij -> ij', u[con], e.ib)
     isigma = einsum('ijkl, kl -> ij', c, ieps)
     IEPS += ieps
     ISIGMA += isigma

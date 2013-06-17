@@ -4,7 +4,7 @@ from numpy import testing
 from scipy import linalg
 from scipy import sparse
 from scipy.sparse import linalg as splinalg
-from fem.fempy.elems import Tetr4n1g, Tetr10n4g
+from fempy.elems import Tetr4n1g, Tetr10n4g
 
 # Load coors and conec
 coors = loadtxt('meshes/cylinder10n.coors'); ncoors = len(coors)
@@ -35,11 +35,10 @@ B = zeros((ncoors, ndime, ndime, ndime))
 vol = 0.
 xall = coors[conec]
 for con, x, c in zip(conec, xall, call):
-    e = Tetr10n4g(x.T)
+    e = Tetr10n4g(x)
     #e = Tetr4n1g(x.T)
-    ib = e.ib; ib = einsum('ijkn -> nkij', ib) # TODO: rearrange in element definition!
     M, N = meshgrid(con,range(ndime))
-    B[M.T, N.T] += ib
+    B[M.T, N.T] += e.ib
     k = e.ke(c)
     M, N = meshgrid(con,con) # meshgrid gives transposed indexes! use numpy.ix_ intead?
     K[M.T, N.T] += k

@@ -2,7 +2,7 @@
 from numpy import *
 from numpy import testing
 from scipy import linalg
-from fem.fempy.elems import Tria6n3g
+from fempy.elems import Tria6n3g
 
 # Load coors and conec
 coors = loadtxt('meshes/circle.coors'); ncoors = len(coors)
@@ -22,7 +22,7 @@ for i in xrange(ndime):
 K = zeros((ncoors, ncoors, ndof, ndof))
 xall = coors[conec]
 for con, x in zip(conec, xall):
-    k = Tria6n3g(x.T).ke(c)
+    k = Tria6n3g(x).ke(c)
     M, N = meshgrid(con,con) # meshgrid gives transposed indexes!
     K[M.T, N.T] += k
 # TEST IT
