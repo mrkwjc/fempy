@@ -95,18 +95,23 @@ EPSr = EPS.reshape(3*3)[beqs]  #delete(EPS.reshape(3*3), rep)
 f[-6:] = EPSr * vol 
 
 # Solve
-ug = splinalg.spsolve(LKg, f)
+ug = splinalg.spsolve(LKg, f, use_umfpack='True')
 u = ug[:-6].reshape((ncoors,ndof))
 lmbd = ug[-6:]
 print lmbd # Lagrange multipliers calculated - THEY ARE AVERAGED STRESSES - SIGMA!!!!!!!!
 
 #r = einsum('MNij,Mi->Nj', Korig, u) #nodal reactions
 
-##Plotting
-from mayavi import mlab
-x = coors.T[0] + u.T[0]*5
-y = coors.T[1] + u.T[1]*5
-z = coors.T[2] + u.T[2]*5
-triangles = conec[:, :3]
+###Plotting
+#from mayavi import mlab
+#x = coors.T[0] + u.T[0]*5
+#y = coors.T[1] + u.T[1]*5
+#z = coors.T[2] + u.T[2]*5
+#triangles = conec[:, :3]
+#
+#mlab.triangular_mesh(x, y, z, triangles)
 
-mlab.triangular_mesh(x, y, z, triangles)
+from fempy.view import FempyView
+view = FempyView(coors, conec)
+view.show_scalars(sqrt((u**2).sum(1)), name='|u|')
+#view.show_scalars(u.T[0], name='ux')
