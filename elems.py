@@ -45,9 +45,9 @@ class BaseElement(object):
             gvol    -  volumes associated with Gauss points [ngauss]
             vol     -  volume of the element
             b       -  "strain operator" array
-                       [ndime, ndime, ngauss, ndime, nnode]
+                       [ngauss, nnode, ndime, ndime, ndime]
             ib      -  integrated "strain operator" array
-                       [ndime, ndime, ndime, nnode]
+                       [nnode, ndime, ndime, ndime]
 
         **Methods**:
             ke      -  generates "stiffness operator" array
