@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from numpy import *
+import numpy as np
 from numpy import testing
 from scipy import linalg
 from scipy import sparse
@@ -18,8 +19,8 @@ ndof = 2; ndime = 2
 # Stiffness - randomized!
 def cfun():
     c = zeros((ndime,)*4)
-    lam = random.uniform(.1, 10.); mu = random.uniform(0.05, 0.5)
-    #lam = 2.; mu=0.2
+    #lam = random.uniform(.1, 10.); mu = random.uniform(0.05, 0.5)
+    lam = 2.; mu=0.2
     for i in xrange(ndime):
         for j in xrange(ndime):
             c[i,i,j,j]+=lam
@@ -88,29 +89,38 @@ print lmbd # Lagrange multipliers calculated - THEY ARE AVERAGED STRESSES - SIGM
 
 r = einsum('MNij,Mi->Nj', Korig, u) #nodal reactions
 
-#Plotting
-x = coors.T[0] + u.T[0]*5
-y = coors.T[1] + u.T[1]*5
-z = sqrt((u**2).sum(1)) #u[:,1] # vertical displacement
-xi = linspace(x.min(), x.max(), 500)
-yi = linspace(y.min(), y.max(), 500)
-zi = griddata(x, y, z, xi, yi) #,interp='linear')
+##Plotting
+##import pylab as p
+#import matplotlib.pyplot as plt
+#from matplotlib.mlab import griddata
+#x = coors.T[0] + u.T[0]*5
+#y = coors.T[1] + u.T[1]*5
+#z = sqrt((u**2).sum(1)) #u[:,1] # vertical displacement
+#xi = linspace(x.min(), x.max(), 500)
+#yi = linspace(y.min(), y.max(), 500)
+#zi = griddata(x, y, z, xi, yi) #,interp='linear')
+#
+#plt.imshow(zi, interpolation='bicubic', origin='lower', cmap=plt.cm.RdYlGn_r,
+#                  extent=(x.min(), x.max(), y.min(), y.max()))
+#plt.contour(xi,yi,zi, 10, colors=['black'])
+#plt.scatter(coors[rbdi1].T[0], coors[rbdi1].T[1], c='r')
+#plt.scatter(coors[rbdi2].T[0], coors[rbdi2].T[1], c='r')
+#plt.axis('scaled')
+#plt.xlim(x.min()-0.2*abs(x.min()), x.max()+0.2*abs(x.max()))
+#plt.ylim(y.min()-0.2*abs(y.min()), y.max()+0.2*abs(y.max()))
+#plt.xlabel('Total displacement')
+##plt.show()
 
-pylab.imshow(zi, interpolation='bicubic', origin='lower', cmap=pylab.cm.RdYlGn_r,
-                  extent=(x.min(), x.max(), y.min(), y.max()))
-plt.contour(xi,yi,zi, 10, colors=['black'])
-plt.scatter(coors[rbdi1].T[0], coors[rbdi1].T[1], c='r')
-plt.scatter(coors[rbdi2].T[0], coors[rbdi2].T[1], c='r')
-plt.axis('scaled')
-plt.xlim(x.min()-0.2*abs(x.min()), x.max()+0.2*abs(x.max()))
-plt.ylim(y.min()-0.2*abs(y.min()), y.max()+0.2*abs(y.max()))
-plt.xlabel('Total displacement')
+
+from fempy.view import FempyView
+view = FempyView(coors + 5*u, conec)
+#view.show_scalars(sqrt((u**2).sum(1)), name='|u|')
+view.show_scalars(u.T[0], name='ux')
 
 
 # test integrated IEPS, ISIGMA
 IEPS = zeros((ndime, ndime))
 ISIGMA = zeros((ndime, ndime))
-C = zeros((ndime,)*4)
 for con, x, c in zip(conec, xall, call):
     e = Tria6n3g(x)
     ieps = einsum('nk, nkij -> ij', u[con], e.ib)
@@ -118,5 +128,29 @@ for con, x, c in zip(conec, xall, call):
     IEPS += ieps
     ISIGMA += isigma
 
-print IEPS/vol
-print ISIGMA/vol
+IEPS = IEPS/vol
+ISIGMA = ISIGMA/vol
+
+# Effective elastic tensor - condensation - needed nice 
+# Get boundary part od stifness # Wrong here!
+#M, N = meshgrid(bdi,bdi) # meshgrid gives transposed indexes!
+#Kg = einsum('MNij -> MiNj', K[M.T, N.T]).reshape((len(bdi)*ndof, len(bdi)*ndof))
+#Bg = B[bdi].reshape((len(bdi)*ndof, ndime*ndof))
+
+iKg = np.linalg.inv(Kg)  # Should be taken only boundary lines???...
+iCij = np.einsum('ai, ij, jb -> ab', Bg.T, iKg, Bg)/vol
+iCij2 = np.delete(iCij, 2, 0)
+iCij2 = np.delete(iCij2, 2, 1)
+Cij2 = np.linalg.inv(iCij2)
+#print np.einsum('ij, j -> i', Cij2, [EPS[0,0], EPS[0,1], EPS[1,1]])
+Cij2[1] /= 2
+Cij2[:, 1] /= 2
+#Cij2[1,1] *=2
+Cij = np.insert(Cij2, 2, Cij2[1], axis=0)
+Cij = np.insert(Cij, 2, Cij[:, 1], axis=1)
+#print np.einsum('ij, j -> i', Cij, EPS.reshape(4))
+C = Cij.reshape((ndime, ndime, ndime, ndime))
+ISIGMA_C = np.einsum('ijkl, kl -> ij', C, EPS)
+print C
+print ISIGMA, lmbd
+print ISIGMA_C
