@@ -2,6 +2,7 @@
 
 import numpy as np
 import scipy as sp
+#from _core import inv123 # 5 times faster than np.linalg.inv
 
 # indices: -1 - (m, n) node number
 #          -2 - (i, j, k, l, a, b) spatial coordinates
@@ -34,7 +35,7 @@ class BaseElement(object):
             gshp    -  array of values of shape functions at Gauss points
                        *locally* [ngauss, nnode]
             gshpd   -  array of derivatives of shape functions at Gauss points
-                       *locally* [ngauss, ndime, nnode]
+                       *locally* [ngauss, nnode, ndime]
             cshp    -  array of values of shape functions at Gauss points
                        *globally* [ngauss, nnode]
             cshpd   -  array of derivatives of shape functions at Gauss points
@@ -55,12 +56,16 @@ class BaseElement(object):
         self.gshp = np.array([self.shpf(xloc) for xloc in self.gcoors])
         self.gshpd = np.array([self.shpd(xloc) for xloc in self.gcoors])
         self.ngauss, self.nnode, self.ndime = self.gshpd.shape
-        
+
         assert x.shape == (self.nnode, self.ndime)  # Check x shape
-        
+
         self.jac = np.einsum('ni, gnj -> gij', x, self.gshpd)
         self.detj = np.array([np.linalg.det(j) for j in self.jac])
+        if np.any(self.detj < 0):
+            raise ValueError("Jacobian < 0")
         self.ijac = np.array([np.linalg.inv(j) for j in self.jac])
+        #self.ijac = np.array([inv123(j, dj)
+        #                     for j, dj in zip(self.jac, self.detj)])
 
         self.gvol = self.detj * self.gweights
         self.vol = self.gvol.sum()
@@ -68,6 +73,8 @@ class BaseElement(object):
         self.cshp = self.gshp  # einsum('in, gn -> gi', x, self.gshp)
         self.cshpd = np.einsum('gij, gni -> gnj', self.ijac, self.gshpd)
 
+        #self.dxis, self.xnorm = _core        
+        
         # TODO: this part should not be here - specific to elast. only!
         self.b = np.zeros((self.ngauss, self.nnode, self.ndime, self.ndime,
                            self.ndime))
@@ -83,7 +90,7 @@ class BaseElement(object):
         self.ib = np.einsum('gnkij, g -> nkij', self.b, self.gvol)
         # cheaper would be to integrate cshpd and then create ib
 
-    # TODO: should not be here   
+    # TODO: should not be here
     def ke(self, c):
         """
         c  -  fourth order tensor (elastic tensor)
