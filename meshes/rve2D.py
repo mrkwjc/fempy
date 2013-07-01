@@ -1,0 +1,62 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Jun 24 21:58:54 2013
+
+@author: mwojc
+"""
+
+from fempy.pycalfem.pycalfem_GeoData import GeoData
+from fempy.pycalfem.pycalfem_mesh import GmshMesher
+
+
+def rve2D(r=1., h=0.05, **kwargs):
+    #r = 1.
+    #h = 0.05
+    ri = -0.585786437626905*h + 0.414213562373095*r
+
+    g = GeoData()
+    g.addPoint([-r-h, -h], ID=0)
+    g.addPoint([-h, -r-h], ID=1)
+    g.addPoint([h, -r-h], ID=2)
+    g.addPoint([r+h, -h], ID=3)
+    g.addPoint([r+h, h], ID=4)
+    g.addPoint([h, r+h], ID=5)
+    g.addPoint([-h, r+h], ID=6)
+    g.addPoint([-r-h, h], ID=7)
+    g.addPoint([-r-h, -r-h], ID=8)
+    g.addPoint([r+h, -r-h], ID=9)
+    g.addPoint([r+h, +r+h], ID=10)
+    g.addPoint([-r-h, +r+h], ID=11)
+
+    g.addCircle([6, 11, 7], ID=0, marker=21)  # , elOnCurve = 10)
+    g.addCircle([0, 8, 1], ID=1, marker=21)
+    g.addCircle([2, 9, 3], ID=2, marker=21)
+    g.addCircle([4, 10, 5], ID=3, marker=21)
+    g.addSpline([5, 6], ID=4, marker=22)
+    g.addSpline([7, 0], ID=5, marker=22)
+    g.addSpline([1, 2], ID=6, marker=22)
+    g.addSpline([3, 4], ID=7, marker=22)
+
+    g.addPoint([0, 0], ID=12)
+    g.addPoint([ri, 0], ID=13)
+    g.addPoint([0, ri], ID=14)
+    g.addPoint([-ri, 0], ID=15)
+    g.addPoint([0, -ri], ID=16)
+
+    g.addCircle([13, 12, 14], ID=8, marker=23)
+    g.addCircle([14, 12, 15], ID=9, marker=23)
+    g.addCircle([15, 12, 16], ID=10, marker=23)
+    g.addCircle([16, 12, 13], ID=11, marker=23)
+
+    outerloop = [0, 5, 1, 6, 2, 7, 3, 4]
+    innerloop = [9, 10, 11, 8]
+
+    g.addSurface(outerloop, holes=[innerloop], ID=0, marker=31)
+
+    m = GmshMesher(geoData=g, **kwargs)
+    return m
+
+
+#from fempy.view import FempyView
+#m = rve2D(r=1., h=0.05, elSizeFactor=0.05, elType=2, dofsPerNode=2)
+#view = FempyView(m.coors, m.conec)

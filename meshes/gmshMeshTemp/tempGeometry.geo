@@ -1,0 +1,15 @@
+Point(1) = {0, 0, 0, 1};
+Point(2) = {1.0, 0, 0, 1};
+Point(3) = {1.0, 1.0, 0, 1};
+Point(4) = {0, 1.0, 0, 1};
+Spline(1) = {1, 2};
+Spline(2) = {2, 3};
+Spline(3) = {3, 4};
+Spline(4) = {4, 1};
+Line Loop(1) = {1, 2, 3, 4};
+Plane Surface(1) = {1};
+Physical Line(24) = {4};
+Physical Line(21) = {1};
+Physical Line(22) = {2};
+Physical Line(23) = {3};
+Physical Surface(31) = {1};
