@@ -64,7 +64,7 @@ class FempyView(object):
         self.meshview = meshview
         self.outline = outline
 
-    def show_scalars(self, scalars, name='scalars'):
+    def point_scalars(self, scalars, name='scalars'):
         """
         Assigns scalars to mesh
         """
@@ -72,11 +72,25 @@ class FempyView(object):
         self.mesh.point_data.scalars.name = name
         self.mesh.modified()
         try:
-            self.scalarview
+            self.psview
         except AttributeError:
-            self.scalarsview = modules.Surface()
-            self.engine.add_module(self.scalarsview)  # added to engine
-        self.scalarsview.name = name
+            self.psview = modules.Surface()
+            self.engine.add_module(self.psview)  # added to engine
+        self.psview.name = name
 
+    def cell_scalars(self, scalars, name='scalars'):
+        """
+        Assigns scalars to mesh
+        """
+        self.mesh.cell_data.scalars = scalars
+        self.mesh.cell_data.scalars.name = name
+        self.mesh.modified()
+        try:
+            self.csview
+        except AttributeError:
+            self.csview = modules.Surface()
+            self.engine.add_module(self.csview)  # added to engine
+        self.csview.name = name
+        
 #from mayavi import mlab
 #mlab.pipeline.surface(mesh)
