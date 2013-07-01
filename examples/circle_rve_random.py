@@ -42,8 +42,9 @@ for con, x, c in zip(conec, xall, call):
     M, N = meshgrid(con,range(ndime))
     B[M.T, N.T] += e.ib
     k = e.ke(c)
-    M, N = meshgrid(con,con) # meshgrid gives transposed indexes!
-    K[M.T, N.T] += k
+    #M, N = meshgrid(con,con) # meshgrid gives transposed indexes!
+    #K[M.T, N.T] += k
+    K[np.ix_(con, con)] += k  
     vol += e.vol
 Korig = K.copy()
 
@@ -52,7 +53,7 @@ bdi = where(abs((coors**2).sum(1) - 1.) <= 1e-7)[0] #boundary nodes
 rbdi1 = where(abs(coors[bdi][:,1] - 1.) <= 1e-7)[0]; rbdi1 = bdi[rbdi1] #top
 rbdi2 = where(abs(coors[bdi][:,0] + 1.) <= 1e-7)[0]; rbdi2 = bdi[rbdi2] #left
 LARGE = K.max() * 1e15
-K[rbdi2, rbdi2] = LARGE*eye(2)
+K[rbdi2, rbdi2] += LARGE*eye(2)
 K[rbdi1, rbdi1, 1, 1] = LARGE
 print rbdi1
 print rbdi2

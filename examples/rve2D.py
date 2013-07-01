@@ -7,29 +7,53 @@ from scipy import sparse
 from scipy.sparse import linalg as splinalg
 from fempy.elems import Tria3n1g
 
-# Load coors and conec
-from fempy.femgeom.geom.meshutils import mesh
-m = mesh()
-m.readmsh2('meshes/rve2D.msh')
-coors = np.array(m.nodes)[:,1:3]
-conec = np.array(m.elements)[:,2:] -1
-ncoors = len(coors)
-nconec = len(conec)
-ndof = 2
-ndime = 2
+## Load coors and conec
+#from fempy.femgeom.geom.meshutils import mesh
+#m = mesh()
+#m.readmsh2('meshes/rve2D.msh')
+#coors = np.array(m.nodes)[:,1:3]
+#conec = np.array(m.elements)[:,2:] -1
+#ncoors = len(coors)
+#nconec = len(conec)
+#ndof = 2
+#ndime = 2
+#
+## coors filtering ### possibly necessary!
+#ok = []
+#notok = []
+#for i in range(ncoors-1, -1, -1):
+#    if i not in conec:
+#        conec = where(conec >= i, conec-1, conec)
+#        notok += [i]
+#    else:
+#        ok += [i]
+#ok.reverse()
+#coors = coors[ok]
+#ncoors = len(coors)
 
-# coors filtering
-ok = []
-notok = []
-for i in range(ncoors-1, -1, -1):
-    if i not in conec:
-        conec = where(conec >= i, conec-1, conec)
-        notok += [i]
-    else:
-        ok += [i]
-ok.reverse()
-coors = coors[ok]
-ncoors = len(coors)
+d50 = 0.25  # mm
+hc = 300  # mm
+rc = 14./hc  # http://pl.wikipedia.org/wiki/Zjawiska_kapilarne
+
+r = d50/2.
+h = rc/2.
+
+print r, h
+
+from fempy.meshes import rve2D
+m = rve2D(r=r, h=h, elSizeFactor=h, elType=2, dofsPerNode=2)
+coors = m.coors
+conec = m.conec
+ncoors = m.ncoors
+nconec = m.nconec
+ndof = m.ndof
+ndime = m.ndime
+
+#conec = np.array(m.elements)[:,2:] -1
+#ncoors = len(coors)
+#nconec = len(conec)
+#ndof = 2
+#ndime = 2
 
 
 #from fempy.pycalfem.pycalfem_mesh import GmshMesher
@@ -68,7 +92,7 @@ for con, x, c in zip(conec, xall, call):
 
 LARGE = K.max() * 1e15
 K[1, 1] = LARGE*eye(ndof)
-K[100, 100, 0, 0] = LARGE
+K[50, 50, 0, 0] = LARGE
 
 # Solve MKBC problem
 K = einsum('MNij -> MiNj', K).reshape((ncoors*ndof, ncoors*ndof))
@@ -87,7 +111,7 @@ LKg[:ncoors*ndof, -3:] = B #right side
 
 f = zeros(ncoors*ndof + 3)
 EPS = array([[-0.01,  0.015],
-             [ 0.015, 0.1]])/10. # arbitrary deformation
+             [ 0.015, 0.1]])/50. # arbitrary deformation
 
 EPSr = EPS.reshape(2*2)[beqs]
 f[-3:] = EPSr * vol 
@@ -100,72 +124,9 @@ print lmbd # Lagrange multipliers calculated - THEY ARE AVERAGED STRESSES - SIGM
 
 #r = einsum('MNij,Mi->Nj', Korig, u) #nodal reactions
 
-##Plotting
-#import matplotlib.pyplot as plt
-#from matplotlib.mlab import griddata
-#x = coors.T[0] + u.T[0]*10
-#y = coors.T[1] + u.T[1]*10
-#z = sqrt((u**2).sum(1)) #u[:,1] # vertical displacement
-#xi = linspace(x.min(), x.max(), 500)
-#yi = linspace(y.min(), y.max(), 500)
-#zi = griddata(x, y, z, xi, yi) #,interp='linear')
-#
-#plt.imshow(zi, interpolation='bicubic', origin='lower', cmap=plt.cm.RdYlGn_r,
-#                  extent=(x.min(), x.max(), y.min(), y.max()))
-#plt.contour(xi,yi,zi, 10, colors=['black'])
-##plt.scatter(x, y)
-#plt.scatter(coors[1].T[0], coors[1].T[1], c='r')
-#plt.scatter(coors[100].T[0], coors[100].T[1], c='r')
-#for con in conec:
-#    con = con.tolist(); con += [con[0]]
-#    xp = x[con]; yp=y[con] 
-#    plt.plot(xp, yp, 'k-')
-#plt.axis('scaled')
-#plt.xlim(x.min()-0.2*abs(x.min()), x.max()+0.2*abs(x.max()))
-#plt.ylim(y.min()-0.2*abs(y.min()), y.max()+0.2*abs(y.max()))
-#plt.xlabel('Total displacement')
-#plt.show()
-
-#from tvtk.api import tvtk
-## The numpy array data.
-#points = zeros((ncoors, 3))
-#points[:,:2] += (coors + 10*u)
-#triangles = conec
-#
-## The TVTK dataset.
-#mesh = tvtk.PolyData(points=points, polys=triangles)
-#mesh.point_data.scalars = sqrt((u**2).sum(1))
-#mesh.point_data.scalars.name = '|u|'
-#mesh.point_data.scalars = u.T[0]
-#mesh.point_data.scalars.name = 'ux'
-#
-##mesh.point_data.add_array('ux', u.T[0])
-#
-##from mayavi import mlab
-##mlab.pipeline.surface(mesh)
-#
-#from mayavi.sources.api import VTKDataSource
-#src = VTKDataSource(data=mesh)
-#from mayavi.api import Engine
-#en = Engine()
-#en.start()
-#sc = en.new_scene()
-#sc.scene.background = (1.0, 1.0, 1.0)
-#sc.scene.foreground = (0.0, 0.0, 0.0)
-#
-#en.add_source(src)
-#
-#from mayavi.modules.api import Surface
-#surface1 = Surface()
-#surface2 = Surface()
-#en.add_module(surface1)
-#en.add_module(surface2)
-#surface2.actor.property.representation = 'wireframe'
-#surface2.actor.property.line_width = 1
-#surface2.actor.mapper.scalar_visibility = False
-
+# View
 from fempy.view import FempyView
-view = FempyView(coors + 10*u, conec)
+view = FempyView(coors + 10*u, conec, mesh_visible=True)
 view.show_scalars(sqrt((u**2).sum(1)), name='|u|')
 
 # test integrated IEPS, ISIGMA
@@ -188,23 +149,25 @@ ISIGMA = ISIGMA/vol
 #Bg = B[bdi].reshape((len(bdi)*ndof, ndime*ndof))
 
 
-Kg = LKg[:-3, :-3]
-Bg = Borig
-iKg = np.linalg.inv(Kg)  # Should be taken only boundary lines???...
-iCij = np.einsum('ai, ij, jb -> ab', Bg.T, iKg, Bg)/vol
-iCij2 = np.delete(iCij, 2, 0)
-iCij2 = np.delete(iCij2, 2, 1)
-Cij2 = np.linalg.inv(iCij2)
-#print np.einsum('ij, j -> i', Cij2, [EPS[0,0], EPS[0,1], EPS[1,1]])
-Cij2[1] /= 2
-Cij2[:, 1] /= 2
-#Cij2[1,1] *=2
-Cij = np.insert(Cij2, 2, Cij2[1], axis=0)
-Cij = np.insert(Cij, 2, Cij[:, 1], axis=1)
-#print np.einsum('ij, j -> i', Cij, EPS.reshape(4))
-C = Cij.reshape((ndime, ndime, ndime, ndime))
-ISIGMA_C = np.einsum('ijkl, kl -> ij', C, EPS)
-print C
-print ISIGMA, lmbd
-print ISIGMA_C
+
+
+#Kg = LKg[:-3, :-3]
+#Bg = Borig
+#iKg = np.linalg.inv(Kg)  #SLOW!!!!! # Should be taken only boundary lines???...
+#iCij = np.einsum('ai, ij, jb -> ab', Bg.T, iKg, Bg)/vol
+#iCij2 = np.delete(iCij, 2, 0)
+#iCij2 = np.delete(iCij2, 2, 1)
+#Cij2 = np.linalg.inv(iCij2)
+##print np.einsum('ij, j -> i', Cij2, [EPS[0,0], EPS[0,1], EPS[1,1]])
+#Cij2[1] /= 2
+#Cij2[:, 1] /= 2
+##Cij2[1,1] *=2
+#Cij = np.insert(Cij2, 2, Cij2[1], axis=0)
+#Cij = np.insert(Cij, 2, Cij[:, 1], axis=1)
+##print np.einsum('ij, j -> i', Cij, EPS.reshape(4))
+#C = Cij.reshape((ndime, ndime, ndime, ndime))
+#ISIGMA_C = np.einsum('ijkl, kl -> ij', C, EPS)
+#print C
+#print ISIGMA, lmbd
+#print ISIGMA_C
 

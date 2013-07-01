@@ -38,13 +38,3 @@ Circle(12) = {17, 13, 14};
 Line Loop(13) = {1, 6, 2, 7, 3, 8, 4, 5};
 Line Loop(14) = {10, 11, 12, 9};
 Plane Surface(15) = {13, 14};
-Delete {
-  Point{12, 11, 10, 9, 13};
-}
-Delete {
-  Point{12};
-}
-Delete {
-  Point{12};
-}
-Point{7, 6, 5, 4, 3, 2, 1, 8, 15, 14, 17, 16} In Surface{15};

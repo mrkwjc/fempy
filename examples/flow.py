@@ -31,6 +31,7 @@ for i in xrange(nconec): call += [cfun()] # collect c (for testing)
 K = zeros((ncoors, ncoors, ndof, ndof))
 B = zeros((ncoors, ndime, ndime, ndime))
 vol = 0.
+#voli = []
 xall = coors[conec]
 for con, x, c in zip(conec, xall, call):
     e = Tetr4n1g(x)
@@ -39,7 +40,10 @@ for con, x, c in zip(conec, xall, call):
     k = e.ke(c)
     M, N = meshgrid(con,con) # meshgrid gives transposed indexes! use numpy.ix_ intead?
     K[M.T, N.T] += k
+#    voli += [e.vol]    
     vol += e.vol
+#print vol
+#voli = array(voli)
 #Korig = K.copy()
 
 # Find boundary nodes
@@ -100,10 +104,15 @@ print lmbd # Lagrange multipliers calculated - THEY ARE AVERAGED STRESSES - SIGM
 #r = einsum('MNij,Mi->Nj', Korig, u) #nodal reactions
 
 ##Plotting
-from mayavi import mlab
-x = coors.T[0] + u.T[0]*5
-y = coors.T[1] + u.T[1]*5
-z = coors.T[2] + u.T[2]*5
-triangles = conec[:, :3]
+#from mayavi import mlab
+#x = coors.T[0] + u.T[0]*5
+#y = coors.T[1] + u.T[1]*5
+#z = coors.T[2] + u.T[2]*5
+#triangles = conec[:, :3]
+#
+#mlab.triangular_mesh(x, y, z, triangles)
 
-mlab.triangular_mesh(x, y, z, triangles)
+# View
+from fempy.view import FempyView
+view = FempyView(coors + 10*u, conec, mesh_visible=True)
+view.show_scalars(sqrt((u**2).sum(1)), name='|u|')
