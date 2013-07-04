@@ -30,6 +30,29 @@ def rectangle(a=1., b=1., lb=(0, 0), **kwargs):
     m = GmshMesher(geoData=g, **kwargs)
     return m
 
+
+def circle(r=1., center=(0, 0), **kwargs):
+    x0, y0 = center
+    g = GeoData()
+    g.addPoint([x0, y0], ID=0)
+    g.addPoint([x0+r, y0], ID=1)
+    g.addPoint([x0, y0+r], ID=2)
+    g.addPoint([x0-r, y0], ID=3)
+    g.addPoint([x0, y0-r], ID=4)
+
+    #g.addSpline([0,1], elOnCurve=10, elDistribType="bump", elDistribVal=0.2)
+    g.addCircle([1, 0, 2], ID=0, marker=21)  # 1 quarter
+    g.addCircle([2, 0, 3], ID=1, marker=22)  # 2 quarter
+    g.addCircle([3, 0, 4], ID=2, marker=23)  # 3 quarter
+    g.addCircle([4, 0, 1], ID=3, marker=24)  # 4 quarter
+
+    loop = [0, 1, 2, 3]
+
+    g.addSurface(loop, ID=0, marker=31)
+
+    m = GmshMesher(geoData=g, **kwargs)
+    return m
+
 if __name__ == '__main__':
     from fempy.view import FempyView
     m = rectangle(elSizeFactor=0.05, elType=2, dofsPerNode=2)
