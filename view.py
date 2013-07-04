@@ -9,6 +9,7 @@ from tvtk.api import tvtk
 from mayavi.api import Engine
 from mayavi.sources.api import VTKDataSource
 import mayavi.modules.api as modules
+import mayavi.filters.api as filters
 
 
 class FempyView(object):
@@ -66,7 +67,7 @@ class FempyView(object):
 
     def point_scalars(self, scalars, name='scalars'):
         """
-        Assigns scalars to mesh
+        Assigns scalars to mesh points
         """
         self.mesh.point_data.scalars = scalars
         self.mesh.point_data.scalars.name = name
@@ -80,7 +81,7 @@ class FempyView(object):
 
     def cell_scalars(self, scalars, name='scalars'):
         """
-        Assigns scalars to mesh
+        Assigns scalars to mesh cells
         """
         self.mesh.cell_data.scalars = scalars
         self.mesh.cell_data.scalars.name = name
@@ -91,6 +92,30 @@ class FempyView(object):
             self.csview = modules.Surface()
             self.engine.add_module(self.csview)  # added to engine
         self.csview.name = name
-        
+
+    def cell_vectors(self, vectors, name='vectors',
+                     scale_factor=1.,
+                     color_mode='vector_coloring'):
+        """
+        Assigns vectors to mesh cells
+        """
+        if vectors.shape[1] == 2:  # 2D
+            # stack zeros to 2D array - tvtk always wants 3D data
+            vectors = np.hstack((vectors, np.zeros((len(vectors), 1))))
+        self.mesh.cell_data.vectors = vectors
+        self.mesh.cell_data.vectors.name = name
+        self.mesh.modified()
+        try:
+            self.cvview
+        except AttributeError:
+            celltopoint = filters.CellToPointData()
+            self.engine.add_filter(celltopoint)  # , self.source)
+            self.cvview = modules.Vectors()
+            self.engine.add_module(self.cvview)  # , celltopoint)
+        self.cvview.name = name
+        self.cvview.glyph.glyph.scale_factor = scale_factor
+        self.cvview.glyph.color_mode = color_mode
+
+
 #from mayavi import mlab
 #mlab.pipeline.surface(mesh)
