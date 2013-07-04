@@ -23,7 +23,7 @@ class BaseElement(object):
         gweights - array of Gauss points' weights
     """
 
-    def __init__(self, x):
+    def __init__(self, x=None):
         """
         x  -  array of global nodal coordinates [ndime x nnode]
 
@@ -57,8 +57,11 @@ class BaseElement(object):
         self.gshpd = np.array([self.shpd(xloc) for xloc in self.gcoors])
         self.ngauss, self.nnode, self.ndime = self.gshpd.shape
 
-        assert x.shape == (self.nnode, self.ndime)  # Check x shape
+        if x is not None:  # assuming it is coordinate array
+            self.init(x)
 
+    def init(self, x):
+        assert x.shape == (self.nnode, self.ndime)  # Check x shape
         self.jac = np.einsum('ni, gnj -> gij', x, self.gshpd)
         self.detj = np.array([np.linalg.det(j) for j in self.jac])
         if np.any(self.detj < 0):
@@ -70,11 +73,9 @@ class BaseElement(object):
         self.gvol = self.detj * self.gweights
         self.vol = self.gvol.sum()
 
-        self.cshp = self.gshp  # einsum('in, gn -> gi', x, self.gshp)
+        self.cshp = self.gshp  # einsum('in, gn -> gi', x, self.gshp)  # TODO
         self.cshpd = np.einsum('gij, gni -> gnj', self.ijac, self.gshpd)
 
-        #self.dxis, self.xnorm = _core        
-        
         # TODO: this part should not be here - specific to elast. only!
         self.b = np.zeros((self.ngauss, self.nnode, self.ndime, self.ndime,
                            self.ndime))
@@ -101,6 +102,56 @@ class BaseElement(object):
         k = np.einsum('gmaij, ijkl, gnbkl -> gmnab', self.b, c, self.b)
         ik = np.einsum('gmnab, g -> mnab', k, self.gvol)  # integrated
         return ik
+
+    def norm(self, xx):
+        """
+        Calculates normal vector at Gauss points
+
+        xx      -   nodal coordinates in self.ndime + 1 space (one dim more)
+        """
+#        import _core
+#        self.dxis, self.xnorm = _core.bdxis(self.gshpd[0].T, xx)
+        jac = np.einsum('ni, gnj -> gij', xx, self.gshpd)
+        if self.ndime == 1 and xx.shape[1] == 2:  # typical 2D case
+            xn = np.einsum('gij, ik -> gk', jac, [[0, -1], [1, 0]])  # rot90
+        elif self.ndime == 2 and xx.shape[1] == 3:  # typical 3D case
+            xn = np.cross(jac[:, :, 0], jac[:, :, 1])
+        return xn
+
+    def isnorm(self, xx, gv):
+        """
+        Integrates scalar boundary function to nodal values
+
+        xx      -   nodal coordinates in self.ndime + 1 space (one dim more)
+        gv      -   function values at nodes (usually the same)
+        """
+        if isinstance(gv, (int, float)):  # if scalar make a list
+            gv = [gv]*self.nnode
+        xn = self.norm(xx)
+#        import _core
+#        self.pforce = _core.pforce(1., xn[0], self.gshp[0], self.gweights[0])
+#        self.pforce += _core.pforce(1., xn[1], self.gshp[1], self.gweights[1])
+#        self.pforce += _core.pforce(1., xn[2], self.gshp[2], self.gweights[2])
+        ngv = np.einsum('gn, n -> gn', self.gshp, gv)
+        niv = np.einsum('gn, gi, g -> ni', ngv, xn, self.gweights)
+
+        return niv
+
+
+#def enorm(e, xx):
+#    gshpd = np.array([e.shpd(xloc) for xloc in e.gcoors])
+#    jac = np.einsum('ni, gnj -> gij', xx, gshpd)  # jacobian
+#    xn = np.cross(jac[:, :, 0], jac[:, :, 1])
+#    return xn
+#
+#
+#def ipnorm(e, xx, nvals):
+#    gshp = np.array([e.shpf(xloc) for xloc in e.gcoors])
+#    xn = enorm(e, xx)
+#    gvals = np.einsum('gn, n, g -> gn', gshp, nvals, e.gweights)
+#    invals = np.einsum('gn, gi -> ni', gvals, xn)
+#    return invals
+
 
 ## Fortran code can run 30-40 times faster calculating jacobian!
 #from _core import gradsh
@@ -322,8 +373,8 @@ class Line3n2g(BaseElement):
         xi, = xloc
         shp = np.zeros(3)
         shp[0] = 0.5*xi*(xi-1.0)
-        shp[1] = 1.0 - xi*xi
-        shp[2] = 0.5*xi*(xi+1.0)
+        shp[1] = 0.5*xi*(xi+1.0)
+        shp[2] = 1.0 - xi*xi
         return shp
 
     #...and their derivatives
@@ -331,8 +382,8 @@ class Line3n2g(BaseElement):
         xi, = xloc
         dshp = np.zeros((3, 1))
         dshp[0, 0] = xi-0.5
-        dshp[1, 0] = -2.0*xi
-        dshp[2, 0] = xi+0.5
+        dshp[1, 0] = xi+0.5
+        dshp[2, 0] = -2.0*xi
         return dshp
 
     #Coordinates and weights of Gauss points
@@ -405,7 +456,7 @@ if __name__ == '__main__':
 
 #     Create other elements
     x3_2d = np.array([[0., 0.], [1., 0.], [0., 1.]])
-    e3_ed = Tria3n1g(x3_2d)
+    e3_2d = Tria3n1g(x3_2d)
 
     x10_3d = np.array([[0.0378376, -0.0326851, 0.0060657],
                        [0.0353553, -0.0353553, 0.0000000],
@@ -428,5 +479,5 @@ if __name__ == '__main__':
     x2_1d = np.array([[2.], [5.]])
     e2_1d = Line2n1g(x2_1d)
 
-    x3_1d = np.array([[2.], [5.], [8.]])
+    x3_1d = np.array([[2.], [8.], [5.]])
     e3_1d = Line3n2g(x3_1d)
