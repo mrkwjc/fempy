@@ -127,7 +127,7 @@ print lmbd # Lagrange multipliers calculated - THEY ARE AVERAGED STRESSES - SIGM
 # View
 from fempy.view import FempyView
 view = FempyView(coors + 10*u, conec, mesh_visible=True)
-view.show_scalars(sqrt((u**2).sum(1)), name='|u|')
+view.point_scalars(sqrt((u**2).sum(1)), name='|u|')
 
 # test integrated IEPS, ISIGMA
 IEPS = zeros((ndime, ndime))
