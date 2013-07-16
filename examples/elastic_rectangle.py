@@ -8,8 +8,8 @@ from fempy.elems import Line3n2g as belem
 from fempy.mats import Hookean
 
 # create mesh (elType=2 - 3-noded triangle, elType=2 - 6-noded triangle)
-#m = rectangle(1., 1., elSizeFactor=0.05, elType=9, dofsPerNode=2)
-m = circle(1., elSizeFactor=0.1, elType=9, dofsPerNode=2)
+m = rectangle(1., 1., elSizeFactor=0.05, elType=9, dofsPerNode=2)
+#m = circle(1., elSizeFactor=0.1, elType=9, dofsPerNode=2)
 
 c = Hookean(E=1., v=0.2).c(ndime=m.ndime)
 
@@ -42,11 +42,13 @@ for nod in m.bnodes[21]:  # bottom
     K[nod, nod, [0, 1], [0, 1]] = LARGE  # xy lock
 #for nod in np.concatenate((m.bnodes[22], m.bnodes[24])):  # left, right
 #    K[nod, nod, 0, 0] = LARGE  # x lock
-for bcon in m.bconec[23]:  # top
+#for bcon in m.bconec[23]:  # top
+for bcon in np.concatenate((m.bconec[22], m.bconec[24])):  # top
     #K[nod, nod, [0, 1], [0, 1]] = LARGE  # y lock
     xx = m.coors[bcon]
     be = belem()
     iforce = be.isnorm(xx, -0.1)  # integrate pressures to nodes
+    print iforce
     f[bcon] += iforce  # assemble pressures
 
 

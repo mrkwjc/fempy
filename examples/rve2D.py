@@ -92,7 +92,7 @@ for con, x, c in zip(conec, xall, call):
 
 LARGE = K.max() * 1e15
 K[1, 1] = LARGE*eye(ndof)
-K[50, 50, 0, 0] = LARGE
+K[500, 500, 0, 0] = LARGE
 
 # Solve MKBC problem
 K = einsum('MNij -> MiNj', K).reshape((ncoors*ndof, ncoors*ndof))
@@ -126,8 +126,10 @@ print lmbd # Lagrange multipliers calculated - THEY ARE AVERAGED STRESSES - SIGM
 
 # View
 from fempy.view import FempyView
-view = FempyView(coors + 10*u, conec, mesh_visible=True)
-view.point_scalars(sqrt((u**2).sum(1)), name='|u|')
+bconec = np.concatenate(m.bconec.values())
+view = FempyView(coors, bconec, mesh_visible=True)
+#view.point_scalars(sqrt((u**2).sum(1)), name='|u|')
+#view.point_scalars(sqrt(np.zeros(len(u))), name='|u|')
 
 # test integrated IEPS, ISIGMA
 IEPS = zeros((ndime, ndime))
@@ -151,23 +153,23 @@ ISIGMA = ISIGMA/vol
 
 
 
-#Kg = LKg[:-3, :-3]
-#Bg = Borig
-#iKg = np.linalg.inv(Kg)  #SLOW!!!!! # Should be taken only boundary lines???...
-#iCij = np.einsum('ai, ij, jb -> ab', Bg.T, iKg, Bg)/vol
-#iCij2 = np.delete(iCij, 2, 0)
-#iCij2 = np.delete(iCij2, 2, 1)
-#Cij2 = np.linalg.inv(iCij2)
-##print np.einsum('ij, j -> i', Cij2, [EPS[0,0], EPS[0,1], EPS[1,1]])
-#Cij2[1] /= 2
-#Cij2[:, 1] /= 2
-##Cij2[1,1] *=2
-#Cij = np.insert(Cij2, 2, Cij2[1], axis=0)
-#Cij = np.insert(Cij, 2, Cij[:, 1], axis=1)
-##print np.einsum('ij, j -> i', Cij, EPS.reshape(4))
-#C = Cij.reshape((ndime, ndime, ndime, ndime))
-#ISIGMA_C = np.einsum('ijkl, kl -> ij', C, EPS)
-#print C
-#print ISIGMA, lmbd
-#print ISIGMA_C
+Kg = LKg[:-3, :-3]
+Bg = Borig
+iKg = np.linalg.inv(Kg)  #SLOW!!!!! # Should be taken only boundary lines???...
+iCij = np.einsum('ai, ij, jb -> ab', Bg.T, iKg, Bg)/vol
+iCij2 = np.delete(iCij, 2, 0)
+iCij2 = np.delete(iCij2, 2, 1)
+Cij2 = np.linalg.inv(iCij2)
+#print np.einsum('ij, j -> i', Cij2, [EPS[0,0], EPS[0,1], EPS[1,1]])
+Cij2[1] /= 2
+Cij2[:, 1] /= 2
+#Cij2[1,1] *=2
+Cij = np.insert(Cij2, 2, Cij2[1], axis=0)
+Cij = np.insert(Cij, 2, Cij[:, 1], axis=1)
+#print np.einsum('ij, j -> i', Cij, EPS.reshape(4))
+C = Cij.reshape((ndime, ndime, ndime, ndime))
+ISIGMA_C = np.einsum('ijkl, kl -> ij', C, EPS)
+print C
+print ISIGMA, lmbd
+print ISIGMA_C
 
