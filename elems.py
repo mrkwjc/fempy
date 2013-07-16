@@ -120,7 +120,7 @@ class BaseElement(object):
 
     def isnorm(self, xx, gv):
         """
-        Integrates scalar boundary function to nodal values
+        Integrates scalar boundary function to nodal *vectors*
 
         xx      -   nodal coordinates in self.ndime + 1 space (one dim more)
         gv      -   function values at nodes (usually the same)
@@ -134,13 +134,26 @@ class BaseElement(object):
 #        self.pforce += _core.pforce(1., xn[2], self.gshp[2], self.gweights[2])
         ngv = np.einsum('gn, n -> gn', self.gshp, gv)
         niv = np.einsum('gn, gi, g -> ni', ngv, xn, self.gweights)
-
         return niv
 
+    def isnorm2(self, xx, gv):
+        """
+        Integrates scalar boundary function to nodal *scalars*
+
+        xx      -   nodal coordinates in self.ndime + 1 space (one dim more)
+        gv      -   function values at nodes (usually the same)
+        """
+        if isinstance(gv, (int, float)):  # if scalar make an array
+            gv = np.array([gv]*self.nnode)
+        xn = self.norm(xx)
+        gvol = np.array(map(np.linalg.norm, xn)) #*self.gweights
+        ngv = np.einsum('gn, n -> gn', self.gshp, gv)
+        niv = np.einsum('gn, g -> n', ngv, 1./gvol/1.5) #?????????? 
+        return niv
 
 #def enorm(e, xx):
 #    gshpd = np.array([e.shpd(xloc) for xloc in e.gcoors])
-#    jac = np.einsum('ni, gnj -> gij', xx, gshpd)  # jacobian
+#    jac = np.einsum('ni, gnj -> gij', xx, gshpd)  #  jacobian
 #    xn = np.cross(jac[:, :, 0], jac[:, :, 1])
 #    return xn
 #
