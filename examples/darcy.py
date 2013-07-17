@@ -58,5 +58,5 @@ view = FempyView(m.coors, m.conec, mesh_visible=False)
 view.point_scalars(p, name='p')
 view.cell_vectors(v[:, 0, :], name='v',  # proper Gauss point repr is needed!
                   scale_factor=0.05,
-                  color_mode = 'no_coloring')
+                  color_mode = 'color_by_vector')
 #view.cell_scalars(v[:, 0, 0], name='vx')
