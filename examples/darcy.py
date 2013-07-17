@@ -32,9 +32,9 @@ LARGE = A.max() * 1e15
 #for nod in m.bnodes_all:
 #    A[nod, nod] = LARGE
 #    f[nod] = LARGE * (0.1)*m.coors[nod].sum()
-for nod in m.bnodes[12]:
+for nod in m.bnodes[42]:
     A[nod, nod] = LARGE
-for nod in m.bnodes[14]:
+for nod in m.bnodes[44]:
     A[nod, nod] = LARGE
     f[nod] = LARGE * (1)
 

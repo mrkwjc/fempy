@@ -108,6 +108,9 @@ class BaseElement(object):
         Calculates normal vector at Gauss points
 
         xx      -   nodal coordinates in self.ndime + 1 space (one dim more)
+        
+        Returns:
+        xn      -   normal vector [ngauss, ndime]
         """
 #        import _core
 #        self.dxis, self.xnorm = _core.bdxis(self.gshpd[0].T, xx)
@@ -124,6 +127,9 @@ class BaseElement(object):
 
         xx      -   nodal coordinates in self.ndime + 1 space (one dim more)
         gv      -   function values at nodes (usually the same)
+        
+        Returns:
+        niv     -   integrated nodal values [nnode, ndime]
         """
         if isinstance(gv, (int, float)):  # if scalar make a list
             gv = [gv]*self.nnode

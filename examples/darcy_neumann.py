@@ -10,6 +10,9 @@ from fempy.elems import Line2n1g as belem
 # create mesh (elType=2 - 3-noded triangle, elType=2 - 6-noded triangle)
 m = rectangle(1., 1., elSizeFactor=0.05, elType=2, dofsPerNode=1)
 #m = circle(1., elSizeFactor=0.1, elType=9, dofsPerNode=2)
+#m = rectangle(1., 1., elSizeFactor=0.05, elType=2, dofsPerNode=1)
+from fempy.pycalfem.pycalfem_mesh import GmshMesher
+m = GmshMesher('../escripts/quad.msh')
 k = [[1, 0], [0, 1.]]
 
 # Assemble matrix
@@ -21,7 +24,7 @@ for con in m.conec:
     x = m.coors[con]
     e = elem(x)
     a = np.einsum('gmi, ij, gnj -> gmn', e.cshpd, k, e.cshpd)
-    a = np.einsum('gmn, g -> mn', a, e.gweights)
+    a = np.einsum('gmn, g -> mn', a, e.gvol)
     A[np.ix_(con, con)] += a  # .reshape((e.nnode, e.nnode, 1, 1))
     b = np.einsum('gmi, g -> mi', e.cshpd, e.gvol)
     B[np.ix_(con, range(m.ndime))] += b  # .reshape((e.nnode, e.nnode, 1, 1))
@@ -35,23 +38,25 @@ A0 = A.copy()
 #    # The convention for positive flux is from inside the cell to outside
 #    iq = be.isnorm2(xx, -0.1)
 #    f[bcon] -= iq
-for bcon in m.bconec[21]:
+for bcon in np.concatenate((m.bconec[42], m.bconec[44])):
     xx = m.coors[bcon]
     be = belem()
+    iq = be.isnorm(xx, -1.)
+    #iq = np.inner()
     # The convention for positive flux is from inside the cell to outside
-    iq = be.isnorm2(xx, 1)
+    #iq = be.isnorm2(xx, 1)
     #A[bcon,bcon] -= iq    
-    f[bcon] -= iq
-for bcon in m.bconec[23]:
-    xx = m.coors[bcon]
-    be = belem()
-    # The convention for positive flux is from inside the cell to outside
-    iq = be.isnorm2(xx, -1)
-    #A[bcon,bcon] -= iq        
-    f[bcon] -= iq
+    f[bcon] += iq.sum(1)
+#for bcon in m.bconec[23]:
+#    xx = m.coors[bcon]
+#    be = belem()
+#    # The convention for positive flux is from inside the cell to outside
+#    iq = be.isnorm2(xx, -1)
+#    #A[bcon,bcon] -= iq        
+#    f[bcon] -= iq
 # Apply Dirichlet conditions - pressure
 LARGE = A.max() * 1e15
-nod = m.bnodes[21][0]
+nod = m.bnodes[42][0]
 A[nod, nod] = LARGE
 f[nod] = 0
 #for nod in np.concatenate((m.bnodes[21], )): #m.bnodes[23])):
@@ -63,28 +68,21 @@ f[nod] = 0
 
 # Solve problem
 p = splinalg.spsolve(A, f)
-v = np.zeros((m.ncoors, m.ndime))
+v = []
 for con in m.conec:
     x = m.coors[con]
     e = elem(x)
     pe = p[con]
-    #dpe = np.einsum('n, gni -> gi', pe, e.cshpd)
-    #vi = np.einsum('gi, ij -> gj', -dpe, k)  # minus is necessary
-    dpe = np.einsum('n, gni -> gni', pe, e.cshpd)
-    gvi = np.einsum('gni, ij -> gnj', -dpe, k)  # minus is necessary
-    nvi = np.einsum('gnj, g -> nj', gvi, e.gvol)
-    v[np.ix_(con, range(m.ndime))] += nvi
-#v = np.array(v)  # [nconec, ngauss, ndime, ndime]
+    dpe = np.einsum('n, gni -> gi', pe, e.cshpd)
+    vi = np.einsum('gi, ij -> gj', -dpe, k)
+    v += [vi]
+v = np.array(v)  # [nconec, ngauss, ndime, ndime]
 
 
 # View
 from fempy.view import FempyView
 view = FempyView(m.coors, m.conec, mesh_visible=False)
 view.point_scalars(p, name='p')
-#view.cell_scalars(v[:, 0, 0], name='vx')
-#view.cell_vectors(v[:, 0, :], name='v',  # proper Gauss point repr is needed!
-#                  scale_factor=0.05,
-#                  color_mode = 'no_coloring')
-view.cell_vectors(v, name='v',  # proper Gauss point repr is needed!
+view.cell_vectors(v[:, 0, :], name='v',  # proper Gauss point repr is needed!
                   scale_factor=0.05,
-                  color_mode = 'no_coloring')
+                  color_mode = 'color_by_vector')

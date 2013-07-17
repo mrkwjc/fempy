@@ -13,18 +13,18 @@ k = 1.
 flow.setValue(permeability=k)
 
 ### FLUX FIXING
-#q_fixed = MaskFromBoundaryTag(domain, 'bottom') * [0, 1] + \
-#          MaskFromBoundaryTag(domain, 'top') * [0, 1]
-#flow.setValue(location_of_fixed_flux=q_fixed)
-#q0 = -q_fixed
-#p0 = Scalar(0.0, Solution(domain))
+q_fixed = MaskFromBoundaryTag(domain, 'bottom') * [0, 1] + \
+          MaskFromBoundaryTag(domain, 'top') * [0, 1]
+flow.setValue(location_of_fixed_flux=q_fixed)
+q0 = -q_fixed
+p0 = Scalar(0.0, Solution(domain))
 
 ### PRESSURE FIXING
-p_fixed = MaskFromBoundaryTag(domain, 'bottom') * 1 + \
-          MaskFromBoundaryTag(domain, 'top') * 1
-flow.setValue(location_of_fixed_pressure=p_fixed)
-q0 = Vector(0.0, Solution(domain))
-p0 = MaskFromBoundaryTag(domain, 'top') * 1
+#p_fixed = MaskFromBoundaryTag(domain, 'bottom') * 1 + \
+#          MaskFromBoundaryTag(domain, 'top') * 1
+#flow.setValue(location_of_fixed_pressure=p_fixed)
+#q0 = Vector(0.0, Solution(domain))
+#p0 = MaskFromBoundaryTag(domain, 'top') * 1
 
 #flow.getSolverOptionsFlux().setVerbosityOn()
 flow.getSolverOptionsPressure().setVerbosityOn()
