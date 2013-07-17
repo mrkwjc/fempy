@@ -8,8 +8,10 @@ from fempy.elems import Line2n1g as belem
 #from fempy.elems import Line3n2g as belem
 
 # create mesh (elType=2 - 3-noded triangle, elType=2 - 6-noded triangle)
-m = rectangle(1., 1., elSizeFactor=0.1, elType=2, dofsPerNode=1)
-k = [[0., 0], [0, 1.]]
+#m = rectangle(1., 1., elSizeFactor=0.05, elType=2, dofsPerNode=1)
+from fempy.pycalfem.pycalfem_mesh import GmshMesher
+m = GmshMesher('../escripts/quad.msh')
+k = [[1., 0], [0, 1.]]
 
 # Assemble matrix
 A = np.zeros((m.ncoors, m.ncoors))  # , m.ndof, m.ndof))
@@ -19,23 +21,26 @@ for con in m.conec:
     x = m.coors[con]
     e = elem(x)
     a = np.einsum('gmi, ij, gnj -> gmn', e.cshpd, k, e.cshpd)
-    a = np.einsum('gmn, g -> mn', a, e.gweights)
-    A[np.ix_(con, con)] += a  # .reshape((e.nnode, e.nnode, 1, 1))
+    a = np.einsum('gmn, g -> mn', a, e.gvol)
+    #A[np.ix_(con, con)] += a  # .reshape((e.nnode, e.nnode, 1, 1))
+    M, N = np.meshgrid(con,con) # meshgrid gives transposed indexes! use numpy.ix_ intead?
+    A[M.T, N.T] += a    
     vol += e.vol
 A0 = A.copy()
 # Apply Dirichlet conditions - pressure
-#LARGE = A.max() * 1e15
+LARGE = A.max() * 1e15
 #for nod in m.bnodes_all:
 #    A[nod, nod] = LARGE
 #    f[nod] = LARGE * (0.1)*m.coors[nod].sum()
-for nod in m.bnodes[21]:
+for nod in m.bnodes[12]:
     A[nod, nod] = LARGE
-for nod in m.bnodes[23]:
+for nod in m.bnodes[14]:
     A[nod, nod] = LARGE
     f[nod] = LARGE * (1)
 
 # Solve problem
 p = splinalg.spsolve(A, f)
+#p = np.linalg.solve(A, f)
 v = []
 for con in m.conec:
     x = m.coors[con]

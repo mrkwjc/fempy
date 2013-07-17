@@ -8,7 +8,7 @@ from fempy.elems import Line2n1g as belem
 #from fempy.elems import Line3n2g as belem
 
 # create mesh (elType=2 - 3-noded triangle, elType=2 - 6-noded triangle)
-m = rectangle(1., 1., elSizeFactor=0.0125, elType=2, dofsPerNode=1)
+m = rectangle(1., 1., elSizeFactor=0.05, elType=2, dofsPerNode=1)
 #m = circle(1., elSizeFactor=0.1, elType=9, dofsPerNode=2)
 k = [[1, 0], [0, 1.]]
 
@@ -63,15 +63,18 @@ f[nod] = 0
 
 # Solve problem
 p = splinalg.spsolve(A, f)
-v = []
+v = np.zeros((m.ncoors, m.ndime))
 for con in m.conec:
     x = m.coors[con]
     e = elem(x)
     pe = p[con]
-    dpe = np.einsum('n, gni -> gi', pe, e.cshpd)
-    vi = np.einsum('gi, ij -> gj', -dpe, k)  # minus is necessary
-    v += [vi]
-v = np.array(v)  # [nconec, ngauss, ndime, ndime]
+    #dpe = np.einsum('n, gni -> gi', pe, e.cshpd)
+    #vi = np.einsum('gi, ij -> gj', -dpe, k)  # minus is necessary
+    dpe = np.einsum('n, gni -> gni', pe, e.cshpd)
+    gvi = np.einsum('gni, ij -> gnj', -dpe, k)  # minus is necessary
+    nvi = np.einsum('gnj, g -> nj', gvi, e.gvol)
+    v[np.ix_(con, range(m.ndime))] += nvi
+#v = np.array(v)  # [nconec, ngauss, ndime, ndime]
 
 
 # View
@@ -79,7 +82,9 @@ from fempy.view import FempyView
 view = FempyView(m.coors, m.conec, mesh_visible=False)
 view.point_scalars(p, name='p')
 #view.cell_scalars(v[:, 0, 0], name='vx')
-view.cell_vectors(v[:, 0, :], name='v',  # proper Gauss point repr is needed!
+#view.cell_vectors(v[:, 0, :], name='v',  # proper Gauss point repr is needed!
+#                  scale_factor=0.05,
+#                  color_mode = 'no_coloring')
+view.cell_vectors(v, name='v',  # proper Gauss point repr is needed!
                   scale_factor=0.05,
                   color_mode = 'no_coloring')
-
