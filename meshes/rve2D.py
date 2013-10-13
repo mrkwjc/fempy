@@ -10,8 +10,6 @@ from fempy.meshes import GmshMesher
 
 
 def rve2D(r=1., h=0.05, **kwargs):
-    #r = 1.
-    #h = 0.05
     ri = -0.585786437626905*h + 0.414213562373095*r
 
     g = GeoData()

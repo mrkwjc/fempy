@@ -11,8 +11,8 @@ from fempy.elems import Line2n1g as belem
 #m = rectangle(1., 1., elSizeFactor=0.05, elType=2, dofsPerNode=1)
 #m = circle(1., elSizeFactor=0.1, elType=9, dofsPerNode=2)
 #m = rectangle(1., 1., elSizeFactor=0.05, elType=2, dofsPerNode=1)
-from fempy.pycalfem.pycalfem_mesh import GmshMesher
-m = GmshMesher('../escripts/quad.msh')
+from fempy.meshes import GmshMesher
+m = GmshMesher('../meshes/meshes/quad.msh')
 k = [[1, 0], [0, 1.]]
 
 # Assemble matrix

@@ -7,6 +7,6 @@ from rve2D import rve2D
 from shapes import rectangle, circle, Rectangle, Circle
 
 if __name__ == '__main__':
-    rve2D()
+    rve2D(elSizeFactor=0.05)
     rectangle()
     circle()
