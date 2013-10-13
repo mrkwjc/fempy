@@ -37,18 +37,18 @@ for con in m.conec:
 #    f[nod, 0] = LARGE * (0.1)  # prescribed displacement
 
 # Apply Dirichlet conditions - pressure
-LARGE = K.max() * 1e15
-for nod in m.bnodes[21]:  # bottom
+LARGE = np.nan_to_num(np.inf) # K.max() * 1e15
+for nod in m.bnodes['bottom']:  # bottom
     K[nod, nod, [0, 1], [0, 1]] = LARGE  # xy lock
 #for nod in np.concatenate((m.bnodes[22], m.bnodes[24])):  # left, right
 #    K[nod, nod, 0, 0] = LARGE  # x lock
 #for bcon in m.bconec[23]:  # top
-for bcon in np.concatenate((m.bconec[22], m.bconec[24])):  # top
+for bcon in np.concatenate((m.bconec['right'], m.bconec['left'])):  # top
     #K[nod, nod, [0, 1], [0, 1]] = LARGE  # y lock
     xx = m.coors[bcon]
     be = belem()
     iforce = be.isnorm(xx, -0.1)  # integrate pressures to nodes
-    print iforce
+    #print iforce
     f[bcon] += iforce  # assemble pressures
 
 
@@ -57,7 +57,7 @@ for bcon in np.concatenate((m.bconec[22], m.bconec[24])):  # top
 Kg = np.einsum('MNij -> MiNj', K).reshape((m.ncoors*m.ndime, m.ncoors*m.ndime))
 fg = f.reshape(m.ncoors*m.ndime)
 
-ug = splinalg.spsolve(Kg, fg)
+ug = splinalg.spsolve(Kg, fg)  # , use_umfpack=False)
 u = ug.reshape((m.ncoors, m.ndime))
 
 # calculate strains and stresses

@@ -2,16 +2,26 @@
 
 class GeoData():
     '''
-    Instances of GeoData can hold geometric data and be passed to 
+    Instances of GeoData can hold geometric data and be passed to
     GmshMesher in pycalfem_Mesh to mesh the geometry.
     '''
 
     def __init__(self):
-        self.points = {}    #dict of [[x, y, z], elSize, marker]
-        self.curves = {}    #dict of [curvTypestring, [p1, p2, ... pn], marker, elementsOnCurve, distributionString, distributionVal]
-        self.surfaces = {}  #dict of [SurfaceTypeString, [c1, c2 ... cn], [[c1, c2 ... cm], ... [c1, ... ck]], ID, marker, isStructured]. c means curve-ID.
-        self.volumes = {}   #dict of [[s1, s2 ..], [[s1,s2...],[s1,s2..],..], ID, marker, isStructured]    
-        self.is3D = False   #This is automatically set to True if a 3D point is added.
+        # dict of [[x, y, z], elSize, marker]
+        self.points = {}
+        # dict of [curvTypestring, [p1, p2, ... pn], marker,
+        #         elementsOnCurve, distributionString, distributionVal]
+        self.curves = {}
+        # dict of [SurfaceTypeString, [c1, c2 ... cn], [[c1, c2 ... cm],
+        #          ... [c1, ... ck]], ID, marker, isStructured].
+        # c means curve-ID.
+        self.surfaces = {}
+        # dict of [[s1, s2 ..], [[s1,s2...],[s1,s2..],..], ID, marker,
+        #          isStructured]
+        self.volumes = {}
+        # This is automatically set to True if a 3D point is added.
+        self.is3D = False
+
         self._pointIDspecified = False
         self._nextPointID = 0
         self._curveIDspecified = False
@@ -20,34 +30,30 @@ class GeoData():
         self._nextsurfaceID = 0
         self._volumeIDspecified = False
         self._nextvolumeID = 0
-    
-    
+
     def removePoint(self, ID):
         '''Removes the point with this ID'''
         self.points.pop(ID)
-    
-    
+
     def removeCurve(self, ID):
         '''Removes the curve with this ID'''
         self.curve.pop(ID)
-    
-    
+
     def removeSurface(self, ID):
         '''Removes the surface with this ID'''
         self.surfaces.pop(ID)
-    
-    
+
     def removeVolume(self, ID):
         '''Removes the volume with this ID'''
         self.volumes.pop(ID)
-    
-    
+
     def getPointCoords(self, IDs=None):
         '''
         Returns an N-by-3 list of point coordinates if the parameter is
-        a list of IDs. If the parameter is just a single integer then 
+        a list of IDs. If the parameter is just a single integer then
         a single coordinate (simple 3-element list) is returned.
-        If the parameter is undefined (or None) all point coords will be returned
+        If the parameter is undefined (or None) all point coords 
+        will be returned
         '''
         if IDs == None:
             return [p[0] for p in self.points.values()]

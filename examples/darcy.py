@@ -7,7 +7,7 @@ from fempy.elems import Line2n1g as belem
 #from fempy.elems import Tria6n3g as elem
 #from fempy.elems import Line3n2g as belem
 
-# create mesh (elType=2 - 3-noded triangle, elType=2 - 6-noded triangle)
+# create mesh (elType=2 - 3-noded triangle, elType=9 - 6-noded triangle)
 #m = rectangle(1., 1., elSizeFactor=0.05, elType=2, dofsPerNode=1)
 from fempy.pycalfem.pycalfem_mesh import GmshMesher
 m = GmshMesher('../escripts/quad.msh')
@@ -29,14 +29,14 @@ for con in m.conec:
 A0 = A.copy()
 # Apply Dirichlet conditions - pressure
 LARGE = A.max() * 1e15
-#for nod in m.bnodes_all:
+for nod in m.bnodes_all:
+    A[nod, nod] = LARGE
+    f[nod] = LARGE * m.coors[nod][1]**2
+#for nod in m.bnodes[12]:
 #    A[nod, nod] = LARGE
-#    f[nod] = LARGE * (0.1)*m.coors[nod].sum()
-for nod in m.bnodes[42]:
-    A[nod, nod] = LARGE
-for nod in m.bnodes[44]:
-    A[nod, nod] = LARGE
-    f[nod] = LARGE * (1)
+#for nod in m.bnodes[14]:
+#    A[nod, nod] = LARGE
+#    f[nod] = LARGE * (1)
 
 # Solve problem
 p = splinalg.spsolve(A, f)
@@ -58,5 +58,5 @@ view = FempyView(m.coors, m.conec, mesh_visible=False)
 view.point_scalars(p, name='p')
 view.cell_vectors(v[:, 0, :], name='v',  # proper Gauss point repr is needed!
                   scale_factor=0.05,
-                  color_mode = 'color_by_vector')
+                  color_mode = 'no_color')
 #view.cell_scalars(v[:, 0, 0], name='vx')

@@ -8,7 +8,7 @@ from fempy.elems import Line2n1g as belem
 #from fempy.elems import Line3n2g as belem
 
 # create mesh (elType=2 - 3-noded triangle, elType=2 - 6-noded triangle)
-m = rectangle(1., 1., elSizeFactor=0.05, elType=2, dofsPerNode=1)
+#m = rectangle(1., 1., elSizeFactor=0.05, elType=2, dofsPerNode=1)
 #m = circle(1., elSizeFactor=0.1, elType=9, dofsPerNode=2)
 #m = rectangle(1., 1., elSizeFactor=0.05, elType=2, dofsPerNode=1)
 from fempy.pycalfem.pycalfem_mesh import GmshMesher
@@ -38,7 +38,7 @@ A0 = A.copy()
 #    # The convention for positive flux is from inside the cell to outside
 #    iq = be.isnorm2(xx, -0.1)
 #    f[bcon] -= iq
-for bcon in np.concatenate((m.bconec[42], m.bconec[44])):
+for bcon in np.concatenate((m.bconec[12], m.bconec[14])):
     xx = m.coors[bcon]
     be = belem()
     iq = be.isnorm(xx, -1.)
@@ -56,7 +56,7 @@ for bcon in np.concatenate((m.bconec[42], m.bconec[44])):
 #    f[bcon] -= iq
 # Apply Dirichlet conditions - pressure
 LARGE = A.max() * 1e15
-nod = m.bnodes[42][0]
+nod = m.bnodes[12][0]
 A[nod, nod] = LARGE
 f[nod] = 0
 #for nod in np.concatenate((m.bnodes[21], )): #m.bnodes[23])):

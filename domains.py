@@ -14,12 +14,13 @@ class Point(object):
         self.coors = np.array(coors, dtype='float')
         self.__dict__.update(kwargs)
 
+    def gmsh_string(self):
+        coors = str(self.coors.tolist())[1:-1]
+        return 'Point(%i) = {%s, %s};\n' \
+               % (self.label, coors, self.elsize)
+
     def __repr__(self):
-        try:
-            name = self.name
-        except:
-            name = ''
-        return 'Point %s: %s' % (name, self.coors)
+        return 'Point: %s' % self.coors
 
 
 class Curve(object):  # All curves shoud inherit from this class
@@ -50,14 +51,14 @@ class CurveLoop(object):
 
 
 class Surface(object):
-    def __init__(self, loop, holes=[], **kwargs):
-        self.loop = loop
-        self.holes = holes
+    def __init__(self, curve_loop, curve_loop_holes=[], **kwargs):
+        self.curve_loop = curve_loop
+        self.curve_loop_holes = curve_loop_holes
         self.__dict__.update(kwargs)
 
     def __repr__(self):
         return 'Surface: from curve loop %s with holes %s' \
-               % (self.loop, self.holes)
+               % (self.curve_loop, self.curve_loop_holes)
 
 
 class Volume(object):
@@ -115,26 +116,28 @@ class Geometry(object):
         self.counter += 1
         return label
 
-    def add_surface(self, curve_loop, hole_loops=[], **kwargs):
+    def add_surface(self, curve_loop, holes=[], **kwargs):
         """
         loop
             Loop label or list of curves
 
-        hole_loops
+        curve_loop_holes
             List of loops for holes inside surface
         """
         # loops can be the curve lists - create these loops then
+        curve_loop_holes=holes  # TODO: to verbose        
         if isinstance(curve_loop, (list, tuple)):
             curve_loop = self.add_curve_loop(curve_loop)
-        for i in range(len(hole_loops)):
-            if isinstance(hole_loops[i], (list, tuple)):
-                hole_loops[i] = self.add_curve_loop(hole_loops[i])
+        for i in range(len(curve_loop_holes)):
+            if isinstance(curve_loop_holes[i], (list, tuple)):
+                curve_loop_holes[i] = self.add_curve_loop(curve_loop_holes[i])
 
         # now add the surface
         label = self.counter
         curve_loop_label = self.get_curve_loop_labels(curve_loop)
-        hole_loops_labels = [self.get_curve_loop_labels(h) for h in hole_loops]
-        surface = Surface(curve_loop_label, hole_loops_labels,
+        curve_loop_holes_labels = \
+            [self.get_curve_loop_labels(h) for h in curve_loop_holes]
+        surface = Surface(curve_loop_label, curve_loop_holes_labels,
                           label=label, **kwargs)
         self.surfaces[label] = surface
         self.counter += 1
@@ -200,6 +203,20 @@ if __name__=='__main__':
     g.add_line(['C', 'A'], name='CA')
 
     g.add_surface(['AB', 'BC', 'CA'], name='domain')
+
+    A = Point([0, 0, 0], name="A", elsize=.1)
+    B = Point([1, 0, 0], name="B", elsize=.1)
+    C = Point([1, 1, 0], name="C", elsize=.1)
+    AB = Line(A, B, name="AB")
+    BC = Line(B, C, name="BC")
+    CA = Line(C, A, name="CA")
+    
+    ABC = Surface(AB, BC, CA, holes=[], name='ABC')
+        
+    # domain = GmshMesher(ABC)
+    
+
+
 
 
 #    g.points[1] = Point([1, 0, 0], name='B')

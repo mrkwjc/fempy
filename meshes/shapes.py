@@ -5,8 +5,8 @@ Created on Mon Jun 24 21:58:54 2013
 @author: mwojc
 """
 
-from fempy.pycalfem.pycalfem_GeoData import GeoData
-from fempy.pycalfem.pycalfem_mesh import GmshMesher
+from fempy.meshes import GeoData
+from fempy.meshes import GmshMesher
 
 
 def rectangle(a=1., b=1., lb=(0, 0), **kwargs):
@@ -18,18 +18,19 @@ def rectangle(a=1., b=1., lb=(0, 0), **kwargs):
     g.addPoint([x0, y0+b], ID=3)
 
     #g.addSpline([0,1], elOnCurve=10, elDistribType="bump", elDistribVal=0.2)
-    g.addSpline([0, 1], ID=0, marker=21)  # bottom
-    g.addSpline([1, 2], ID=1, marker=22)  # right
-    g.addSpline([2, 3], ID=2, marker=23)  # top
-    g.addSpline([3, 0], ID=3, marker=24)  # left
+    g.addSpline([0, 1], ID=0, marker='bottom')  # bottom
+    g.addSpline([1, 2], ID=1, marker='right')  # right
+    g.addSpline([2, 3], ID=2, marker='top')  # top
+    g.addSpline([3, 0], ID=3, marker='left')  # left
+    #g.addLine([0, 2], ID=4, marker=25)
 
     loop = [0, 1, 2, 3]
 
-    g.addSurface(loop, ID=0, marker=31)
-
+    g.addSurface(loop, ID=0, marker='domain')
+  
     m = GmshMesher(geoData=g, **kwargs)
     return m
-
+Rectangle = rectangle
 
 def circle(r=1., center=(0, 0), **kwargs):
     x0, y0 = center
@@ -52,6 +53,7 @@ def circle(r=1., center=(0, 0), **kwargs):
 
     m = GmshMesher(geoData=g, **kwargs)
     return m
+Circle = circle
 
 if __name__ == '__main__':
     from fempy.view import FempyView

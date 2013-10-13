@@ -5,8 +5,8 @@ Created on Mon Jun 24 21:58:54 2013
 @author: mwojc
 """
 
-from fempy.pycalfem.pycalfem_GeoData import GeoData
-from fempy.pycalfem.pycalfem_mesh import GmshMesher
+from fempy.meshes import GeoData
+from fempy.meshes import GmshMesher
 
 
 def rve2D(r=1., h=0.05, **kwargs):
@@ -56,7 +56,7 @@ def rve2D(r=1., h=0.05, **kwargs):
     m = GmshMesher(geoData=g, **kwargs)
     return m
 
-
-#from fempy.view import FempyView
-#m = rve2D(r=1., h=0.05, elSizeFactor=0.05, elType=2, dofsPerNode=2)
-#view = FempyView(m.coors, m.conec)
+if __name__ == '__main__':
+    from fempy.view import FempyView
+    m = rve2D(r=1., h=0.05, elSizeFactor=0.05, elType=2, dofsPerNode=2)
+    view = FempyView(m.coors, m.conec)

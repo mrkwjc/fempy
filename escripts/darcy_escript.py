@@ -1,12 +1,14 @@
-from esys.finley import MakeDomain
-from domains import Rectangle
 from esys.escript.models import DarcyFlow
 from esys.escript.pdetools import MaskFromBoundaryTag
 from esys.escript import Scalar, Vector, Solution, saveVTK
 
-
-d = Rectangle(element_size=0.05)
-domain = MakeDomain(d)
+#from esys.finley import MakeDomain
+#from domains import Rectangle
+#d = Rectangle(element_size=0.05)
+#domain = MakeDomain(d)
+#domain.write("quad.fly")
+from esys.finley import ReadMesh
+domain = ReadMesh('quad.fly')
 flow = DarcyFlow(domain, verbose=True, solver="EVAL")
 
 k = 1.

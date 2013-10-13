@@ -23,7 +23,7 @@ class BaseElement(object):
         gweights - array of Gauss points' weights
     """
 
-    def __init__(self, x=None):
+    def __init__(self, x=None, **kwargs):
         """
         x  -  array of global nodal coordinates [ndime x nnode]
 
@@ -59,6 +59,7 @@ class BaseElement(object):
 
         if x is not None:  # assuming it is coordinate array
             self.init(x)
+        self.__dict__.update(kwargs)
 
     def init(self, x):
         assert x.shape == (self.nnode, self.ndime)  # Check x shape
@@ -103,17 +104,19 @@ class BaseElement(object):
         ik = np.einsum('gmnab, g -> mnab', k, self.gvol)  # integrated
         return ik
 
-    def norm(self, xx):
+    def norm(self, bx=None):
         """
         Calculates normal vector at Gauss points
 
         xx      -   nodal coordinates in self.ndime + 1 space (one dim more)
-        
+
         Returns:
         xn      -   normal vector [ngauss, ndime]
         """
 #        import _core
 #        self.dxis, self.xnorm = _core.bdxis(self.gshpd[0].T, xx)
+        if bx is None:
+            xx = self.bx
         jac = np.einsum('ni, gnj -> gij', xx, self.gshpd)
         if self.ndime == 1 and xx.shape[1] == 2:  # typical 2D case
             xn = np.einsum('gij, ik -> gk', jac, [[0, -1], [1, 0]])  # rot90
@@ -121,11 +124,11 @@ class BaseElement(object):
             xn = np.cross(jac[:, :, 0], jac[:, :, 1])
         return xn
 
-    def isnorm(self, xx, gv):
+    def isnorm(self, bx=None, gv=1.):
         """
         Integrates scalar boundary function to nodal *vectors*
 
-        xx      -   nodal coordinates in self.ndime + 1 space (one dim more)
+        bx      -   nodal coordinates in self.ndime + 1 space (one dim more)
         gv      -   function values at nodes (usually the same)
         
         Returns:
@@ -133,7 +136,7 @@ class BaseElement(object):
         """
         if isinstance(gv, (int, float)):  # if scalar make a list
             gv = [gv]*self.nnode
-        xn = self.norm(xx)
+        xn = self.norm(bx)
 #        import _core
 #        self.pforce = _core.pforce(1., xn[0], self.gshp[0], self.gweights[0])
 #        self.pforce += _core.pforce(1., xn[1], self.gshp[1], self.gweights[1])
@@ -141,21 +144,22 @@ class BaseElement(object):
         ngv = np.einsum('gn, n -> gn', self.gshp, gv)
         niv = np.einsum('gn, gi, g -> ni', ngv, xn, self.gweights)
         return niv
+    inorm = isnorm
 
-    def isnorm2(self, xx, gv):
-        """
-        Integrates scalar boundary function to nodal *scalars*
-
-        xx      -   nodal coordinates in self.ndime + 1 space (one dim more)
-        gv      -   function values at nodes (usually the same)
-        """
-        if isinstance(gv, (int, float)):  # if scalar make an array
-            gv = np.array([gv]*self.nnode)
-        xn = self.norm(xx)
-        gvol = np.array(map(np.linalg.norm, xn)) #*self.gweights
-        ngv = np.einsum('gn, n -> gn', self.gshp, gv)
-        niv = np.einsum('gn, g -> n', ngv, 1./gvol/1.5) #?????????? 
-        return niv
+#    def isnorm2(self, xx, gv):
+#        """
+#        Integrates scalar boundary function to nodal *scalars*
+#
+#        xx      -   nodal coordinates in self.ndime + 1 space (one dim more)
+#        gv      -   function values at nodes (usually the same)
+#        """
+#        if isinstance(gv, (int, float)):  # if scalar make an array
+#            gv = np.array([gv]*self.nnode)
+#        xn = self.norm(xx)
+#        gvol = np.array(map(np.linalg.norm, xn)) #*self.gweights
+#        ngv = np.einsum('gn, n -> gn', self.gshp, gv)
+#        niv = np.einsum('gn, g -> n', ngv, 1./gvol/1.5) #?????????? 
+#        return niv
 
 #def enorm(e, xx):
 #    gshpd = np.array([e.shpd(xloc) for xloc in e.gcoors])
@@ -178,6 +182,91 @@ class BaseElement(object):
 #def gradsh2(x):
 #   return [gradsh(gshpdi, x.T) for gshpdi in gshpd]
 # gradsh2(x)
+
+
+class Line2n1g(BaseElement):
+    """
+    Implements 2-noded line element with 1 Gauss points
+    """
+    # Shape functions...
+    def shpf(self, xloc):
+        xi, = xloc
+        shp = np.zeros(2)
+        shp[0] = 0.5*(1.0-xi)
+        shp[1] = 0.5*(1.0+xi)
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, = xloc
+        dshp = np.zeros((2, 1))
+        dshp[0, 0] = -0.5
+        dshp[1, 0] = 0.5
+        return dshp
+
+    #Coordinates and weights of Gauss points
+    gcoors = np.array([[0.000000000000000]])
+    gweights = np.array([2.])
+
+
+class Line3n2g(BaseElement):
+    """
+    Implements 2-noded line element with 1 Gauss points
+    """
+    # Shape functions...
+    def shpf(self, xloc):
+        xi, = xloc
+        shp = np.zeros(3)
+        shp[0] = 0.5*xi*(xi-1.0)
+        shp[1] = 0.5*xi*(xi+1.0)
+        shp[2] = 1.0 - xi*xi
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, = xloc
+        dshp = np.zeros((3, 1))
+        dshp[0, 0] = xi-0.5
+        dshp[1, 0] = xi+0.5
+        dshp[2, 0] = -2.0*xi
+        return dshp
+
+    #Coordinates and weights of Gauss points
+    gcoors = np.array([[-0.577350269189626], [0.577350269189626]])
+    gweights = np.array([1., 1.])
+
+
+class Tria3n1g(BaseElement):
+    """
+    Implements 3-noded triangular element with 1 Gauss point
+    """
+    # Shape functions...
+    def shpf(self, xloc):
+        xi, et = xloc
+        shp = np.zeros(3)
+        shp[0] = 1.-xi-et
+        shp[1] = xi
+        shp[2] = et
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, et = xloc
+        dshp = np.zeros((3, 2))
+        dshp[0, 0] = -1.
+        dshp[1, 0] = 1.
+        dshp[2, 0] = 0.
+        dshp[0, 1] = -1.
+        dshp[1, 1] = 0.
+        dshp[2, 1] = 1.
+        return dshp
+
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[0.333333333333333, 0.333333333333333]])
+    gweights = np.array([0.5])
+    
+    # Boundary element
+    belem = Line2n1g
 
 
 class Tria6n3g(BaseElement):
@@ -221,35 +310,49 @@ class Tria6n3g(BaseElement):
     gweights = np.array([0.166666666666666, 0.166666666666666,
                          0.166666666666666])
 
+    # Boundary element
+    belem = Line3n2g
 
-class Tria3n1g(BaseElement):
+
+class Tetr4n1g(BaseElement):
     """
-    Implements 3-noded triangular element with 1 Gauss point
+    Implements 4-noded tetrahedra element with 1 Gauss points
     """
     # Shape functions...
     def shpf(self, xloc):
-        xi, et = xloc
-        shp = np.zeros(3)
-        shp[0] = 1.-xi-et
+        xi, et, ze = xloc
+        shp = np.zeros(4)
+        shp[0] = 1.-xi-et-ze
         shp[1] = xi
         shp[2] = et
+        shp[3] = ze
         return shp
 
     #...and their derivatives
     def shpd(self, xloc):
-        xi, et = xloc
-        dshp = np.zeros((3, 2))
+        xi, et, ze = xloc
+        dshp = np.zeros((4, 3))
         dshp[0, 0] = -1.
         dshp[1, 0] = 1.
         dshp[2, 0] = 0.
+        dshp[3, 0] = 0.
         dshp[0, 1] = -1.
         dshp[1, 1] = 0.
         dshp[2, 1] = 1.
+        dshp[3, 1] = 0.
+        dshp[0, 2] = -1.
+        dshp[1, 2] = 0.
+        dshp[2, 2] = 0.
+        dshp[3, 2] = 1.
         return dshp
 
     #Coordinates and weights of Gauss points
-    gcoors = np.array([[0.333333333333333, 0.333333333333333]])
-    gweights = np.array([0.5])
+    gcoors = \
+        np.array([[0.250000000000000, 0.250000000000000, 0.250000000000000]])
+    gweights = np.array([0.166666666666667])
+
+    # Boundary element
+    belem = Tria3n1g
 
 
 class Tetr10n4g(BaseElement):
@@ -319,96 +422,8 @@ class Tetr10n4g(BaseElement):
         np.array([0.041666666666667, 0.041666666666667, 0.041666666666667,
                   0.041666666666667])
 
-
-class Tetr4n1g(BaseElement):
-    """
-    Implements 4-noded tetrahedra element with 1 Gauss points
-    """
-    # Shape functions...
-    def shpf(self, xloc):
-        xi, et, ze = xloc
-        shp = np.zeros(4)
-        shp[0] = 1.-xi-et-ze
-        shp[1] = xi
-        shp[2] = et
-        shp[3] = ze
-        return shp
-
-    #...and their derivatives
-    def shpd(self, xloc):
-        xi, et, ze = xloc
-        dshp = np.zeros((4, 3))
-        dshp[0, 0] = -1.
-        dshp[1, 0] = 1.
-        dshp[2, 0] = 0.
-        dshp[3, 0] = 0.
-        dshp[0, 1] = -1.
-        dshp[1, 1] = 0.
-        dshp[2, 1] = 1.
-        dshp[3, 1] = 0.
-        dshp[0, 2] = -1.
-        dshp[1, 2] = 0.
-        dshp[2, 2] = 0.
-        dshp[3, 2] = 1.
-        return dshp
-
-    #Coordinates and weights of Gauss points
-    gcoors = \
-        np.array([[0.250000000000000, 0.250000000000000, 0.250000000000000]])
-    gweights = np.array([0.166666666666667])
-
-
-class Line2n1g(BaseElement):
-    """
-    Implements 2-noded line element with 1 Gauss points
-    """
-    # Shape functions...
-    def shpf(self, xloc):
-        xi, = xloc
-        shp = np.zeros(2)
-        shp[0] = 0.5*(1.0-xi)
-        shp[1] = 0.5*(1.0+xi)
-        return shp
-
-    #...and their derivatives
-    def shpd(self, xloc):
-        xi, = xloc
-        dshp = np.zeros((2, 1))
-        dshp[0, 0] = -0.5
-        dshp[1, 0] = 0.5
-        return dshp
-
-    #Coordinates and weights of Gauss points
-    gcoors = np.array([[0.000000000000000]])
-    gweights = np.array([2.])
-
-
-class Line3n2g(BaseElement):
-    """
-    Implements 2-noded line element with 1 Gauss points
-    """
-    # Shape functions...
-    def shpf(self, xloc):
-        xi, = xloc
-        shp = np.zeros(3)
-        shp[0] = 0.5*xi*(xi-1.0)
-        shp[1] = 0.5*xi*(xi+1.0)
-        shp[2] = 1.0 - xi*xi
-        return shp
-
-    #...and their derivatives
-    def shpd(self, xloc):
-        xi, = xloc
-        dshp = np.zeros((3, 1))
-        dshp[0, 0] = xi-0.5
-        dshp[1, 0] = xi+0.5
-        dshp[2, 0] = -2.0*xi
-        return dshp
-
-    #Coordinates and weights of Gauss points
-    gcoors = np.array([[-0.577350269189626], [0.577350269189626]])
-    gweights = np.array([1., 1.])
-
+    # Boundary element
+    belem = Tria6n3g
 
 # Testing
 if __name__ == '__main__':

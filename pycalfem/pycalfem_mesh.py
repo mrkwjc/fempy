@@ -86,7 +86,7 @@ class GmshMesher():
                                Use this if a gmsh option is not covered by the above 
                                parameters (See section 3.3 in the gmsh manual for a 
                                list of options)):
-           '''
+           '''              
         self.geoData = geoData
         self.elType = elType
         self.elSizeFactor = elSizeFactor
@@ -106,6 +106,25 @@ class GmshMesher():
                                        16, 17, 18, 19]                                
         #Apart from 16 the 2nd orders are totally untested. Only 16 (8-node quad)
         #is implemented in pycalfem though, so it does not matter.
+                                       
+        from fempy.elems import Tria3n1g, Tria6n3g, Tetr4n1g, Tetr10n4g
+        if elType in ['tri3', 'tria3', 'Tria3n1g', Tria3n1g, 2]:
+            self.elType = 2
+            self.fempy_element = Tria3n1g
+        elif elType in ['tri6', 'tria6', 'Tria6n3g', Tria6n3g, 9]:
+            self.elType = 9
+            self.fempy_element = Tria6n3g
+        elif elType in ['tet4', 'tetr4', 'Tetr4n1g', Tetr4n1g, 4]:
+            self.elType = 4
+            self.fempy_element = Tetr4n1g
+        elif elType in ['tet10', 'tetr10', 'Tetr10n4g', Tetr10n4g, 11]:
+            self.elType = 11
+            self.fempy_element = Tetr10n4g
+        else:
+            pass
+            
+        self.groups = {}                                       
+                                       
         self.create(elems=True)
         
     def create(self, is3D=False, elems=False):
@@ -198,7 +217,7 @@ class GmshMesher():
                 os.mkdir("./gmshMeshTemp")
             geoFilePath = os.path.normpath(os.path.join(os.getcwd(), "gmshMeshTemp/tempGeometry.geo"))#"gmshMeshTemp/tempGeometry.geo"
             self.geofile = open(geoFilePath, "w") #Create temp geometry file
-            self._writeGeoFile()#Write geoData to file            
+            self._writeGeoFile() #Write geoData to file            
             self.geofile.close()
         
         mshFileName = os.path.normpath(os.path.join(os.getcwd(), 'gmshMeshTemp/meshFile.msh')) #Filepath to the msh-file that will be generated.
@@ -252,6 +271,9 @@ class GmshMesher():
             entityID = line[4] #Fifth int  is the ID of the geometric entity (points, curves, etc) that the element belongs to
             nodes = line[3+nbrTags : len(line)] #The rest after tags are node indices.
             
+            if marker in self.groups:
+                marker = self.groups[marker]
+            
             if(eType == self.elType): #If the element type is the kind of element we are looking for:
                 elements.append(nodes) #Add the nodes of the elements to the list.
                 elementmarkers.append(marker)#Add element marker. It is used for keeping track of elements (thickness, heat-production and such)
@@ -263,7 +285,7 @@ class GmshMesher():
                         belements[marker] += [nodes]
                     except:
                         belements[marker] = [nodes]
-                    
+
             #if eType == 15: #If point. Commmented away because points only make elements if they have non-zero markers, so nodeOnPoint is not very useful.
             #    nodeOnPoint[entityID-1] = nodes[0] #insert node into nodeOnPoint. (ID-1 because we want 0-based indices)
             if eType in [1,8,26,27,28]: #If line
@@ -272,7 +294,9 @@ class GmshMesher():
                 _insertInSetDict(self.nodesOnSurface, entityID-1, _offsetIndices(nodes,-1)) #insert nodes into nodesOnSurface
             else: #if volume element.
                 _insertInSetDict(self.nodesOnVolume, entityID-1, _offsetIndices(nodes,-1))
-                
+        
+        
+        
         elements = np.array(elements) 
         for key in bdofs.keys(): #Convert the sets of boundary nodes to lists.
                 bdofs[key] = list(bdofs[key])
@@ -343,6 +367,32 @@ class GmshMesher():
         self.ndime = self.coors.shape[1]
         self.ndof = self.dofsPerNode
         
+        self.elems = {}
+        self.elems_all = []
+        self.vol = 0.        
+        for i in xrange(self.nconec):
+            x = self.conecx[i] #self.coors[self.conec[i]]
+            mrk = self.elementmarkers[i]
+            con = self.conec[i]
+            e = self.fempy_element(x, marker=marker, con=con)
+            self.vol += e.vol            
+            try: 
+                self.elems[mrk] += [e]
+            except:
+                self.elems[mrk] = [e]
+            self.elems_all += [e]
+
+        self.belems = {}
+        self.belems_all = []
+        for bmrk, bcon in self.bconec.iteritems():
+            self.belems[bmrk] = []
+            for bc in bcon:
+                bx = self.coors[bc]
+                be = self.fempy_element.belem(bx=bx, marker=bmrk, con=bc)
+                self.belems[bmrk] += [be]
+                self.belems_all += [be]
+
+
         return toreturn
         
         
@@ -417,20 +467,40 @@ class GmshMesher():
             self.geofile.write("Mesh.RecombineAll = 1;\n")
         
         # WRITE POINT MARKERS:
+        mid = 5000
         for marker, IDlist in pointMarkers.items():
-            if marker != 0:
+            if marker != 0:            
+                if not isinstance(marker, int):    
+                    mid += 1
+                    self.groups[mid] = marker
+                    marker = mid
                 self.geofile.write("Physical Point(%i) = {%s};\n" % (marker, _formatList(IDlist, 1) ))
         
         # WRITE CURVE MARKERS:
+        mid = 6000
         for marker, IDlist in curveMarkers.items():
+            if not isinstance(marker, int):     
+                mid += 1
+                self.groups[mid] = marker
+                marker = mid
             self.geofile.write("Physical Line(%i) = {%s};\n" % (marker, _formatList(IDlist, 1) ))
             
         # WRITE SURFACE MARKERS:
+        mid = 7000
         for marker, IDlist in surfaceMarkers.items():
+            if not isinstance(marker, int):     
+                mid += 1
+                self.groups[mid] = marker
+                marker = mid
             self.geofile.write("Physical Surface(%i) = {%s};\n" % (marker, _formatList(IDlist, 1) ))
             
-        # WRITE SURFACE MARKERS:
+        # WRITE VOLUME MARKERS:
+        mid = 8000
         for marker, IDlist in volumeMarkers.items():
+            if not isinstance(marker, int):    
+                mid += 1
+                self.groups[mid] = marker
+                marker = mid
             self.geofile.write("Physical Volume(%i) = {%s};\n" % (marker, _formatList(IDlist, 1) ))
             
         # If the element type is of an incomplete second order type
