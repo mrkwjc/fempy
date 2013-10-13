@@ -117,5 +117,32 @@ class FempyView(object):
         self.cvview.glyph.color_mode = color_mode
 
 
-#from mayavi import mlab
-#mlab.pipeline.surface(mesh)
+# MATPLOTLIB PLOT FUNCTIONS
+import matplotlib.pyplot as plt
+import pylab
+
+
+def pylab_plot(coors, z, u=None, bcs=None, n=300, label=''):
+    if u is not None:
+        coorsu = coors+u
+    else:
+        coorsu = coors
+    x = coorsu.T[0]
+    y = coorsu.T[1]
+    xi = np.linspace(x.min(), x.max(), n)
+    yi = np.linspace(y.min(), y.max(), n)
+    zi = pylab.griddata(x, y, z, xi, yi)  # ,interp='linear')
+
+    plt.imshow(zi, interpolation='bicubic', origin='lower',
+               cmap=pylab.cm.RdYlGn_r,
+               extent=(x.min(), x.max(), y.min(), y.max()))
+    plt.contour(xi, yi, zi, 10, colors=['black'])
+    if bcs is not None:    
+        bcs = coorsu[bcs]    
+        plt.scatter(bcs.T[0], bcs.T[1], c='r')
+    plt.axis('scaled')
+    plt.xlim(x.min()-0.2*abs(x.min()), x.max()+0.2*abs(x.max()))
+    plt.ylim(y.min()-0.2*abs(y.min()), y.max()+0.2*abs(y.max()))
+    plt.xlabel(label)
+
+    plt.show()

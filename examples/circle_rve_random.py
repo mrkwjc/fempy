@@ -90,33 +90,10 @@ print lmbd # Lagrange multipliers calculated - THEY ARE AVERAGED STRESSES - SIGM
 
 r = einsum('MNij,Mi->Nj', Korig, u) #nodal reactions
 
-##Plotting
-##import pylab as p
-#import matplotlib.pyplot as plt
-#from matplotlib.mlab import griddata
-#x = coors.T[0] + u.T[0]*5
-#y = coors.T[1] + u.T[1]*5
-#z = sqrt((u**2).sum(1)) #u[:,1] # vertical displacement
-#xi = linspace(x.min(), x.max(), 500)
-#yi = linspace(y.min(), y.max(), 500)
-#zi = griddata(x, y, z, xi, yi) #,interp='linear')
-#
-#plt.imshow(zi, interpolation='bicubic', origin='lower', cmap=plt.cm.RdYlGn_r,
-#                  extent=(x.min(), x.max(), y.min(), y.max()))
-#plt.contour(xi,yi,zi, 10, colors=['black'])
-#plt.scatter(coors[rbdi1].T[0], coors[rbdi1].T[1], c='r')
-#plt.scatter(coors[rbdi2].T[0], coors[rbdi2].T[1], c='r')
-#plt.axis('scaled')
-#plt.xlim(x.min()-0.2*abs(x.min()), x.max()+0.2*abs(x.max()))
-#plt.ylim(y.min()-0.2*abs(y.min()), y.max()+0.2*abs(y.max()))
-#plt.xlabel('Total displacement')
-##plt.show()
-
-
 from fempy.view import FempyView
-view = FempyView(coors + 5*u, conec)
-#view.show_scalars(sqrt((u**2).sum(1)), name='|u|')
-view.show_scalars(u.T[0], name='ux')
+view = FempyView(coors + 5*u, conec, mesh_visible=True)
+view.point_scalars(sqrt((u**2).sum(1)), name='|u|')
+#view.show_scalars(u.T[0], name='ux')
 
 
 # test integrated IEPS, ISIGMA

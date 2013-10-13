@@ -113,5 +113,5 @@ print lmbd # Lagrange multipliers calculated - THEY ARE AVERAGED STRESSES - SIGM
 
 from fempy.view import FempyView
 view = FempyView(coors, conec)
-view.show_scalars(sqrt((u**2).sum(1)), name='|u|')
+view.point_scalars(sqrt((u**2).sum(1)), name='|u|')
 #view.show_scalars(u.T[0], name='ux')

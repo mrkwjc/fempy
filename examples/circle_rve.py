@@ -2,21 +2,18 @@
 from numpy import *
 from numpy import testing
 from scipy import linalg
-from scipy import sparse
-from scipy.sparse import linalg as splinalg
-from fempy.elems import Tria6n3g, Tria3n1g
+from fempy.elems import Tria6n3g
 
 # Load coors and conec
-#coors = loadtxt('meshes/square.coors'); ncoors = len(coors)
-#conec = loadtxt('meshes/square.conec', dtype='int'); nconec = len(conec)
-#coors = loadtxt('meshes/circle3n.coors'); ncoors = len(coors)
-#conec = loadtxt('meshes/circle3n.conec', dtype='int'); nconec = len(conec)
 coors = loadtxt('meshes/circle.coors')
 conec = loadtxt('meshes/circle.conec', dtype='int')
 ncoors = len(coors)
 nconec = len(conec)
 ndof = 2
 ndime = 2
+
+m = Mesh(coors, conec, elType='tri6')
+m.
 
 # Stiffness
 c = zeros((ndime,) * 4)
@@ -86,29 +83,8 @@ lmbd = ug[-3:]
 
 
 #Plotting
-import matplotlib.pyplot as plt
-import pylab
-x = coors.T[0] + u.T[0]*5
-y = coors.T[1] + u.T[1]*5
-z = sqrt((u**2).sum(1)) #u[:,1] # vertical displacement
-xi = linspace(x.min(), x.max(), 500)
-yi = linspace(y.min(), y.max(), 500)
-zi = pylab.griddata(x, y, z, xi, yi) #,interp='linear')
+from fempy.view import pylab_plot
+z = sqrt((u**2).sum(1))  # displacement norms
+bcs = rbdi1.tolist() + rbdi2.tolist()
+pylab_plot(coors, z, u=u*5, n=1000, bcs=bcs, label='Total displacements')
 
-plt.imshow(zi, interpolation='bicubic', origin='lower', cmap=pylab.cm.RdYlGn_r,
-                  extent=(x.min(), x.max(), y.min(), y.max()))
-plt.contour(xi,yi,zi, 10, colors=['black'])
-plt.scatter(coors[rbdi1].T[0], coors[rbdi1].T[1], c='r')
-plt.scatter(coors[rbdi2].T[0], coors[rbdi2].T[1], c='r')
-plt.axis('scaled')
-plt.xlim(x.min()-0.2*abs(x.min()), x.max()+0.2*abs(x.max()))
-plt.ylim(y.min()-0.2*abs(y.min()), y.max()+0.2*abs(y.max()))
-plt.xlabel('Total displacement')
-
-plt.show()
-
-# Solver speed test
-# %timeit linalg.solve(LKg, fg)
-#A = sparse.csc_matrix(LKg)
-#b = sparse.csc_matrix(fg)
-#% timeit splinalg.spsolve(A, b, use_umfpack=True)

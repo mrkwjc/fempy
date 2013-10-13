@@ -117,6 +117,8 @@ class BaseElement(object):
 #        self.dxis, self.xnorm = _core.bdxis(self.gshpd[0].T, xx)
         if bx is None:
             xx = self.bx
+        else:
+            xx = bx
         jac = np.einsum('ni, gnj -> gij', xx, self.gshpd)
         if self.ndime == 1 and xx.shape[1] == 2:  # typical 2D case
             xn = np.einsum('gij, ik -> gk', jac, [[0, -1], [1, 0]])  # rot90
