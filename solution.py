@@ -92,7 +92,7 @@ class Solution(object):
         ug = solve(LKg, f)
         self.U[:] = ug[:-3].reshape((self.m.ncoors, self.ndofs))
         lmbd = ug[-3:]
-        SIGMA = -np.array([lmbd[0], lmbd[1], lmbd[1], lmbd[2]])
+        SIGMA = -np.array([[lmbd[0], lmbd[1]/2.], [lmbd[1]/2., lmbd[2]]])
         # Lagrange multipliers calculated - THEY ARE AVERAGED STRESSES - SIGMA!
 
         iKg = np.linalg.inv(K)  #SLOW!!!!!
