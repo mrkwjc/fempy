@@ -17,6 +17,7 @@ sol = Solution(m, ndofs=2, lagrange=3)
 from random import uniform
 for e in m.elems_all:
     mat = LinearElastic(E=uniform(1000., 100000.), v=uniform(0.05, 0.45))
+    e.mat = mat
     k = mat.ke(e)
     ib = mat.ib(e)
     sol.update_K(k, e.con)
@@ -31,10 +32,10 @@ sol.fix_dofs(n2, [0])
 # Solve problem
 EPS = np.array([[-0.01, 0.015],
                 [0.015, 0.1]])/50.  # arbitrary deformation
-SIGMA, C = sol.homogenize(EPS)
-u = sol.U
+SIGMA, C = sol.homogenize_linear_elastic(EPS)
 
 # View
+u = sol.U
 from fempy.view import FempyView
 view = FempyView(m.coors + u*100, m.conec, mesh_visible=True)
 view.point_scalars(np.sqrt((u**2).sum(1)), name='|u|')

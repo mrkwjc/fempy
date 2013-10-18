@@ -4,7 +4,7 @@ from fempy.meshes import Rectangle
 from fempy.physics import LinearElastic
 from fempy.solution import Solution
 
-m = Rectangle(1., 1., elSizeFactor=0.05, elType='tri6')
+m = Rectangle(1., 1., elSizeFactor=0.05, elType='tri3')
 sol = Solution(m, ndofs=2, lagrange=3)
 
 # Elastic stiffness assemble
@@ -28,8 +28,8 @@ for e in m.elems_all:
 
 # Solve problem
 EPS = np.array([[-0.01,  0.015],
-             [ 0.015, 0.1]])/50. # arbitrary deformation
-SIGMA, C = sol.homogenize(EPS)
+                [0.015, 0.1]])/50.  # arbitrary deformation
+SIGMA, C = sol.homogenize_linear_elastic(EPS)
 u = sol.U
 
 # calculate stresses

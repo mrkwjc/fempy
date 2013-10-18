@@ -14,16 +14,15 @@ for e in m.elems_all:
     k = mat.ke(e)
     sol.update_K(k, e.con)
 
-#sol.assemble_K()
+# Fix bottom and integrate forces at sides
 sol.fix_dofs('bottom')
 sol.integrate_F('left', -10.)
 sol.integrate_F('right', -10.)
-#sol.fix_dofs('top', 0, 0.1)
 
 # Solve problem
 u = sol.solve()
 
-# calculate stresses
+# Calculate stresses
 sigma = []
 for e in m.elems_all:
     ue = u[e.con]
