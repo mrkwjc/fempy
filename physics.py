@@ -23,7 +23,7 @@ class LinearElastic(object):
         v = self.v
         return E/(2*(1.+v))
 
-    def c(self, ndime=2):
+    def c(self, ndime=3):
         c = np.zeros((ndime,)*4)
         lam = self.lam
         mu = self.mu
@@ -71,9 +71,79 @@ class LinearElastic(object):
 
     def sigma(self, e, ue):
         eps = self.epsilon(e, ue)
-        c = self.c(e.ndime)        
+        c = self.c(e.ndime)
         sig = np.einsum('ijkl, gkl -> gij', c, eps)
         return sig
+
+
+class DarcyFlow(object):
+    def __init__(self, k=None, mi=1.5680e-3, rho=999.972, g=9.80665,
+                 kappa=None):
+        # mi and rho are given for temperature +4 Celsius
+        if (k is None and kappa is None) or \
+           (k is not None and kappa is not None):
+            raise ValueError("Hydraulic conductivity k [m/s] OR \
+                              permeablility kappa [m2] have to be given.")
+
+        if k is not None:
+            kappa = (np.array(k)*mi)/(rho*g)
+
+        kappa = np.array(kappa)
+        shp = kappa.shape
+        if shp not in [(), (2, ), (3, ), (2, 2), (3, 3)]:
+            raise ValueError("Wrong permeability shape: %s" % k)
+        self.__kappa = kappa
+
+    def kappa(self, ndime=3):
+        shp = self.__kappa.shape
+        lshp = len(shp)
+        if lshp == 0:
+            return np.eye(ndime)*self.__kappa
+        elif lshp == 1:
+            if shp[0] == ndime:
+                kappa = np.zeros((ndime, ndime))
+                idx = range(ndime)
+                kappa[idx, idx] = self.__kappa # set diagonal
+            else:
+                raise ValueError("Dimension mismatch.")
+        else:
+            if shp[0] == ndime:
+                kappa = self.__kappa
+            else:
+                raise ValueError("Dimension mismatch.")
+        return kappa
+
+    def ke(self, e, ue=None):
+        """
+        Calculates operator for Darcy flow
+        """
+        b = e.cshpd
+        c = self.kappa(e.ndime)
+        k = np.einsum('gmi, ij, gnj -> gmn', b, c, b)
+        ik = np.einsum('gmn, g -> mn', k, e.gvol)  # integrated
+        return ik
+
+    def velocities(self, e, pe=None):
+        """
+        Calculates operator for Darcy flow
+        """
+        c = self.kappa(e.ndime)
+        dpe = np.einsum('n, gni -> gi', pe.flatten(), e.cshpd)
+        vi = np.einsum('gi, ij -> gj', -dpe, c)
+        return vi
+
+
+if __name__=="__main__":
+    d = DarcyFlow(k=0.01)
+    d = DarcyFlow(k=[0.01, 0.02])
+    d = DarcyFlow(k=[0.01, 0.02, 0.03])
+    d = DarcyFlow(k=[[0.01, 0.02], [0.02, 0.03]])
+    d = DarcyFlow(k=[[0.1, 0.2, 0.3], [0.2, 0.4, 0.5], [0.3, 0.5, 0.6]])
+    d = DarcyFlow(kappa=0.01)
+    d = DarcyFlow(kappa=[0.01, 0.02])
+    d = DarcyFlow(kappa=[0.01, 0.02, 0.03])
+    d = DarcyFlow(kappa=[[0.01, 0.02], [0.02, 0.03]])
+    d = DarcyFlow(kappa=[[0.1, 0.2, 0.3], [0.2, 0.4, 0.5], [0.3, 0.5, 0.6]])
 
 #class Assembler(object):
 #    def __init__(self, nnode, ndof, lagrange=0, sym=False):
