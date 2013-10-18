@@ -19,6 +19,8 @@ class Solution(object):
         self.LARGE = 10e30 #np.nan_to_num(np.inf)
 
     def update_K(self, k, con):
+        if len(k.shape) == 2:
+            k = k.reshape(k.shape + (1, 1))
         self.K[np.ix_(con, con)] += k
         
     def update_F(self, f, con):
@@ -42,32 +44,51 @@ class Solution(object):
     def fix_dofs(self, nodes, dofs=None, values=None, stiffness=None):
         if isinstance(nodes, str):
             nodes = self.m.bnodes[nodes]
-        if not isinstance(nodes, list):
-            nodes = [nodes]
-        if dofs is None:
-            dofs = range(self.ndofs)
-        if not isinstance(dofs, list):
-            dofs = [dofs]
-        if values is None:
-            values = [0.]*len(dofs)
-        if not isinstance(values, list):
-            values = [values]
-        if stiffness is None:
-            stiffness = [self.LARGE]*len(dofs)
-        if not isinstance(stiffness, list):
-            stiffness = [stiffness]
+        if not isinstance(nodes, np.ndarray):
+            nodes = np.array(nodes)
 
-        for nod in nodes:
-            for dof, val, stiff in zip(dofs, values, stiffness):
-                self.K[nod, nod, dof, dof] = stiff
-                self.F[nod, dof] = val*stiff
+        if dofs is None:
+            dofs = np.arange(self.ndofs)
+        if not isinstance(dofs, np.ndarray):
+            dofs = np.array(dofs)
+            
+
+        if values is None:
+            values = np.zeros((len(nodes), len(dofs)))
+        if not isinstance(values, np.ndarray):
+            values = np.array(values)
+        if values.shape == dofs.shape:
+            values = np.array([values]*len(nodes))
+        elif values.shape == (len(nodes),) and len(dofs) == 1:
+            values = values.reshape((len(nodes), 1))
+        elif values.shape == (len(nodes), len(dofs)):
+            pass
+        else:
+            raise ValueError("Wrong shape of 'values'.")
+
+        if stiffness is None:
+            stiffness = np.zeros((len(nodes), len(dofs))) + self.LARGE
+        if not isinstance(stiffness, np.ndarray):
+            stiffness = np.array(stiffness)
+        if stiffness.shape == dofs.shape:
+            stiffness = np.array([stiffness]*len(nodes))
+        elif stiffness.shape == (len(nodes),) and len(dofs) == 1:
+            stiffness = stiffness.reshape((len(nodes), 1))
+        elif stiffness.shape == (len(nodes), len(dofs)):
+            pass
+        else:
+            raise ValueError("Wrong shape of 'stiffness'.")
+
+        for dof, val, stiff in zip(dofs, values.T, stiffness.T):
+            self.K[nodes, nodes, dof, dof] = stiff
+            self.F[nodes, dof] = val*stiff
 
     def update_B(self, ib, con):
         self.B[np.ix_(con, range(self.ndofs))] += ib
 
     def homogenize(self, EPS=None, ldofs=[0, 1, 3]):
         size = self.m.ncoors*self.ndofs
-        K = np.einsum('MNij -> MiNj', self.K).reshape((size, size))
+        K = np.einsum('MNij -> MiNj', self.K).reshape((size, size))    
         B = self.B.reshape((size, self.ndofs*self.ndofs))
         F = self.F.reshape(size)
 
