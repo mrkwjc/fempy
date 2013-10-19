@@ -4,18 +4,18 @@ Getting started
 
 Requirements
 ^^^^^^^^^^^^
-You will need Python-2.7 and recent versions of numpy, scipy, matplotlib and ETS (Enthought Tool Suite) packages. On Windows you can install `Python(x,y) <https://code.google.com/p/pythonxy/>`_ bundle to get everything at once. Moreover you will need `Gmsh <geuz.org/gmsh/‎>`_ for meshing purposes.
+You will need Python-2.7 and recent versions of numpy, scipy, matplotlib and ETS (Enthought Tool Suite) packages. On Windows you can install `Python(x,y) <https://code.google.com/p/pythonxy/>`_ to get everything at once. Moreover you will need `Gmsh <geuz.org/gmsh/‎>`_ for meshing purposes.
 
-Short instructions
-^^^^^^^^^^^^^^^^^^
+Short installation instructions
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Install all requirements, then checkout fempy code from the subversion repository:
 
     ``svn co http://geotech.p.lodz.pl:5080/svn/fempy/trunk fempy``
 
 Add fempy parent directory to PYTHONPATH and play with examples. Remember that you still have to have gmsh executable in your PATH.
 
-Step-by-step instructions for Windows users
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Step-by-step installation instructions for Windows users
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 1. Download and install `Python(x,y) <https://code.google.com/p/pythonxy/wiki/Downloads>`_. Use Full installation type.
 #. Download `Gmsh <http://geuz.org/gmsh/#Download>`_, unpack it and copy gmsh executable to C:\\Python27 (which is in your PATH).
 #. Download and install `TortoiseSVN <http://tortoisesvn.net/downloads.html>`_.
@@ -31,16 +31,16 @@ Step-by-step instructions for Windows users
     #. Open menu Tools->Preferences->Ipython console->Graphics, then in the field Graphics backend choose "Automatic",
     #. Open menu Tools->Preferences->Ipython console->Startup, then choose "Open an IPython console at startup".
 #. Re-run ``Spyder`` to save new settings.
-#. Open one of the ``fempy`` examples and run it by pressing F5. Choose the default settings in the window, which will appear.
+#. Open in ``Spyder`` one of the ``fempy`` examples and run it by pressing F5. Choose the default settings in the window, which will appear.
 #. If you would like to edit examples it is good idea to copy them first to another location.
 
 Notes on meshing
 ^^^^^^^^^^^^^^^^
-The intended mesh creation follows:
+The intended mesh creation in ``fempy`` follows::
 
-	# Creates rectanglular mesh
-	from fempy.meshes import GeoData
-	from fempy.meshes import GmshMesher
+    # Creates rectanglular mesh
+    from fempy.meshes import GeoData
+    from fempy.meshes import GmshMesher
 
     x0, y0 = 0.0, 0.0
     a,  b  = 1.0, 1.0
@@ -63,20 +63,16 @@ The intended mesh creation follows:
   
     m = GmshMesher(geoData=g, elSizeFactor=0.05, elType='tri3')
     
-However you can use also ``gmsh`` graphical interface to create meshes. Then the mesh is imported with:
+However you can use also ``gmsh`` graphical interface to create meshes. Then import the mesh with::
 
-	from fempy.meshes import GmshMesher
-    m = GmshMesher('path to .geo file', elSizeFactor=0.05, elType='tri3')
+    from fempy.meshes import GmshMesher
+    m = GmshMesher('path to gmsh .geo file', elSizeFactor=0.05, elType='tri3')
 
-or:
+or::
 
-	from fempy.meshes import GmshMesher
-    m = GmshMesher('path to .msh file')
+    from fempy.meshes import GmshMesher
+    m = GmshMesher('path to gmsh .msh file')
 
 .. note::
-	Code for meshing is currently heavily based on ``pycalfem`` code. See examples in pycalfem directory for meshing examples.
+	Code for meshing is currently heavily based on ``pycalfem`` code. See examples in pycalfem directory...
 
-
-Warning :)
-^^^^^^^^^^
-``fempy`` is at the pre-alpha development. EVERYTHING in the package can change and your "production" scripts are very likely to not work with future ``fempy`` revisions. You should feel like a developer rather then software user.

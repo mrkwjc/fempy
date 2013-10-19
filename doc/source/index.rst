@@ -7,6 +7,7 @@ Fempy - finite element method in python
 
     info
     install
+    apidocs
 
 ..
     Indices and tables
