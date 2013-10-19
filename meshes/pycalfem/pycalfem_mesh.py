@@ -204,6 +204,8 @@ class GmshMesher():
         if gmshExe==None:
             raise IOError("Error: Could not find GMSH. Please make sure that the \GMSH executable is available on the search path (PATH).")
         
+        if not os.path.exists("./gmshMeshTemp"):
+            os.mkdir("./gmshMeshTemp")
         if type(self.geoData) is str: #If geometry data is given as a .geo file we will just pass it on to gmsh later.
             geoFilePath = self.geoData
             dim = 3 if is3D else 2 #In this case geoData is a path string, so the dimension must be supplied by the user.
