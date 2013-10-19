@@ -21,7 +21,7 @@ Step-by-step instructions for Windows users
 #. Download and install `TortoiseSVN <http://tortoisesvn.net/downloads.html>`_.
 #. Create somewhere folder `projects` and inside it folder `fempy`.
 #. Right click on `fempy` folder and choose "SVN Checkout...".
-#. In the repository field enter ``http://geotech.p.lodz.pl:5080/svn/fempy/trunk`` and click OK. The package should be downloaded.
+#. In the "URL of repository" field enter ``http://geotech.p.lodz.pl:5080/svn/fempy/trunk`` and click OK. The package should be downloaded.
 #. Run ``Python(x,y)`` from desktop shortcut, then run ``Spyder`` application (this can take a while for the first time).
 #. Make basic (but important!) configurations of ``Spyder``:
     a. Open menu Tools->PYTHONPATH manager, then add `projects` (!) folder to the list and press Synchronize,
@@ -33,6 +33,49 @@ Step-by-step instructions for Windows users
 #. Re-run ``Spyder`` to save new settings.
 #. Open one of the ``fempy`` examples and run it by pressing F5. Choose the default settings in the window, which will appear.
 #. If you would like to edit examples it is good idea to copy them first to another location.
+
+Notes on meshing
+^^^^^^^^^^^^^^^^
+The intended mesh creation follows:
+
+	# Creates rectanglular mesh
+	from fempy.meshes import GeoData
+	from fempy.meshes import GmshMesher
+
+    x0, y0 = 0.0, 0.0
+    a,  b  = 1.0, 1.0
+    
+    g = GeoData()
+    
+    g.addPoint([x0,   y0],   ID=0)
+    g.addPoint([x0+a, y0],   ID=1)
+    g.addPoint([x0+a, y0+b], ID=2)
+    g.addPoint([x0,   y0+b], ID=3)
+
+    g.addSpline([0, 1], ID=0, marker='bottom')
+    g.addSpline([1, 2], ID=1, marker='right')
+    g.addSpline([2, 3], ID=2, marker='top')
+    g.addSpline([3, 0], ID=3, marker='left')
+
+    loop = [0, 1, 2, 3]
+
+    g.addSurface(loop, ID=0, marker='domain')
+  
+    m = GmshMesher(geoData=g, elSizeFactor=0.05, elType='tri3')
+    
+However you can use also ``gmsh`` graphical interface to create meshes. Then the mesh is imported with:
+
+	from fempy.meshes import GmshMesher
+    m = GmshMesher('path to .geo file', elSizeFactor=0.05, elType='tri3')
+
+or:
+
+	from fempy.meshes import GmshMesher
+    m = GmshMesher('path to .msh file')
+
+.. note::
+	Code for meshing is currently heavily based on ``pycalfem`` code. See examples in pycalfem directory for meshing examples.
+
 
 Warning :)
 ^^^^^^^^^^
