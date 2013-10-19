@@ -79,7 +79,10 @@ class LinearElastic(object):
 class DarcyFlow(object):
     def __init__(self, k=None, mi=1.5680e-3, rho=999.972, g=9.80665,
                  kappa=None):
-        # mi and rho are given for temperature +4 Celsius
+        # mi and rho are given for water for temperature +4 Celsius
+        # mi - dynamic viscosity [kg/(m*s)]
+        # rho - density [kg/m3]
+        # g - gravity acceleration [m/s2]
         if (k is None and kappa is None) or \
            (k is not None and kappa is not None):
             raise ValueError("Hydraulic conductivity k [m/s] OR \
