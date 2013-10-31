@@ -80,15 +80,18 @@ class BaseElement(object):
         # TODO: this part should not be here - specific to elast. only!
         self.b = np.zeros((self.ngauss, self.nnode, self.ndime, self.ndime,
                            self.ndime))
-        for i in xrange(self.ndime):
-            for j in xrange(self.ndime):
-                if i == j:
-                    self.b[:, :, i, i, j] = self.cshpd[:, :, i]
-                else:
-                    self.b[:, :, i, i, j] = 0.5*self.cshpd[:, :, j]
-                    self.b[:, :, j, i, j] = 0.5*self.cshpd[:, :, i]
+#        for i in xrange(self.ndime):
+#            for j in xrange(self.ndime):
+#                if i == j:
+#                    self.b[:, :, i, i, j] = self.cshpd[:, :, i]
+#                else:
+#                    self.b[:, :, i, i, j] = 0.5*self.cshpd[:, :, j]
+#                    self.b[:, :, j, i, j] = 0.5*self.cshpd[:, :, i]
         # it would be nice to avoid iterations, but... HOW?
-
+        for i in xrange(self.ndime):
+            self.b[..., i, i, :] += 0.5*self.cshpd
+            self.b[..., i, :, i] += 0.5*self.cshpd
+        
         self.ib = np.einsum('gnkij, g -> nkij', self.b, self.gvol)
         # cheaper would be to integrate cshpd and then create ib
 
