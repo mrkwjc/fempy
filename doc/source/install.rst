@@ -12,7 +12,7 @@ Install all requirements, then checkout fempy code from the subversion repositor
 
     ``svn co http://geotech.p.lodz.pl:5080/svn/fempy/trunk fempy``
 
-Add fempy parent directory to PYTHONPATH and play with examples. Remember that you still have to have gmsh executable in your PATH.
+Use login: `guest` and password: `guest`. Add fempy parent directory to PYTHONPATH and play with examples. Remember that you still have to have gmsh executable in your PATH.
 
 Step-by-step installation instructions for Windows users
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -21,7 +21,7 @@ Step-by-step installation instructions for Windows users
 #. Download and install `TortoiseSVN <http://tortoisesvn.net/downloads.html>`_.
 #. Create somewhere folder `projects` and inside it folder `fempy`.
 #. Right click on `fempy` folder and choose "SVN Checkout...".
-#. In the "URL of repository" field enter ``http://geotech.p.lodz.pl:5080/svn/fempy/trunk`` and click OK. The package should be downloaded.
+#. In the "URL of repository" field enter ``http://geotech.p.lodz.pl:5080/svn/fempy/trunk`` and click OK. Use login: `guest` and password: `guest`. The package should be downloaded.
 #. Run ``Python(x,y)`` from desktop shortcut, then run ``Spyder`` application (this can take a while for the first time).
 #. Make basic (but important!) configurations of ``Spyder``:
     a. Open menu Tools->PYTHONPATH manager, then add `projects` (!) folder to the list and press Synchronize,
