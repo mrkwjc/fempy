@@ -54,11 +54,13 @@ class PATCH(NURBS):
         Bi = np.zeros((nelx, nely, px+1, py+1, 2))  # element points (2D)
         Wxy = np.einsum('p, q -> pq', Wx, Wy)
         qweights = np.zeros((nelx, nely, nqpx, nqpy))
+        eidx = {}
         for ex, ey in elems:
             ox = Ox[ex]
             oy = Oy[ey]
             conx = np.arange(ox, ox+px+1)
             cony = np.arange(oy, oy+py+1)
+            eidx[(ex,ey)] = np.ix_(conx, cony, conx, cony)
             ix, iy = np.ix_(conx, cony)
             w[ex, ey] = weights[ix, iy]
             Bi[ex, ey] = points[ix, iy]
@@ -95,6 +97,7 @@ class PATCH(NURBS):
 
         self.qorder = qorder
         self.qweights = qweights
+        self.eidx = eidx
         self.shp = R0
         self.shpd = R1
         self.jac = jac

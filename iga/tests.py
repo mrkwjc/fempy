@@ -176,6 +176,7 @@ def test_assemble2():
     return K, F
 
 K, F = test_assemble0()
+#iK = np.linalg.inv(K.reshape((nx*ny,nx*ny)))
 
 # boundary conditions (homogeneous)
 for Ax in (0, -1):

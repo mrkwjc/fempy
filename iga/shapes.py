@@ -50,8 +50,8 @@ if __name__ == '__main__':
     plt.figure()
     plt.cpoint(nrb)
     plt.cwire(nrb)#, mode='tube')
-    plt.kpoint(nrb)
-    plt.kwire(nrb)#, mode='tube')
+    #plt.kpoint(nrb)
+    #plt.kwire(nrb)#, mode='tube')
     plt.plot(nrb, opacity=0.1)
     
     plt.figure()
