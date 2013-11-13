@@ -374,25 +374,38 @@ class GmshMesher():
         self.vol = 0.        
         for i in xrange(self.nconec):
             x = self.conecx[i] #self.coors[self.conec[i]]
-            mrk = self.elementmarkers[i]
+            try:  # if string
+                mrklist = self.elementmarkers[i].split(',')
+                mrklist = [s.strip() for s in mrklist]
+            except:  # if int
+                mrklist = [self.elementmarkers[i]]
             con = self.conec[i]
-            e = self.fempy_element(x, marker=marker, con=con)
-            self.vol += e.vol            
-            try: 
-                self.elems[mrk] += [e]
-            except:
-                self.elems[mrk] = [e]
+            e = self.fempy_element(x, markers=mrklist, con=con)
+            self.vol += e.vol
+            for mrk in mrklist:
+                try:
+                    self.elems[mrk] += [e]
+                except:
+                    self.elems[mrk] = [e]
             self.elems_all += [e]
         #self.elems['__all__'] = self.elems_all
 
         self.belems = {}
         self.belems_all = []
-        for bmrk, bcon in self.bconec.iteritems():
-            self.belems[bmrk] = []
+        for bmrkstring, bcon in self.bconec.iteritems():
             for bc in bcon:
                 bx = self.coors[bc]
-                be = self.fempy_element.belem(bx=bx, marker=bmrk, con=bc)
-                self.belems[bmrk] += [be]
+                try:  # if str
+                    bmrklist = bmrkstring.split(',')
+                    bmrklist = [s.strip() for s in bmrklist]
+                except:
+                    bmrklist = [bmrkstring]
+                be = self.fempy_element.belem(bx=bx, markers=bmrklist, con=bc)
+                for bmrk in bmrklist:
+                    try:
+                        self.belems[bmrk] += [be]
+                    except:
+                        self.belems[bmrk] = [be]
                 self.belems_all += [be]
         #self.belems['__all__'] = self.belems_all
 

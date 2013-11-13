@@ -18,10 +18,10 @@ def rectangle(a=1., b=1., lb=(0, 0), **kwargs):
     g.addPoint([x0, y0+b], ID=3)
 
     #g.addSpline([0,1], elOnCurve=10, elDistribType="bump", elDistribVal=0.2)
-    g.addSpline([0, 1], ID=0, marker='bottom')  # bottom
-    g.addSpline([1, 2], ID=1, marker='right')  # right
-    g.addSpline([2, 3], ID=2, marker='top')  # top
-    g.addSpline([3, 0], ID=3, marker='left')  # left
+    g.addSpline([0, 1], ID=0, marker='boundary, bottom')  # bottom
+    g.addSpline([1, 2], ID=1, marker='boundary, right')  # right
+    g.addSpline([2, 3], ID=2, marker='boundary, top')  # top
+    g.addSpline([3, 0], ID=3, marker='boundary, left')  # left
     #g.addLine([0, 2], ID=4, marker=25)
 
     loop = [0, 1, 2, 3]
@@ -43,10 +43,10 @@ def circle(r=1., center=(0, 0), **kwargs):
     g.addPoint([x0, y0-r], ID=4)
 
     #g.addSpline([0,1], elOnCurve=10, elDistribType="bump", elDistribVal=0.2)
-    g.addCircle([1, 0, 2], ID=0, marker='quarter1')  # 1 quarter
-    g.addCircle([2, 0, 3], ID=1, marker='quarter2')  # 2 quarter
-    g.addCircle([3, 0, 4], ID=2, marker='quarter3')  # 3 quarter
-    g.addCircle([4, 0, 1], ID=3, marker='quarter4')  # 4 quarter
+    g.addCircle([1, 0, 2], ID=0, marker='boundary, quarter1')  # 1 quarter
+    g.addCircle([2, 0, 3], ID=1, marker='boundary, quarter2')  # 2 quarter
+    g.addCircle([3, 0, 4], ID=2, marker='boundary, quarter3')  # 3 quarter
+    g.addCircle([4, 0, 1], ID=3, marker='boundary, quarter4')  # 4 quarter
 
     loop = [0, 1, 2, 3]
 
@@ -82,14 +82,15 @@ def circles(r=[1.0, 0.5], center=(0, 0), hole=False, **kwargs):
             eloop = [lc+1, lc+2, lc+3, lc+4]
         elif eloop is not None and iloop is None:
             iloop = [lc+1, lc+2, lc+3, lc+4]
-            g.addSurface(eloop, holes=[iloop], ID=sc+1, marker='D%s' % (i-1,))
+            g.addSurface(eloop, holes=[iloop], ID=sc+1,
+                         marker='domain, D%s' % (i-1,))
             sc += 1
             eloop = iloop
             iloop = None
         pc += 5
         lc += 4
     if not hole:
-        g.addSurface(eloop, ID=sc+1, marker='D%s' % (i,))
+        g.addSurface(eloop, ID=sc+1, marker='domain, D%s' % (i,))
 
     m = GmshMesher(geoData=g, **kwargs)
     return m
@@ -106,10 +107,10 @@ def ellipse(r=(1., 0.5), center=(0, 0), **kwargs):
     g.addPoint([x0, y0-ry], ID=4)
 
     #g.addSpline([0,1], elOnCurve=10, elDistribType="bump", elDistribVal=0.2)
-    g.addEllipse([1, 0, 1, 2], ID=0, marker='quarter1')  # 1 quarter
-    g.addEllipse([2, 0, 2, 3], ID=1, marker='quarter2')  # 2 quarter
-    g.addEllipse([3, 0, 3, 4], ID=2, marker='quarter3')  # 3 quarter
-    g.addEllipse([4, 0, 4, 1], ID=3, marker='quarter4')  # 4 quarter
+    g.addEllipse([1, 0, 1, 2], ID=0, marker='boundary, quarter1')
+    g.addEllipse([2, 0, 2, 3], ID=1, marker='boundary, quarter2')
+    g.addEllipse([3, 0, 3, 4], ID=2, marker='boundary, quarter3')
+    g.addEllipse([4, 0, 4, 1], ID=3, marker='boundary, quarter4')
 
     loop = [0, 1, 2, 3]
 
@@ -145,14 +146,15 @@ def ellipses(r=[(1.0, 0.5), (0.5, 0.25)], center=(0, 0), hole=False, **kwargs):
             eloop = [lc+1, lc+2, lc+3, lc+4]
         elif eloop is not None and iloop is None:
             iloop = [lc+1, lc+2, lc+3, lc+4]
-            g.addSurface(eloop, holes=[iloop], ID=sc+1, marker='D%s' % (i-1,))
+            g.addSurface(eloop, holes=[iloop], ID=sc+1,
+                         marker='domain, D%s' % (i-1,))
             sc += 1
             eloop = iloop
             iloop = None
         pc += 5
         lc += 4
     if not hole:
-        g.addSurface(eloop, ID=sc+1, marker='D%s' % (i,))
+        g.addSurface(eloop, ID=sc+1, marker='domain, D%s' % (i,))
 
     m = GmshMesher(geoData=g, **kwargs)
     return m
@@ -180,10 +182,10 @@ def ellipses_in_rectangle(r=[(1.0, 0.5), (0.5, 0.25)], center=(0, 0),
     g.addPoint([xr+a, yr+b], ID=pc+3)
     g.addPoint([xr, yr+b],   ID=pc+4)
 
-    g.addSpline([pc+1, pc+2], ID=lc+1, marker='B0:bottom')
-    g.addSpline([pc+2, pc+3], ID=lc+2, marker='B0:right')
-    g.addSpline([pc+3, pc+4], ID=lc+3, marker='B0:top')
-    g.addSpline([pc+4, pc+1], ID=lc+4, marker='B0:left')
+    g.addSpline([pc+1, pc+2], ID=lc+1, marker='B0, bottom')
+    g.addSpline([pc+2, pc+3], ID=lc+2, marker='B0, right')
+    g.addSpline([pc+3, pc+4], ID=lc+3, marker='B0, top')
+    g.addSpline([pc+4, pc+1], ID=lc+4, marker='B0, left')
 
     eloop = [lc+1, lc+2, lc+3, lc+4]
     pc += 4
@@ -206,14 +208,15 @@ def ellipses_in_rectangle(r=[(1.0, 0.5), (0.5, 0.25)], center=(0, 0),
             eloop = [lc+1, lc+2, lc+3, lc+4]
         elif eloop is not None and iloop is None:
             iloop = [lc+1, lc+2, lc+3, lc+4]
-            g.addSurface(eloop, holes=[iloop], ID=sc+1, marker='D%s' % (i,))
+            g.addSurface(eloop, holes=[iloop], ID=sc+1,
+                         marker='domain, D%s' % (i,))
             sc += 1
             eloop = iloop
             iloop = None
         pc += 5
         lc += 4
     if not hole:
-        g.addSurface(eloop, ID=sc+1, marker='D%s' % (i+1,))
+        g.addSurface(eloop, ID=sc+1, marker='domain, D%s' % (i+1,))
 
     m = GmshMesher(geoData=g, **kwargs)
     return m

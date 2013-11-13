@@ -29,14 +29,14 @@ def rve2D(r=1., h=0.1, **kwargs):
     g.addPoint([r+h, +r+h], ID=10)
     g.addPoint([-r-h, +r+h], ID=11)
 
-    g.addCircle([6, 11, 7], ID=0, marker='upper-left')  # , elOnCurve = 10)
-    g.addCircle([0, 8, 1], ID=1, marker='lower-left')
-    g.addCircle([2, 9, 3], ID=2, marker='lower-right')
-    g.addCircle([4, 10, 5], ID=3, marker='upper-right')
-    g.addSpline([5, 6], ID=4, marker='top')
-    g.addSpline([7, 0], ID=5, marker='left')
-    g.addSpline([1, 2], ID=6, marker='bottom')
-    g.addSpline([3, 4], ID=7, marker='right')
+    g.addCircle([6, 11, 7], ID=0, marker='outer, fixed, upper-left')
+    g.addCircle([0, 8, 1], ID=1, marker='outer, fixed, lower-left')
+    g.addCircle([2, 9, 3], ID=2, marker='outer, fixed, lower-right')
+    g.addCircle([4, 10, 5], ID=3, marker='outer, fixed, upper-right')
+    g.addSpline([5, 6], ID=4, marker='outer, flow, top')
+    g.addSpline([7, 0], ID=5, marker='outer, flow, left')
+    g.addSpline([1, 2], ID=6, marker='outer, flow, bottom')
+    g.addSpline([3, 4], ID=7, marker='outer, flow, right')
 
     g.addPoint([0, 0], ID=12)
     g.addPoint([ri, 0], ID=13)
@@ -52,7 +52,7 @@ def rve2D(r=1., h=0.1, **kwargs):
     outerloop = [0, 5, 1, 6, 2, 7, 3, 4]
     innerloop = [9, 10, 11, 8]
 
-    g.addSurface(outerloop, holes=[innerloop], ID=0, marker=31)
+    g.addSurface(outerloop, holes=[innerloop], ID=0, marker='domain')
 
     m = GmshMesher(geoData=g, **kwargs)
     return m
