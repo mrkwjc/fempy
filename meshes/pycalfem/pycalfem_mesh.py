@@ -388,7 +388,7 @@ class GmshMesher():
                 except:
                     self.elems[mrk] = [e]
             self.elems_all += [e]
-        #self.elems['__all__'] = self.elems_all
+        self.elems['__all__'] = self.elems_all
 
         self.belems = {}
         self.belems_all = []
@@ -407,7 +407,7 @@ class GmshMesher():
                     except:
                         self.belems[bmrk] = [be]
                 self.belems_all += [be]
-        #self.belems['__all__'] = self.belems_all
+        self.belems['__all__'] = self.belems_all
 
         return toreturn
         
