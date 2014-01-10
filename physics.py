@@ -126,6 +126,15 @@ class DarcyFlow(object):
         ik = np.einsum('gmn, g -> mn', k, e.gvol)  # integrated
         return ik
 
+    def pressure_gradients(self, e, pe=None, integrate=False):
+        """
+        Calculates pressure gradients
+        """
+        dpe = np.einsum('n, gni -> gi', pe.flatten(), e.cshpd)
+        if integrate:
+            dpe = np.einsum('gi, g -> i', dpe, e.gvol)
+        return dpe
+    
     def velocities(self, e, pe=None):
         """
         Calculates operator for Darcy flow
