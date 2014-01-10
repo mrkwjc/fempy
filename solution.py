@@ -150,8 +150,8 @@ class Solution(object):
         return SIGMA, C
 
     def homogenize_darcy_flow(self, DP=[0., 0., 0.], pref=0.,
-                              belems=[],
-                              belems_exclude=[]):
+                              outer_boundary=[],
+                              inner_boundary=[]):
         size = self.m.ncoors*self.ndofs
         ndime = self.m.ndime
 
@@ -166,24 +166,21 @@ class Solution(object):
 #        for e in self.m.elems_all:
 #            ib = np.einsum('gnk, g -> nk', e.cshpd, e.gvol)
 #            B[np.ix_(e.con, range(ndime))] += ib
-        # Integrating only on boundary. 
-        # WARNING: this gives wrong results if the boundary element is 
-        #          a part of hole, then it seems normal 
+        # Integrating only on boundary.
+        # WARNING: this gives wrong results if the boundary element is
+        #          a part of hole, then it seems normal
         #          should be taken with "-" sign
-        if belems != [] and belems_exclude != []:
-            raise ValueError("Only belems OR belems_exclude should be set")
-        if belems == []:
-            belems = self.m.belems.keys()
-        if belems_exclude != []:
-            belems = self.m.belems.keys()
-            for be in belems_exclude:
-                i = belems.index(be)
-                del belems[i]
-        for b in belems:
-            for e in self.m.belems[b]:
-                norm = e.norm()
-                if b in ['inner', 'hole', 'holes']: norm = -norm
-                ib = np.einsum('nk, gk, g -> nk', norm, e.gshp, e.gweights)
+        if outer_boundary == []:
+            outer_boundary = ['__all__']
+        for bmrk in outer_boundary:
+            for e in self.m.belems[bmrk]:
+                ib = np.einsum('nk, gk, g -> nk',
+                               e.norm(), e.gshp, e.gweights)
+                B[np.ix_(e.con, range(ndime))] += ib
+        for bmrk in inner_boundary:
+            for e in self.m.belems[bmrk]:
+                ib = np.einsum('nk, gk, g -> nk',
+                               -e.norm(), e.gshp, e.gweights)
                 B[np.ix_(e.con, range(ndime))] += ib
 
         # Stack Lagrange multipliers part
