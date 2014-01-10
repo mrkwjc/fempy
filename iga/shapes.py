@@ -54,8 +54,8 @@ if __name__ == '__main__':
     #plt.kwire(nrb)#, mode='tube')
     plt.plot(nrb, opacity=0.1)
     
-    plt.figure()
-    plt.kplot(nrb, color=(0,0,1))
-    plt.plot(nrb)
+#    plt.figure()
+#    plt.kplot(nrb, color=(0,0,1))
+#    plt.plot(nrb)
     
     #plt.show()
