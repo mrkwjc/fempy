@@ -22,24 +22,23 @@ class Primitive(object):
     def ne(self, other):
         return not self.eq(other)
 
-    def __eq__(self, other):
-        return self.eq(other)
-
-    def __ne__(self, other):
-        return self.ne(other)
-
-    def merge_groups(self, other):
-        for g in other.groups:
-            if g not in self.groups:
-                self.groups.append(g)
+#    def __eq__(self, other):
+#        return self.eq(other)
+#
+#    def __ne__(self, other):
+#        return self.ne(other)
+#
+#    def merge_groups(self, other):
+#        for g in other.groups:
+#            if g not in self.groups:
+#                self.groups.append(g)
 
 
 class Point(Primitive):
-    def __init__(self, coors, groups=[], elsize=1., **kwargs):
+    def __init__(self, coors, groups=[], **kwargs):
         self.__dict__.update(kwargs)  # tol might be in kwargs
         self.__coors = np.array(coors, dtype='float')
         self.groups = groups
-        self.elsize = elsize
 
     @property
     def coors(self):
@@ -53,6 +52,14 @@ class Point(Primitive):
 
     def distance(self, other):
         return np.linalg.norm(self.coors-other.coors)
+    
+    def to_geo(self, label):
+        if not hasattr(self, 'elsize'):
+            elsize = 1.0
+        else:
+            elsize = self.elsize
+        coors = self.coors.tolist().__str__()[1:-1]
+        return 'Point(%i) = {%s, %s};\n' % (label, coors, elsize)
 
 
 class Curve(Primitive):
@@ -118,6 +125,8 @@ class CircularArc(Curve):
         self.__start = start
         self.__center = center
         self.__end = end
+        self.__plane = self.__get_plane()
+        self.__midpoint = self.__get_midpoint()
         self.groups = groups
 
     @property
@@ -131,10 +140,18 @@ class CircularArc(Curve):
     @property
     def end(self):
         return self.__end
+        
+    @property
+    def midpoint(self):
+        return self.__midpoint
+
+    @property
+    def plane(self):
+        return self.__plane
 
     @property
     def points(self):
-        return [self.start, self.center, self.end]  # No center! TODO - tuple
+        return [self.start, self.center, self.end]  # TODO - tuple
 
     @property
     def coors(self):
@@ -150,11 +167,29 @@ class CircularArc(Curve):
 
     @property
     def angle(self):
-        return 2 * np.arccos((self.chord/2.)/self.radius)
+        return 2 * np.arcsin((self.chord/2.)/self.radius)
 
     @property
     def length(self):
         return self.angle*self.radius
+
+    def __get_plane(self):
+        c = self.center.coors
+        sc = self.start.coors - c
+        ec = self.end.coors - c
+        u = sc/np.linalg.norm(sc)
+        n = np.cross(sc, ec)
+        n = n/np.linalg.norm(n)
+        v = np.cross(n, u)
+        return u, v, n
+
+    def __get_midpoint(self):
+        c = self.center.coors
+        r = self.radius
+        a = self.angle
+        u, v = self.plane[:-1]
+        mcoors = r*np.cos(a/2.)*u + r*np.sin(a/2.)*v + c
+        return Point(mcoors)
 
 
 class Surface(Primitive):
@@ -170,8 +205,8 @@ class PlaneSurface(Surface):
             raise ValueError("Curves are not coplanar")
         self.__holes = holes   # TODO: check if coplanar, check if inside
         self.groups = groups
-        self.orientation = orientation  # Tricky part
-        self.__dict__.update(kwargs)
+        self.orientation = orientation  # see __setattr__
+        # TODO: what about covering lines? 
 
     @property
     def curves(self):
@@ -236,13 +271,21 @@ class PlaneSurface(Surface):
         g = nx.Graph()
         U = [c.start for c in curves]
         V = [c.end for c in curves]
-        D = [{'curve': c} for c in curves]
+        D = [{'curve': c} for c in curves]  # if curve is repeated, the last
         uvd = zip(U, V, D)
+        ### HACK FOR CIRCLES AND ELLIPSES
+        for i, c in enumerate(curves):
+            if hasattr(c, 'midpoint'):  # circle arc or ellipse arc or ...
+                del uvd[i]  # remove from edge list
+                mp = c.midpoint
+                uvd.insert(i, (c.start, mp, {'curve': c}))
+                uvd.insert(i+1, (mp, c.end, {'curve': c}))
+        ###
         g.add_edges_from(uvd)
         # Recreate graph with cycles only
         cycles = nx.cycle_basis(g)
         g = g.subgraph(sum(cycles, []))
-        # Check if proper graph        
+        # Check if proper graph
         if len(cycles) == 0:
             raise ValueError('No line loops found')
         if len(cycles) > 1:
@@ -250,7 +293,7 @@ class PlaneSurface(Surface):
                 if deg > 2:
                     raise ValueError("To many lines in point: %s" % n)
         # Make some efforts to get predictible order of curves
-        for u, v in zip(U, V):
+        for u, v, d in uvd:
             if u in g:
                 root = u
                 after_root = v
@@ -269,12 +312,12 @@ class PlaneSurface(Surface):
             u = circuit[i]
             v = circuit[i+1]
             c = g[u][v]['curve']
-            curves += [c]
-            if c.start == u:
-                corient += [1]
-            else:
-                corient += [-1]
-        #print curves, corient
+            if c not in curves:  # This 'if' is for circle hack
+                curves += [c]
+                if c.start == u:
+                    corient += [1]
+                else:
+                    corient += [-1]
         return g, curves, corient
 
     def __coplanar_curves(self):
@@ -288,10 +331,11 @@ class PlaneSurface(Surface):
         vectors = self.polygon_coors - self.polygon_center
         lengths = np.sqrt((vectors**2).sum(1))
         slengths = lengths[0:-1] * lengths[1:]
-        #dots = (vectors[0:-1] * vectors[1:]).sum(1)
-        cross = np.cross(vectors[0:-1], vectors[1:]).sum(1)  # [i,j,k]=[1,1,1]
-        angles = np.arcsin(cross/slengths)
-        if angles.sum() < 0:  # is possible = 0 here?
+        dots = (vectors[0:-1] * vectors[1:]).sum(1)
+        cross = np.cross(vectors[0:-1], vectors[1:])
+        angles = np.arccos(dots/slengths)
+        signs = np.sign(cross.sum(1))  # cross.sum(1): dot product with [1,1,1]
+        if (angles*signs).sum() < 0:  # is possible = 0 here?
             return -1  # clockwise
         return 1  # counter-clockwise
 
@@ -317,105 +361,6 @@ class PlaneSurface(Surface):
                     self.__corient = [corient[0]] + corient[1:][::-1]
                     self.__corient = [-o for o in self.__corient]
         object.__setattr__(self, name, value)
-
-    def __analyze_curves(self, curves, ort):
-        # Remove possible repeating lines
-        ccurves = []
-        for ci in curves:
-            remove = False
-            for cj in ccurves:
-                if ci.eq(cj) or ci.is_reversed(cj):  # ROC
-                    # TODO  - inherit groups?
-                    remove = True
-                    break
-            if not remove:
-                ccurves += [ci]
-        # ccurves = list(set(curves))  # Does not handle is_reversed
-        assert len(ccurves) >= 2  # less then two unique lines?
-
-        # Remove not connected lines
-        starts = [c.start for c in ccurves]
-        ends = [c.end for c in ccurves]
-        stends = starts + ends
-        nc = len(ccurves)
-        rccurves = []
-        for i, s, e in zip(range(nc), starts, ends):
-            ci = ccurves[i]
-            ns = stends.count(s)  # ROC
-            ne = stends.count(e)  # ROC
-            if ns == 1 or ne == 1:
-                print "Ignoring line: %s" % ci
-            else:
-                rccurves.append(ci)
-        assert len(rccurves) >= 2  # less then two unique connected lines?
-
-        # Check over-connected lines
-        starts = [c.start for c in rccurves]
-        ends = [c.end for c in rccurves]
-        stends = starts + ends
-        nc = len(rccurves)
-        for i, s, e in zip(range(len(ends)), starts, ends):
-            ci = ccurves[i]
-            ns = stends.count(s)  # ROC
-            ne = stends.count(e)  # ROC
-            if ns > 2 or ne > 2:
-                raise ValueError("Over-connected line: %s" % ci)
-
-        # Now we have proper list of curves: rccurves to sort
-        # First deal with orientations - assume first line points correctly
-        orient = [1]*nc
-        ostarts = starts[:]
-        oends = ends[:]
-        for i, s, e in zip(range(1, nc), starts[1:], ends[1:]):
-            if s not in oends or e not in ostarts:  # ROC
-                ostarts[i] = e
-                oends[i] = s
-                orient[i] = -1
-
-        # Now rearrange curves
-        fcurves = [rccurves[0]]
-        forient = [orient[0]]
-        idx = 0
-        for i in range(nc-1):
-            idx = ostarts.index(oends[idx])  # ROC
-            fcurves += [rccurves[idx]]
-            forient += [orient[idx]]
-
-        # And finally check if the curves loop is counterclockwise
-        if ort in ['+xy', '-xy']:
-            idx = [0, 1]
-            sign = ort[0]
-        elif ort in ['+xz', '-xz']:
-            idx = [0, 2]
-            sign = ort[0]
-        elif ort == ['+yz', '-yz']:
-            idx = [1, 2]
-            sign = ort[0]
-        else:
-            print "Wrong plane for setting orientation, assuming +xy"
-            idx = [0, 1]
-            sign = '+'
-
-        segments = []
-        for o, ci in zip(forient, fcurves):
-            seg = (tuple(ci.start.coors[idx]), tuple(ci.end.coors[idx]))
-            if o == -1:
-                seg = seg[::-1]
-            segments += [seg]
-        area = sum(x0*y1 - x1*y0 for ((x0, y0), (x1, y1)) in segments)
-        if area < 0:  # is clockwise
-            if sign == '+':  # should be counter-clockwise
-                forient = [-o for o in forient]
-        elif area > 0:   # is counter-clockwise
-                if sign == '-':  # should be clockwise
-                    forient = [-o for o in forient]
-        else:  # TODO - what here?
-            print 'Orientation cannot be specified, left "as is": %s' % fcurves
-
-        # TODO - what about colinear,  covering lines?
-
-        return fcurves, forient
-
 
 
 #class Volume(Primitive):
@@ -582,21 +527,21 @@ class TestPrimitivies:
     F = Point([1+np.sqrt(2), 0, 0], elsize=0.5, groups=['F'])
     G = Point([0.5, 0.5, 0], elsize=0.2, groups=['G', 'corners'])
     H = Point([0.25, 0.25, 0], elsize=0.2, groups=['H', 'corners'])    
-    I = Point([0, 0, 1e-6], elsize=0.2, groups=['I', 'corners']) # out of plane
-    J = Point([0, 0, 1], elsize=0.2, groups=['J', 'corners']) # out of plane
-    K = Point([0, 0.999, 0], elsize=0.2, groups=['K', 'corners'])
+    I = Point([0, 0, 1e-6], groups=['I', 'corners'])  # out of plane
+    J = Point([0, 0, 1], groups=['J', 'corners'])  # out of plane
+    K = Point([0.0001, 0.9999, 0], groups=['K', 'corners'])
+    L = Point([-2., 0, 0], groups=['L'])
 
-
-#    C
-#    o
-#    |\
-#    | \
-#    |  \
-#    |   o G
-#    | H  \
-#    |  o  \
-#    o______o______o___o
-#    A,D    B      E   F
+#               C
+#              o
+#              |\
+#              | \
+#              |  \
+#              |   o G
+#              | H  \
+#              |  o  \
+#    o_________o______o______o___o
+#    L         A,D    B      E   F
 
     # Lines
     AB = Line(A, B, groups=['AB', 'boundary'])
@@ -613,14 +558,16 @@ class TestPrimitivies:
     CE = Line(C, E, groups=['CE', 'boundary'])
     CF = Line(C, F, groups=['CF', 'boundary'])
     CJ = Line(C, J, groups=['CJ'])
-    JB = Line(J, B, groups=['JB'])    
-    AJ = Line(A, J, groups=['AJ'])    
-    AH = Line(A, H, groups=['AH'])  
-    HB = Line(H, B, groups=['HB'])  
-    AK = Line(A, K, groups=['AK'])  
-    KB = Line(K, B, groups=['KB'])    
-    IH = Line(I, H, groups=['IH'])  
-    IC = Line(I, C, groups=['IC']) 
+    JB = Line(J, B, groups=['JB'])
+    AJ = Line(A, J, groups=['AJ'])
+    AH = Line(A, H, groups=['AH'])
+    HB = Line(H, B, groups=['HB'])
+    AK = Line(A, K, groups=['AK'])
+    KB = Line(K, B, groups=['KB'])
+    IH = Line(I, H, groups=['IH'])
+    IC = Line(I, C, groups=['IC'])
+    AL = Line(A, L, groups=['AL'])
+    LC = Line(L, C, groups=['LC'])
 
     # Circular Arcs
     BAC = CircularArc(B, A, C, groups=['BAC'])
@@ -628,14 +575,14 @@ class TestPrimitivies:
     CAB = CircularArc(C, A, B, groups=['CAB'])
     CDB = CircularArc(C, D, B, groups=['CDB'])
     FBC = CircularArc(F, B, C, groups=['FBC'])
-    
+    BCJ = CircularArc(B, C, J, groups=['BCJ'])
     # Plane surfaces
 #    ABC = PlaneSurface([AB, BC, CA], groups=['domain'])
 
 
 class TestPoint(TestPrimitivies):
     def test_eq_ne(self):
-        #assert self.A != self.D
+        assert self.A != self.D
         assert self.A.eq(self.D)
         assert self.A.ne(self.B)
         class Pseudo:
@@ -695,6 +642,11 @@ class TestCircularArc(TestPrimitivies):
 
     def test_length(self):
         assert round(self.BAC.length - 1*np.pi/2., 7) == 0
+
+    def test_midpoint(self):
+        target = np.array([ 0.57735027, -0.15470054,  0.57735027])
+        check = abs(self.BCJ.midpoint.coors - target) < 1e-7
+        assert check.all() == True
 
 
 class TestPlaneSurface(TestPrimitivies):
@@ -769,6 +721,12 @@ class TestPlaneSurface(TestPrimitivies):
         assert ABC.curves == [self.BC, self.JB, self.CJ]
         assert ABC.corient == [-1, -1, -1]
 
+    def test_cw_ccw_negative(self):
+        ABC = PlaneSurface([self.AL, self.LC, self.CA], orientation=-1)
+        assert ABC._PlaneSurface__get_orientation() == -1
+        ABC = PlaneSurface([self.AC, self.AL, self.LC])
+        assert ABC._PlaneSurface__get_orientation() == 1
+
     def test_cw_ccw_concave(self):
         ABC = PlaneSurface([self.AH, self.HB, self.BC, self.CA])
         assert ABC.curves == [self.AH, self.HB, self.BC, self.CA]
@@ -796,23 +754,46 @@ class TestPlaneSurface(TestPrimitivies):
     def test_no_curve_loops(self):
         with pytest.raises(ValueError):
             PlaneSurface([self.BAC, self.CJ, self.AB, self.HB])
-    
+
+    def test_two_curves(self):
+        ABC = PlaneSurface([self.BAC, self.BC])
+        assert ABC.curves == [self.BAC, self.BC]
+        assert ABC.corient == [1, -1]
+        ABC = PlaneSurface([self.BC, self.BAC])
+        assert ABC.curves == [self.BC, self.BAC]
+        assert ABC.corient == [1, -1]
+
+    def test_colinear_lines(self):
+        with pytest.raises(ValueError):
+            PlaneSurface([self.AB, self.BE, self.AE])
+
 
 if __name__ == '__main__':
     pytest.main(str(__file__))  # Run tests from current file
 
-#    A = Point([0, 0, 0], elsize=0.1, groups=['A', 'corners'])
-#    B = Point([1, 0, 0], elsize=0.2, groups=['B', 'corners'])
-#    C = Point([0, 1, 0], elsize=0.5, groups=['C', 'corners'])
-#
-#    AB = Line(A, B, groups=['AB', 'boundary'])
-#    BC = Line(B, C, groups=['BC', 'boundary'])
-#    CA = Line(C, A, groups=['CA', 'boundary'])
-#    AC = Line(A, C, groups=['AC', 'boundary'])
-#
-#
+    A = Point([0, 0, 0], elsize=0.1, groups=['A', 'corners'])
+    B = Point([1, 0, 0], elsize=0.2, groups=['B', 'corners'])
+    C = Point([0, 1, 0], elsize=0.5, groups=['C', 'corners'])
+    L = Point([-2., 0, 0], groups=['L'])
+    F = Point([1+np.sqrt(2), 0, 0], elsize=0.5, groups=['F'])
+    J = Point([0, 0, 1], groups=['J', 'corners'])  # out of plane
+
+
+    AB = Line(A, B, groups=['AB', 'boundary'])
+    BC = Line(B, C, groups=['BC', 'boundary'])
+    CA = Line(C, A, groups=['CA', 'boundary'])
+    AC = Line(A, C, groups=['AC', 'boundary'])
+    AL = Line(A, L, groups=['AL'])
+    LC = Line(L, C, groups=['LC'])
+    BCJ = CircularArc(B, C, J)
+    FBC = CircularArc(F, B, C)
+    CBF = CircularArc(F, B, C)
+
+    ABC = PlaneSurface([AL, LC, CA])
+
 #    ABC = PlaneSurface([AB, BC, CA], groups=['ABC'])
 #    ABC = PlaneSurface([AC, BC, AB], groups=['ABC'])
+
 
 #    g = Geometry()
 #    g.add_surface(ABC)
