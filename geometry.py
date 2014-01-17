@@ -7,14 +7,16 @@ Created on Sat Oct  5 10:31:10 2013
 
 import numpy as np
 import networkx as nx
-
+import itertools
+from datetime import datetime
 
 class Primitive(object):
     tol = 1e-7
-    groups = []
+    __header = 'Created by fempy (http://fempy.org) '
 
     def __repr__(self):
-        return '%s: %s' % (self.__class__.__name__, self.groups)
+        #return '%s: %s' % (self.__class__.__name__, self.groups)
+        return self.__str__()
 
     def eq(self, other):
         return self == other
@@ -35,14 +37,34 @@ class Primitive(object):
 
 
 class Point(Primitive):
+    __counter = itertools.count(1)    
+
     def __init__(self, coors, groups=[], **kwargs):
         self.__dict__.update(kwargs)  # tol might be in kwargs
+        coors = list(coors)
+        if len(coors) == 0 or len(coors) > 3:
+            raise ValueError('Wrong number of coordinates')
+        if len(coors) == 1:
+            coors += [0., 0.]
+        if len(coors) == 2:
+            coors += [0.]
         self.__coors = np.array(coors, dtype='float')
         self.groups = groups
+        self.label = self.__counter.next()
 
     @property
     def coors(self):
         return self.__coors
+    
+    def __str__(self):
+        label = self.label
+        coors = self.coors.tolist().__str__()[1:-1]
+        if not hasattr(self, 'elsize'):
+            s = 'Point(%i) = {%s}' % (label, coors)
+        else:
+            elsize = self.elsize
+            s = 'Point(%i) = {%s, %s}' % (label, coors, elsize)
+        return s
 
     def eq(self, other):
         if type(self) == type(other):
@@ -52,17 +74,19 @@ class Point(Primitive):
 
     def distance(self, other):
         return np.linalg.norm(self.coors-other.coors)
-    
-    def to_geo(self, label):
-        if not hasattr(self, 'elsize'):
-            elsize = 1.0
-        else:
-            elsize = self.elsize
-        coors = self.coors.tolist().__str__()[1:-1]
-        return 'Point(%i) = {%s, %s};\n' % (label, coors, elsize)
+
+    def geo(self):
+        s = '// Created by fempy (http://fempy.org)\n'
+        s += str(datetime.now()) + '\n'
+        s += str(self) + ';\n'
+        for i, g in enumerate(self.groups):
+            s += 'Physical Point(%i) = {%i}\n' % (i+1, self.label)
+        return s
 
 
 class Curve(Primitive):
+    __counter = itertools.count(1)
+    
     def eq(self, other):
         if type(self) == type(other):
             sp = self.points
@@ -81,6 +105,13 @@ class Curve(Primitive):
                 return True
         return False
 
+    def geo(self):
+        s = '// ' + self._Primitive__header + str(datetime.now()) + '\n'
+        for p in self.points:
+            s += str(p) + ';\n'
+        s += str(self) + ';\n'
+        return s
+
 
 class Line(Curve):
     def __init__(self, start, end, groups=[], **kwargs):
@@ -89,6 +120,7 @@ class Line(Curve):
         self.__start = start
         self.__end = end
         self.groups = groups
+        self.label = self._Curve__counter.next()
 
     @property
     def start(self):
@@ -110,6 +142,11 @@ class Line(Curve):
     def length(self):
         return np.linalg.norm(self.start.coors-self.end.coors)
 
+    def __str__(self):
+        s = 'Line(%i) = {%i, %i}' \
+            % (self.label, self.start.label, self.end.label)
+        return s
+
 
 class CircularArc(Curve):
     def __init__(self, start, center, end, groups=[], **kwargs):
@@ -128,6 +165,7 @@ class CircularArc(Curve):
         self.__plane = self.__get_plane()
         self.__midpoint = self.__get_midpoint()
         self.groups = groups
+        self.label = self._Curve__counter.next()
 
     @property
     def start(self):
@@ -191,9 +229,15 @@ class CircularArc(Curve):
         mcoors = r*np.cos(a/2.)*u + r*np.sin(a/2.)*v + c
         return Point(mcoors)
 
+    def __str__(self):
+        s = 'Circle(%i) = {%i, %i, %i}' \
+            % (self.label, self.start.label, self.center.label, self.end.label)
+        return s
+
 
 class Surface(Primitive):
-    pass
+    __counter = itertools.count(1)
+    #__counter_line_loops = itertools.count()
 
 
 class PlaneSurface(Surface):
@@ -206,7 +250,9 @@ class PlaneSurface(Surface):
         self.__holes = holes   # TODO: check if coplanar, check if inside
         self.groups = groups
         self.orientation = orientation  # see __setattr__
-        # TODO: what about covering lines? 
+        # TODO: what about covering lines?
+        self.label = self._Surface__counter.next()
+        #self.label_line_loop  = self._Surface__counter_line_loops.next()
 
     @property
     def curves(self):
@@ -229,9 +275,12 @@ class PlaneSurface(Surface):
         points = []
         for c, o in zip(self.curves, self.corient):
             if o == 1:
-                points += c.points[:-1]
+                pts = c.points
             else:
-                points += c.points[::-1][:-1]
+                pts = c.points[::-1]
+            for p in pts:
+                if p not in points:
+                    points += [p]
         return points
 
     @property
@@ -246,7 +295,7 @@ class PlaneSurface(Surface):
         return self.coors.mean(axis=0)
 
     @property
-    def polygon_points(self):  # only nodes, repeated point at start and end
+    def polygon_points(self):  # only ends, repeated point at start and end
         points = []
         for c, o in zip(self.curves, self.corient):
             if o == 1:
@@ -274,12 +323,15 @@ class PlaneSurface(Surface):
         D = [{'curve': c} for c in curves]  # if curve is repeated, the last
         uvd = zip(U, V, D)
         ### HACK FOR CIRCLES AND ELLIPSES
+        uvd2 = []
         for i, c in enumerate(curves):
             if hasattr(c, 'midpoint'):  # circle arc or ellipse arc or ...
-                del uvd[i]  # remove from edge list
                 mp = c.midpoint
-                uvd.insert(i, (c.start, mp, {'curve': c}))
-                uvd.insert(i+1, (mp, c.end, {'curve': c}))
+                uvd2 += [(c.start, mp, {'curve': c})]
+                uvd2 += [(mp, c.end, {'curve': c})]
+            else:
+                uvd2 += [uvd[i]]
+        uvd = uvd2
         ###
         g.add_edges_from(uvd)
         # Recreate graph with cycles only
@@ -361,6 +413,28 @@ class PlaneSurface(Surface):
                     self.__corient = [corient[0]] + corient[1:][::-1]
                     self.__corient = [-o for o in self.__corient]
         object.__setattr__(self, name, value)
+
+    def __str__(self):
+        s = 'Plane Surface(%i) = {%i' % (self.label, self.label)
+        for h in self.holes:
+            s += ', %i' % h.label
+        s += '}'
+        return s
+
+    def geo(self):
+        s = '// ' + self._Primitive__header + '\n'
+        s += '// ' + str(datetime.now())[:-7]+ '\n'
+        for p in self.points:
+            s += str(p) + ';\n'
+        for c in self.curves:
+            s += str(c) + ';\n'
+        cloop = [c.label * o for c, o in zip(self.curves, self.corient)]
+        s += 'Line Loop(%i) = {%s};\n' % (self.label, str(cloop)[1:-1])
+        for h in self.holes:
+            hloop = [c.label * o for c, o in zip(h.curves, h.corient)]
+            s += 'Line Loop(%i) = {%s};\n' % (h.label, str(hloop)[1:-1])
+        s += str(self) + ';\n'
+        return s
 
 
 #class Volume(Primitive):
@@ -769,7 +843,7 @@ class TestPlaneSurface(TestPrimitivies):
 
 
 if __name__ == '__main__':
-    pytest.main(str(__file__))  # Run tests from current file
+#    pytest.main(str(__file__))  # Run tests from current file
 
     A = Point([0, 0, 0], elsize=0.1, groups=['A', 'corners'])
     B = Point([1, 0, 0], elsize=0.2, groups=['B', 'corners'])
@@ -789,7 +863,28 @@ if __name__ == '__main__':
     FBC = CircularArc(F, B, C)
     CBF = CircularArc(F, B, C)
 
-    ABC = PlaneSurface([AL, LC, CA])
+#    ABC = PlaneSurface([AL, LC, CA])
+    #ABC.preview()
+
+    def circle2D(r=1.0, center=(0, 0), **kwargs):
+        # kwargs are passed to curves
+        xc, yc = center
+        O = Point(center)
+        A = Point((xc+r, yc))
+        B = Point((xc, yc+r))
+        C = Point((xc-r, yc))
+        D = Point((xc, yc-r))
+        AOB = CircularArc(A, O, B)
+        BOC = CircularArc(B, O, C)
+        COD = CircularArc(C, O, D)
+        DOA = CircularArc(D, O, A)
+
+        AOA = PlaneSurface([AOB, BOC, COD, DOA])
+        return AOA
+
+    AOA = circle2D()
+#    AOA.geo()
+
 
 #    ABC = PlaneSurface([AB, BC, CA], groups=['ABC'])
 #    ABC = PlaneSurface([AC, BC, AB], groups=['ABC'])
