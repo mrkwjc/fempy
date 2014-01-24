@@ -990,7 +990,14 @@ import tempfile
 import os
 
 
+#for e in elements:
+#    el = eltypes(e[0])  # creates element instance
+#    group = eltypes[e[2]]
+#    Domain.add_element(typ)
+
+
 class GMSH(object):
+
     def __init__(self, geometry):
         self.point_groups = []
         self.curve_groups = []
@@ -1022,33 +1029,65 @@ class GMSH(object):
         #    pass
         else:
             raise TypeError('Unknown geometry type')
-        string += self.options.options
+        #string += self.options.options
         return string
 
     @property
     def msh(self):
-        fn = self.__write_geo()
-        out = subprocess.check_output(['gmsh', '-3', fn],
+        gfn = self.__write_tempfile(self.geo)
+        mfn = gfn+'.msh'
+        out = subprocess.check_output(['gmsh', '-3', gfn],
                                       stderr=subprocess.STDOUT)
         print out  # parse!
-        mfn = open(fn+'.msh', 'r')
-        m = mfn.read()
-        mfn.close()
+        mfn_file = open(mfn, 'r')
+        m = mfn_file.read()
+        mfn_file.close()
+        os.remove(gfn)
+        os.remove(mfn)
         return m
 
+    def remesh(self): pass
+        
 
-    def preview(self):
-        fn = self.__write_geo()
+    def preview(self, default='mesh'):
+        if default == 'mesh':
+            fn = self.__write_tempfile(self.msh)
+        elif default == 'geo':
+            fn = self.__write_tempfile(self.geo)
+        else:
+            pass
         out = subprocess.call(['gmsh', fn], stderr=subprocess.STDOUT)
         os.remove(fn)
         return out
 
-    def __write_geo(self):
+    def __write_tempfile(self, txt):
         f = tempfile.NamedTemporaryFile(delete=False)
-        f.write(self.geo)
+        f.write(txt)
         name = f.name
         f.close()
         return name
+
+    def __parse_msh(self):
+        msh = self.msh.split('\n')
+        msh.reverse()
+        line = msh.pop()
+        while(line != '$Nodes'):        # Read until we find the nodes
+            line = msh.pop()
+        msh.pop()                       # Skip next line (number of nodes)
+        nodes = []
+        line = msh.pop()
+        while(line != '$EndNodes'):     # Read nodes
+            nodes += [map(float, line.split()[1:])]
+            line = msh.pop()
+        while(line != '$Elements'):     # Read until we find elements
+            line = msh.pop()
+        msh.pop()                       # Skip next line (number of elements)
+        elements = []
+        line = msh.pop()
+        while(line != '$EndElements'):  # Read elements
+            elements += [map(int, line.split()[1:])]
+            line = msh.pop()
+        return nodes, elements
 
     def __points(self, points):
         string = ''
@@ -1158,6 +1197,51 @@ class GMSH(object):
             srf = str(towrite[ip])[1:-1]
             string += 'Physical Surface(%i) = {%s};\n' % (ip, srf)
         return string
+
+### ELEMENTS
+#class Conec(object):
+#    points = ArrayWithGroups
+#
+#conec = Conec(elements, physical_groups)
+#conec['1d']['boundary']
+#conec['2d']['tri3']
+#
+#class Elems:
+#    def __init__
+#    eltypes = {}
+#    groups = {}
+#    entities = {}
+
+
+#### MESH
+class ArrayWithGroups(np.ndarray):  # Array with groups
+    def __new__(cls, coors, groups={}):
+        obj = np.asarray(coors).view(cls)
+        obj.groups = groups
+        return obj
+
+    def __array_finalize__(self, obj):
+        if obj is None: return
+        self.groups = getattr(obj, 'groups', None)
+
+    def __getitem__(self, key):
+        if key in self.groups.keys():
+            key = self.groups[key]
+        return np.ndarray.__getitem__(self, key).view(np.ndarray)
+    
+    #def add_group(self): pass
+
+class MeshElems(object):
+    def __init__(self, elements): pass
+
+
+class Mesh(object):
+    def __init__(self, nodes, elements):
+        pass
+    
+    
+        
+
 
 
 ####################### Tests
@@ -1448,8 +1532,11 @@ if __name__ == '__main__':
         BOC = CircularArc(B, O, C, groups=['BC', 'boundary'])
         COD = CircularArc(C, O, D, groups=['CD', 'boundary'])
         DOA = CircularArc(D, O, A, groups=['DA', 'boundary'])
+        #BO = Line(B, O, ['BO'])
+        #OA = Line(O, A, ['OA'])
 
-        AOA = PlaneSurface([AOB, BOC, COD, DOA])
+        AOA = PlaneSurface([AOB, BOC, COD, DOA], groups=['domain'])
+        #AOB = PlaneSurface([AOB, BO, OA])
         return AOA
 
     AOA = circle2D()
