@@ -990,24 +990,105 @@ import tempfile
 import os
 
 
-#for e in elements:
-#    el = eltypes(e[0])  # creates element instance
-#    group = eltypes[e[2]]
-#    Domain.add_element(typ)
-
-
 class GMSH(object):
+    __eltypes = {1: (1, 'line2'),
+                 2: (2, 'tria3'),
+                 3: (2, 'quad4'),
+                 4: (3, 'tetr4'),
+                 5: (3, 'hexa8'),
+                 6: (3, 'pris6'),
+                 7: (3, 'pyra5'),
+                 8: (1, 'line3'),
+                 9: (2, 'tria6'),
+                 10: (2, 'hexa9'),
+                 11: (3, 'tetr10'),
+                 12: (3, 'hexa27'),
+                 13: (3, 'pris18'),
+                 14: (3, 'pyra14'),
+                 15: (0, 'point')}
 
     def __init__(self, geometry):
-        self.point_groups = []
-        self.curve_groups = []
-        self.surface_groups = []
-        #self.volume_groups = []
+        self.__groups = {}
         self.geometry = geometry
         self.options = GMSHOptions()
 
+    def domain_data(self):
+        nodes, elements = self.__parse_msh()
+        dims = {}
+        eltypes = {}
+        groups = {}
+        groups_nodes = {}
+        entities = {}
+        entities_nodes = {}
+        elnames = {}
+        conec = {}
+        for i, el in enumerate(elements):
+            dim, eltype = self.__eltypes[el.pop(0)]
+            ntags = el.pop(0)
+            ngroup = el.pop(0) - 1
+            try:
+                group = self.__groups[dim][ngroup]
+            except:
+                group = ngroup
+            nentity = el.pop(0) - 1
+            entity = nentity  # TODO
+            # skip other tags
+            for j in range(ntags-2):
+                el.pop(0)
+            con = [n-1 for n in el]
+            # Save things
+            try:
+                dims[dim] += [i]
+            except KeyError:
+                dims[dim] = [i]
+                groups[dim] = {}
+                groups_nodes[dim] = {}
+                entities[dim] = {}
+                entities_nodes[dim] = {}
+                elnames[dim] = {}
+                conec[dim] = {}
+            try:
+                eltypes[eltype] += [i]
+            except KeyError:
+                eltypes[eltype] = [i]
+            try:
+                groups[dim][group] += [i]
+                groups_nodes[dim][group].update(con)
+            except KeyError:
+                groups[dim][group] = [i]
+                groups_nodes[dim][group] = set(con)
+            try:
+                entities[dim][entity] += [i]
+                entities_nodes[dim][group].update(con)
+            except KeyError:
+                entities[dim][entity] = [i]
+                entities_nodes[dim][group] = set(con)
+            elnames[dim][i] = eltype
+            conec[dim][i] = np.asarray(con)
+        coors = Coors(nodes)
+        for d in range(max(dims)):
+            for key in groups_nodes[d]:
+                groups_nodes[d][key] = sorted(groups_nodes[d][key])
+            for key in entities_nodes[d]:
+                entities_nodes[d][key] = sorted(entities_nodes[d][key])
+            coors.groups = groups_nodes[d]
+            coors.entities = entities_nodes[d]
+            
+            if d == 0:
+                domain = None
+            elems = Elems(elnames[d], conec[d])
+            elems.groups = groups[d]
+            elems.entities = entities[d]
+            
+            domain = Domain(coors, elems, boundary = domain)
+            
+        #nodes = np.asarray(nodes)
+        #mesh = Mesh(nodes, conec, eltypes, eltags={}, ntags={})
+        
+
     @property
     def geo(self):
+        self.__groups.clear()
         g = self.geometry
         string = ''
         if isinstance(g, Point):
@@ -1101,17 +1182,18 @@ class GMSH(object):
         return string
 
     def __physical_points(self, points):
-        self.point_groups[:] = []
+        groups = []
         towrite = {}
         for i, point in enumerate(points):
             for group in point.groups:
-                if group not in self.point_groups:
-                    self.point_groups += [group]
-                    ip = len(self.point_groups)
+                if group not in groups:
+                    groups += [group]
+                    ip = len(groups)
                     towrite[ip] = [i+1]
                 else:
-                    ip = self.point_groups.index(group) + 1
+                    ip = groups.index(group) + 1
                     towrite[ip] += [i+1]
+        self.__groups[0] = groups  # Save groups
         string = ''
         for ip in sorted(towrite.keys()):
             pts = str(towrite[ip])[1:-1]
@@ -1136,19 +1218,20 @@ class GMSH(object):
         return string
 
     def __physical_curves(self, curves):
-        self.curve_groups[:] = []
+        groups = []
         curves = self.geometry.curves
         towrite = {}
         for i, curve in enumerate(curves):
             for group in curve.groups:
-                if group not in self.curve_groups:
-                    self.curve_groups += [group]
-                    ip = len(self.curve_groups)
+                if group not in groups:
+                    groups += [group]
+                    ip = len(groups)
                     towrite[ip] = [i+1]
                 else:
-                    ip = self.curve_groups.index(group) + 1
+                    ip = groups.index(group) + 1
                     towrite[ip] += [i+1]
         string = ''
+        self.__groups[1] = groups  # Save groups
         for ip in sorted(towrite.keys()):
             crv = str(towrite[ip])[1:-1]
             string += 'Physical Line(%i) = {%s};\n' % (ip, crv)
@@ -1181,37 +1264,23 @@ class GMSH(object):
         return lstring + sstring
 
     def __physical_surfaces(self, surfaces):
-        self.surface_groups[:] = []
+        groups = []
         towrite = {}
         for i, surface in enumerate(surfaces):
             for group in surface.groups:
-                if group not in self.surface_groups:
-                    self.surface_groups += [group]
-                    ip = len(self.surface_groups)
+                if group not in groups:
+                    groups += [group]
+                    ip = len(groups)
                     towrite[ip] = [i+1]
                 else:
-                    ip = self.surface_groups.index(group) + 1
+                    ip = groups.index(group) + 1
                     towrite[ip] += [i+1]
         string = ''
+        self.__groups[2] = groups  # Save groups        
         for ip in sorted(towrite.keys()):
             srf = str(towrite[ip])[1:-1]
             string += 'Physical Surface(%i) = {%s};\n' % (ip, srf)
         return string
-
-### ELEMENTS
-#class Conec(object):
-#    points = ArrayWithGroups
-#
-#conec = Conec(elements, physical_groups)
-#conec['1d']['boundary']
-#conec['2d']['tri3']
-#
-#class Elems:
-#    def __init__
-#    eltypes = {}
-#    groups = {}
-#    entities = {}
-
 
 #### MESH
 class ArrayWithGroups(np.ndarray):  # Array with groups
@@ -1229,20 +1298,125 @@ class ArrayWithGroups(np.ndarray):  # Array with groups
             key = self.groups[key]
         return np.ndarray.__getitem__(self, key).view(np.ndarray)
     
-    #def add_group(self): pass
+class Coors(object):
+    def __init__(self, coors, groups = {}, entities={}, tol=1e-7):
+        # Analyze coors to get dimension
+        original_coors = np.asarray(coors)  # nodes supposed to be 3D always?
+        unique0 = (abs(coors[:, 0] - coors[0, 0]) < tol).all()
+        unique1 = (abs(coors[:, 1] - coors[0, 1]) < tol).all()
+        unique2 = (abs(coors[:, 2] - coors[0, 2]) < tol).all()
+        if not unique0 and not unique1 and not unique2:
+            ndime = 3
+            coors = original_coors
+        elif unique0 and not unique1 and not unique2:
+            ndime = 2
+            coors = original_coors[:, [1, 2]]
+        elif not unique0 and unique1 and not unique2:
+            ndime = 2
+            coors = original_coors[:, [0, 2]]
+        elif not unique0 and not unique1 and unique2:
+            ndime = 2
+            coors = original_coors[:, [0, 1]]
+        elif unique0 and unique1 and not unique2:
+            ndime = 1
+            coors = original_coors[:, [2]]
+        elif unique0 and not unique1 and unique2:
+            ndime = 1
+            coors = original_coors[:, [1]]
+        elif not unique0 and unique1 and unique2:
+            ndime = 1
+            coors = original_coors[:, [0]]
+        else:
+            raise ValueError("Single point in nodes")
+        self.ndime = ndime
+        self.groups = groups
+        self.entities = entities
+        self.tol = tol
+        self.__original_coors = original_coors
+        self.__coors = coors
 
-class MeshElems(object):
-    def __init__(self, elements): pass
+    def __getitem__(self, key):
+        if key in self.groups.keys():
+            key = self.groups[key]
+        return self.__coors[key]
+
+    def by_group(self, key):
+        key = self.groups[key]
+        return self.__coors[key]
+
+    def by_entity(self, key):
+        key = self.entities[key]
+        return self.__coors[key]
 
 
-class Mesh(object):
-    def __init__(self, nodes, elements):
-        pass
-    
-    
-        
+class Conec(object):
+    def __init__(self, conec, eltypes, groups={}, entities={}):
+        assert len(conec) == len(eltypes)
+        self.__conec = conec
+        self.__eltypes = eltypes
+        self.groups = groups
+        self.entities = entities
+        elems = {}
+        for i, e in enumerate(eltypes):
+            try:
+                elems[e] += [i]
+            except:
+                elems[e] = [i]
+        self.elems = elems
+
+    def __getitem__(self, key):  # by group by default
+        if key in self.groups.keys():
+            key = self.groups[key]
+            return [(self.__eltypes[k], self.__conec[k]) for k in key]
+        else:
+            return self.__conec[key]
+
+    def by_group(self, key):
+        key = self.groups[key]
+        return [(self.__eltypes[k], self.__conec[k]) for k in key]
+
+    def by_entity(self, key):
+        key = self.entities[key]
+        return [(self.__eltypes[k], self.__conec[k]) for k in key]
+
+    def by_elem(self, key):
+        key = self.elems[key]
+        return [(self.__eltypes[k], self.__conec[k]) for k in key]
 
 
+class Domain(object):
+    def __init__(self, coors, conec, boundary=None):
+        self.coors = coors
+        self.conec = conec
+        if boundary is not None:
+            assert (coors == boundary.coors).all()
+        self.boundary = boundary
+        self.ndime = self.coors.ndime
+        self.elems = {}
+        for elname in conec.elems:  # create element instances
+            if elname in ['point', 'Point1n', 15]:
+                from fempy.elems import Point1n
+                elinst = Point1n()
+            if elname in ['lin2', 'line2', 'Line2n1g', 1]:
+                from fempy.elems import Line2n1g
+                elinst = Line2n1g()
+            if elname in ['lin3', 'line3', 'Line3n2g', 8]:
+                from fempy.elems import Line3n2g
+                elinst = Line3n2g()
+            elif elname in ['tri3', 'tria3', 'Tria3n1g', 2]:
+                from fempy.elems import Tria3n1g
+                elinst = Tria3n1g()
+            elif elname in ['tri6', 'tria6', 'Tria6n3g', 9]:
+                from fempy.elems import Tria6n3g
+                elinst = Tria6n3g()
+            elif elname in ['tet4', 'tetr4', 'Tetr4n1g', 4]:
+                from fempy.elems import Tetr4n1g
+                elinst = Tetr4n1g()
+            elif elname in ['tet10', 'tetr10', 'Tetr10n4g', 11]:
+                from fempy.elems import Tetr10n4g
+                elinst = Tetr10n4g()
+            else:
+                pass
 
 ####################### Tests
 class TestPrimitivies:
@@ -1540,8 +1714,15 @@ if __name__ == '__main__':
         return AOA
 
     AOA = circle2D()
+#    AOA.mesh.options
+#    AOA.mesh.create()
+    #for be in AOA.curves["AOB"].mesh.elems"
+#    for e in domain.elems: pass
+#    for be in domain.boundary.elems: pass
+#    domain = AOA.mesh()
     gmsh = GMSH(AOA)
 #    AOA.geo()
+    
 
 
 #    ABC = PlaneSurface([AB, BC, CA], groups=['ABC'])
