@@ -1392,7 +1392,7 @@ class Domain(object):
             assert (coors == boundary.coors).all()
         self.boundary = boundary
         self.ndime = self.coors.ndime
-        self.elems = {}
+        self.eltypes = {}
         for elname in conec.elems:  # create element instances
             if elname in ['point', 'Point1n', 15]:
                 from fempy.elems import Point1n
@@ -1416,7 +1416,16 @@ class Domain(object):
                 from fempy.elems import Tetr10n4g
                 elinst = Tetr10n4g()
             else:
-                pass
+                raise TypeError('Not supported element "%s" in %iD space'
+                                % (elname, self.ndime))
+            self.eltypes[elname] = elinst
+
+    def __call__(self, group=None):
+        for elname, conec in self.conec:
+            elem = self.eltypes[elname].init(self.coors[conec])
+            yield elem
+
+
 
 ####################### Tests
 class TestPrimitivies:
@@ -1722,8 +1731,13 @@ if __name__ == '__main__':
 #    domain = AOA.mesh()
     gmsh = GMSH(AOA)
 #    AOA.geo()
-    
+    domain = gmsh.domain
+    for e in domain.boundary("AA"): pass
 
+#    u = ContinuousVectorField(domain)
+#    f = ContinuousVectorField(domain)
+#    
+#    solve(u, f)
 
 #    ABC = PlaneSurface([AB, BC, CA], groups=['ABC'])
 #    ABC = PlaneSurface([AC, BC, AB], groups=['ABC'])
