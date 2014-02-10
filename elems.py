@@ -20,7 +20,7 @@ class BaseElement(object):
         shpd     -  method returning derivatives of shape functions at given
                     *local* point
         gcoor    -  array of Gauss points in *local* coordinates
-        gweights - array of Gauss points' weights
+        gweights -  array of Gauss points' weights
     """
 
     def __init__(self, x=None, **kwargs):
@@ -58,14 +58,15 @@ class BaseElement(object):
         self.ngauss, self.nnode, self.ndime = self.gshpd.shape
 
         if x is not None:  # assuming it is coordinate array
-            self.init(x)
-        self.__dict__.update(kwargs)
+            self.init(x, **kwargs)
+        else:
+            self.__dict__.update(kwargs)
 
-    def init(self, x):
+    def init(self, x, **kwargs):
         assert x.shape == (self.nnode, self.ndime)  # Check x shape
         self.jac = np.einsum('ni, gnj -> gij', x, self.gshpd)
         self.detj = np.array([np.linalg.det(j) for j in self.jac])
-        if np.any(self.detj < 0):
+        if np.any(self.detj <= 0):
             raise ValueError("Jacobian < 0")
         self.ijac = np.array([np.linalg.inv(j) for j in self.jac])
         #self.ijac = np.array([inv123(j, dj)
@@ -77,35 +78,8 @@ class BaseElement(object):
         self.cshp = self.gshp  # einsum('in, gn -> gi', x, self.gshp)  # TODO
         self.cshpd = np.einsum('gij, gni -> gnj', self.ijac, self.gshpd)
 
-        # TODO: this part should not be here - specific to elast. only!
-        self.b = np.zeros((self.ngauss, self.nnode, self.ndime, self.ndime,
-                           self.ndime))
-#        for i in xrange(self.ndime):
-#            for j in xrange(self.ndime):
-#                if i == j:
-#                    self.b[:, :, i, i, j] = self.cshpd[:, :, i]
-#                else:
-#                    self.b[:, :, i, i, j] = 0.5*self.cshpd[:, :, j]
-#                    self.b[:, :, j, i, j] = 0.5*self.cshpd[:, :, i]
-        # it would be nice to avoid iterations, but... HOW?
-        for i in xrange(self.ndime):
-            self.b[..., i, i, :] += 0.5*self.cshpd
-            self.b[..., i, :, i] += 0.5*self.cshpd
-        
-        self.ib = np.einsum('gnkij, g -> nkij', self.b, self.gvol)
-        # cheaper would be to integrate cshpd and then create ib
+        self.__dict__.update(kwargs)
 
-    # TODO: should not be here
-    def ke(self, c):
-        """
-        c  -  fourth order tensor (elastic tensor)
-
-        Returns element stiffness np.array ke [nnode, nnode, ndime, ndime]
-        """
-        # in Gauss points
-        k = np.einsum('gmaij, ijkl, gnbkl -> gmnab', self.b, c, self.b)
-        ik = np.einsum('gmnab, g -> mnab', k, self.gvol)  # integrated
-        return ik
 
     def norm(self, bx=None):
         """
@@ -188,6 +162,21 @@ class BaseElement(object):
 #   return [gradsh(gshpdi, x.T) for gshpdi in gshpd]
 # gradsh2(x)
 
+#class Point1n1g(BaseElement):
+#    """
+#    Implements 2-noded line element with 1 Gauss points
+#    """
+#    # Shape functions...
+#    def shpf(self, xloc):
+#        return np.array(1.)
+#
+#    #...and their derivatives
+#    def shpd(self, xloc):
+#        return np.array(0)
+#
+#    #Coordinates and weights of Gauss points
+#    gcoors = np.array([])
+#    gweights = np.array(1.)
 
 class Line2n1g(BaseElement):
     """
@@ -269,7 +258,7 @@ class Tria3n1g(BaseElement):
     # Coordinates and weights of Gauss points
     gcoors = np.array([[0.333333333333333, 0.333333333333333]])
     gweights = np.array([0.5])
-    
+
     # Boundary element
     belem = Line2n1g
 
@@ -430,6 +419,52 @@ class Tetr10n4g(BaseElement):
     # Boundary element
     belem = Tria6n3g
 
+
+###################################
+#class Beam2n1g(Line2n1g):
+#    def init(self, x, **kwargs):
+#        assert x.shape == (self.nnode, self.ndime+1)  # Check x shape
+#        self.jac = np.einsum('ni, gnj -> gij', x, self.gshpd)
+#        self.detj = np.array([np.linalg.norm(j.T[0]) for j in self.jac])  # !!!
+#        if np.any(self.detj <= 0):
+#            raise ValueError("Jacobian = 0")
+#        self.gvol = self.detj * self.gweights
+#        self.vol = self.gvol.sum()
+#        cosa = np.array([j/dj for j, dj in zip(self.jac, self.detj)])
+#        sina = np.sqrt(1 - cosa**2)
+#        self.cosa = cosa
+#        self.sina = sina        
+#        self.cshp = np.einsum('ni, gn -> gni', x, self.gshp)
+#        self.cshpd1 = np.einsum('gij, gnj -> gnj', self.cosa, self.gshpd)
+#        self.cshpd2 = np.einsum('gij, gnj -> gnj', self.sina, self.gshpd)
+#        self.cshpd = np.append(self.cshpd1, self.cshpd2)
+#        self.__dict__.update(kwargs)
+
+class Beam2n1g(Line3n2g):
+    def init(self, x, **kwargs):
+        self.ndime = 2
+        assert x.shape == (self.nnode, self.ndime)  # Check x shape
+        self.tang = np.einsum('ni, gnj, g -> gi', x, self.gshpd, self.gweights)
+        self.gvol = np.array([np.linalg.norm(t) for t in self.tang])
+        if np.any(self.gvol) < 1e-7:  # TODO needed global tolerance?
+            raise ValueError("Length = 0")
+        self.vol = self.gvol.sum()
+
+        self.cshp = np.einsum('ni, gn -> gni', x, self.gshp)
+        self.cshps = np.einsum('gni -> gi', self.cshp)
+
+        cosa = self.tang[:, 0]/self.gvol
+        sina = np.sqrt(1 - cosa*cosa)
+        self.cosa = cosa
+        self.sina = sina
+        self.cshpd = np.zeros((self.ngauss, self.nnode, self.ndime))
+        self.cshpd[..., 0] = np.einsum('g, gnj -> gn', cosa, self.gshpd)
+        self.cshpd[..., 1] = np.einsum('g, gnj -> gn', sina, self.gshpd)
+        self.cshpds = np.einsum('ni, gnj -> gnij', x, self.cshpd)
+        self.cshpds = np.einsum('gnij -> gij', self.cshpds)
+        self.__dict__.update(kwargs)
+###################################
+
 # Testing
 if __name__ == '__main__':
     # Create Tria6n3g element
@@ -449,40 +484,45 @@ if __name__ == '__main__':
     print e.shpf([0.5, 0.5])
     print e.shpf([0, 0.5])
 
-    # Strain testing
-    # generate small displacements vector
-    u = sp.rand(6, 2)/10.
-    # calculate strain
-    uij = np.einsum('ni, gnj -> gij', u, e.cshpd)
-    uji = np.einsum('nj, gni -> gij', u, e.cshpd)
-    eps = 0.5*(uij + uji)
-    # calculate strain with "strain operator" b
-    eps2 = np.einsum('nk, gnkij -> gij', u, e.b)
-    # TEST IT
-    # this is quiet if arrays are equal
-    np.testing.assert_almost_equal(eps, eps2)
 
-    # Integrated strain testing (integrated b matrix --> FOR RVE)
-    ieps = np.einsum('gij, g, g -> ij', eps, e.detj, e.gweights)
-    ieps2 = np.einsum('nk, nkij -> ij', u, e.ib)
-    # TEST IT
-    np.testing.assert_almost_equal(ieps, ieps2)
+    # TODO. Move to proper place!
+#    # Strain testing
+#    # generate small displacements vector
+#    u = sp.rand(6, 2)/10.
+#    # calculate strain
+#    uij = np.einsum('ni, gnj -> gij', u, e.cshpd)
+#    uji = np.einsum('nj, gni -> gij', u, e.cshpd)
+#    eps = 0.5*(uij + uji)
+#    # calculate strain with "strain operator" b
+#    eps2 = np.einsum('nk, gnkij -> gij', u, e.b)
+#    # TEST IT
+#    # this is quiet if arrays are equal
+#    np.testing.assert_almost_equal(eps, eps2)
+#
+#    # Integrated strain testing (integrated b matrix --> FOR RVE)
+#    ieps = np.einsum('gij, g, g -> ij', eps, e.detj, e.gweights)
+#    ieps2 = np.einsum('nk, nkij -> ij', u, e.ib)
+#    # TEST IT
+#    np.testing.assert_almost_equal(ieps, ieps2)
+#
+#    # Stiffness matrix integration test
+#    # elastic tensor (generally could be different for each Gauss point)
+#    c = np.zeros((e.ndime,)*4)
+#    lam = 1.
+#    mu = 0.1
+#    for i in xrange(e.ndime):
+#        for j in xrange(e.ndime):
+#            c[i, i, j, j] += lam
+#            c[j, i, j, i] += mu
+#            c[j, i, i, j] += mu
+#    k = e.ke(c)
+#    # TEST IT
+#    print k.shape
+#    kt = np.einsum('mnij -> nmji', k)  # transposed
+#    np.testing.assert_almost_equal(k, kt)  # test for symmetry
 
-    # Stiffness matrix integration test
-    # elastic tensor (generally could be different for each Gauss point)
-    c = np.zeros((e.ndime,)*4)
-    lam = 1.
-    mu = 0.1
-    for i in xrange(e.ndime):
-        for j in xrange(e.ndime):
-            c[i, i, j, j] += lam
-            c[j, i, j, i] += mu
-            c[j, i, i, j] += mu
-    k = e.ke(c)
-    # TEST IT
-    print k.shape
-    kt = np.einsum('mnij -> nmji', k)  # transposed
-    np.testing.assert_almost_equal(k, kt)  # test for symmetry
+
+
     # This rotates stiffness properly:
     #print einsum('ij, jk, kl', R.T, ike[3,1], R)
     # This gives nodal forces in element:

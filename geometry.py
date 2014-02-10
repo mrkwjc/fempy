@@ -1012,26 +1012,25 @@ class GMSH(object):
         self.geometry = geometry
         self.options = GMSHOptions()
 
-    def domain_data(self):
+    def domain(self):
         nodes, elements = self.__parse_msh()
         dims = {}
-        eltypes = {}
-        groups = {}
-        groups_nodes = {}
-        entities = {}
-        entities_nodes = {}
-        elnames = {}
+        etypes = {}
+        egroups = {}
+        ngroups = {}
+        eentities = {}
+        nentities = {}
         conec = {}
         for i, el in enumerate(elements):
-            dim, eltype = self.__eltypes[el.pop(0)]
+            dim, etype = self.__eltypes[el.pop(0)]
             ntags = el.pop(0)
-            ngroup = el.pop(0) - 1
+            egroup_number = el.pop(0) - 1
             try:
-                group = self.__groups[dim][ngroup]
+                group = self.__groups[dim][egroup_number]
             except:
-                group = ngroup
-            nentity = el.pop(0) - 1
-            entity = nentity  # TODO
+                group = str(egroup_number)
+            entity_number = el.pop(0) - 1
+            entity = str(entity_number)  # TODO
             # skip other tags
             for j in range(ntags-2):
                 el.pop(0)
@@ -1041,46 +1040,46 @@ class GMSH(object):
                 dims[dim] += [i]
             except KeyError:
                 dims[dim] = [i]
-                groups[dim] = {}
-                groups_nodes[dim] = {}
-                entities[dim] = {}
-                entities_nodes[dim] = {}
-                elnames[dim] = {}
+                egroups[dim] = {}
+                ngroups[dim] = {}
+                eentities[dim] = {}
+                nentities[dim] = {}
+                etypes[dim] = {}
                 conec[dim] = {}
             try:
-                eltypes[eltype] += [i]
+                egroups[dim][group] += [i]
+                ngroups[dim][group].update(con)
             except KeyError:
-                eltypes[eltype] = [i]
+                egroups[dim][group] = [i]
+                ngroups[dim][group] = set(con)
             try:
-                groups[dim][group] += [i]
-                groups_nodes[dim][group].update(con)
+                eentities[dim][entity] += [i]
+                nentities[dim][entity].update(con)
             except KeyError:
-                groups[dim][group] = [i]
-                groups_nodes[dim][group] = set(con)
-            try:
-                entities[dim][entity] += [i]
-                entities_nodes[dim][group].update(con)
-            except KeyError:
-                entities[dim][entity] = [i]
-                entities_nodes[dim][group] = set(con)
-            elnames[dim][i] = eltype
+                eentities[dim][entity] = [i]
+                nentities[dim][entity] = set(con)
+            etypes[dim][i] = etype
             conec[dim][i] = np.asarray(con)
-        coors = Coors(nodes)
-        for d in range(max(dims)):
-            for key in groups_nodes[d]:
-                groups_nodes[d][key] = sorted(groups_nodes[d][key])
-            for key in entities_nodes[d]:
-                entities_nodes[d][key] = sorted(entities_nodes[d][key])
-            coors.groups = groups_nodes[d]
-            coors.entities = entities_nodes[d]
-            
-            if d == 0:
+
+        # create domain
+        from fempy.domain import Domain
+        for dim in range(max(dims)+1):
+            # if the only group in egroups is "0" then entities will serve
+            # as groups, this is the case if Mesh.SaveAll option is set to 1
+            if egroups[dim].keys() == ['0']:
+                egroups[dim] = eentities[dim]
+                ngroups[dim] = nentities[dim]
+            # sort ngroups
+            for key in ngroups[dim]:
+                ngroups[dim][key] = sorted(ngroups[dim][key])
+
+            # create domains
+            if dim == 0:
                 domain = None
-            elems = Elems(elnames[d], conec[d])
-            elems.groups = groups[d]
-            elems.entities = entities[d]
-            
-            domain = Domain(coors, elems, boundary = domain)
+            domain = Domain(nodes, conec[dim], etypes[dim],
+                            egroups=egroups[dim], ngroups=ngroups[dim],
+                            boundary = domain)
+        return domain
             
         #nodes = np.asarray(nodes)
         #mesh = Mesh(nodes, conec, eltypes, eltags={}, ntags={})
@@ -1110,7 +1109,7 @@ class GMSH(object):
         #    pass
         else:
             raise TypeError('Unknown geometry type')
-        #string += self.options.options
+        string += self.options.options
         return string
 
     @property
@@ -1128,7 +1127,6 @@ class GMSH(object):
         return m
 
     def remesh(self): pass
-        
 
     def preview(self, default='mesh'):
         if default == 'mesh':
@@ -1385,15 +1383,22 @@ class Conec(object):
 
 
 class Domain(object):
-    def __init__(self, coors, conec, boundary=None):
-        self.coors = coors
-        self.conec = conec
+    def __init__(self, coors, conec, groups={}, boundary=None, tol=1e-7):
+        self.__original_coors = np.asarray(coors)
+        self.__conec = conec
+        self.groups = groups
         if boundary is not None:
             assert (coors == boundary.coors).all()
         self.boundary = boundary
-        self.ndime = self.coors.ndime
-        self.eltypes = {}
-        for elname in conec.elems:  # create element instances
+        self.tol = tol
+        self.__coors, self.ndime = self.__get_dim()
+        self.__eltypes = self.__create_elems()
+
+    def __create_elems(self):
+        conec = self.__conec        
+        eltypes = set()
+        for i, con in conec.iteritems():
+            #eltypes con[0]
             if elname in ['point', 'Point1n', 15]:
                 from fempy.elems import Point1n
                 elinst = Point1n()
@@ -1419,6 +1424,42 @@ class Domain(object):
                 raise TypeError('Not supported element "%s" in %iD space'
                                 % (elname, self.ndime))
             self.eltypes[elname] = elinst
+
+    def __get_dim(self):
+        # Analyze coors to get dimension
+        original_coors = np.asarray(coors)  # nodes supposed to be 3D always?
+        unique0 = (abs(coors[:, 0] - coors[0, 0]) < tol).all()
+        unique1 = (abs(coors[:, 1] - coors[0, 1]) < tol).all()
+        unique2 = (abs(coors[:, 2] - coors[0, 2]) < tol).all()
+        if not unique0 and not unique1 and not unique2:
+            ndime = 3
+            coors = original_coors
+        elif unique0 and not unique1 and not unique2:
+            ndime = 2
+            coors = original_coors[:, [1, 2]]
+        elif not unique0 and unique1 and not unique2:
+            ndime = 2
+            coors = original_coors[:, [0, 2]]
+        elif not unique0 and not unique1 and unique2:
+            ndime = 2
+            coors = original_coors[:, [0, 1]]
+        elif unique0 and unique1 and not unique2:
+            ndime = 1
+            coors = original_coors[:, [2]]
+        elif unique0 and not unique1 and unique2:
+            ndime = 1
+            coors = original_coors[:, [1]]
+        elif not unique0 and unique1 and unique2:
+            ndime = 1
+            coors = original_coors[:, [0]]
+        else:
+            raise ValueError("Single point in nodes")
+        self.ndime = ndime
+        self.groups = groups
+        self.entities = entities
+        self.tol = tol
+        self.__original_coors = original_coors
+        self.__coors = coors
 
     def __call__(self, group=None):
         for elname, conec in self.conec:
@@ -1731,9 +1772,10 @@ if __name__ == '__main__':
 #    domain = AOA.mesh()
     gmsh = GMSH(AOA)
 #    AOA.geo()
-    domain = gmsh.domain
-    for e in domain.boundary("AA"): pass
+    #domain = gmsh.domain
+    #for e in domain.boundary(AOB): pass
 
+    #print domain.elems.groups
 #    u = ContinuousVectorField(domain)
 #    f = ContinuousVectorField(domain)
 #    

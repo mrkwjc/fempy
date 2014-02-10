@@ -226,9 +226,9 @@ if __name__ == '__main__':
     from fempy.view import FempyView
     #m = rectangle(elSizeFactor=0.05, elType=2, dofsPerNode=2)
     #m = circle(elSizeFactor=0.05, elType=2, dofsPerNode=2)
-    #m = circles(elSizeFactor=0.05, elType=2)
+    m = circles(elSizeFactor=0.05, elType=2)
     #m = ellipse((0.7, 0.02), elSizeFactor=0.01, elType=2)
     #m = ellipses([(1., 0.1), (0.7, 0.02)], elSizeFactor=0.02, elType=2)
-    m = ellipses_in_rectangle([(1., 0.1), (0.7, 0.02)], hole=True,
-                              elSizeFactor=0.02, elType=2)
+    #m = ellipses_in_rectangle([(1., 0.1), (0.7, 0.02)], hole=True,
+    #                          elSizeFactor=0.02, elType=2)
     view = FempyView(m.coors, m.conec)
