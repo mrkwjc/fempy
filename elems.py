@@ -80,7 +80,6 @@ class BaseElement(object):
 
         self.__dict__.update(kwargs)
 
-
     def norm(self, bx=None):
         """
         Calculates normal vector at Gauss points

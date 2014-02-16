@@ -124,6 +124,25 @@ class Domain(object):
         return einstances
 
 
+#### MESH
+#class ArrayWithGroups(np.ndarray):  # Array with groups
+#    def __new__(cls, coors, groups={}):
+#        obj = np.asarray(coors).view(cls)
+#        obj.groups = groups
+#        return obj
+#
+#    def __array_finalize__(self, obj):
+#        if obj is None:
+#            return
+#        self.groups = getattr(obj, 'groups', None)
+#
+#    def __getitem__(self, key):
+#        if key in self.groups.keys():
+#            key = self.groups[key]
+#        return np.ndarray.__getitem__(self, key).view(np.ndarray)
+
+
+
 import pytest
 
 

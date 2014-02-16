@@ -1,0 +1,382 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Feb 10 16:20:15 2014
+
+@author: mwojc
+"""
+import numpy as np
+
+
+class Shape(object):
+    def __init__(self):
+        self.gshp = np.array([self.shp(xloc) for xloc in self.gcoors])
+        self.gshpd = np.array([self.shpd(xloc) for xloc in self.gcoors])
+        self.ngauss, self.nnode, self.ndime = self.gshpd.shape
+        try:
+            self.gshpd2 = np.array([self.shpd2(xloc) for xloc in self.gcoors])
+        except AttributeError:
+            pass
+
+
+class Line21(Shape):
+    """
+    2-noded line with 1 Gauss point
+    """
+    # Shape functions...
+    def shp(self, xloc):
+        xi, = xloc
+        shp = np.zeros(2)
+        shp[0] = 0.5*(1.0-xi)
+        shp[1] = 0.5*(1.0+xi)
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, = xloc
+        dshp = np.zeros((2, 1))
+        dshp[0, 0] = -0.5
+        dshp[1, 0] = 0.5
+        return dshp
+
+    #Coordinates and weights of Gauss points
+    gcoors = np.array([[0.000000000000000]])
+    gweights = np.array([2.])
+
+
+class Line32(Shape):
+    """
+    3-noded line with 2 Gauss points
+    """
+    # Shape functions...
+    def shp(self, xloc):
+        xi, = xloc
+        shp = np.zeros(3)
+        shp[0] = 0.5*xi*(xi-1.0)
+        shp[1] = 0.5*xi*(xi+1.0)
+        shp[2] = 1.0 - xi*xi
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, = xloc
+        dshp = np.zeros((3, 1))
+        dshp[0, 0] = xi-0.5
+        dshp[1, 0] = xi+0.5
+        dshp[2, 0] = -2.0*xi
+        return dshp
+
+    #...and their second derivatives
+    def shpd2(self, xloc):
+        xi, = xloc
+        dshp2 = np.zeros((3, 1, 1))
+        dshp2[0, 0, 0] = 1.
+        dshp2[1, 0, 0] = 1.
+        dshp2[2, 0, 0] = -2.
+        return dshp2
+
+    #Coordinates and weights of Gauss points
+    gcoors = np.array([[-0.577350269189626], [0.577350269189626]])
+    gweights = np.array([1., 1.])
+
+
+class Tria31(Shape):
+    """
+    3-noded triangule with 1 Gauss point
+    """
+    # Shape functions...
+    def shp(self, xloc):
+        xi, et = xloc
+        shp = np.zeros(3)
+        shp[0] = 1.-xi-et
+        shp[1] = xi
+        shp[2] = et
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, et = xloc
+        dshp = np.zeros((3, 2))
+        dshp[0, 0] = -1.
+        dshp[1, 0] = 1.
+        dshp[2, 0] = 0.
+        dshp[0, 1] = -1.
+        dshp[1, 1] = 0.
+        dshp[2, 1] = 1.
+        return dshp
+
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[0.333333333333333, 0.333333333333333]])
+    gweights = np.array([0.5])
+
+
+class Tria63(Shape):
+    """
+    6-noded triangle with 3 Gauss points
+    """
+    # Shape functions...
+    def shp(self, xloc):
+        xi, et = xloc
+        shp = np.zeros(6)
+        shp[0] = 2.*(0.5-xi-et)*(1.-xi-et)
+        shp[1] = xi*(2.*xi-1.)
+        shp[2] = et*(2.*et-1.)
+        shp[3] = 4.*xi*(1.-xi-et)
+        shp[4] = 4.*xi*et
+        shp[5] = 4.*et*(1.-xi-et)
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, et = xloc
+        dshp = np.zeros((6, 2))
+        dshp[0, 0] = 4.*(xi+et)-3.
+        dshp[1, 0] = 4.*xi-1.
+        dshp[2, 0] = 0.
+        dshp[3, 0] = 4.*(1.-2.*xi-et)
+        dshp[4, 0] = 4.*et
+        dshp[5, 0] = -4.*et
+        dshp[0, 1] = 4.*(xi+et)-3.
+        dshp[1, 1] = 0.
+        dshp[2, 1] = 4.*et-1.
+        dshp[3, 1] = -4.*xi
+        dshp[4, 1] = 4.*xi
+        dshp[5, 1] = 4.*(1.-xi-2.*et)
+        return dshp
+
+    #...and their second derivatives
+    def shpd2(self, xloc):
+        xi, et = xloc
+        dshp2 = np.zeros((6, 2, 2))
+        dshp2[0, 0, 0] = 4.
+        dshp2[1, 0, 0] = 4.
+        dshp2[2, 0, 0] = 0.
+        dshp2[3, 0, 0] = -8.
+        dshp2[4, 0, 0] = 0.
+        dshp2[5, 0, 0] = 0.
+        dshp2[0, 1, 0] = 4.
+        dshp2[1, 1, 0] = 0.
+        dshp2[2, 1, 0] = 0.
+        dshp2[3, 1, 0] = -4.
+        dshp2[4, 1, 0] = 4.
+        dshp2[5, 1, 0] = -4.
+        dshp2[0, 0, 1] = 4.
+        dshp2[1, 0, 1] = 0.
+        dshp2[2, 0, 1] = 0.
+        dshp2[3, 0, 1] = -4.
+        dshp2[4, 0, 1] = 4.
+        dshp2[5, 0, 1] = -4.
+        dshp2[0, 1, 1] = 4.
+        dshp2[1, 1, 1] = 0.
+        dshp2[2, 1, 1] = 4.
+        dshp2[3, 1, 1] = 0.
+        dshp2[4, 1, 1] = 0.
+        dshp2[5, 1, 1] = -8.
+        return dshp2
+
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[0.166666666666667, 0.166666666666667],
+                       [0.666666666666667, 0.166666666666667],
+                       [0.166666666666667, 0.666666666666667]])
+    gweights = np.array([0.166666666666666, 0.166666666666666,
+                         0.166666666666666])
+
+
+class Tetr41(Shape):
+    """
+    4-noded tetrahedra with 1 Gauss points
+    """
+    # Shape functions...
+    def shp(self, xloc):
+        xi, et, ze = xloc
+        shp = np.zeros(4)
+        shp[0] = 1.-xi-et-ze
+        shp[1] = xi
+        shp[2] = et
+        shp[3] = ze
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, et, ze = xloc
+        dshp = np.zeros((4, 3))
+        dshp[0, 0] = -1.
+        dshp[1, 0] = 1.
+        dshp[2, 0] = 0.
+        dshp[3, 0] = 0.
+        dshp[0, 1] = -1.
+        dshp[1, 1] = 0.
+        dshp[2, 1] = 1.
+        dshp[3, 1] = 0.
+        dshp[0, 2] = -1.
+        dshp[1, 2] = 0.
+        dshp[2, 2] = 0.
+        dshp[3, 2] = 1.
+        return dshp
+
+    #Coordinates and weights of Gauss points
+    gcoors = \
+        np.array([[0.250000000000000, 0.250000000000000, 0.250000000000000]])
+    gweights = np.array([0.166666666666667])
+
+
+class Tetr104(Shape):
+    """
+    10-noded tetrahedra with 4 Gauss points
+    """
+    # Shape functions...
+    def shp(self, xloc):
+        xi, et, ze = xloc
+        a = 1.-xi-et-ze
+        shp = np.zeros(10)
+        shp[0] = (2.*a-1.)*a
+        shp[1] = xi*(2.*xi-1.)
+        shp[2] = et*(2.*et-1.)
+        shp[3] = ze*(2.*ze-1.)
+        shp[4] = 4.*xi*a
+        shp[5] = 4.*xi*et
+        shp[6] = 4.*et*a
+        shp[7] = 4.*ze*a
+        shp[8] = 4.*xi*ze
+        shp[9] = 4.*et*ze
+        return shp
+
+    #...and their derivatives
+    def shpd(self, xloc):
+        xi, et, ze = xloc
+        dshp = np.zeros((10, 3))
+        dshp[0, 0] = 1.-4.*(1.-xi-et-ze)
+        dshp[1, 0] = 4.*xi-1.
+        dshp[2, 0] = 0.
+        dshp[3, 0] = 0.
+        dshp[4, 0] = 4.*(1.-2.*xi-et-ze)
+        dshp[5, 0] = 4.*et
+        dshp[6, 0] = -4.*et
+        dshp[7, 0] = -4.*ze
+        dshp[8, 0] = 4.*ze
+        dshp[9, 0] = 0.
+        dshp[0, 1] = 1.-4.*(1.-xi-et-ze)
+        dshp[1, 1] = 0.
+        dshp[2, 1] = 4.*et-1.
+        dshp[3, 1] = 0.
+        dshp[4, 1] = -4.*xi
+        dshp[5, 1] = 4.*xi
+        dshp[6, 1] = 4.*(1.-xi-2.*et-ze)
+        dshp[7, 1] = -4.*ze
+        dshp[8, 1] = 0.
+        dshp[9, 1] = 4.*ze
+        dshp[0, 2] = 1.-4.*(1.-xi-et-ze)
+        dshp[1, 2] = 0.
+        dshp[2, 2] = 0.
+        dshp[3, 2] = 4.*ze-1.
+        dshp[4, 2] = -4.*xi
+        dshp[5, 2] = 0.
+        dshp[6, 2] = -4.*et
+        dshp[7, 2] = 4.*(1.-xi-et-2.*ze)
+        dshp[8, 2] = 4.*xi
+        dshp[9, 2] = 4.*et
+        return dshp
+
+    #...and their second derivatives
+    def shpd2(self, xloc):
+        xi, et, ze = xloc
+        dshp2 = np.zeros((10, 3, 3))
+        dshp2[0, 0, 0] = 4.
+        dshp2[1, 0, 0] = 4.
+        dshp2[2, 0, 0] = 0.
+        dshp2[3, 0, 0] = 0.
+        dshp2[4, 0, 0] = -8.
+        dshp2[5, 0, 0] = 0.
+        dshp2[6, 0, 0] = 0.
+        dshp2[7, 0, 0] = 0.
+        dshp2[8, 0, 0] = 0.
+        dshp2[9, 0, 0] = 0.
+        dshp2[0, 1, 0] = 4.
+        dshp2[1, 1, 0] = 0.
+        dshp2[2, 1, 0] = 0.
+        dshp2[3, 1, 0] = 0.
+        dshp2[4, 1, 0] = -4.
+        dshp2[5, 1, 0] = 4.
+        dshp2[6, 1, 0] = -4.
+        dshp2[7, 1, 0] = 0.
+        dshp2[8, 1, 0] = 0.
+        dshp2[9, 1, 0] = 0.
+        dshp2[0, 2, 0] = 4.
+        dshp2[1, 2, 0] = 0.
+        dshp2[2, 2, 0] = 0.
+        dshp2[3, 2, 0] = 0.
+        dshp2[4, 2, 0] = -4.
+        dshp2[5, 2, 0] = 0.
+        dshp2[6, 2, 0] = 0.
+        dshp2[7, 2, 0] = -4.
+        dshp2[8, 2, 0] = 4.
+        dshp2[9, 2, 0] = 0.
+        dshp2[0, 0, 1] = 4.
+        dshp2[1, 0, 1] = 0.
+        dshp2[2, 0, 1] = 0.
+        dshp2[3, 0, 1] = 0.
+        dshp2[4, 0, 1] = -4.
+        dshp2[5, 0, 1] = 4.
+        dshp2[6, 0, 1] = -4.
+        dshp2[7, 0, 1] = 0.
+        dshp2[8, 0, 1] = 0.
+        dshp2[9, 0, 1] = 0.
+        dshp2[0, 1, 1] = 4.
+        dshp2[1, 1, 1] = 0.
+        dshp2[2, 1, 1] = 4.
+        dshp2[3, 1, 1] = 0.
+        dshp2[4, 1, 1] = 0.
+        dshp2[5, 1, 1] = 0.
+        dshp2[6, 1, 1] = -8.
+        dshp2[7, 1, 1] = 0.
+        dshp2[8, 1, 1] = 0.
+        dshp2[9, 1, 1] = 0.
+        dshp2[0, 2, 1] = 4.
+        dshp2[1, 2, 1] = 0.
+        dshp2[2, 2, 1] = 0.
+        dshp2[3, 2, 1] = 0.
+        dshp2[4, 2, 1] = 0.
+        dshp2[5, 2, 1] = 0.
+        dshp2[6, 2, 1] = -4.
+        dshp2[7, 2, 1] = -4.
+        dshp2[8, 2, 1] = 0.
+        dshp2[9, 2, 1] = 4.
+        dshp2[0, 0, 2] = 4.
+        dshp2[1, 0, 2] = 0.
+        dshp2[2, 0, 2] = 0.
+        dshp2[3, 0, 2] = 0.
+        dshp2[4, 0, 2] = -4.
+        dshp2[5, 0, 2] = 0.
+        dshp2[6, 0, 2] = 0.
+        dshp2[7, 0, 2] = -4.
+        dshp2[8, 0, 2] = 4.
+        dshp2[9, 0, 2] = 0.
+        dshp2[0, 1, 2] = 4.
+        dshp2[1, 1, 2] = 0.
+        dshp2[2, 1, 2] = 0.
+        dshp2[3, 1, 2] = 0.
+        dshp2[4, 1, 2] = 0.
+        dshp2[5, 1, 2] = 0.
+        dshp2[6, 1, 2] = -4.
+        dshp2[7, 1, 2] = -4.
+        dshp2[8, 1, 2] = 0.
+        dshp2[9, 1, 2] = 4.
+        dshp2[0, 2, 2] = 4.
+        dshp2[1, 2, 2] = 0.
+        dshp2[2, 2, 2] = 0.
+        dshp2[3, 2, 2] = 4.
+        dshp2[4, 2, 2] = 0.
+        dshp2[5, 2, 2] = 0.
+        dshp2[6, 2, 2] = 0.
+        dshp2[7, 2, 2] = -8.
+        dshp2[8, 2, 2] = 0.
+        dshp2[9, 2, 2] = 0.
+
+    #Coordinates and weights of Gauss points
+    gcoors = \
+        np.array([[0.138196601125011, 0.138196601125011, 0.138196601125011],
+                  [0.585410196624968, 0.138196601125011, 0.138196601125011],
+                  [0.138196601125011, 0.585410196624968, 0.138196601125011],
+                  [0.138196601125011, 0.138196601125011, 0.585410196624968]])
+    gweights = \
+        np.array([0.041666666666667, 0.041666666666667, 0.041666666666667,
+                  0.041666666666667])

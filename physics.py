@@ -36,13 +36,16 @@ class LinearElastic(object):
 
     def b(self, e):
         b = np.zeros((e.ngauss, e.nnode, e.ndime, e.ndime, e.ndime))
-        for i in xrange(e.ndime):
-            for j in xrange(e.ndime):
-                if i == j:
-                    b[:, :, i, i, j] = e.cshpd[:, :, i]
-                else:
-                    b[:, :, i, i, j] = 0.5*e.cshpd[:, :, j]
-                    b[:, :, j, i, j] = 0.5*e.cshpd[:, :, i]
+#        for i in xrange(e.ndime):
+#            for j in xrange(e.ndime):
+#                if i == j:
+#                    b[:, :, i, i, j] = e.cshpd[:, :, i]
+#                else:
+#                    b[:, :, i, i, j] = 0.5*e.cshpd[:, :, j]
+#                    b[:, :, j, i, j] = 0.5*e.cshpd[:, :, i]
+        for i in xrange(self.ndime):
+            self.b[..., i, i, :] += 0.5*e.cshpd
+            self.b[..., i, :, i] += 0.5*e.cshpd
         return b
         
     def ib(self, e):
