@@ -12,7 +12,6 @@ from gmsh import Gmsh
 
 class Primitive(object):
     tol = 1e-7
-    _groups = set()
 
     def __repr__(self):
         return '%s: %s' % (self.__class__.__name__, self.groups)
@@ -25,6 +24,13 @@ class Primitive(object):
         return not self.eq(other)
 
     @property
+    def coors(self):
+        coors = []
+        for p in self.points:
+            coors.append(p.coors)
+        return np.array(coors)
+
+    @property
     def groups(self):
         try:
             return sorted(list(self.__groups))
@@ -34,7 +40,7 @@ class Primitive(object):
     @property
     def gmsh(self):
         if not hasattr(self, '__gmsh'):
-            self.__gmsh = Gmsh(self)
+            self.__gmsh = Gmsh(Geometry([self]))
         return self.__gmsh
 
     def add_to_groups(self, groups):
@@ -52,6 +58,9 @@ class Primitive(object):
             groups = groups.split(',')
             groups = [g.strip() for g in groups]
         self.__groups.difference_update(groups)
+
+    def clear_groups(self):
+        self.groups.clear()
 
 
 class Point(Primitive):
@@ -283,20 +292,28 @@ class PlaneSurface(Surface):
         #curves, corient = self.__analyze_curves(curves, ort)
         self.__dict__.update(kwargs)  # tol might be in kwargs
         self.__graph, self.__curves, self.__corient = self.__arrange(curves)
+        self.__holes = holes   # TODO: check if inside ???
         if not self.__coplanar_curves():
             raise ValueError("Curves are not coplanar")
-        self.__holes = holes   # TODO: check if coplanar, check if inside
         self.add_to_groups(groups)
         self.orientation = orientation  # see __setattr__
         # TODO: what about covering lines?
 
     @property
     def curves(self):
-        return self.__curves
+        #return self.__curves
+        curves = self.__curves
+        for h in self.holes:
+            curves += h.curves
+        return curves
 
     @property
     def corient(self):
-        return self.__corient
+        #return self.__corient
+        corient = self.__corient
+        for h in self.holes:
+            corient += h.corient  # Negative orients here will not work
+        return corient
 
     @property
     def graph(self):
@@ -331,7 +348,7 @@ class PlaneSurface(Surface):
         return self.coors.mean(axis=0)
 
     @property
-    def polygon_points(self):  # only ends, repeated point at start and end
+    def polygon_points(self):  # repeated point at start and end
         points = []
         for c, o in zip(self.curves, self.corient):
             pts = []
@@ -446,6 +463,65 @@ class PlaneSurface(Surface):
                     self.__corient = [-o for o in self.__corient]
         object.__setattr__(self, name, value)
 
+    def add_holes(self, holes):
+        self.__holes += holes
+
+
+class Geometry(object):
+    def __init__(self, primitives=[], **kwargs):
+        self.primitives = set(primitives)
+        self.__dict__.update(kwargs)
+
+    def __iter__(self):
+        for p in self.primitives:
+            yield p
+
+    @property
+    def gmsh(self):
+        if not hasattr(self, '__gmsh'):
+            self.__gmsh = Gmsh(self)
+        return self.__gmsh
+
+    @property
+    def points(self):
+        pts = []
+        for p in self:
+            if isinstance(p, Point):
+                pts += [p]
+            else:
+                pts += p.points
+        return list(set(pts))   # TODO: order is lost!
+
+    @property
+    def curves(self):
+        crv = []
+        for p in self:
+            if isinstance(p, Point):
+                pass
+            elif isinstance(p, Curve):
+                crv += [p]
+            else:
+                crv += p.curves
+        return list(set(crv))
+
+    @property
+    def surfaces(self):
+        srf = []
+        for p in self:
+            if isinstance(p, (Point, Curve)):
+                pass
+            elif isinstance(p, Surface):
+                srf += [p]
+            else:
+                srf += p.surfaces
+        hsrf = []
+        for s in srf:
+            for h in s.holes:
+                if hasattr(h, 'remove'):
+                    if not h.remove:
+                        hsrf += [h]
+        return list(set(srf + hsrf))
+    
 
 ####################### Tests
 import pytest
@@ -758,9 +834,10 @@ class TestPlaneSurface(TestPrimitivies):
         assert ACBA.corient == [-1]
 
     def test_gmsh_msh_with_hole(self):
-        h = PlaneSurface([self.ABGA], groups='hole')
+        h = PlaneSurface([self.ABGA], groups='hole', remove=False)
         s = PlaneSurface([self.MFCLM], holes=[h], groups='domain')
         s.gmsh.msh
+        s.gmsh.preview()
 
 
 if __name__ == '__main__':
@@ -790,25 +867,73 @@ if __name__ == '__main__':
 #    srf.gmsh.options.Mesh.CharacteristicLengthFromCurvature = 1
 #    srf.gmsh.preview('geo')
 
-    def circle2D(r=1.0, center=(0, 0), **kwargs):
+    def circle2D(r=1.0, center=(0, 0), groups='D0', bgroups='B0', **kwargs):
         # kwargs are passed to curves
         xc, yc = center
         O = Point(center)
-        A = Point((xc+r, yc), 'A')
-        B = Point((xc, yc+r), 'B')
-        C = Point((xc-r, yc), 'C')
-        D = Point((xc, yc-r), 'D')
-        AOB = CircularArc(A, O, B, 'AB, boundary')
-        BOC = CircularArc(B, O, C, 'BC, boundary')
-        COD = CircularArc(C, O, D, 'CD, boundary')
-        DOA = CircularArc(D, O, A, 'DA, boundary')
+        A = Point((xc+r, yc))
+        B = Point((xc, yc+r))
+        C = Point((xc-r, yc))
+        D = Point((xc, yc-r))
+        AOB = CircularArc(A, O, B, bgroups)
+        BOC = CircularArc(B, O, C, bgroups)
+        COD = CircularArc(C, O, D, bgroups)
+        DOA = CircularArc(D, O, A, bgroups)
         #BO = Line(B, O, ['BO'])
         #OA = Line(O, A, ['OA'])
 
-        AOA = PlaneSurface([AOB, BOC, COD, DOA], groups=['domain'])
+        AOA = PlaneSurface([AOB, BOC, COD, DOA], groups, **kwargs)
         #AOB = PlaneSurface([AOB, BO, OA])
         return AOA
 
+    def ring2D(r1=1., r2=0.5, center=(0, 0), hole=True, **kwargs):
+        c1 = circle2D(r1, center)
+        c2 = circle2D(r2, center, 'D1', 'B1')
+        c2.remove=hole
+        c1.add_holes([c2])
+        return c1
 
-#    AOA = circle2D()
+
+#def circles(r=[1.0, 0.5], center=(0, 0), hole=False, **kwargs):
+#    pc = 0
+#    lc = 0
+#    sc = 0
+#    x0, y0 = center
+#    radii = r
+#    eloop = None
+#    iloop = None
+#    g = GeoData()
+#    for i, r in enumerate(radii):
+#        g.addPoint([x0, y0],   ID=pc+1)
+#        g.addPoint([x0+r, y0], ID=pc+2)
+#        g.addPoint([x0, y0+r], ID=pc+3)
+#        g.addPoint([x0-r, y0], ID=pc+4)
+#        g.addPoint([x0, y0-r], ID=pc+5)
+#
+#        g.addCircle([pc+2, pc+1, pc+3], ID=lc+1, marker='B%s' % (i,))
+#        g.addCircle([pc+3, pc+1, pc+4], ID=lc+2, marker='B%s' % (i,))
+#        g.addCircle([pc+4, pc+1, pc+5], ID=lc+3, marker='B%s' % (i,))
+#        g.addCircle([pc+5, pc+1, pc+2], ID=lc+4, marker='B%s' % (i,))
+#
+#        if eloop is None and iloop is None:
+#            eloop = [lc+1, lc+2, lc+3, lc+4]
+#        elif eloop is not None and iloop is None:
+#            iloop = [lc+1, lc+2, lc+3, lc+4]
+#            g.addSurface(eloop, holes=[iloop], ID=sc+1,
+#                         marker='domain, D%s' % (i-1,))
+#            sc += 1
+#            eloop = iloop
+#            iloop = None
+#        pc += 5
+#        lc += 4
+#    if not hole:
+#        g.addSurface(eloop, ID=sc+1, marker='domain, D%s' % (i,))
+#
+#    m = GmshMesher(geoData=g, **kwargs)
+#    return m
+
+
+
+
+#    AOA = ring2D(hole=False)
 #    AOA.gmsh.preview()
