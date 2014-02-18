@@ -129,6 +129,65 @@ class Line(Curve):
     def length(self):
         return np.linalg.norm(self.start.coors-self.end.coors)
 
+    @property
+    def _poly(self):
+        return [self]
+
+
+class Spline(Curve):
+    def __init__(self, points, groups=[], **kwargs):
+        self.__dict__.update(kwargs)
+        if len(points) == 2:
+            assert points[0].ne(points[1])
+        self.__points = points  # List of points
+        self.add_to_groups(groups)
+
+    @property
+    def start(self):
+        return self.__points[0]
+
+    @property
+    def end(self):
+        return self.__points[-1]
+
+    @property
+    def points(self):
+        return self.__points
+
+    @property
+    def coors(self):
+        coors = []
+        for p in self.points:
+            coors.append(p.coors)
+        return np.array(coors)
+
+    @property
+    def closed(self):
+        c = False
+        if self.start.eq(self.end):
+            c = True
+        return c
+
+    @property
+    def colinear(self):
+        return self.__colinear_points()
+
+    @property
+    def _poly(self):
+        p = self.points
+        return [Line(p[i], p[i+1]) for i in range(len(p)-1)]
+
+    # def length(self):  #AND SO ON...
+
+    def __colinear_points(self):
+        # coors computed twice here
+        c = self.coors
+        M = c - c.mean(axis=0)
+        rank = np.linalg.matrix_rank(M, tol=self.tol)
+        if rank == 1:
+            return True
+        return False
+
 
 class CircularArc(Curve):
     def __init__(self, start, center, end, groups=[], **kwargs):
@@ -191,6 +250,10 @@ class CircularArc(Curve):
     @property
     def length(self):
         return self.angle*self.radius
+
+    @property
+    def _poly(self):
+        return [Line(self.start, self.midpoint), Line(self.midpoint, self.end)]
 
     def __get_plane(self):
         c = self.center.coors
@@ -271,10 +334,16 @@ class PlaneSurface(Surface):
     def polygon_points(self):  # only ends, repeated point at start and end
         points = []
         for c, o in zip(self.curves, self.corient):
-            if o == 1:
-                points += [c.start]
-            else:
-                points += [c.end]
+            pts = []
+            poly = c._poly
+            if o == -1:
+                poly = poly[::-1]
+            for p in poly:
+                if o == 1:
+                    pts += [p.start]
+                else:
+                    pts += [p.end]
+            points += pts
         return points + [points[0]]
 
     @property
@@ -291,21 +360,10 @@ class PlaneSurface(Surface):
     def __arrange(self, curves):
         # Create graph
         g = nx.Graph()
-        U = [c.start for c in curves]
-        V = [c.end for c in curves]
-        D = [{'curve': c} for c in curves]  # if curve is repeated, the last
+        U = [p.start for c in curves for p in c._poly]
+        V = [p.end for c in curves for p in c._poly]
+        D = [{'curve': c} for c in curves for p in c._poly]
         uvd = zip(U, V, D)
-        ### HACK FOR CIRCLES AND ELLIPSES
-        uvd2 = []
-        for i, c in enumerate(curves):
-            if hasattr(c, 'midpoint'):  # circle arc or ellipse arc or ...
-                mp = c.midpoint
-                uvd2 += [(c.start, mp, {'curve': c})]
-                uvd2 += [(mp, c.end, {'curve': c})]
-            else:
-                uvd2 += [uvd[i]]
-        uvd = uvd2
-        ###
         g.add_edges_from(uvd)
         # Recreate graph with cycles only
         cycles = nx.cycle_basis(g)
@@ -324,7 +382,8 @@ class PlaneSurface(Surface):
                 after_root = v
                 break
         cycle = nx.cycle_basis(g, root=root)[0][::-1]  # only one cycle exists
-        if cycle[-1] == after_root:
+        #if cycle[-1] == after_root:
+        if cycle[1] != after_root:
             cycle = [cycle[0]] + cycle[1:][::-1]  #
         # The above can be replaces by simple:
         #   cycle = nx.cycle_basis(g)[0][::-1]
@@ -339,7 +398,7 @@ class PlaneSurface(Surface):
             c = g[u][v]['curve']
             if c not in curves:  # This 'if' is for circle hack
                 curves += [c]
-                if c.start == u:
+                if c.start == u:  # This is always true for closed spline!
                     corient += [1]
                 else:
                     corient += [-1]
@@ -406,8 +465,10 @@ class TestPrimitivies:
     J = Point([0, 0, 1], groups=['J', 'corners'])  # out of plane
     K = Point([0.0001, 0.9999, 0], groups=['K', 'corners'])
     L = Point([-2., 0, 0], groups=['L'])
+    M = Point([0., -2., 0], groups=['M'])
 
-#               C
+
+#               C, ~K
 #              o
 #              |\
 #              | \
@@ -416,7 +477,10 @@ class TestPrimitivies:
 #              | H  \
 #              |  o  \
 #    o_________o______o______o___o
-#    L         A,D    B      E   F
+#    L         |A,D   B      E   F
+#              |
+#              |
+#              o M
 
     # Lines
     AB = Line(A, B, groups=['AB', 'boundary'])
@@ -444,6 +508,15 @@ class TestPrimitivies:
     AL = Line(A, L, groups=['AL'])
     LC = Line(L, C, groups=['LC'])
 
+    # Splines
+    ABCA = Spline([A, B, C, A], groups='closed, spline')
+    ABCD = Spline([A, B, C, D], groups='closed, spline')
+    ACBA = Spline([A, C, B, A], groups='closed, spline')
+    ABC = Spline([A, B, C], groups='open, spline')
+    ABEF = Spline([A, B, E, F], groups='open, spline')
+    MFCLM = Spline([M, F, C, L, M], groups='boundary')
+    ABGA = Spline([A, B, G, A], groups='hole')
+
     # Circular Arcs
     BAC = CircularArc(B, A, C, groups=['BAC'])
     BDC = CircularArc(B, D, C, groups=['BDC'])
@@ -470,7 +543,7 @@ class TestPoint(TestPrimitivies):
         assert self.A.groups == ['A', 'corners']
         self.A.remove_from_groups('corners')
         assert self.A.groups == ['A']
-        self.A.remove_from_groups('boundary')
+        self.A.add_to_groups('boundary')
         assert self.A.groups == ['A', 'boundary']
 
 
@@ -491,6 +564,27 @@ class TestLine(TestPrimitivies):
 
     def test_length(self):
         np.testing.assert_almost_equal(self.BC.length, np.sqrt(2))
+
+
+class TestSpline(TestPrimitivies):
+    def test_degenerated_line(self):
+        with pytest.raises(AssertionError):
+            Spline([self.D, self.A])
+
+    def test_eq_ne(self):
+        assert self.ABCA.eq(self.ABCD)
+
+    def test_is_reversed(self):
+        assert self.ABCD.is_reversed(self.ACBA)
+
+    def test_closed(self):
+        assert self.ABCD.closed is True
+        assert self.ABCA.closed is True
+        assert self.ABC.closed is False
+
+    def test_colinear(self):
+        assert self.ABEF.colinear is True
+        assert self.ABC.colinear is False
 
 
 class TestCircularArc(TestPrimitivies):
@@ -530,7 +624,7 @@ class TestCircularArc(TestPrimitivies):
         target = np.array([0.57735027, -0.15470054,  0.57735027])
         print self.BCJ.midpoint.coors
         check = abs(self.BCJ.midpoint.coors - target) < 1e-7
-        assert check.all() is True
+        assert check.all()
 
 
 class TestPlaneSurface(TestPrimitivies):
@@ -645,11 +739,29 @@ class TestPlaneSurface(TestPrimitivies):
         assert ABC.corient == [1, -1]
         ABC = PlaneSurface([self.BC, self.BAC])
         assert ABC.curves == [self.BC, self.BAC]
-        assert ABC.corient == [1, -1]
+        assert ABC.corient == [-1, 1]
+        ABC = PlaneSurface([self.CAB, self.BC])
+        assert ABC.curves == [self.CAB, self.BC]
+        assert ABC.corient == [-1, -1]
+        ABC = PlaneSurface([self.BC, self.CAB])
+        assert ABC.curves == [self.BC, self.CAB]
+        assert ABC.corient == [-1, -1]
 
     def test_colinear_lines(self):
         with pytest.raises(ValueError):
             PlaneSurface([self.AB, self.BE, self.AE])
+
+    def test_single_spline(self):
+        ABCA = PlaneSurface([self.ABCA])
+        ACBA = PlaneSurface([self.ACBA])
+        assert ABCA.curves == [self.ABCA]
+        assert ABCA.corient == [1]
+        assert ACBA.corient == [-1]
+
+    def test_gmsh_msh(self):
+        h = PlaneSurface([self.ABGA], groups='hole')
+        s = PlaneSurface([self.MFCLM], holes=[h], groups='domain')
+        s.gmsh.preview()
 
 
 if __name__ == '__main__':
@@ -671,9 +783,13 @@ if __name__ == '__main__':
     BCJ = CircularArc(B, C, J)
     FBC = CircularArc(F, B, C)
     CBF = CircularArc(F, B, C)
+    ABCA = Spline([A, B, C, A], 'spline')
 
-#    ABC = PlaneSurface([AL, LC, CA], groups=['domain'])
-#    ABC.gmsh.preview()
+#    srf = PlaneSurface([AL, LC, CA], groups=['domain'])
+#    srf.gmsh.preview()
+#    srf = PlaneSurface([ABCA], groups='surface')
+#    srf.gmsh.options.Mesh.CharacteristicLengthFromCurvature = 1
+#    srf.gmsh.preview('geo')
 
     def circle2D(r=1.0, center=(0, 0), **kwargs):
         # kwargs are passed to curves
@@ -694,5 +810,6 @@ if __name__ == '__main__':
         #AOB = PlaneSurface([AOB, BO, OA])
         return AOA
 
-    AOA = circle2D()
-    AOA.gmsh.preview()
+
+#    AOA = circle2D()
+#    AOA.gmsh.preview()

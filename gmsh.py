@@ -740,7 +740,7 @@ class Gmsh(object):
         if gname in ['Point']:
             string += self.__points([g])
             string += self.__physical_points([g])
-        elif gname in ['Line', 'CircularArc']:
+        elif gname in ['Line', 'CircularArc', 'Spline']:
             string += self.__points(g.points)
             string += self.__curves(g.points, [g])
             string += self.__physical_points(g.points)
@@ -773,8 +773,8 @@ class Gmsh(object):
         os.remove(mfn)
         return m
 
-    def preview(self, default='mesh'):
-        if default == 'mesh':
+    def preview(self, default='msh'):
+        if default == 'msh':
             fn = self.__write_tempfile(self.msh)
         elif default == 'geo':
             fn = self.__write_tempfile(self.geo)
@@ -846,23 +846,31 @@ class Gmsh(object):
     def __curves(self, points, curves):
         string = ''
         for i, curve in enumerate(curves):
-            if curve.__class__.__name__ == 'Line':
+            cname = curve.__class__.__name__
+            if cname == 'Line':
                 start = points.index(curve.start) + 1
                 end = points.index(curve.end) + 1
                 string += 'Line(%i) = {%i, %i};\n' % (i+1, start, end)
-            elif curve.__class__.__name__ == 'CircularArc':
+            elif cname == 'CircularArc':
                 start = points.index(curve.start) + 1
                 center = points.index(curve.center) + 1
                 end = points.index(curve.end) + 1
                 string += 'Circle(%i) = {%i, %i, %i};\n' \
                           % (i+1, start, center, end)
+            elif cname == 'Spline':
+                pts = []
+                for p in curve.points:
+                    pts += [points.index(p) + 1]
+                spts = str(pts)[1:-1]
+                string += 'Spline(%i) = {%s};\n' \
+                          % (i+1, spts)
             else:
                 raise TypeError('Unknown curve type')
         return string
 
     def __physical_curves(self, curves):
         groups = []
-        curves = self.geometry.curves
+        #curves = self.geometry.curves
         towrite = {}
         for i, curve in enumerate(curves):
             for group in curve.groups:
