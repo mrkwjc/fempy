@@ -301,19 +301,23 @@ class PlaneSurface(Surface):
 
     @property
     def curves(self):
-        #return self.__curves
-        curves = self.__curves
+        curves = [c for c in self.__curves]  # new list
         for h in self.holes:
-            curves += h.curves
+            curves += h.curves  # recursive
         return curves
 
     @property
     def corient(self):
-        #return self.__corient
-        corient = self.__corient
+        corient = [o for o in self.__corient]  # new list
         for h in self.holes:
-            corient += h.corient  # Negative orients here will not work
+            corient += h.corient  # recursive, negative orients not work
         return corient
+
+    @property
+    def loops(self):
+        loops = [(self.__curves, self.__corient)]
+        loops += sum([h.loops for h in self.holes], [])  # recursive
+        return loops
 
     @property
     def graph(self):
@@ -464,7 +468,9 @@ class PlaneSurface(Surface):
         object.__setattr__(self, name, value)
 
     def add_holes(self, holes):
-        self.__holes += holes
+        self.__holes = self.__holes + holes  # not working +=   WTF???
+        if not self.__coplanar_curves():
+            raise ValueError("Curves are not coplanar")
 
 
 class Geometry(object):
@@ -837,7 +843,7 @@ class TestPlaneSurface(TestPrimitivies):
         h = PlaneSurface([self.ABGA], groups='hole', remove=False)
         s = PlaneSurface([self.MFCLM], holes=[h], groups='domain')
         s.gmsh.msh
-        s.gmsh.preview()
+        # s.gmsh.preview()
 
 
 if __name__ == '__main__':
@@ -887,9 +893,9 @@ if __name__ == '__main__':
         return AOA
 
     def ring2D(r1=1., r2=0.5, center=(0, 0), hole=True, **kwargs):
-        c1 = circle2D(r1, center)
-        c2 = circle2D(r2, center, 'D1', 'B1')
-        c2.remove=hole
+        c1 = circle2D()
+        c2 = circle2D(r2, center, 'D1', 'B1', remove=hole)
+        c2.remove = hole
         c1.add_holes([c2])
         return c1
 
@@ -935,5 +941,5 @@ if __name__ == '__main__':
 
 
 
-#    AOA = ring2D(hole=False)
-#    AOA.gmsh.preview()
+    AOA = ring2D(hole=False)
+    AOA.gmsh.preview()

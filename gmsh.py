@@ -735,7 +735,6 @@ class Gmsh(object):
     def geo(self):
         self.__groups.clear()
         g = self.geometry
-        gname = g.__class__.__name__
         string = ''
         string += self.__points(g.points)
         string += self.__curves(g.points, g.curves)
@@ -744,41 +743,6 @@ class Gmsh(object):
         string += self.__physical_curves(g.curves)
         string += self.__physical_surfaces(g.surfaces)
 
-#        if gname in ['Point']:
-#            string += self.__points([g])
-#            string += self.__physical_points([g])
-#        elif gname in ['Line', 'CircularArc', 'Spline']:
-#            string += self.__points(g.points)
-#            string += self.__curves(g.points, [g])
-#            string += self.__physical_points(g.points)
-#            string += self.__physical_curves([g])
-#        elif gname in ['PlaneSurface']:
-#            hpoints = sum([h.points for h in g.holes], [])
-#            hcurves = sum([h.curves for h in g.holes], [])
-#            hsurfaces = []
-#            for h in g.holes:
-#                if hasattr(h, 'remove'):
-#                    if not h.remove:
-#                        hsurfaces += [h]
-#            surfaces = [g] + hsurfaces
-#            # Orientation of holes are reversed temporarily
-##            for h in g.holes:
-##                h.orientation = h.orientation * (-1)
-#            points = g.points + hpoints
-#            curves = g.curves + hcurves
-#            string += self.__points(points)
-#            string += self.__curves(points, curves)
-#            string += self.__surfaces(curves, surfaces)
-#            string += self.__physical_points(points)
-#            string += self.__physical_curves(curves)
-#            string += self.__physical_surfaces(surfaces)
-#            # Get hole surface orientations back
-##            for h in g.holes:
-##                h.orientation = h.orientation * (-1)
-#        #elif isinstance(g, (Volume,)):
-#        #    pass
-#        else:
-#            raise TypeError('Unknown geometry type')
         string += self.options.options
         return string
 
@@ -917,10 +881,10 @@ class Gmsh(object):
         sstring = ''
         for i, surface in enumerate(surfaces):
             # Line loops
-            loops = [(surface.curves, surface.corient)]
-            loops += [(h.curves, h.corient) for h in surface.holes]
+#            loops = [(surface.curves, surface.corient)]
+#            loops += [(h.curves, h.corient) for h in surface.holes]
             llst = []
-            for loop in loops:
+            for loop in surface.loops:
                 if loop not in curve_loops:
                     curve_loops += [loop]
                     icl = len(curve_loops)
@@ -930,6 +894,7 @@ class Gmsh(object):
                 cstr = str(clst)[1:-1]
                 lstring += 'Line Loop(%i) = {%s};\n' % (icl, cstr)
                 llst += [icl]
+            # Surfaces
             lstr = str(llst)[1:-1]
             if surface.__class__.__name__ == 'PlaneSurface':
                 sstring += 'Plane Surface(%i) = {%s};\n' % (i+1, lstr)
