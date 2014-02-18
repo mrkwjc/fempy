@@ -279,7 +279,7 @@ class Surface(Primitive):
 
 
 class PlaneSurface(Surface):
-    def __init__(self, curves, holes=[], groups=[], orientation=1, **kwargs):
+    def __init__(self, curves, groups=[], holes=[], orientation=1, **kwargs):
         #curves, corient = self.__analyze_curves(curves, ort)
         self.__dict__.update(kwargs)  # tol might be in kwargs
         self.__graph, self.__curves, self.__corient = self.__arrange(curves)
@@ -622,7 +622,6 @@ class TestCircularArc(TestPrimitivies):
 
     def test_midpoint(self):
         target = np.array([0.57735027, -0.15470054,  0.57735027])
-        print self.BCJ.midpoint.coors
         check = abs(self.BCJ.midpoint.coors - target) < 1e-7
         assert check.all()
 
@@ -758,10 +757,10 @@ class TestPlaneSurface(TestPrimitivies):
         assert ABCA.corient == [1]
         assert ACBA.corient == [-1]
 
-    def test_gmsh_msh(self):
+    def test_gmsh_msh_with_hole(self):
         h = PlaneSurface([self.ABGA], groups='hole')
         s = PlaneSurface([self.MFCLM], holes=[h], groups='domain')
-        s.gmsh.preview()
+        s.gmsh.msh
 
 
 if __name__ == '__main__':

@@ -746,12 +746,22 @@ class Gmsh(object):
             string += self.__physical_points(g.points)
             string += self.__physical_curves([g])
         elif gname in ['PlaneSurface']:
-            string += self.__points(g.points)
-            string += self.__curves(g.points, g.curves)
-            string += self.__surfaces(g.curves, [g])
-            string += self.__physical_points(g.points)
-            string += self.__physical_curves(g.curves)
+            hpoints = sum([h.points for h in g.holes], [])
+            hcurves = sum([h.curves for h in g.holes], [])
+            # Orientation of holes are reversed temporarily
+            for h in g.holes:
+                h.orientation = h.orientation * (-1)
+            points = g.points + hpoints
+            curves = g.curves + hcurves
+            string += self.__points(points)
+            string += self.__curves(points, curves)
+            string += self.__surfaces(curves, [g])
+            string += self.__physical_points(points)
+            string += self.__physical_curves(curves)
             string += self.__physical_surfaces([g])
+            # Get hole surface orientations back
+            for h in g.holes:
+                h.orientation = h.orientation * (-1)
         #elif isinstance(g, (Volume,)):
         #    pass
         else:
@@ -970,5 +980,5 @@ if __name__ == '__main__':
 #    for e in domain.elems: pass
 #    for be in domain.boundary.elems: pass
 #    domain = AOA.mesh()
-    gmsh = GMSH(AOA)
+    gmsh = Gmsh(AOA)
 
