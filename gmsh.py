@@ -881,18 +881,16 @@ class Gmsh(object):
         sstring = ''
         for i, surface in enumerate(surfaces):
             # Line loops
-#            loops = [(surface.curves, surface.corient)]
-#            loops += [(h.curves, h.corient) for h in surface.holes]
             llst = []
             for loop in surface.loops:
                 if loop not in curve_loops:
                     curve_loops += [loop]
                     icl = len(curve_loops)
+                    clst = [(curves.index(c)+1)*o for c, o in zip(*loop)]
+                    cstr = str(clst)[1:-1]
+                    lstring += 'Line Loop(%i) = {%s};\n' % (icl, cstr)
                 else:
                     icl = curve_loops.index(loop) + 1
-                clst = [(curves.index(c)+1)*o for c, o in zip(*loop)]
-                cstr = str(clst)[1:-1]
-                lstring += 'Line Loop(%i) = {%s};\n' % (icl, cstr)
                 llst += [icl]
             # Surfaces
             lstr = str(llst)[1:-1]
