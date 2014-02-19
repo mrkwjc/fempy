@@ -15,7 +15,15 @@ class Primitive(object):
 
     def __repr__(self):
         return '%s: %s' % (self.__class__.__name__, self.groups)
-        #return self.__str__()
+
+    def __setattr__(self, name, value):
+        if name == 'elsize':
+            for p in self.points:
+                p.elsize = value
+        if name == 'elsize_factor':
+            for p in self.points:
+                p.elsize_factor = value
+        object.__setattr__(self, name, value)
 
     def eq(self, other):
         return self == other
@@ -65,7 +73,8 @@ class Primitive(object):
 
 class Point(Primitive):
     def __init__(self, coors, groups=[], **kwargs):
-        self.__dict__.update(kwargs)  # tol might be in kwargs
+        if 'tol' in kwargs:
+            self.tol = kwargs['tol']
         coors = list(coors)
         if len(coors) == 0 or len(coors) > 3:
             raise ValueError('Wrong number of coordinates')
@@ -75,6 +84,14 @@ class Point(Primitive):
             coors += [0.]
         self.__coors = np.array(coors, dtype='float')
         self.add_to_groups(groups)
+        for (k, v) in kwargs.iteritems():
+            setattr(self, k, v)
+
+    def __setattr__(self, name, value):
+        if name == 'elsize_factor':
+            if not hasattr(self, 'elsize'):
+                self.elsize = 1.
+        object.__setattr__(self, name, value)
 
     @property
     def coors(self):
@@ -112,11 +129,14 @@ class Curve(Primitive):
 
 class Line(Curve):
     def __init__(self, start, end, groups=[], **kwargs):
-        self.__dict__.update(kwargs)  # tol might be in kwargs
+        if 'tol' in kwargs:
+            self.tol = kwargs['tol']
         assert start.ne(end)
         self.__start = start
         self.__end = end
         self.add_to_groups(groups)
+        for (k, v) in kwargs.iteritems():
+            setattr(self, k, v)
 
     @property
     def start(self):
@@ -145,11 +165,14 @@ class Line(Curve):
 
 class Spline(Curve):
     def __init__(self, points, groups=[], **kwargs):
-        self.__dict__.update(kwargs)
+        if 'tol' in kwargs:
+            self.tol = kwargs['tol']
         if len(points) == 2:
             assert points[0].ne(points[1])
         self.__points = points  # List of points
         self.add_to_groups(groups)
+        for (k, v) in kwargs.iteritems():
+            setattr(self, k, v)
 
     @property
     def start(self):
@@ -200,7 +223,8 @@ class Spline(Curve):
 
 class CircularArc(Curve):
     def __init__(self, start, center, end, groups=[], **kwargs):
-        self.__dict__.update(kwargs)  # tol might be in kwargs
+        if 'tol' in kwargs:
+            self.tol = kwargs['tol']
         assert start.ne(center)
         assert start.ne(end)
         assert center.ne(end)
@@ -215,6 +239,8 @@ class CircularArc(Curve):
         self.__plane = self.__get_plane()
         self.__midpoint = self.__get_midpoint()
         self.add_to_groups(groups)
+        for (k, v) in kwargs.iteritems():
+            setattr(self, k, v)
 
     @property
     def start(self):
@@ -289,14 +315,16 @@ class Surface(Primitive):
 
 class PlaneSurface(Surface):
     def __init__(self, curves, groups=[], holes=[], orientation=1, **kwargs):
-        #curves, corient = self.__analyze_curves(curves, ort)
-        self.__dict__.update(kwargs)  # tol might be in kwargs
+        if 'tol' in kwargs:
+            self.tol = kwargs['tol']
         self.__graph, self.__curves, self.__corient = self.__arrange(curves)
         self.__holes = holes   # TODO: check if inside ???
         if not self.__coplanar_curves():
             raise ValueError("Curves are not coplanar")
         self.add_to_groups(groups)
         self.orientation = orientation  # see __setattr__
+        for (k, v) in kwargs.iteritems():
+            setattr(self, k, v)
         # TODO: what about covering lines?
 
     @property
@@ -465,7 +493,7 @@ class PlaneSurface(Surface):
                     self.__curves = [curves[0]] + curves[1:][::-1]
                     self.__corient = [corient[0]] + corient[1:][::-1]
                     self.__corient = [-o for o in self.__corient]
-        object.__setattr__(self, name, value)
+        Primitive.__setattr__(self, name, value)
 
     def add_holes(self, holes):
         self.__holes = self.__holes + holes  # not working +=   WTF???
@@ -474,13 +502,23 @@ class PlaneSurface(Surface):
 
 
 class Geometry(object):
-    def __init__(self, primitives=[], **kwargs):
-        self.primitives = set(primitives)
-        self.__dict__.update(kwargs)
+    def __init__(self, entities=[], **kwargs):
+        self.entities = set(entities)
+        for (k, v) in kwargs.iteritems():
+            setattr(self, k, v)
 
     def __iter__(self):
-        for p in self.primitives:
-            yield p
+        for e in self.entities:
+            yield e
+
+    def __setattr__(self, name, value):
+        if name == 'elsize':
+            for p in self.points:
+                p.elsize = value
+        if name == 'elsize_factor':
+            for p in self.points:
+                p.elsize_factor = value            
+        object.__setattr__(self, name, value)
 
     @property
     def gmsh(self):
@@ -491,35 +529,35 @@ class Geometry(object):
     @property
     def points(self):
         pts = []
-        for p in self:
-            if isinstance(p, Point):
-                pts += [p]
+        for e in self:
+            if isinstance(e, Point):
+                pts += [e]
             else:
-                pts += p.points
+                pts += e.points
         return list(set(pts))   # TODO: order is lost!
 
     @property
     def curves(self):
         crv = []
-        for p in self:
-            if isinstance(p, Point):
+        for e in self:
+            if isinstance(e, Point):
                 pass
-            elif isinstance(p, Curve):
-                crv += [p]
+            elif isinstance(e, Curve):
+                crv += [e]
             else:
-                crv += p.curves
+                crv += e.curves
         return list(set(crv))
 
     @property
     def surfaces(self):
         srf = []
-        for p in self:
-            if isinstance(p, (Point, Curve)):
+        for e in self:
+            if isinstance(e, (Point, Curve)):
                 pass
-            elif isinstance(p, Surface):
-                srf += [p]
+            elif isinstance(e, Surface):
+                srf += [e]
             else:
-                srf += p.surfaces
+                srf += e.surfaces
         hsrf = []
         for s in srf:
             for h in s.holes:
@@ -527,7 +565,12 @@ class Geometry(object):
                     if not h.remove:
                         hsrf += [h]
         return list(set(srf + hsrf))
-    
+
+    def add_entity(self, e):
+        self.entities.add(e)
+
+    def remove_entity(self, e):
+        self.entities.remove(e)
 
 ####################### Tests
 import pytest
@@ -548,7 +591,6 @@ class TestPrimitivies:
     K = Point([0.0001, 0.9999, 0], groups=['K', 'corners'])
     L = Point([-2., 0, 0], groups=['L'])
     M = Point([0., -2., 0], groups=['M'])
-
 
 #               C, ~K
 #              o
@@ -873,73 +915,34 @@ if __name__ == '__main__':
 #    srf.gmsh.options.Mesh.CharacteristicLengthFromCurvature = 1
 #    srf.gmsh.preview('geo')
 
-    def circle2D(r=1.0, center=(0, 0), groups='D0', bgroups='B0', **kwargs):
-        # kwargs are passed to curves
+    def circles(r=[1.0, 0.5], center=(0, 0), hole=False, elsize_factor=1.):
+        # kwargs are passed to surface
+        if isinstance(r, (int, float)):
+            r = [r]
         xc, yc = center
         O = Point(center)
-        A = Point((xc+r, yc))
-        B = Point((xc, yc+r))
-        C = Point((xc-r, yc))
-        D = Point((xc, yc-r))
-        AOB = CircularArc(A, O, B, bgroups)
-        BOC = CircularArc(B, O, C, bgroups)
-        COD = CircularArc(C, O, D, bgroups)
-        DOA = CircularArc(D, O, A, bgroups)
-        #BO = Line(B, O, ['BO'])
-        #OA = Line(O, A, ['OA'])
+        AOA = None
+        g = Geometry()
+        for i, ri in enumerate(r):
+            A = Point((xc+ri, yc))
+            B = Point((xc, yc+ri))
+            C = Point((xc-ri, yc))
+            D = Point((xc, yc-ri))
+            AOB = CircularArc(A, O, B, 'q1, B%i, q1_B%i' % (i, i))
+            BOC = CircularArc(B, O, C, 'q2, B%i, q2_B%i' % (i, i))
+            COD = CircularArc(C, O, D, 'q3, B%i, q3_B%i' % (i, i))
+            DOA = CircularArc(D, O, A, 'q4, B%i, q4_B%i' % (i, i))
+            aoa = PlaneSurface([AOB, BOC, COD, DOA], 'D%i' % i,
+                               elsize=ri/5.)
+            g.add_entity(aoa)
+            if i > 0:
+                AOA.add_holes([aoa])
+            AOA = aoa
+        if hole and AOA is not None:
+            g.remove_entity(AOA)
+        g.elsize_factor = elsize_factor
+        return g
 
-        AOA = PlaneSurface([AOB, BOC, COD, DOA], groups, **kwargs)
-        #AOB = PlaneSurface([AOB, BO, OA])
-        return AOA
-
-    def ring2D(r1=1., r2=0.5, center=(0, 0), hole=True, **kwargs):
-        c1 = circle2D()
-        c2 = circle2D(r2, center, 'D1', 'B1', remove=hole)
-        c2.remove = hole
-        c1.add_holes([c2])
-        return c1
-
-
-#def circles(r=[1.0, 0.5], center=(0, 0), hole=False, **kwargs):
-#    pc = 0
-#    lc = 0
-#    sc = 0
-#    x0, y0 = center
-#    radii = r
-#    eloop = None
-#    iloop = None
-#    g = GeoData()
-#    for i, r in enumerate(radii):
-#        g.addPoint([x0, y0],   ID=pc+1)
-#        g.addPoint([x0+r, y0], ID=pc+2)
-#        g.addPoint([x0, y0+r], ID=pc+3)
-#        g.addPoint([x0-r, y0], ID=pc+4)
-#        g.addPoint([x0, y0-r], ID=pc+5)
-#
-#        g.addCircle([pc+2, pc+1, pc+3], ID=lc+1, marker='B%s' % (i,))
-#        g.addCircle([pc+3, pc+1, pc+4], ID=lc+2, marker='B%s' % (i,))
-#        g.addCircle([pc+4, pc+1, pc+5], ID=lc+3, marker='B%s' % (i,))
-#        g.addCircle([pc+5, pc+1, pc+2], ID=lc+4, marker='B%s' % (i,))
-#
-#        if eloop is None and iloop is None:
-#            eloop = [lc+1, lc+2, lc+3, lc+4]
-#        elif eloop is not None and iloop is None:
-#            iloop = [lc+1, lc+2, lc+3, lc+4]
-#            g.addSurface(eloop, holes=[iloop], ID=sc+1,
-#                         marker='domain, D%s' % (i-1,))
-#            sc += 1
-#            eloop = iloop
-#            iloop = None
-#        pc += 5
-#        lc += 4
-#    if not hole:
-#        g.addSurface(eloop, ID=sc+1, marker='domain, D%s' % (i,))
-#
-#    m = GmshMesher(geoData=g, **kwargs)
-#    return m
-
-
-
-
-    AOA = ring2D(hole=False)
+    AOA = circles([1, 0.8, 0.5, 0.3, 0.2], hole=True)
+    #AOA.gmsh.options.Mesh.CharacteristicLengthFactor=0.1
     AOA.gmsh.preview()

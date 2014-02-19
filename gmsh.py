@@ -382,7 +382,7 @@ class GmshOptions(object):
         # tetrahedral elements
         Partitioner = 2
         # Partitioner software (1=Chacho, 2=METIS)
-        Points = 0
+        Points = 1  # M,W,
         # Display mesh vertices (nodes)?
         PointNumbers = 0
         # Display mesh node numbers?
@@ -476,7 +476,7 @@ class GmshOptions(object):
         # 2=all hexahedra)
         SurfaceEdges = 1
         # Display edges of surface mesh?
-        SurfaceFaces = 0
+        SurfaceFaces = 1  # M.W.
         # Display faces of surface mesh?
         SurfaceNumbers = 0
         # Display surface mesh element numbers?
@@ -760,15 +760,23 @@ class Gmsh(object):
         os.remove(mfn)
         return m
 
-    def preview(self, default='msh'):
-        if default == 'msh':
-            fn = self.__write_tempfile(self.msh)
+    def preview(self, default='geomsh'):
+        if default == 'geomsh':
+            mfn = self.__write_tempfile(self.msh)
+            gfn = self.__write_tempfile(self.geo)
+            out = subprocess.call(['gmsh', gfn, mfn], stderr=subprocess.STDOUT)
+            os.remove(mfn)
+            os.remove(gfn)
         elif default == 'geo':
-            fn = self.__write_tempfile(self.geo)
+            gfn = self.__write_tempfile(self.geo)
+            out = subprocess.call(['gmsh', gfn], stderr=subprocess.STDOUT)
+            os.remove(gfn)
+        elif default == 'msh':
+            mfn = self.__write_tempfile(self.msh)
+            out = subprocess.call(['gmsh', mfn], stderr=subprocess.STDOUT)
+            os.remove(mfn)
         else:
-            pass
-        out = subprocess.call(['gmsh', fn], stderr=subprocess.STDOUT)
-        os.remove(fn)
+            out = None
         return out
 
     def __write_tempfile(self, txt):
@@ -808,6 +816,8 @@ class Gmsh(object):
                 string += 'Point(%i) = {%s};\n' % (i+1, coors)
             else:
                 elsize = point.elsize
+                if hasattr(point, 'elsize_factor'):
+                    elsize = elsize * point.elsize_factor
                 string += 'Point(%i) = {%s, %s};\n' % (i+1, coors, elsize)
         return string
 
@@ -928,33 +938,4 @@ import pytest
 if __name__ == '__main__':
     pytest.main(str(__file__))  # Run tests from current file
 
-    from geometry import Point, CircularArc, PlaneSurface
-    
-    def circle2D(r=1.0, center=(0, 0), **kwargs):
-        # kwargs are passed to curves
-        xc, yc = center
-        O = Point(center)
-        A = Point((xc+r, yc), groups=['A'])
-        B = Point((xc, yc+r), groups=['B'])
-        C = Point((xc-r, yc), groups=['C'])
-        D = Point((xc, yc-r), groups=['D'])
-        AOB = CircularArc(A, O, B, groups=['AB', 'boundary'])
-        BOC = CircularArc(B, O, C, groups=['BC', 'boundary'])
-        COD = CircularArc(C, O, D, groups=['CD', 'boundary'])
-        DOA = CircularArc(D, O, A, groups=['DA', 'boundary'])
-        #BO = Line(B, O, ['BO'])
-        #OA = Line(O, A, ['OA'])
-
-        AOA = PlaneSurface([AOB, BOC, COD, DOA], groups=['domain'])
-        #AOB = PlaneSurface([AOB, BO, OA])
-        return AOA
-
-    AOA = circle2D()
-#    AOA.mesh.options
-#    AOA.mesh.create()
-    #for be in AOA.curves["AOB"].mesh.elems"
-#    for e in domain.elems: pass
-#    for be in domain.boundary.elems: pass
-#    domain = AOA.mesh()
-    #AOA.gmsh.preview()
 
