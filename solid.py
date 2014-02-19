@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 
 import numpy as np
-import inspect
+import shape
+#import inspect
 
 
 class Element(object):
@@ -10,7 +11,7 @@ class Element(object):
     """
     tol = 1e-7
 
-    def __init__(self, shp, x=None, **kwargs):
+    def __init__(self, x=None, **kwargs):
         """
         Parameters
         ----------
@@ -21,10 +22,10 @@ class Element(object):
         kwargs : dict, optional
             Optional attributes of the class
         """
-        if inspect.isclass(shp):
-            shp = shp()
-        self.__check_shape(shp)
-        self.shp = shp
+#        if inspect.isclass(shp):
+#            shp = shp()
+#        self.__check_shape(shp)
+#        self.shp = shp
         if x is not None:
             self.update(x, **kwargs)
         else:
@@ -60,7 +61,7 @@ class Solid(Element):
         cshp = shp.gshp
         cshpd = np.einsum('gij, gni -> gnj', ijac, shp.gshpd)
 
-        self.x = x.copy()  # Copy to make sure this is unique object?
+        self.x = x.copy()  # Copy to make sure this is unique object...
         self.jac = jac
         self.detj = detj
         self.gvol = gvol
@@ -83,7 +84,49 @@ class Solid(Element):
         return b
 
 
-class Face2D(Element):
+class SolidLine21(Solid):
+    shp = shape.Line21()
+
+
+class SolidLine32(Solid):
+    shp = shape.Line32()
+
+
+class SolidTria31(Solid):
+    shp = shape.Tria31()
+
+
+class SolidTria63(Solid):
+    shp = shape.Tria63()
+
+
+class SolidTetr41(Solid):
+    shp = shape.Tetr41()
+
+
+class SolidTetr104(Solid):
+    shp = shape.Tetr104()
+
+
+# Face elements
+class Face(Element):
+    def inorm(self, gv = 1.):
+        """
+        Integrates scalar boundary normal function to nodal *vectors*
+    
+        gv      -   function values at nodes (usually the same)
+        
+        Returns:
+        niv     -   integrated nodal values [nnode, ndime]
+        """
+        if isinstance(gv, (int, float)):  # if scalar make a list
+            gv = [gv]*self.shp.nnode
+        ngv = np.einsum('gn, n -> gn', self.shp.gshp, gv)
+        niv = np.einsum('gn, gi -> ni', ngv, self.n)
+        return niv
+
+
+class Face2D(Face):
     """Base class for 2D face element.
 
     2D face elements are intended to be used as boundary elements for
@@ -118,7 +161,15 @@ class Face2D(Element):
         assert shp.ndime == 1
 
 
-class Face3D(Element):
+class Face2DLine21(Face2D):
+    shp = shape.Line21()
+
+
+class Face2DLine32(Face2D):
+    shp = shape.Line32()
+
+
+class Face3D(Face):
     """Class for 3D face element.
 
     3D face elements are intended to be used as boundary elements for
@@ -157,6 +208,30 @@ class Face3D(Element):
         assert shp.ndime == 2
 
 
+class Face3DTria31(Face3D):
+    shp = shape.Tria31()
+
+
+class Face3DTria63(Face3D):
+    shp = shape.Tria63()
+
+
+# Dummy point element
+class Point1(Element):
+    shp = None
+
+    def update(self, x, **kwargs):
+        assert x.shape in [(1,), (2,), (3,)]
+        self.x = x.copy()
+
+    @property
+    def gx(self):
+        return self.x
+
+    @property
+    def gxd(self):
+        return None
+
 ###################################
 # Testing
 import pytest
@@ -178,9 +253,8 @@ class TestSolid:
         np.testing.assert_almost_equal(eps, eps2)
 
     def test_line21(self):
-        from shape import Line21
         x = np.array([[2.], [5.]])
-        e = Solid(Line21, x)
+        e = SolidLine21(x)
         np.testing.assert_almost_equal(e.gx, [[3.5]])
         self.strain_check(e)
         x[0, 0] = 5.
@@ -188,18 +262,16 @@ class TestSolid:
             e.update(x)
 
     def test_line32(self):
-        from shape import Line32
         x = np.array([[2.], [8.], [5.]])
-        e = Solid(Line32, x)
+        e = SolidLine32(x)
         self.strain_check(e)
         x[0, 0] = 5.
         with pytest.raises(ValueError):
             e.update(x)
 
     def test_tria31(self):
-        from shape import Tria31
         x = np.array([[0., 0.], [1., 0.], [0., 1.]])
-        e = Solid(Tria31, x)
+        e = SolidTria31(x)
         np.testing.assert_almost_equal(e.gx, [[1/3., 1/3.]])
         self.strain_check(e)
         x[0, 0] = 5.
@@ -207,13 +279,12 @@ class TestSolid:
             e.update(x)
 
     def test_tria63(self):
-        from shape import Tria63
         x0 = np.array([[0, 0], [2, 0], [0, 2], [1, 0], [1, 1], [0, 1.]])/2.
         alpha = np.deg2rad(25)
         R = np.array([[np.cos(alpha), -np.sin(alpha)],
                       [np.sin(alpha),  np.cos(alpha)]])
         x = np.einsum('ij, nj -> ni', R, (x0+10.)*2)  # rotate, move, scale
-        e = Solid(Tria63, x0)
+        e = SolidTria63(x0)
         e.update(x)
         self.strain_check(e)
         x0[0, 0] = 5.
@@ -221,12 +292,11 @@ class TestSolid:
             e.update(x0)
 
     def test_tetr41(self):
-        from shape import Tetr41
         x = np.array([[-0.0360863, 0.0346089, 0.0914278],
                       [-0.0390916, 0.0311745, 0.1000000],
                       [-0.0419472, 0.0272109, 0.0910660],
                       [-0.0269108, 0.0269108, 0.1000000]])
-        e = Solid(Tetr41, x)
+        e = SolidTetr41(x)
         self.strain_check(e)
         x[0, 0] = -5.
         with pytest.raises(ValueError):
@@ -244,7 +314,7 @@ class TestSolid:
                       [0.032459, -0.0321961, 0.00303285],
                       [0.0312179, -0.0335312, 0.0000000],
                       [0.0301248, -0.0345606, 0.00308636]])
-        e = Solid(Tetr104, x)
+        e = SolidTetr104(x)
         self.strain_check(e)
         x[0, 0] = 5.
         with pytest.raises(ValueError):
@@ -253,9 +323,8 @@ class TestSolid:
 
 class TestFace2D:
     def test_line21(self):
-        from shape import Line21
         x = np.array([[2., 0], [5., 0]])
-        e = Face2D(Line21, x)
+        e = Face2DLine21(x)
         np.testing.assert_almost_equal(e.gx, [[3.5, 0.]])
         np.testing.assert_almost_equal(e.t, [[3., 0]])
         np.testing.assert_almost_equal(e.n, [[0., -3]])
@@ -267,7 +336,7 @@ class TestFace2D:
     def test_line32(self):
         from shape import Line32
         x = np.array([[2., 0.], [8., 0.], [5., 0.]])
-        e = Face2D(Line32, x)
+        e = Face2DLine32(x)
         np.testing.assert_almost_equal(e.t, [[3., 0], [3, 0]])
         np.testing.assert_almost_equal(e.n, [[0., -3], [0, -3]])
         assert round(e.vol - 6., 7) == 0
@@ -279,22 +348,20 @@ class TestFace2D:
 
 class TestFace3D:
     def test_tria31(self):
-        from shape import Tria31
         x = np.array([[1., 0., 0.], [0., 1., 0], [0., 0., 1.]])
-        e = Face3D(Tria31, x)
+        e = Face3DTria31(x)
         np.testing.assert_almost_equal(e.gx, [[1/3., 1/3., 1/3.]])
         a = np.sqrt(2)
         np.testing.assert_almost_equal(e.gvol, [a**2 * (np.sqrt(3)/4.)])
         np.testing.assert_almost_equal(e.n, [[0.5, 0.5, 0.5]])
         with pytest.raises(AssertionError):
             x = np.array([[1., 0.], [0., 1.], [0., 0.]])
-            e = Face3D(Tria31, x)
+            e = Face3DTria31(x)
 
     def test_line32(self):
-        from shape import Tria63
         x = np.array([[1, 0, 0.], [0., 1., 0.], [0., 0., 1.],
                       [0.5, 0.5, 0.], [0., 0.5, 0.5], [0.5, 0., 0.5]])
-        e = Face3D(Tria63, x)
+        e = Face3DTria63(x)
         np.testing.assert_almost_equal(e.gx,
                                        [[0.66666667, 0.16666667, 0.16666667],
                                         [0.16666667, 0.66666667, 0.16666667],
@@ -307,7 +374,7 @@ class TestFace3D:
                                         [0.16666667, 0.16666667, 0.16666667]])
         with pytest.raises(AssertionError):
             x = np.array([[0, 0], [2, 0], [0, 2], [1, 0], [1, 1], [0, 1.]])/2.
-            e = Face3D(Tria63, x)
+            e = Face3DTria63(x)
 
 
 if __name__ == '__main__':
