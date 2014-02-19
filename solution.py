@@ -29,15 +29,15 @@ class Solution(object):
 
     def integrate_F(self, belems, val):
         if isinstance(belems, str):
-            belems = self.m.belems[belems]
+            belems = self.m.boundary.elems(belems)
         for be in belems:
             iforce = be.inorm() * val  # integrate pressures to nodes
             self.F[be.con] += iforce   # assemble pressures
 
     def integrate_flux(self, belems, val):
-        if isinstance(belems, str):
-            belems = self.m.belems[belems]
-        for be in belems:
+        #if isinstance(belems, str):
+        #    belems = self.m.boundary.egroups[belems]
+        for be in self.m.boundary.elems(belems):
             iflux = - np.array(map(np.linalg.norm, be.inorm())) * val  # - !!
             self.F[be.con] += iflux.reshape((len(be.con), 1))
 
@@ -51,7 +51,7 @@ class Solution(object):
 
     def fix_dofs(self, nodes, dofs=None, values=None, stiffness=None):
         if isinstance(nodes, str):
-            nodes = self.m.bnodes[nodes]
+            nodes = self.m.boundary.ngroups[nodes]
         if isinstance(nodes, (int, float)):
             nodes = np.array([nodes])
         if not isinstance(nodes, np.ndarray):
@@ -157,31 +157,34 @@ class Solution(object):
 
         # First apply reference presure at some boundary point
         # This modifies K and F so have to be here!
-        self.fix_dofs(self.m.bnodes_all[0], values=pref)
+        self.fix_dofs(self.m.boundary.nodes()[0], values=pref)
 
         # Prepare K and B
         K = np.einsum('MNij -> MiNj', self.K).reshape((size, size))
         B = np.zeros((size, ndime))
         # Integrating over domain
-#        for e in self.m.elems_all:
-#            ib = np.einsum('gnk, g -> nk', e.cshpd, e.gvol)
-#            B[np.ix_(e.con, range(ndime))] += ib
+        vol = 0.
+        for e in self.m.elems():
+            ib = np.einsum('gnk, g -> nk', e.cshpd, e.gvol)
+            B[np.ix_(e.con, range(ndime))] += ib
+            vol += e.gvol
+
         # Integrating only on boundary.
         # WARNING: this gives wrong results if the boundary element is
         #          a part of hole, then it seems normal
         #          should be taken with "-" sign
-        if outer_boundary == []:
-            outer_boundary = ['__all__']
-        for bmrk in outer_boundary:
-            for e in self.m.belems[bmrk]:
-                ib = np.einsum('nk, gk, g -> nk',
-                               e.norm(), e.gshp, e.gweights)
-                B[np.ix_(e.con, range(ndime))] += ib
-        for bmrk in inner_boundary:
-            for e in self.m.belems[bmrk]:
-                ib = np.einsum('nk, gk, g -> nk',
-                               -e.norm(), e.gshp, e.gweights)
-                B[np.ix_(e.con, range(ndime))] += ib
+#        if outer_boundary == []:
+#            outer_boundary = ['__all__']
+#        for bmrk in outer_boundary:
+#            for e in self.m.belems[bmrk]:
+#                ib = np.einsum('nk, gk, g -> nk',
+#                               e.norm(), e.gshp, e.gweights)
+#                B[np.ix_(e.con, range(ndime))] += ib
+#        for bmrk in inner_boundary:
+#            for e in self.m.belems[bmrk]:
+#                ib = np.einsum('nk, gk, g -> nk',
+#                               -e.norm(), e.gshp, e.gweights)
+#                B[np.ix_(e.con, range(ndime))] += ib
 
         # Stack Lagrange multipliers part
         lsize = size + ndime
@@ -193,7 +196,7 @@ class Solution(object):
         # RHS - apply macro pressure gradient
         f = np.zeros(size + ndime)
         f[:-ndime] = self.F.flatten()
-        f[-ndime:] = np.array(DP) * self.m.vol
+        f[-ndime:] = np.array(DP) * vol  # self.m.vol
 
 #       Solve
         sol = solve(LKg, f)
@@ -202,7 +205,7 @@ class Solution(object):
 
 #       Calculate effective permeability
         iK = np.linalg.inv(K)
-        vol = self.m.vol
+        # vol = self.m.vol
         iKAPPA = np.einsum('ai, ij, jb -> ab', B.T, iK, B)/vol
         KAPPA = np.linalg.inv(iKAPPA)
 

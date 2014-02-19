@@ -12,6 +12,7 @@ class Domain(object):
         self.__original_coors = np.asarray(coors)
         self.__coors = self.__analyze_coors()
         self.__conec = conec
+        self.__nodes = list(set(sum(self.ngroups.values(), [])))  # sorted?
         self.__etypes = etypes
         self.__einstances = self.__analyze_etypes()
         if boundary is not None:
@@ -31,6 +32,13 @@ class Domain(object):
     def nelem(self):
         return len(self.__conec)
 
+    @property
+    def vol(self):
+        vol = 0.
+        for e in self.elems():
+            vol += e.gvol
+        return vol
+
     def coors(self, group=None):
         if group is None:
             return self.__coors
@@ -41,7 +49,13 @@ class Domain(object):
         if group is None:
             return self.__conec
         else:
-            return self.__coors[self.egroups[group]]
+            return self.__conec[self.egroups[group]]
+    
+    def nodes(self, group=None):
+        if group is None:
+            return self.__nodes
+        else:
+            return self.ngroups[group]
 
     def elems(self, group=None):  # returns iterator
         if group is None:

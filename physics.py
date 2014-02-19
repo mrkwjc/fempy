@@ -35,7 +35,8 @@ class LinearElastic(object):
         return c
 
     def b(self, e):
-        b = np.zeros((e.ngauss, e.nnode, e.ndime, e.ndime, e.ndime))
+        s = e.shp
+        b = np.zeros((s.ngauss, s.nnode, s.ndime, s.ndime, s.ndime))
 #        for i in xrange(e.ndime):
 #            for j in xrange(e.ndime):
 #                if i == j:
@@ -43,9 +44,9 @@ class LinearElastic(object):
 #                else:
 #                    b[:, :, i, i, j] = 0.5*e.cshpd[:, :, j]
 #                    b[:, :, j, i, j] = 0.5*e.cshpd[:, :, i]
-        for i in xrange(self.ndime):
-            self.b[..., i, i, :] += 0.5*e.cshpd
-            self.b[..., i, :, i] += 0.5*e.cshpd
+        for i in xrange(s.ndime):
+            b[..., i, i, :] += 0.5*e.cshpd
+            b[..., i, :, i] += 0.5*e.cshpd
         return b
         
     def ib(self, e):
@@ -61,7 +62,7 @@ class LinearElastic(object):
         # small strain tensor operator
         b = self.b(e)
         # stiffness matrix for Gauss points
-        c = self.c(e.ndime)
+        c = self.c(e.shp.ndime)
         k = np.einsum('gmaij, ijkl, gnbkl -> gmnab', b, c, b)
         ik = np.einsum('gmnab, g -> mnab', k, e.gvol)  # integrated
         return ik
@@ -74,7 +75,7 @@ class LinearElastic(object):
 
     def sigma(self, e, ue):
         eps = self.epsilon(e, ue)
-        c = self.c(e.ndime)
+        c = self.c(e.shp.ndime)
         sig = np.einsum('ijkl, gkl -> gij', c, eps)
         return sig
 
@@ -124,7 +125,7 @@ class DarcyFlow(object):
         Calculates operator for Darcy flow
         """
         b = e.cshpd
-        c = self.kappa(e.ndime)
+        c = self.kappa(e.shp.ndime)
         k = np.einsum('gmi, ij, gnj -> gmn', b, c, b)
         ik = np.einsum('gmn, g -> mn', k, e.gvol)  # integrated
         return ik
@@ -142,7 +143,7 @@ class DarcyFlow(object):
         """
         Calculates operator for Darcy flow
         """
-        c = self.kappa(e.ndime)
+        c = self.kappa(e.shp.ndime)
         dpe = np.einsum('n, gni -> gi', pe.flatten(), e.cshpd)
         vi = np.einsum('gi, ij -> gj', -dpe, c)
         return vi

@@ -21,6 +21,8 @@ class FempyView(object):
     def __init__(self, points, cells,
                  outline_visible=False,
                  mesh_visible=True):
+        if isinstance(cells, dict):
+            cells = np.array(cells.values())
         # Create dataset
         if points.shape[1] == 2:  # 2D
             # stack zeros to 2D array - tvtk always wants 3D data
