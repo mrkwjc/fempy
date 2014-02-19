@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import numpy as np
-from fempy.shapes import Rectangle
+from fempy.geometry import Rectangle
 from fempy.physics import DarcyFlow
 from fempy.solution import Solution
 

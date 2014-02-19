@@ -109,41 +109,41 @@ class Domain(object):
         # TODO - should depend on self.ndime!
         einstances = {}
         for etype, elems in etypes_groups.iteritems():
-            import fempy.solid as solid
+            import fempy.elements as elems
             # BTW: Add groups for egroups
             # self.egroups['element_' + str(etype)] = elems  # do we need this?
             # Create element instance
             if self.ndime == 2:
                 if etype in ['point', 'Point1', 15]:
-                    einst = solid.Point1()
+                    einst = elems.Point1()
                 elif etype in ['lin2', 'line2', 'Line21', 1]:
-                    einst = solid.Face2DLine21()
+                    einst = elems.Face2DLine21()
                 elif etype in ['lin3', 'line3', 'Line32', 8]:
-                    einst = solid.Face2DLine32()
+                    einst = elems.Face2DLine32()
                 elif etype in ['tri3', 'tria3', 'Tria31', 2]:
-                    einst = solid.SolidTria31()
+                    einst = elems.SolidTria31()
                 elif etype in ['tri6', 'tria6', 'Tria63', 9]:
-                    einst = solid.SolidTria63()
+                    einst = elems.SolidTria63()
                 else:
                     raise TypeError('Not supported element "%s" in %iD space'
                                     % (etype, self.ndime))
             elif self.ndime == 3:
                 if etype in ['point', 'Point1', 15]:
-                    einst = solid.Point1()
+                    einst = elems.Point1()
                 elif etype in ['lin2', 'line2', 'Line21', 1]:
-                    #einst = solid.Face3DLine21()
+                    #einst = elems.Face3DLine21()
                     einst = None
                 elif etype in ['lin3', 'line3', 'Line32', 8]:
-                    # einst = solid.Face3DLine32()
+                    # einst = elems.Face3DLine32()
                     einst = None
                 elif etype in ['tri3', 'tria3', 'Tria31', 2]:
-                    einst = solid.Face3DTria31()
+                    einst = elems.Face3DTria31()
                 elif etype in ['tri6', 'tria6', 'Tria63', 9]:
-                    einst = solid.Face3DTria63()
+                    einst = elems.Face3DTria63()
                 elif etype in ['tet4', 'tetr4', 'Tetr41', 2]:
-                    einst = solid.SolidTetr41()
+                    einst = elems.SolidTetr41()
                 elif etype in ['tet10', 'tetr10', 'Tetr104', 9]:
-                    einst = solid.SolidTetr104()
+                    einst = elems.SolidTetr104()
                 else:
                     raise TypeError('Not supported element "%s" in %iD space'
                                     % (etype, self.ndime))
@@ -157,7 +157,7 @@ import pytest
 
 
 class TestDomain(object):
-    from shapes import Circles
+    from fempy.geometry import Circles
     C = Circles()
 
     def test_domian_from_gmsh(self):

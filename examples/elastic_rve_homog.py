@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import numpy as np
-from fempy.shapes import FlowRVE
+from fempy.geometry import FlowRVE
 from fempy.physics import LinearElastic
 from fempy.solution import Solution
 
