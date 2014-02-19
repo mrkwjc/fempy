@@ -662,7 +662,11 @@ class Gmsh(object):
         self.__groups = {}
         self.geometry = geometry
 
-    def domain(self):
+    def domain(self, order=1):
+        if order in [1, 2]:
+            self.geometry.gmsh.options.Mesh.ElementOrder = order
+        else:
+            raise ValueError('Not supported order: %s' % order)
         nodes, elements = self.__parse_msh()
         dims = {}
         etypes = {}
@@ -713,7 +717,7 @@ class Gmsh(object):
 
         # create domain
         from fempy.domain import Domain
-        for dim in range(max(dims)+1):
+        for i, dim in enumerate(sorted(dims.keys())):
             # if the only group in egroups is "0" then entities will serve
             # as groups, this is the case if Mesh.SaveAll option is set to 1
             if egroups[dim].keys() == ['0']:
@@ -724,7 +728,7 @@ class Gmsh(object):
                 ngroups[dim][key] = sorted(ngroups[dim][key])
 
             # create domains
-            if dim == 0:
+            if i == 0:
                 domain = None
             domain = Domain(nodes, conec[dim], etypes[dim],
                             egroups=egroups[dim], ngroups=ngroups[dim],
@@ -752,7 +756,7 @@ class Gmsh(object):
         mfn = gfn+'.msh'
         out = subprocess.check_output(['gmsh', '-3', gfn],
                                       stderr=subprocess.STDOUT)
-        print out  # parse!
+        # print out  # TODO: parse!
         mfn_file = open(mfn, 'r')
         m = mfn_file.read()
         mfn_file.close()
@@ -937,5 +941,3 @@ import pytest
 
 if __name__ == '__main__':
     pytest.main(str(__file__))  # Run tests from current file
-
-
