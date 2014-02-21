@@ -8,9 +8,10 @@ import numpy as np
 import geometry as g
 
 
-def Rectangle(a=1., b=1., lb=(0, 0), elsize_factor=1., **kwargs):
+def Rectangle(a=1., b=1., lb=None, **kwargs):
+    if lb is None:
+        lb = -a/2., -b/2.
     x0, y0 = lb
-    G = g.Geometry()
     A = g.Point([x0, y0])
     B = g.Point([x0+a, y0])
     C = g.Point([x0+a, y0+b])
@@ -21,15 +22,13 @@ def Rectangle(a=1., b=1., lb=(0, 0), elsize_factor=1., **kwargs):
     CD = g.Line(C, D, 'top')
     DA = g.Line(D, A, 'left')
 
-    ABCD = g.PlaneSurface([AB, BC, CD, DA], 'domain')
-
-    G.add_entity(ABCD)
-    G.elsize = min([a, b])/10.
-    G.elsize_factor = elsize_factor
-    return G
+    ABCD = g.PlaneSurface([AB, BC, CD, DA], 'domain', **kwargs)
+    if 'elsize' not in kwargs:
+        ABCD.elsize = min([a, b])/10.
+    return ABCD
 
 
-def Circles(r=[1.0, 0.5], center=(0, 0), hole=False, elsize_factor=1.):
+def Circles(r=[1.0, 0.5], center=(0, 0), hole=False, **kwargs):
     # kwargs are passed to surface
     if isinstance(r, (int, float)):
         r = [r]
@@ -42,19 +41,19 @@ def Circles(r=[1.0, 0.5], center=(0, 0), hole=False, elsize_factor=1.):
         B = g.Point((xc, yc+ri))
         C = g.Point((xc-ri, yc))
         D = g.Point((xc, yc-ri))
-        AOB = g.CircularArc(A, O, B, 'q1, B%i, q1_B%i' % (i, i))
-        BOC = g.CircularArc(B, O, C, 'q2, B%i, q2_B%i' % (i, i))
-        COD = g.CircularArc(C, O, D, 'q3, B%i, q3_B%i' % (i, i))
-        DOA = g.CircularArc(D, O, A, 'q4, B%i, q4_B%i' % (i, i))
-        aoa = g.PlaneSurface([AOB, BOC, COD, DOA], 'D%i' % i,
-                             elsize=ri/5.)
-        G.add_entity(aoa)
+        AOB = g.CircularArc(A, O, B, 'q1, B%i' % i)
+        BOC = g.CircularArc(B, O, C, 'q2, B%i' % i)
+        COD = g.CircularArc(C, O, D, 'q3, B%i' % i)
+        DOA = g.CircularArc(D, O, A, 'q4, B%i' % i)
+        if 'elsize' not in kwargs:
+            kwargs['elsize'] = ri/5.
+        aoa = g.PlaneSurface([AOB, BOC, COD, DOA], 'D%i' % i, **kwargs)
+        G = G + aoa
         if i > 0:
             AOA.add_holes([aoa])
         AOA = aoa
     if hole and AOA is not None:
-        G.remove_entity(AOA)
-    G.elsize_factor = elsize_factor
+        G = G - AOA
     return G
 
 
@@ -130,4 +129,10 @@ if __name__ == '__main__':
     #AOA.gmsh.options.Mesh.CharacteristicLengthFactor = 0.5
     #AOA.gmsh.preview()
     #Rectangle().gmsh.preview()
-    FlowRVE().gmsh.preview()
+    fr = FlowRVE()
+    fr.gmsh.preview()
+#    R = Rectangle(5., 5.)
+#    C = Circles(center=(2, 2))
+#    RC = R-C    
+#    RC.gmsh.preview()
+    #pass

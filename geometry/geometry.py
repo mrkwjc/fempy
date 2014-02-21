@@ -8,6 +8,7 @@ Created on Sat Oct  5 10:31:10 2013
 import numpy as np
 import networkx as nx
 from gmsh import Gmsh
+import tools
 
 
 class Geometry(object):
@@ -26,22 +27,52 @@ class Geometry(object):
         return '%s: %s' % (self.__class__.__name__, self.groups)
 
     def __add__(self, other):
-        # Add
         if not isinstance(other, Geometry):
             raise TypeError('Cannot add %s to %s'
                             % (other.__class__.__name, self.__class__.__name__)
                             )
-        # Return new object of type...
-#        ets = set()
-#        for entity in self:
-#            print entity
-#            ets.add(entity.__class__)
-#        if len(ets) == 1:
-#            cls = ets.pop()
-#            print cls
-#        else:
-#            cls = Geometry
         entities = self.entities.union(other.entities)
+        return Geometry(entities)
+
+    def __sub__(self, other):
+        if not isinstance(other, Geometry):
+            raise TypeError('Cannot add %s to %s'
+                            % (other.__class__.__name, self.__class__.__name__)
+                            )
+        # Treating holes in surfaces
+        test = tools.contains_points
+        for ss in self.surfaces:  
+            for os in other.surfaces:  # candidate holes
+                print os
+                if isinstance(ss, PlaneSurface) and \
+                   isinstance(os, PlaneSurface):
+                    polygon = ss.polygon_coors
+                    points = os.polygon_coors
+                    if test(polygon, points, self.tol).all():
+                        add_hole = True
+                        for h in ss.holes:
+                            hpolygon = h.polygon_coors
+                            # Check if candidate hole crosses existing holes
+                            if test(hpolygon, points, self.tol).any():
+                                add_hole = False
+                            # Check if candidate hole contain existing hole
+                            if test(points, hpolygon, self.tol).all():
+                                print 'aaaaa'
+                                add_hole = True
+                                ss.remove_holes([h])
+                                try:
+                                    self.__entities.remove(h)
+                                except:
+                                    pass
+                                for os2 in other.surfaces:                                    
+                                    try:
+                                        os2.remove_holes([h])
+                                    except:
+                                        pass
+                        if add_hole:
+                            ss.add_holes([os])
+        # Remove from entities        
+        entities = self.entities.difference(other.entities)
         return Geometry(entities)
 
     def __setattr__(self, name, value):
@@ -147,18 +178,9 @@ class Point(Geometry):
     def __init__(self, coors, groups=[], **kwargs):
         if 'tol' in kwargs:
             self.tol = kwargs['tol']
-        coors = list(coors)
-        if len(coors) == 0 or len(coors) > 3:
-            raise ValueError('Wrong number of coordinates')
-        if len(coors) == 1:
-            coors += [0., 0.]
-        if len(coors) == 2:
-            coors += [0.]
-        self.__coors = np.array(coors, dtype='float')
+        self.__coors = tools.coors3D(coors)
         self.add_to_groups(groups)
-#        for (k, v) in kwargs.iteritems():
-#            setattr(self, k, v)
-        Geometry.__init__(self, [self])
+        Geometry.__init__(self, [self], **kwargs)
 
     def __setattr__(self, name, value):
         if name == 'elsize_factor':
@@ -210,7 +232,7 @@ class Line(Curve):
         self.add_to_groups(groups)
 #        for (k, v) in kwargs.iteritems():
 #            setattr(self, k, v)
-        Geometry.__init__(self, [self])
+        Geometry.__init__(self, [self], **kwargs)
 
     @property
     def start(self):
@@ -247,7 +269,7 @@ class Spline(Curve):
         self.add_to_groups(groups)
 #        for (k, v) in kwargs.iteritems():
 #            setattr(self, k, v)
-        Geometry.__init__(self, [self])
+        Geometry.__init__(self, [self], **kwargs)
 
     @property
     def start(self):
@@ -316,7 +338,7 @@ class CircularArc(Curve):
         self.add_to_groups(groups)
 #        for (k, v) in kwargs.iteritems():
 #            setattr(self, k, v)
-        Geometry.__init__(self, [self])
+        Geometry.__init__(self, [self], **kwargs)
 
     @property
     def start(self):
@@ -401,7 +423,7 @@ class PlaneSurface(Surface):
         self.orientation = orientation  # see __setattr__
 #        for (k, v) in kwargs.iteritems():
 #            setattr(self, k, v)
-        Geometry.__init__(self, [self])
+        Geometry.__init__(self, [self], **kwargs)
         # TODO: what about covering lines?
 
     @property
@@ -459,7 +481,7 @@ class PlaneSurface(Surface):
     @property
     def polygon_points(self):  # repeated point at start and end
         points = []
-        for c, o in zip(self.curves, self.corient):
+        for c, o in zip(self.__curves, self.__corient): #only exterior boundary
             pts = []
             poly = c._poly
             if o == -1:
@@ -576,6 +598,12 @@ class PlaneSurface(Surface):
         self.__holes = self.__holes + holes  # not working +=   WTF???
         if not self.__coplanar_curves():
             raise ValueError("Curves are not coplanar")
+
+    def remove_holes(self, holes):
+        for h in holes:
+            idx = self.__holes.index(h)
+            del self.__holes[idx]
+
 
 
 ####################### Tests
@@ -897,9 +925,14 @@ class TestPlaneSurface(TestPrimitivies):
         s1 = PlaneSurface([self.AB, self.BC, self.CA], groups='ABC')
         s2 = PlaneSurface([self.BE, self.CE, self.CB], groups='BEC')
         s = s1 + s2
-        #s.gmsh.msh
-        
+        s.gmsh.msh
+        #s.gmsh.preview()
 
+    def test_surface_sub(self):
+        s1 = PlaneSurface([self.AB, self.BC, self.CA], groups='ABC')
+        s2 = PlaneSurface([self.BE, self.CE, self.CB], groups='BEC')
+        s = s1 + s2
+        s = s - s1
         s.gmsh.preview()
 #              o C
 #              |\

@@ -754,9 +754,14 @@ class Gmsh(object):
     def msh(self):
         gfn = self.__write_tempfile(self.geo)
         mfn = gfn+'.msh'
-        out = subprocess.check_output(['gmsh', '-3', gfn],
-                                      stderr=subprocess.STDOUT)
-        # print out  # TODO: parse!
+        try:
+            output = subprocess.check_output(['gmsh', '-3', gfn],
+                                             stderr=subprocess.STDOUT)
+        except subprocess.CalledProcessError, err:
+            print err.output
+            #print err.returncode
+            return
+        print output  # TODO: parse!
         mfn_file = open(mfn, 'r')
         m = mfn_file.read()
         mfn_file.close()
