@@ -10,11 +10,39 @@ import networkx as nx
 from gmsh import Gmsh
 
 
-class Primitive(object):
+class Geometry(object):
     tol = 1e-7
+
+    def __init__(self, entities=[], **kwargs):
+        self.__entities = set(entities)
+        for (k, v) in kwargs.iteritems():
+            setattr(self, k, v)
+
+    def __iter__(self):
+        for entity in self.__entities:
+            yield entity
 
     def __repr__(self):
         return '%s: %s' % (self.__class__.__name__, self.groups)
+
+    def __add__(self, other):
+        # Add
+        if not isinstance(other, Geometry):
+            raise TypeError('Cannot add %s to %s'
+                            % (other.__class__.__name, self.__class__.__name__)
+                            )
+        # Return new object of type...
+#        ets = set()
+#        for entity in self:
+#            print entity
+#            ets.add(entity.__class__)
+#        if len(ets) == 1:
+#            cls = ets.pop()
+#            print cls
+#        else:
+#            cls = Geometry
+        entities = self.entities.union(other.entities)
+        return Geometry(entities)
 
     def __setattr__(self, name, value):
         if name == 'elsize':
@@ -32,6 +60,56 @@ class Primitive(object):
         return not self.eq(other)
 
     @property
+    def entities(self):
+        return self.__entities
+
+    @property
+    def gmsh(self):
+        if not hasattr(self, '__gmsh'):
+            self.__gmsh = Gmsh(self)
+        return self.__gmsh
+
+    @property
+    def points(self):
+        pts = []
+        for entity in self:
+            if isinstance(entity, Point):  # infinite reccurency otherwise
+                pts += [entity]
+            else:
+                pts += entity.points
+        return list(set(pts))   # TODO: order is lost!
+
+    @property
+    def curves(self):
+        crv = []
+        for entity in self:
+            if isinstance(entity, Point):
+                pass
+            elif isinstance(entity, Curve):
+                crv += [entity]
+            else:
+                crv += entity.curves
+        return list(set(crv))
+
+    @property
+    def surfaces(self):
+        srf = []
+        for entity in self:
+            if isinstance(entity, (Point, Curve)):
+                pass
+            elif isinstance(entity, Surface):
+                srf += [entity]
+            else:
+                srf += entity.surfaces
+        hsrf = []
+        for s in srf:
+            for h in s.holes:
+                if hasattr(h, 'remove'):
+                    if not h.remove:
+                        hsrf += [h]
+        return list(set(srf + hsrf))
+
+    @property
     def coors(self):
         coors = []
         for p in self.points:
@@ -44,12 +122,6 @@ class Primitive(object):
             return sorted(list(self.__groups))
         except AttributeError:
             return []
-
-    @property
-    def gmsh(self):
-        if not hasattr(self, '__gmsh'):
-            self.__gmsh = Gmsh(Geometry([self]))
-        return self.__gmsh
 
     def add_to_groups(self, groups):
         if isinstance(groups, str):
@@ -71,7 +143,7 @@ class Primitive(object):
         self.groups.clear()
 
 
-class Point(Primitive):
+class Point(Geometry):
     def __init__(self, coors, groups=[], **kwargs):
         if 'tol' in kwargs:
             self.tol = kwargs['tol']
@@ -84,8 +156,9 @@ class Point(Primitive):
             coors += [0.]
         self.__coors = np.array(coors, dtype='float')
         self.add_to_groups(groups)
-        for (k, v) in kwargs.iteritems():
-            setattr(self, k, v)
+#        for (k, v) in kwargs.iteritems():
+#            setattr(self, k, v)
+        Geometry.__init__(self, [self])
 
     def __setattr__(self, name, value):
         if name == 'elsize_factor':
@@ -107,7 +180,7 @@ class Point(Primitive):
         return np.linalg.norm(self.coors-other.coors)
 
 
-class Curve(Primitive):
+class Curve(Geometry):
     def eq(self, other):
         if type(self) == type(other):
             sp = self.points
@@ -135,8 +208,9 @@ class Line(Curve):
         self.__start = start
         self.__end = end
         self.add_to_groups(groups)
-        for (k, v) in kwargs.iteritems():
-            setattr(self, k, v)
+#        for (k, v) in kwargs.iteritems():
+#            setattr(self, k, v)
+        Geometry.__init__(self, [self])
 
     @property
     def start(self):
@@ -171,8 +245,9 @@ class Spline(Curve):
             assert points[0].ne(points[1])
         self.__points = points  # List of points
         self.add_to_groups(groups)
-        for (k, v) in kwargs.iteritems():
-            setattr(self, k, v)
+#        for (k, v) in kwargs.iteritems():
+#            setattr(self, k, v)
+        Geometry.__init__(self, [self])
 
     @property
     def start(self):
@@ -239,8 +314,9 @@ class CircularArc(Curve):
         self.__plane = self.__get_plane()
         self.__midpoint = self.__get_midpoint()
         self.add_to_groups(groups)
-        for (k, v) in kwargs.iteritems():
-            setattr(self, k, v)
+#        for (k, v) in kwargs.iteritems():
+#            setattr(self, k, v)
+        Geometry.__init__(self, [self])
 
     @property
     def start(self):
@@ -309,7 +385,7 @@ class CircularArc(Curve):
         return Point(mcoors)
 
 
-class Surface(Primitive):
+class Surface(Geometry):
     pass
 
 
@@ -323,8 +399,9 @@ class PlaneSurface(Surface):
             raise ValueError("Curves are not coplanar")
         self.add_to_groups(groups)
         self.orientation = orientation  # see __setattr__
-        for (k, v) in kwargs.iteritems():
-            setattr(self, k, v)
+#        for (k, v) in kwargs.iteritems():
+#            setattr(self, k, v)
+        Geometry.__init__(self, [self])
         # TODO: what about covering lines?
 
     @property
@@ -493,84 +570,13 @@ class PlaneSurface(Surface):
                     self.__curves = [curves[0]] + curves[1:][::-1]
                     self.__corient = [corient[0]] + corient[1:][::-1]
                     self.__corient = [-o for o in self.__corient]
-        Primitive.__setattr__(self, name, value)
+        Geometry.__setattr__(self, name, value)
 
     def add_holes(self, holes):
         self.__holes = self.__holes + holes  # not working +=   WTF???
         if not self.__coplanar_curves():
             raise ValueError("Curves are not coplanar")
 
-
-class Geometry(object):
-    def __init__(self, entities=[], **kwargs):
-        self.entities = set(entities)
-        for (k, v) in kwargs.iteritems():
-            setattr(self, k, v)
-
-    def __iter__(self):
-        for e in self.entities:
-            yield e
-
-    def __setattr__(self, name, value):
-        if name == 'elsize':
-            for p in self.points:
-                p.elsize = value
-        if name == 'elsize_factor':
-            for p in self.points:
-                p.elsize_factor = value            
-        object.__setattr__(self, name, value)
-
-    @property
-    def gmsh(self):
-        if not hasattr(self, '__gmsh'):
-            self.__gmsh = Gmsh(self)
-        return self.__gmsh
-
-    @property
-    def points(self):
-        pts = []
-        for e in self:
-            if isinstance(e, Point):
-                pts += [e]
-            else:
-                pts += e.points
-        return list(set(pts))   # TODO: order is lost!
-
-    @property
-    def curves(self):
-        crv = []
-        for e in self:
-            if isinstance(e, Point):
-                pass
-            elif isinstance(e, Curve):
-                crv += [e]
-            else:
-                crv += e.curves
-        return list(set(crv))
-
-    @property
-    def surfaces(self):
-        srf = []
-        for e in self:
-            if isinstance(e, (Point, Curve)):
-                pass
-            elif isinstance(e, Surface):
-                srf += [e]
-            else:
-                srf += e.surfaces
-        hsrf = []
-        for s in srf:
-            for h in s.holes:
-                if hasattr(h, 'remove'):
-                    if not h.remove:
-                        hsrf += [h]
-        return list(set(srf + hsrf))
-
-    def add_entity(self, e):
-        self.entities.add(e)
-
-    def remove_entity(self, e):
-        self.entities.remove(e)
 
 ####################### Tests
 import pytest
@@ -886,6 +892,27 @@ class TestPlaneSurface(TestPrimitivies):
         s = PlaneSurface([self.MFCLM], holes=[h], groups='domain')
         s.gmsh.msh
         # s.gmsh.preview()
+        
+    def test_surface_add(self):
+        s1 = PlaneSurface([self.AB, self.BC, self.CA], groups='ABC')
+        s2 = PlaneSurface([self.BE, self.CE, self.CB], groups='BEC')
+        s = s1 + s2
+        #s.gmsh.msh
+        
+
+        s.gmsh.preview()
+#              o C
+#              |\
+#              | \
+#              |  \
+#              |   o G
+#              | H  \
+#              |  o  \
+#    o_________o______o______o___o
+#    L         |A,D   B      E   F
+#              |
+#              |
+#              o M
 
 
 if __name__ == '__main__':
