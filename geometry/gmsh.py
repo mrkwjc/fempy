@@ -6,6 +6,309 @@ Created on Sat Oct  5 10:31:10 2013
 """
 
 import numpy as np
+import subprocess
+import tempfile
+import os
+
+
+class Gmsh(object):
+    __eltypes = {1: (1, 'line2'),
+                 2: (2, 'tria3'),
+                 3: (2, 'quad4'),
+                 4: (3, 'tetr4'),
+                 5: (3, 'hexa8'),
+                 6: (3, 'pris6'),
+                 7: (3, 'pyra5'),
+                 8: (1, 'line3'),
+                 9: (2, 'tria6'),
+                 10: (2, 'hexa9'),
+                 11: (3, 'tetr10'),
+                 12: (3, 'hexa27'),
+                 13: (3, 'pris18'),
+                 14: (3, 'pyra14'),
+                 15: (0, 'point')}
+
+    def __init__(self, geometry=None):
+        self.__groups = {}
+        self.geometry = geometry
+        self.options = GmshOptions()
+
+    def domain(self, order=1):
+        if order in [1, 2]:
+            self.geometry.gmsh.options.Mesh.ElementOrder = order
+        else:
+            raise ValueError('Not supported order: %s' % order)
+        nodes, elements = self.__parse_msh()
+        dims = {}
+        etypes = {}
+        egroups = {}
+        ngroups = {}
+        eentities = {}
+        nentities = {}
+        conec = {}
+        for i, el in enumerate(elements):
+            dim, etype = self.__eltypes[el.pop(0)]
+            ntags = el.pop(0)
+            egroup_number = el.pop(0) - 1
+            try:
+                group = self.__groups[dim][egroup_number]
+            except:
+                group = str(egroup_number)
+            entity_number = el.pop(0) - 1
+            entity = str(entity_number)  # TODO
+            # skip other tags
+            for j in range(ntags-2):
+                el.pop(0)
+            con = [n-1 for n in el]
+            # Save things
+            try:
+                dims[dim] += [i]
+            except KeyError:
+                dims[dim] = [i]
+                egroups[dim] = {}
+                ngroups[dim] = {}
+                eentities[dim] = {}
+                nentities[dim] = {}
+                etypes[dim] = {}
+                conec[dim] = {}
+            try:
+                egroups[dim][group] += [i]
+                ngroups[dim][group].update(con)
+            except KeyError:
+                egroups[dim][group] = [i]
+                ngroups[dim][group] = set(con)
+            try:
+                eentities[dim][entity] += [i]
+                nentities[dim][entity].update(con)
+            except KeyError:
+                eentities[dim][entity] = [i]
+                nentities[dim][entity] = set(con)
+            etypes[dim][i] = etype
+            conec[dim][i] = np.asarray(con)
+
+        # create domain
+        from fempy.domain import Domain
+        for i, dim in enumerate(sorted(dims.keys())):
+            # if the only group in egroups is "0" then entities will serve
+            # as groups, this is the case if Mesh.SaveAll option is set to 1
+            if egroups[dim].keys() == ['0']:
+                egroups[dim] = eentities[dim]
+                ngroups[dim] = nentities[dim]
+            # sort ngroups
+            for key in ngroups[dim]:
+                ngroups[dim][key] = sorted(ngroups[dim][key])
+
+            # create domains
+            if i == 0:
+                domain = None
+            domain = Domain(nodes, conec[dim], etypes[dim],
+                            egroups=egroups[dim], ngroups=ngroups[dim],
+                            boundary=domain)
+        return domain
+
+    @property
+    def geo(self):
+        self.__groups.clear()
+        g = self.geometry
+        string = ''
+        string += self.__points(g.points)
+        string += self.__curves(g.points, g.curves)
+        string += self.__surfaces(g.curves, g.surfaces)
+        string += self.__physical_points(g.points)
+        string += self.__physical_curves(g.curves)
+        string += self.__physical_surfaces(g.surfaces)
+
+        string += self.options.options
+        return string
+
+    @property
+    def msh(self):
+        gfn = self.__write_tempfile(self.geo)
+        mfn = gfn+'.msh'
+        try:
+            output = subprocess.check_output(['gmsh', '-3', gfn],
+                                             stderr=subprocess.STDOUT)
+        except subprocess.CalledProcessError, err:
+            print err.output
+            #print err.returncode
+            return
+        print output  # TODO: parse!
+        mfn_file = open(mfn, 'r')
+        m = mfn_file.read()
+        mfn_file.close()
+        os.remove(gfn)
+        os.remove(mfn)
+        return m
+
+    def preview(self, default='geomsh'):
+        if default == 'geomsh':
+            mfn = self.__write_tempfile(self.msh)
+            gfn = self.__write_tempfile(self.geo)
+            out = subprocess.call(['gmsh', gfn, mfn], stderr=subprocess.STDOUT)
+            os.remove(mfn)
+            os.remove(gfn)
+        elif default == 'geo':
+            gfn = self.__write_tempfile(self.geo)
+            out = subprocess.call(['gmsh', gfn], stderr=subprocess.STDOUT)
+            os.remove(gfn)
+        elif default == 'msh':
+            mfn = self.__write_tempfile(self.msh)
+            out = subprocess.call(['gmsh', mfn], stderr=subprocess.STDOUT)
+            os.remove(mfn)
+        else:
+            out = None
+        return out
+
+    def __write_tempfile(self, txt):
+        f = tempfile.NamedTemporaryFile(delete=False)
+        f.write(txt)
+        name = f.name
+        f.close()
+        return name
+
+    def __parse_msh(self):
+        msh = self.msh.split('\n')
+        msh.reverse()
+        line = msh.pop()
+        while(line != '$Nodes'):        # Read until we find the nodes
+            line = msh.pop()
+        msh.pop()                       # Skip next line (number of nodes)
+        nodes = []
+        line = msh.pop()
+        while(line != '$EndNodes'):     # Read nodes
+            nodes += [map(float, line.split()[1:])]
+            line = msh.pop()
+        while(line != '$Elements'):     # Read until we find elements
+            line = msh.pop()
+        msh.pop()                       # Skip next line (number of elements)
+        elements = []
+        line = msh.pop()
+        while(line != '$EndElements'):  # Read elements
+            elements += [map(int, line.split()[1:])]
+            line = msh.pop()
+        return nodes, elements
+
+    def __points(self, points):
+        string = ''
+        for i, point in enumerate(points):
+            coors = point.coors.tolist().__str__()[1:-1]
+            #if not hasattr(point, 'elsize'):
+            if point.elsize is None:
+                string += 'Point(%i) = {%s};\n' % (i+1, coors)
+            else:
+                elsize = point.elsize * point.elsize_factor
+                #if hasattr(point, 'elsize_factor'):
+                #    elsize = elsize * point.elsize_factor
+                string += 'Point(%i) = {%s, %s};\n' % (i+1, coors, elsize)
+        return string
+
+    def __physical_points(self, points):
+        groups = []
+        towrite = {}
+        for i, point in enumerate(points):
+            for group in point.groups:
+                if group not in groups:
+                    groups += [group]
+                    ip = len(groups)
+                    towrite[ip] = [i+1]
+                else:
+                    ip = groups.index(group) + 1
+                    towrite[ip] += [i+1]
+        self.__groups[0] = groups  # Save groups
+        string = ''
+        for ip in sorted(towrite.keys()):
+            pts = str(towrite[ip])[1:-1]
+            string += 'Physical Point(%i) = {%s};\n' % (ip, pts)
+        return string
+
+    def __curves(self, points, curves):
+        string = ''
+        for i, curve in enumerate(curves):
+            cname = curve.__class__.__name__
+            if cname == 'Line':
+                start = points.index(curve.start) + 1
+                end = points.index(curve.end) + 1
+                string += 'Line(%i) = {%i, %i};\n' % (i+1, start, end)
+            elif cname == 'CircularArc':
+                start = points.index(curve.start) + 1
+                center = points.index(curve.center) + 1
+                end = points.index(curve.end) + 1
+                string += 'Circle(%i) = {%i, %i, %i};\n' \
+                          % (i+1, start, center, end)
+            elif cname == 'Spline':
+                pts = []
+                for p in curve.points:
+                    pts += [points.index(p) + 1]
+                spts = str(pts)[1:-1]
+                string += 'Spline(%i) = {%s};\n' \
+                          % (i+1, spts)
+            else:
+                raise TypeError('Unknown curve type')
+        return string
+
+    def __physical_curves(self, curves):
+        groups = []
+        #curves = self.geometry.curves
+        towrite = {}
+        for i, curve in enumerate(curves):
+            for group in curve.groups:
+                if group not in groups:
+                    groups += [group]
+                    ip = len(groups)
+                    towrite[ip] = [i+1]
+                else:
+                    ip = groups.index(group) + 1
+                    towrite[ip] += [i+1]
+        string = ''
+        self.__groups[1] = groups  # Save groups
+        for ip in sorted(towrite.keys()):
+            crv = str(towrite[ip])[1:-1]
+            string += 'Physical Line(%i) = {%s};\n' % (ip, crv)
+        return string
+
+    def __surfaces(self, curves, surfaces):
+        curve_loops = []
+        lstring = ''
+        sstring = ''
+        for i, surface in enumerate(surfaces):
+            # Line loops
+            llst = []
+            for loop in surface.loops:
+                if loop not in curve_loops:
+                    curve_loops += [loop]
+                    icl = len(curve_loops)
+                    clst = [(curves.index(c)+1)*o for c, o in zip(*loop)]
+                    cstr = str(clst)[1:-1]
+                    lstring += 'Line Loop(%i) = {%s};\n' % (icl, cstr)
+                else:
+                    icl = curve_loops.index(loop) + 1
+                llst += [icl]
+            # Surfaces
+            lstr = str(llst)[1:-1]
+            if surface.__class__.__name__ == 'PlaneSurface':
+                sstring += 'Plane Surface(%i) = {%s};\n' % (i+1, lstr)
+            else:
+                raise TypeError('Unknown surface type')
+        return lstring + sstring
+
+    def __physical_surfaces(self, surfaces):
+        groups = []
+        towrite = {}
+        for i, surface in enumerate(surfaces):
+            for group in surface.groups:
+                if group not in groups:
+                    groups += [group]
+                    ip = len(groups)
+                    towrite[ip] = [i+1]
+                else:
+                    ip = groups.index(group) + 1
+                    towrite[ip] += [i+1]
+        string = ''
+        self.__groups[2] = groups  # Save groups
+        for ip in sorted(towrite.keys()):
+            srf = str(towrite[ip])[1:-1]
+            string += 'Physical Surface(%i) = {%s};\n' % (ip, srf)
+        return string
 
 
 class GmshOptions(object):
@@ -632,310 +935,6 @@ class GmshOptions(object):
                     val = '"' + str(val) + '"'
                 val = str(val)
                 string += '%s.%s = %s;\n' % (group, opt, val)
-        return string
-
-
-import subprocess
-import tempfile
-import os
-
-
-class Gmsh(object):
-    __eltypes = {1: (1, 'line2'),
-                 2: (2, 'tria3'),
-                 3: (2, 'quad4'),
-                 4: (3, 'tetr4'),
-                 5: (3, 'hexa8'),
-                 6: (3, 'pris6'),
-                 7: (3, 'pyra5'),
-                 8: (1, 'line3'),
-                 9: (2, 'tria6'),
-                 10: (2, 'hexa9'),
-                 11: (3, 'tetr10'),
-                 12: (3, 'hexa27'),
-                 13: (3, 'pris18'),
-                 14: (3, 'pyra14'),
-                 15: (0, 'point')}
-    options = GmshOptions()
-
-    def __init__(self, geometry=None):
-        self.__groups = {}
-        self.geometry = geometry
-
-    def domain(self, order=1):
-        if order in [1, 2]:
-            self.geometry.gmsh.options.Mesh.ElementOrder = order
-        else:
-            raise ValueError('Not supported order: %s' % order)
-        nodes, elements = self.__parse_msh()
-        dims = {}
-        etypes = {}
-        egroups = {}
-        ngroups = {}
-        eentities = {}
-        nentities = {}
-        conec = {}
-        for i, el in enumerate(elements):
-            dim, etype = self.__eltypes[el.pop(0)]
-            ntags = el.pop(0)
-            egroup_number = el.pop(0) - 1
-            try:
-                group = self.__groups[dim][egroup_number]
-            except:
-                group = str(egroup_number)
-            entity_number = el.pop(0) - 1
-            entity = str(entity_number)  # TODO
-            # skip other tags
-            for j in range(ntags-2):
-                el.pop(0)
-            con = [n-1 for n in el]
-            # Save things
-            try:
-                dims[dim] += [i]
-            except KeyError:
-                dims[dim] = [i]
-                egroups[dim] = {}
-                ngroups[dim] = {}
-                eentities[dim] = {}
-                nentities[dim] = {}
-                etypes[dim] = {}
-                conec[dim] = {}
-            try:
-                egroups[dim][group] += [i]
-                ngroups[dim][group].update(con)
-            except KeyError:
-                egroups[dim][group] = [i]
-                ngroups[dim][group] = set(con)
-            try:
-                eentities[dim][entity] += [i]
-                nentities[dim][entity].update(con)
-            except KeyError:
-                eentities[dim][entity] = [i]
-                nentities[dim][entity] = set(con)
-            etypes[dim][i] = etype
-            conec[dim][i] = np.asarray(con)
-
-        # create domain
-        from fempy.domain import Domain
-        for i, dim in enumerate(sorted(dims.keys())):
-            # if the only group in egroups is "0" then entities will serve
-            # as groups, this is the case if Mesh.SaveAll option is set to 1
-            if egroups[dim].keys() == ['0']:
-                egroups[dim] = eentities[dim]
-                ngroups[dim] = nentities[dim]
-            # sort ngroups
-            for key in ngroups[dim]:
-                ngroups[dim][key] = sorted(ngroups[dim][key])
-
-            # create domains
-            if i == 0:
-                domain = None
-            domain = Domain(nodes, conec[dim], etypes[dim],
-                            egroups=egroups[dim], ngroups=ngroups[dim],
-                            boundary=domain)
-        return domain
-
-    @property
-    def geo(self):
-        self.__groups.clear()
-        g = self.geometry
-        string = ''
-        string += self.__points(g.points)
-        string += self.__curves(g.points, g.curves)
-        string += self.__surfaces(g.curves, g.surfaces)
-        string += self.__physical_points(g.points)
-        string += self.__physical_curves(g.curves)
-        string += self.__physical_surfaces(g.surfaces)
-
-        string += self.options.options
-        return string
-
-    @property
-    def msh(self):
-        gfn = self.__write_tempfile(self.geo)
-        mfn = gfn+'.msh'
-        try:
-            output = subprocess.check_output(['gmsh', '-3', gfn],
-                                             stderr=subprocess.STDOUT)
-        except subprocess.CalledProcessError, err:
-            print err.output
-            #print err.returncode
-            return
-        print output  # TODO: parse!
-        mfn_file = open(mfn, 'r')
-        m = mfn_file.read()
-        mfn_file.close()
-        os.remove(gfn)
-        os.remove(mfn)
-        return m
-
-    def preview(self, default='geomsh'):
-        if default == 'geomsh':
-            mfn = self.__write_tempfile(self.msh)
-            gfn = self.__write_tempfile(self.geo)
-            out = subprocess.call(['gmsh', gfn, mfn], stderr=subprocess.STDOUT)
-            os.remove(mfn)
-            os.remove(gfn)
-        elif default == 'geo':
-            gfn = self.__write_tempfile(self.geo)
-            out = subprocess.call(['gmsh', gfn], stderr=subprocess.STDOUT)
-            os.remove(gfn)
-        elif default == 'msh':
-            mfn = self.__write_tempfile(self.msh)
-            out = subprocess.call(['gmsh', mfn], stderr=subprocess.STDOUT)
-            os.remove(mfn)
-        else:
-            out = None
-        return out
-
-    def __write_tempfile(self, txt):
-        f = tempfile.NamedTemporaryFile(delete=False)
-        f.write(txt)
-        name = f.name
-        f.close()
-        return name
-
-    def __parse_msh(self):
-        msh = self.msh.split('\n')
-        msh.reverse()
-        line = msh.pop()
-        while(line != '$Nodes'):        # Read until we find the nodes
-            line = msh.pop()
-        msh.pop()                       # Skip next line (number of nodes)
-        nodes = []
-        line = msh.pop()
-        while(line != '$EndNodes'):     # Read nodes
-            nodes += [map(float, line.split()[1:])]
-            line = msh.pop()
-        while(line != '$Elements'):     # Read until we find elements
-            line = msh.pop()
-        msh.pop()                       # Skip next line (number of elements)
-        elements = []
-        line = msh.pop()
-        while(line != '$EndElements'):  # Read elements
-            elements += [map(int, line.split()[1:])]
-            line = msh.pop()
-        return nodes, elements
-
-    def __points(self, points):
-        string = ''
-        for i, point in enumerate(points):
-            coors = point.coors.tolist().__str__()[1:-1]
-            if not hasattr(point, 'elsize'):
-                string += 'Point(%i) = {%s};\n' % (i+1, coors)
-            else:
-                elsize = point.elsize
-                if hasattr(point, 'elsize_factor'):
-                    elsize = elsize * point.elsize_factor
-                string += 'Point(%i) = {%s, %s};\n' % (i+1, coors, elsize)
-        return string
-
-    def __physical_points(self, points):
-        groups = []
-        towrite = {}
-        for i, point in enumerate(points):
-            for group in point.groups:
-                if group not in groups:
-                    groups += [group]
-                    ip = len(groups)
-                    towrite[ip] = [i+1]
-                else:
-                    ip = groups.index(group) + 1
-                    towrite[ip] += [i+1]
-        self.__groups[0] = groups  # Save groups
-        string = ''
-        for ip in sorted(towrite.keys()):
-            pts = str(towrite[ip])[1:-1]
-            string += 'Physical Point(%i) = {%s};\n' % (ip, pts)
-        return string
-
-    def __curves(self, points, curves):
-        string = ''
-        for i, curve in enumerate(curves):
-            cname = curve.__class__.__name__
-            if cname == 'Line':
-                start = points.index(curve.start) + 1
-                end = points.index(curve.end) + 1
-                string += 'Line(%i) = {%i, %i};\n' % (i+1, start, end)
-            elif cname == 'CircularArc':
-                start = points.index(curve.start) + 1
-                center = points.index(curve.center) + 1
-                end = points.index(curve.end) + 1
-                string += 'Circle(%i) = {%i, %i, %i};\n' \
-                          % (i+1, start, center, end)
-            elif cname == 'Spline':
-                pts = []
-                for p in curve.points:
-                    pts += [points.index(p) + 1]
-                spts = str(pts)[1:-1]
-                string += 'Spline(%i) = {%s};\n' \
-                          % (i+1, spts)
-            else:
-                raise TypeError('Unknown curve type')
-        return string
-
-    def __physical_curves(self, curves):
-        groups = []
-        #curves = self.geometry.curves
-        towrite = {}
-        for i, curve in enumerate(curves):
-            for group in curve.groups:
-                if group not in groups:
-                    groups += [group]
-                    ip = len(groups)
-                    towrite[ip] = [i+1]
-                else:
-                    ip = groups.index(group) + 1
-                    towrite[ip] += [i+1]
-        string = ''
-        self.__groups[1] = groups  # Save groups
-        for ip in sorted(towrite.keys()):
-            crv = str(towrite[ip])[1:-1]
-            string += 'Physical Line(%i) = {%s};\n' % (ip, crv)
-        return string
-
-    def __surfaces(self, curves, surfaces):
-        curve_loops = []
-        lstring = ''
-        sstring = ''
-        for i, surface in enumerate(surfaces):
-            # Line loops
-            llst = []
-            for loop in surface.loops:
-                if loop not in curve_loops:
-                    curve_loops += [loop]
-                    icl = len(curve_loops)
-                    clst = [(curves.index(c)+1)*o for c, o in zip(*loop)]
-                    cstr = str(clst)[1:-1]
-                    lstring += 'Line Loop(%i) = {%s};\n' % (icl, cstr)
-                else:
-                    icl = curve_loops.index(loop) + 1
-                llst += [icl]
-            # Surfaces
-            lstr = str(llst)[1:-1]
-            if surface.__class__.__name__ == 'PlaneSurface':
-                sstring += 'Plane Surface(%i) = {%s};\n' % (i+1, lstr)
-            else:
-                raise TypeError('Unknown surface type')
-        return lstring + sstring
-
-    def __physical_surfaces(self, surfaces):
-        groups = []
-        towrite = {}
-        for i, surface in enumerate(surfaces):
-            for group in surface.groups:
-                if group not in groups:
-                    groups += [group]
-                    ip = len(groups)
-                    towrite[ip] = [i+1]
-                else:
-                    ip = groups.index(group) + 1
-                    towrite[ip] += [i+1]
-        string = ''
-        self.__groups[2] = groups  # Save groups
-        for ip in sorted(towrite.keys()):
-            srf = str(towrite[ip])[1:-1]
-            string += 'Physical Surface(%i) = {%s};\n' % (ip, srf)
         return string
 
 

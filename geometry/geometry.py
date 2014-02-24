@@ -9,13 +9,51 @@ import numpy as np
 import networkx as nx
 from gmsh import Gmsh
 import tools
+import copy
 
 
 class Geometry(object):
+    """
+    Class representing 3D geometry.
+
+    Attributes
+    ----------
+    points : list
+        Points representing geometry
+    curves : list
+        Curves representing geometry
+    surfaces: list
+        Surfaces representing geometry
+    volumes: list
+        Volumes representing geometry
+    entities : set
+        Geometrical entities belonging to geometry
+    dim: int
+        3    - if there are volumes
+        2    - if there are surfaces but no volumes
+        1    - if there are curves, but no surfaces and volumes
+        0    - if there are points only
+    gmsh : fempy.geometry.Gmsh
+        Generator of finite element meshes
+    elsize : float or None
+        Parameter determinig element size at all points of geometry
+    elsize_factor: float or None
+        Number by which elsize at each point is multiplied
+    coors: numpy array
+        Coordinates of points
+
+    Methods
+    -------
+
+    """
     tol = 1e-7
 
     def __init__(self, entities=[], **kwargs):
         self.__entities = set(entities)
+        if 'elsize' not in kwargs:
+            self.__dict__['elsize'] = None
+        if 'elsize_factor' not in kwargs:
+            self.__dict__['elsize_factor'] = None
         for (k, v) in kwargs.iteritems():
             setattr(self, k, v)
 
@@ -29,59 +67,48 @@ class Geometry(object):
     def __add__(self, other):
         if not isinstance(other, Geometry):
             raise TypeError('Cannot add %s to %s'
-                            % (other.__class__.__name, self.__class__.__name__)
+            % (other.__class__.__name__, self.__class__.__name__)
                             )
+#        add = True
+#        for os in other.surfaces:
+#            for ss in self.surfaces:
+#                if isinstance(ss, PlaneSurface) and \
+#                   isinstance(os, PlaneSurface):
+#                    if ss.contains(os, 'any') or os.contains(ss, 'any'):
+#                        add = False
+#        if add:
         entities = self.entities.union(other.entities)
         return Geometry(entities)
+        return self
 
     def __sub__(self, other):
+        print type(other)
         if not isinstance(other, Geometry):
-            raise TypeError('Cannot add %s to %s'
-                            % (other.__class__.__name, self.__class__.__name__)
+            raise TypeError('Cannot remove %s from %s'
+            % (other.__class__.__name__, self.__class__.__name__)
                             )
-        # Treating holes in surfaces
-        test = tools.contains_points
-        for ss in self.surfaces:  
-            for os in other.surfaces:  # candidate holes
-                print os
-                if isinstance(ss, PlaneSurface) and \
-                   isinstance(os, PlaneSurface):
-                    polygon = ss.polygon_coors
-                    points = os.polygon_coors
-                    if test(polygon, points, self.tol).all():
-                        add_hole = True
-                        for h in ss.holes:
-                            hpolygon = h.polygon_coors
-                            # Check if candidate hole crosses existing holes
-                            if test(hpolygon, points, self.tol).any():
-                                add_hole = False
-                            # Check if candidate hole contain existing hole
-                            if test(points, hpolygon, self.tol).all():
-                                print 'aaaaa'
-                                add_hole = True
-                                ss.remove_holes([h])
-                                try:
-                                    self.__entities.remove(h)
-                                except:
-                                    pass
-                                for os2 in other.surfaces:                                    
-                                    try:
-                                        os2.remove_holes([h])
-                                    except:
-                                        pass
-                        if add_hole:
-                            ss.add_holes([os])
-        # Remove from entities        
+#        # Treating holes in surfaces
+#        for ss in self.surfaces:
+#            for os in other.surfaces:  # candidate holes
+#                if isinstance(ss, PlaneSurface) and \
+#                   isinstance(os, PlaneSurface):
+#                    ss.add_holes([os])
+        # Remove from entities
         entities = self.entities.difference(other.entities)
         return Geometry(entities)
 
     def __setattr__(self, name, value):
         if name == 'elsize':
-            for p in self.points:
-                p.elsize = value
+            # set via __dict__ to avoid recurrency
+            for e in self.points + self.curves + self.surfaces + self.volumes:
+                e.__dict__['elsize'] = value
+                if e.elsize_factor is None:
+                    e.__dict__['elsize_factor'] = 1.0
         if name == 'elsize_factor':
-            for p in self.points:
-                p.elsize_factor = value
+            for e in self.points + self.curves + self.surfaces + self.volumes:
+                e.__dict__['elsize_factor'] = value
+                if e.elsize is None:
+                    e.__dict__['elsize'] = 1.0
         object.__setattr__(self, name, value)
 
     def eq(self, other):
@@ -132,13 +159,11 @@ class Geometry(object):
                 srf += [entity]
             else:
                 srf += entity.surfaces
-        hsrf = []
-        for s in srf:
-            for h in s.holes:
-                if hasattr(h, 'remove'):
-                    if not h.remove:
-                        hsrf += [h]
-        return list(set(srf + hsrf))
+        return list(set(srf))
+
+    @property
+    def volumes(self):
+        return []
 
     @property
     def coors(self):
@@ -146,6 +171,32 @@ class Geometry(object):
         for p in self.points:
             coors.append(p.coors)
         return np.array(coors)
+    
+    @property
+    def convex_hull(self):
+        coors = self.coors
+        from scipy.spatial import ConvexHull
+        hull = ConvexHull(coors)
+        hcoors = coors[hull.vertices]
+        return hcoors
+
+    def copy(self):
+        return copy.deepcopy(self)
+
+    def move(self, vec):
+        for p in self.points:
+            p.move(vec)
+
+    def expand(self, m=1., center=None):
+        coors = self.coors
+        if center is None:
+            center = coors.mean(axis=0)  # self.convex_hull.mean(axis=1)
+        vectors = coors - center
+        updates = vectors * (m - 1.)
+        for p, vec in zip(self.points, updates):
+            p.move(vec)
+        if self.elsize_factor is not None:
+            self.elsize_factor = self.elsize_factor * m
 
     @property
     def groups(self):
@@ -182,15 +233,13 @@ class Point(Geometry):
         self.add_to_groups(groups)
         Geometry.__init__(self, [self], **kwargs)
 
-    def __setattr__(self, name, value):
-        if name == 'elsize_factor':
-            if not hasattr(self, 'elsize'):
-                self.elsize = 1.
-        object.__setattr__(self, name, value)
-
     @property
     def coors(self):
         return self.__coors
+
+    def move(self, vec):
+        vec = tools.coors3D(vec)
+        self.__coors += vec
 
     def eq(self, other):
         if type(self) == type(other):
@@ -260,12 +309,23 @@ class Line(Curve):
 
 
 class Spline(Curve):
-    def __init__(self, points, groups=[], **kwargs):
+    def __init__(self, points, groups=[],  **kwargs):
         if 'tol' in kwargs:
             self.tol = kwargs['tol']
         if len(points) == 2:
             assert points[0].ne(points[1])
         self.__points = points  # List of points
+        from scipy.interpolate import InterpolatedUnivariateSpline as IUS
+        coors = self.coors.T
+        if len(points) == 2:
+            k = 1
+        elif len(points) == 3:
+            k = 2
+        else:
+            k = 3
+        self.__xspline = IUS(range(len(points)), coors[0], k=k)
+        self.__yspline = IUS(range(len(points)), coors[1], k=k)
+        self.__zspline = IUS(range(len(points)), coors[2], k=k)
         self.add_to_groups(groups)
 #        for (k, v) in kwargs.iteritems():
 #            setattr(self, k, v)
@@ -306,6 +366,16 @@ class Spline(Curve):
         p = self.points
         return [Line(p[i], p[i+1]) for i in range(len(p)-1)]
 
+    def vertices(self, resolution=None):
+        if resolution is None:
+            resolution = len(self.points)
+        length = len(self.points)
+        n = np.linspace(0, length-1, resolution)
+        x = self.__xspline(n)
+        y = self.__yspline(n)
+        z = self.__zspline(n)
+        return np.array([x, y, z]).T
+    
     # def length(self):  #AND SO ON...
 
     def __colinear_points(self):
@@ -594,15 +664,42 @@ class PlaneSurface(Surface):
                     self.__corient = [-o for o in self.__corient]
         Geometry.__setattr__(self, name, value)
 
+    def add_hole(self, hole):
+        ss = self
+        os = hole
+        if ss.contains(os):
+            add_hole = True
+            holes_to_remove = []
+            for ssh in ss.holes:
+                if ssh.contains(os, 'any') or os.eq(ssh):
+                    add_hole = False
+                elif os.contains(ssh) or os.eq(ssh):
+                    holes_to_remove += [ssh]
+            ss.remove_holes(holes_to_remove)
+            if add_hole:
+                ss.__holes = ss.__holes + [os]
+                return True
+        return False
+
     def add_holes(self, holes):
-        self.__holes = self.__holes + holes  # not working +=   WTF???
-        if not self.__coplanar_curves():
-            raise ValueError("Curves are not coplanar")
+        for i, h in enumerate(holes):
+            success = self.add_hole(h)
+            if not success:
+                raise ValueError('Hole %i cannot be added' % i)
 
     def remove_holes(self, holes):
         for h in holes:
             idx = self.__holes.index(h)
             del self.__holes[idx]
+
+    def contains(self, other, default='all'):
+        polygon = self.polygon_coors
+        points = other.polygon_coors
+        test = tools.contains_points(polygon, points)
+        if default == 'all':
+            return test.all()
+        elif default == 'any':
+            return test.any()
 
 
 
@@ -743,6 +840,11 @@ class TestSpline(TestPrimitivies):
     def test_colinear(self):
         assert self.ABEF.colinear is True
         assert self.ABC.colinear is False
+
+    def test_vertices(self):
+        np.testing.assert_almost_equal(self.ABC.vertices(), self.ABC.coors)
+        assert self.ABCD.vertices(resolution=12).shape[0] == 12
+        
 
 
 class TestCircularArc(TestPrimitivies):
@@ -933,7 +1035,24 @@ class TestPlaneSurface(TestPrimitivies):
         s2 = PlaneSurface([self.BE, self.CE, self.CB], groups='BEC')
         s = s1 + s2
         s = s - s1
-        s.gmsh.preview()
+        s.gmsh.msh
+        #s.gmsh.preview()
+
+    def test_surface_move(self):
+        s = PlaneSurface([self.AB, self.BC, self.CA], groups='ABC')
+        s.move([2, 0])
+        s.gmsh.msh
+        #s.gmsh.preview()
+
+    def test_surface_expand(self):
+        s1 = PlaneSurface([self.AB, self.BC, self.CA], groups='ABC')
+        s2 = s1.copy()
+        s2.expand(0.5)
+        s2.gmsh.msh        
+        #(s1-s2).gmsh.preview()
+        #s.gmsh.preview()
+
+
 #              o C
 #              |\
 #              | \
@@ -950,3 +1069,5 @@ class TestPlaneSurface(TestPrimitivies):
 
 if __name__ == '__main__':
     pytest.main(str(__file__))  # Run tests from current file
+
+    #s = PlaneSurface([TestPoint.AB, TestPoint.BC, TestPoint.CA], groups='ABC')

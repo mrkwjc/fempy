@@ -57,6 +57,35 @@ def Circles(r=[1.0, 0.5], center=(0, 0), hole=False, **kwargs):
     return G
 
 
+def RandomHull(r=1., n=5, center=(0, 0), res=200, clcurve=0, **kwargs):
+    from scipy.spatial import ConvexHull
+    from shapely.geometry import LinearRing
+    def hull():
+        R = np.random.uniform(0, r, n)
+        theta = np.random.uniform(0, 2*np.pi, n)
+        x0, y0 = center
+        x = R * np.cos(theta)
+        y = R * np.sin(theta)
+        coors = np.asarray([x, y]).T
+        hull = ConvexHull(coors)
+        hcoors = coors[hull.vertices]
+        points = [g.Point(hc) for hc in hcoors]
+        points = points + [points[0]]
+        return points
+    spline = g.Spline(hull(), groups='boundary')
+    vertices = spline.vertices(resolution=res)
+    while not LinearRing(vertices).is_simple:
+        spline = g.Spline(hull(), groups='boundary')
+        vertices = spline.vertices(resolution=res)        
+    if 'elsize' not in kwargs:
+        radii = np.linalg.norm((vertices - vertices.mean(axis=0)), axis=1)
+        elsize = radii.mean()/5.
+        kwargs['elsize'] = elsize #r/5.
+    surface = g.PlaneSurface([spline], groups='domain', **kwargs)
+    surface.gmsh.options.Mesh.CharacteristicLengthFromCurvature=clcurve
+    return surface
+
+
 def FlowRVE(r=1., h=0.1, elsize_factor=1., **kwargs):
     #ri = -0.585786437626905*h + 0.414213562373095*r
     h = h/2.
@@ -129,10 +158,12 @@ if __name__ == '__main__':
     #AOA.gmsh.options.Mesh.CharacteristicLengthFactor = 0.5
     #AOA.gmsh.preview()
     #Rectangle().gmsh.preview()
-    fr = FlowRVE()
-    fr.gmsh.preview()
-#    R = Rectangle(5., 5.)
-#    C = Circles(center=(2, 2))
-#    RC = R-C    
-#    RC.gmsh.preview()
+#    fr = FlowRVE()
+#    fr.gmsh.preview()
+#    R = Rectangle(3., 3.)
+#    C = Circles([0.3, 0.25])
+#    RC = R-C
+#    (RC+C).gmsh.preview()
+    RH = RandomHull()
+    RH.gmsh.preview()
     #pass
