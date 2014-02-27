@@ -685,7 +685,7 @@ class GmshOptions(object):
         # tetrahedral elements
         Partitioner = 2
         # Partitioner software (1=Chacho, 2=METIS)
-        Points = 1  # M,W,
+        Points = 0  # M,W,
         # Display mesh vertices (nodes)?
         PointNumbers = 0
         # Display mesh node numbers?

@@ -82,7 +82,6 @@ class Geometry(object):
         return self
 
     def __sub__(self, other):
-        print type(other)
         if not isinstance(other, Geometry):
             raise TypeError('Cannot remove %s from %s'
             % (other.__class__.__name__, self.__class__.__name__)
@@ -270,6 +269,10 @@ class Curve(Geometry):
                 return True
         return False
 
+#    def segments(self, resolution=None):
+#        pc = self.poly(resolution=resolution)
+#        return [Line(Point(pc[i]), Point(pc[i+1])) for i in range(len(pc)-1)]
+
 
 class Line(Curve):
     def __init__(self, start, end, groups=[], **kwargs):
@@ -297,7 +300,7 @@ class Line(Curve):
 
     @property
     def coors(self):
-        np.array([self.start.coors, self.end.coors])
+        return np.array([self.start.coors, self.end.coors])
 
     @property
     def length(self):
@@ -307,29 +310,50 @@ class Line(Curve):
     def _poly(self):
         return [self]
 
+    def poly(self, res=None):
+        return self.coors  # TODO, use res
+
 
 class Spline(Curve):
-    def __init__(self, points, groups=[],  **kwargs):
+    def __init__(self, points, groups=[],  order=2, **kwargs):
         if 'tol' in kwargs:
             self.tol = kwargs['tol']
         if len(points) == 2:
             assert points[0].ne(points[1])
         self.__points = points  # List of points
-        from scipy.interpolate import InterpolatedUnivariateSpline as IUS
-        coors = self.coors.T
-        if len(points) == 2:
-            k = 1
-        elif len(points) == 3:
-            k = 2
-        else:
-            k = 3
-        self.__xspline = IUS(range(len(points)), coors[0], k=k)
-        self.__yspline = IUS(range(len(points)), coors[1], k=k)
-        self.__zspline = IUS(range(len(points)), coors[2], k=k)
         self.add_to_groups(groups)
-#        for (k, v) in kwargs.iteritems():
-#            setattr(self, k, v)
+        self.__order = order
         Geometry.__init__(self, [self], **kwargs)
+
+    def __spline(self, which=None):
+        from scipy.interpolate import InterpolatedUnivariateSpline as IUS
+        coors = self.coors
+        n = len(coors)
+        o = self.order
+        if self.is_closed:
+            coors = np.vstack((coors[-1-o:-1], coors, coors[1:1+o]))
+            n = n + 2*o
+        
+        def mkspl(which):
+            return IUS(range(n), coors[:, which], k=o)
+
+        if which is None:
+            return mkspl(0), mkspl(1), mkspl(2)
+        return mkspl(which)
+
+    def __srange(self, res):
+        n = len(self.points)
+        o = self.order
+        N = np.linspace(0, n-1, res)
+        if self.is_closed:
+            N = np.linspace(o, n+o-1, res)
+        return N
+
+    @property
+    def order(self):
+        if self.__order >= len(self.points):
+            return len(self.points) - 1
+        return self.__order
 
     @property
     def start(self):
@@ -351,7 +375,7 @@ class Spline(Curve):
         return np.array(coors)
 
     @property
-    def closed(self):
+    def is_closed(self):
         c = False
         if self.start.eq(self.end):
             c = True
@@ -366,16 +390,15 @@ class Spline(Curve):
         p = self.points
         return [Line(p[i], p[i+1]) for i in range(len(p)-1)]
 
-    def vertices(self, resolution=None):
-        if resolution is None:
-            resolution = len(self.points)
-        length = len(self.points)
-        n = np.linspace(0, length-1, resolution)
-        x = self.__xspline(n)
-        y = self.__yspline(n)
-        z = self.__zspline(n)
+    def poly(self, res=None):
+        if res is None:
+            res = len(self.points)
+        N = self.__srange(res)
+        x = self.__spline(0)(N)
+        y = self.__spline(1)(N)
+        z = self.__spline(2)(N)
         return np.array([x, y, z]).T
-    
+
     # def length(self):  #AND SO ON...
 
     def __colinear_points(self):
@@ -458,6 +481,19 @@ class CircularArc(Curve):
     def _poly(self):
         return [Line(self.start, self.midpoint), Line(self.midpoint, self.end)]
 
+    def poly(self, res=None):
+        if res is None:
+            return np.array([self.start.coors, self.midpoint.coors,
+                             self.end.coors])
+        c = self.center.coors
+        r = self.radius
+        a = self.angle
+        u, v = self.plane[:-1]
+        ai = np.linspace(0, a, res)
+        pcoors = r*np.einsum('n, i -> ni', np.cos(ai), u) +\
+            r*np.einsum('n, i -> ni', np.sin(ai), v) + c
+        return pcoors
+
     def __get_plane(self):
         c = self.center.coors
         sc = self.start.coors - c
@@ -475,7 +511,6 @@ class CircularArc(Curve):
         u, v = self.plane[:-1]
         mcoors = r*np.cos(a/2.)*u + r*np.sin(a/2.)*v + c
         return Point(mcoors)
-
 
 class Surface(Geometry):
     pass
@@ -563,6 +598,17 @@ class PlaneSurface(Surface):
                     pts += [p.end]
             points += pts
         return points + [points[0]]
+
+    def poly(self, res=None):  # repeated point at start and end
+        pcoors = []
+        for c, o in zip(self.__curves, self.__corient): #only exterior boundary
+            poly = c.poly(res)
+            if o == -1:
+                poly = poly[::-1]
+            pcoors += poly[:-1].tolist()
+        if Point(pcoors[0]).ne(Point(pcoors[-1])):
+            pcoors = np.asarray(pcoors + [pcoors[0]])  # close polygon
+        return pcoors
 
     @property
     def polygon_coors(self):
@@ -664,18 +710,25 @@ class PlaneSurface(Surface):
                     self.__corient = [-o for o in self.__corient]
         Geometry.__setattr__(self, name, value)
 
-    def add_hole(self, hole):
+#    def poly(self, resolution=None):
+#        polys = []
+#        for c in self.__curves:
+#            polys += [c.poly(resolution=resolution)]
+#        return np.vstack(tuple(polys))
+
+    def add_hole(self, hole, res=50):
         ss = self
         os = hole
         if ss.contains(os):
             add_hole = True
-            holes_to_remove = []
+            # holes_to_remove = []
             for ssh in ss.holes:
-                if ssh.contains(os, 'any') or os.eq(ssh):
+                if ssh.contains(os, 'any', res):  # or os.eq(ssh):
                     add_hole = False
-                elif os.contains(ssh) or os.eq(ssh):
-                    holes_to_remove += [ssh]
-            ss.remove_holes(holes_to_remove)
+                elif os.contains(ssh, 'any', res):  # or os.eq(ssh):
+                    add_hole = False
+                    # holes_to_remove += [ssh]
+            # ss.remove_holes(holes_to_remove)
             if add_hole:
                 ss.__holes = ss.__holes + [os]
                 return True
@@ -692,14 +745,16 @@ class PlaneSurface(Surface):
             idx = self.__holes.index(h)
             del self.__holes[idx]
 
-    def contains(self, other, default='all'):
-        polygon = self.polygon_coors
-        points = other.polygon_coors
+    def contains(self, other, default='all', res=50):
+        polygon = self.poly(res) #gon_coors
+        points = other.poly(res) #gon_coors
         test = tools.contains_points(polygon, points)
         if default == 'all':
             return test.all()
         elif default == 'any':
             return test.any()
+        else:
+            return test
 
 
 
@@ -779,8 +834,9 @@ class TestPrimitivies:
     CDB = CircularArc(C, D, B, groups=['CDB'])
     FBC = CircularArc(F, B, C, groups=['FBC'])
     BCJ = CircularArc(B, C, J, groups=['BCJ'])
+    
     # Plane surfaces
-#    ABC = PlaneSurface([AB, BC, CA], groups=['domain'])
+    ABCAs = PlaneSurface([ABCA], groups=['domain'])
 
 
 class TestPoint(TestPrimitivies):
@@ -820,6 +876,11 @@ class TestLine(TestPrimitivies):
     def test_length(self):
         np.testing.assert_almost_equal(self.BC.length, np.sqrt(2))
 
+    def test_poly(self):
+        np.testing.assert_almost_equal(self.AB.poly(), self.AB.coors)
+        print self.AB.poly()
+        #assert self.ABCD.poly(resolution=12).shape[0] == 12
+
 
 class TestSpline(TestPrimitivies):
     def test_degenerated_line(self):
@@ -832,18 +893,26 @@ class TestSpline(TestPrimitivies):
     def test_is_reversed(self):
         assert self.ABCD.is_reversed(self.ACBA)
 
-    def test_closed(self):
-        assert self.ABCD.closed is True
-        assert self.ABCA.closed is True
-        assert self.ABC.closed is False
+    def test_is_closed(self):
+        assert self.ABCD.is_closed is True
+        assert self.ABCA.is_closed is True
+        assert self.ABC.is_closed is False
 
     def test_colinear(self):
         assert self.ABEF.colinear is True
         assert self.ABC.colinear is False
 
-    def test_vertices(self):
-        np.testing.assert_almost_equal(self.ABC.vertices(), self.ABC.coors)
-        assert self.ABCD.vertices(resolution=12).shape[0] == 12
+    def test_poly(self):
+        np.testing.assert_almost_equal(self.ABC.poly(), self.ABC.coors)
+        assert self.ABCD.poly(res=12).shape[0] == 12
+        x = [1, 0, -1, 0, 1]
+        y = [0, 1, 0, -1, 0]
+        pts = [Point(p) for p in zip(x, y)]
+        S = Spline(pts)
+        xy = S.poly(50)
+        np.testing.assert_almost_equal(xy[0], xy[-1])
+#        import pylab
+#        pylab.plot(xy.T[0], xy.T[1])
         
 
 
@@ -884,6 +953,17 @@ class TestCircularArc(TestPrimitivies):
         target = np.array([0.57735027, -0.15470054,  0.57735027])
         check = abs(self.BCJ.midpoint.coors - target) < 1e-7
         assert check.all()
+
+    def test_poly(self):
+        np.testing.assert_almost_equal(self.BCJ.poly(), [self.BCJ.start.coors,
+                                       self.BCJ.midpoint.coors,
+                                       self.BCJ.end.coors])
+        np.testing.assert_almost_equal(self.BCJ.poly(3)[1],
+                                       self.BCJ.midpoint.coors)
+        np.testing.assert_almost_equal(self.BCJ.poly(11)[[0,5,10]],
+                                       [self.BCJ.start.coors,
+                                       self.BCJ.midpoint.coors,
+                                       self.BCJ.end.coors])
 
 
 class TestPlaneSurface(TestPrimitivies):

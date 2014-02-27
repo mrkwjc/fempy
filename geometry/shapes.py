@@ -73,13 +73,13 @@ def RandomHull(r=1., n=5, center=(0, 0), res=200, clcurve=0, **kwargs):
         points = points + [points[0]]
         return points
     spline = g.Spline(hull(), groups='boundary')
-    vertices = spline.vertices(resolution=res)
+    vertices = spline.poly(res=res)
     while not LinearRing(vertices).is_simple:
         spline = g.Spline(hull(), groups='boundary')
-        vertices = spline.vertices(resolution=res)        
+        vertices = spline.poly(res=res)        
     if 'elsize' not in kwargs:
         radii = np.linalg.norm((vertices - vertices.mean(axis=0)), axis=1)
-        elsize = radii.mean()/5.
+        elsize = radii.mean()/3.
         kwargs['elsize'] = elsize #r/5.
     surface = g.PlaneSurface([spline], groups='domain', **kwargs)
     surface.gmsh.options.Mesh.CharacteristicLengthFromCurvature=clcurve
