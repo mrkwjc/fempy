@@ -26,30 +26,23 @@ class Geometry(object):
         Surfaces representing geometry
     volumes: list
         Volumes representing geometry
-    entities : set
-        Geometrical entities belonging to geometry
-    dim: int
-        3    - if there are volumes
-        2    - if there are surfaces but no volumes
-        1    - if there are curves, but no surfaces and volumes
-        0    - if there are points only
-    gmsh : fempy.geometry.Gmsh
+    coors: numpy array
+        Coordinates of points
+    gmsh : fempy.geometry.Gmsh instance
         Generator of finite element meshes
     elsize : float or None
         Parameter determinig element size at all points of geometry
     elsize_factor: float or None
         Number by which elsize at each point is multiplied
-    coors: numpy array
-        Coordinates of points
 
     Methods
     -------
-
+    
     """
     tol = 1e-7
 
     def __init__(self, entities=[], **kwargs):
-        self.__entities = set(entities)
+        self._entities = set(entities)
         if 'elsize' not in kwargs:
             self.__dict__['elsize'] = None
         if 'elsize_factor' not in kwargs:
@@ -57,44 +50,14 @@ class Geometry(object):
         for (k, v) in kwargs.iteritems():
             setattr(self, k, v)
 
-    def __iter__(self):
-        for entity in self.__entities:
-            yield entity
-
     def __repr__(self):
         return '%s: %s' % (self.__class__.__name__, self.groups)
 
     def __add__(self, other):
-        if not isinstance(other, Geometry):
-            raise TypeError('Cannot add %s to %s'
-            % (other.__class__.__name__, self.__class__.__name__)
-                            )
-#        add = True
-#        for os in other.surfaces:
-#            for ss in self.surfaces:
-#                if isinstance(ss, PlaneSurface) and \
-#                   isinstance(os, PlaneSurface):
-#                    if ss.contains(os, 'any') or os.contains(ss, 'any'):
-#                        add = False
-#        if add:
-        entities = self.entities.union(other.entities)
-        return Geometry(entities)
-        return self
+        return self.add(other)
 
     def __sub__(self, other):
-        if not isinstance(other, Geometry):
-            raise TypeError('Cannot remove %s from %s'
-            % (other.__class__.__name__, self.__class__.__name__)
-                            )
-#        # Treating holes in surfaces
-#        for ss in self.surfaces:
-#            for os in other.surfaces:  # candidate holes
-#                if isinstance(ss, PlaneSurface) and \
-#                   isinstance(os, PlaneSurface):
-#                    ss.add_holes([os])
-        # Remove from entities
-        entities = self.entities.difference(other.entities)
-        return Geometry(entities)
+        return self.remove(other)
 
     def __setattr__(self, name, value):
         if name == 'elsize':
@@ -110,26 +73,20 @@ class Geometry(object):
                     e.__dict__['elsize'] = 1.0
         object.__setattr__(self, name, value)
 
-    def eq(self, other):
-        return self == other
-
-    def ne(self, other):
-        return not self.eq(other)
-
-    @property
-    def entities(self):
-        return self.__entities
-
-    @property
-    def gmsh(self):
-        if not hasattr(self, '__gmsh'):
-            self.__gmsh = Gmsh(self)
-        return self.__gmsh
+    def __get_groups(self, entities):
+        groups = {}
+        for ent in entities:
+            for group in ent.groups:
+                if group not in groups:
+                    groups[group] = [ent]
+                else:
+                    groups[group] += [ent]
+        return groups
 
     @property
     def points(self):
         pts = []
-        for entity in self:
+        for entity in self._entities:
             if isinstance(entity, Point):  # infinite reccurency otherwise
                 pts += [entity]
             else:
@@ -139,7 +96,7 @@ class Geometry(object):
     @property
     def curves(self):
         crv = []
-        for entity in self:
+        for entity in self._entities:
             if isinstance(entity, Point):
                 pass
             elif isinstance(entity, Curve):
@@ -151,7 +108,7 @@ class Geometry(object):
     @property
     def surfaces(self):
         srf = []
-        for entity in self:
+        for entity in self._entities:
             if isinstance(entity, (Point, Curve)):
                 pass
             elif isinstance(entity, Surface):
@@ -165,12 +122,28 @@ class Geometry(object):
         return []
 
     @property
+    def point_groups(self):
+        return self.__get_groups(self.points)
+
+    @property
+    def curve_groups(self):
+        return self.__get_groups(self.curves)
+
+    @property
+    def surface_groups(self):
+        return self.__get_groups(self.surfaces)
+
+    @property
+    def volume_groups(self):
+        return self.__get_groups(self.volumes)
+
+    @property
     def coors(self):
         coors = []
         for p in self.points:
             coors.append(p.coors)
         return np.array(coors)
-    
+
     @property
     def convex_hull(self):
         coors = self.coors
@@ -179,6 +152,40 @@ class Geometry(object):
         hcoors = coors[hull.vertices]
         return hcoors
 
+    @property
+    def gmsh(self):
+        if not hasattr(self, '__gmsh'):
+            self.__gmsh = Gmsh(self)
+        return self.__gmsh
+
+    def eq(self, other):
+        return self == other
+
+    def ne(self, other):
+        return not self.eq(other)
+
+    def add(self, other):
+        """
+        This method always returns new Geometry object
+        """
+        if not isinstance(other, Geometry):
+            sname = self.__class__.__name__
+            oname = other.__class__.__name__
+            raise TypeError('Cannot add %s to %s' % (sname, oname))
+        entities = self._entities.union(other._entities)
+        return Geometry(entities)
+
+    def remove(self, other):
+        """
+        This method always returns new Geometry object
+        """
+        if not isinstance(other, Geometry):
+            sname = self.__class__.__name__
+            oname = other.__class__.__name__
+            raise TypeError('Cannot remove %s from %s' % (sname, oname))
+        entities = self._entities.difference(other._entities)
+        return Geometry(entities)
+
     def copy(self):
         return copy.deepcopy(self)
 
@@ -186,7 +193,7 @@ class Geometry(object):
         for p in self.points:
             p.move(vec)
 
-    def expand(self, m=1., center=None):
+    def resize(self, m=1., center=None, resize_elsize_factor=True):
         coors = self.coors
         if center is None:
             center = coors.mean(axis=0)  # self.convex_hull.mean(axis=1)
@@ -194,9 +201,12 @@ class Geometry(object):
         updates = vectors * (m - 1.)
         for p, vec in zip(self.points, updates):
             p.move(vec)
-        if self.elsize_factor is not None:
-            self.elsize_factor = self.elsize_factor * m
+        if resize_elsize_factor:
+            if self.elsize_factor is not None:
+                self.elsize_factor = self.elsize_factor * m
 
+
+class Primitive(object):
     @property
     def groups(self):
         try:
@@ -221,10 +231,10 @@ class Geometry(object):
         self.__groups.difference_update(groups)
 
     def clear_groups(self):
-        self.groups.clear()
+        self.__groups.clear()
 
 
-class Point(Geometry):
+class Point(Geometry, Primitive):
     def __init__(self, coors, groups=[], **kwargs):
         if 'tol' in kwargs:
             self.tol = kwargs['tol']
@@ -250,7 +260,7 @@ class Point(Geometry):
         return np.linalg.norm(self.coors-other.coors)
 
 
-class Curve(Geometry):
+class Curve(Geometry, Primitive):
     def eq(self, other):
         if type(self) == type(other):
             sp = self.points
@@ -269,10 +279,6 @@ class Curve(Geometry):
                 return True
         return False
 
-#    def segments(self, resolution=None):
-#        pc = self.poly(resolution=resolution)
-#        return [Line(Point(pc[i]), Point(pc[i+1])) for i in range(len(pc)-1)]
-
 
 class Line(Curve):
     def __init__(self, start, end, groups=[], **kwargs):
@@ -282,8 +288,6 @@ class Line(Curve):
         self.__start = start
         self.__end = end
         self.add_to_groups(groups)
-#        for (k, v) in kwargs.iteritems():
-#            setattr(self, k, v)
         Geometry.__init__(self, [self], **kwargs)
 
     @property
@@ -307,11 +311,13 @@ class Line(Curve):
         return np.linalg.norm(self.start.coors-self.end.coors)
 
     @property
-    def _poly(self):
+    def _lines(self):
         return [self]
 
     def poly(self, res=None):
-        return self.coors  # TODO, use res
+        if res is None:
+            res = 2
+        return tools.multi_linspace(self.start.coors, self.end.coors, num=res)
 
 
 class Spline(Curve):
@@ -333,7 +339,7 @@ class Spline(Curve):
         if self.is_closed:
             coors = np.vstack((coors[-1-o:-1], coors, coors[1:1+o]))
             n = n + 2*o
-        
+
         def mkspl(which):
             return IUS(range(n), coors[:, which], k=o)
 
@@ -382,11 +388,7 @@ class Spline(Curve):
         return c
 
     @property
-    def colinear(self):
-        return self.__colinear_points()
-
-    @property
-    def _poly(self):
+    def _lines(self):
         p = self.points
         return [Line(p[i], p[i+1]) for i in range(len(p)-1)]
 
@@ -400,15 +402,6 @@ class Spline(Curve):
         return np.array([x, y, z]).T
 
     # def length(self):  #AND SO ON...
-
-    def __colinear_points(self):
-        # coors computed twice here
-        c = self.coors
-        M = c - c.mean(axis=0)
-        rank = np.linalg.matrix_rank(M, tol=self.tol)
-        if rank == 1:
-            return True
-        return False
 
 
 class CircularArc(Curve):
@@ -426,11 +419,8 @@ class CircularArc(Curve):
         self.__start = start
         self.__center = center
         self.__end = end
-        self.__plane = self.__get_plane()
-        self.__midpoint = self.__get_midpoint()
+#        self.__midpoint = self.__get_midpoint()
         self.add_to_groups(groups)
-#        for (k, v) in kwargs.iteritems():
-#            setattr(self, k, v)
         Geometry.__init__(self, [self], **kwargs)
 
     @property
@@ -447,11 +437,11 @@ class CircularArc(Curve):
 
     @property
     def midpoint(self):
-        return self.__midpoint
+        return self.__get_midpoint()
 
     @property
     def plane(self):
-        return self.__plane
+        return self.__get_plane()
 
     @property
     def points(self):
@@ -478,8 +468,9 @@ class CircularArc(Curve):
         return self.angle*self.radius
 
     @property
-    def _poly(self):
-        return [Line(self.start, self.midpoint), Line(self.midpoint, self.end)]
+    def _lines(self):
+        midpoint = self.midpoint
+        return [Line(self.start, midpoint), Line(midpoint, self.end)]
 
     def poly(self, res=None):
         if res is None:
@@ -512,7 +503,7 @@ class CircularArc(Curve):
         mcoors = r*np.cos(a/2.)*u + r*np.sin(a/2.)*v + c
         return Point(mcoors)
 
-class Surface(Geometry):
+class Surface(Geometry, Primitive):
     pass
 
 
@@ -521,13 +512,12 @@ class PlaneSurface(Surface):
         if 'tol' in kwargs:
             self.tol = kwargs['tol']
         self.__graph, self.__curves, self.__corient = self.__arrange(curves)
-        self.__holes = holes   # TODO: check if inside ???
-        if not self.__coplanar_curves():
-            raise ValueError("Curves are not coplanar")
+        self.__holes = []
+        self.add_holes(holes)
+        if not tools.coplanar(self.coors, tol=self.tol):
+            raise ValueError("Coordinates of points are not coplanar")
         self.add_to_groups(groups)
         self.orientation = orientation  # see __setattr__
-#        for (k, v) in kwargs.iteritems():
-#            setattr(self, k, v)
         Geometry.__init__(self, [self], **kwargs)
         # TODO: what about covering lines?
 
@@ -583,51 +573,13 @@ class PlaneSurface(Surface):
     def center(self):
         return self.coors.mean(axis=0)
 
-    @property
-    def polygon_points(self):  # repeated point at start and end
-        points = []
-        for c, o in zip(self.__curves, self.__corient): #only exterior boundary
-            pts = []
-            poly = c._poly
-            if o == -1:
-                poly = poly[::-1]
-            for p in poly:
-                if o == 1:
-                    pts += [p.start]
-                else:
-                    pts += [p.end]
-            points += pts
-        return points + [points[0]]
-
-    def poly(self, res=None):  # repeated point at start and end
-        pcoors = []
-        for c, o in zip(self.__curves, self.__corient): #only exterior boundary
-            poly = c.poly(res)
-            if o == -1:
-                poly = poly[::-1]
-            pcoors += poly[:-1].tolist()
-        if Point(pcoors[0]).ne(Point(pcoors[-1])):
-            pcoors = np.asarray(pcoors + [pcoors[0]])  # close polygon
-        return pcoors
-
-    @property
-    def polygon_coors(self):
-        coors = []
-        for p in self.polygon_points:
-            coors.append(p.coors)
-        return np.array(coors)
-
-    @property
-    def polygon_center(self):
-        return self.polygon_coors[:-1].mean(axis=0)
-
     def __arrange(self, curves):
         # Create graph
         g = nx.Graph()
-        U = [p.start for c in curves for p in c._poly]
-        V = [p.end for c in curves for p in c._poly]
-        D = [{'curve': c} for c in curves for p in c._poly]
-        uvd = zip(U, V, D)
+        uvd = []
+        for c in curves:
+            for p in c._lines:
+                uvd += [(p.start, p.end, {'curve': c})]
         g.add_edges_from(uvd)
         # Recreate graph with cycles only
         cycles = nx.cycle_basis(g)
@@ -651,7 +603,7 @@ class PlaneSurface(Surface):
             cycle = [cycle[0]] + cycle[1:][::-1]  #
         # The above can be replaces by simple:
         #   cycle = nx.cycle_basis(g)[0][::-1]
-        # but then we will get curves in random order
+        # but then we will get curves starting from random curve  (SO WHAT?)
         # Now get list of curves and orientations
         circuit = cycle + [cycle[0]]
         curves = []
@@ -676,7 +628,9 @@ class PlaneSurface(Surface):
         return False
 
     def __get_orientation(self):
-        vectors = self.polygon_coors - self.polygon_center
+        poly = self.poly()
+        vectors = poly - poly[:-1].mean(axis=0)  # minus center of polygon
+#        vectors = self.polygon_coors - self.polygon_center
         lengths = np.sqrt((vectors**2).sum(1))
         slengths = lengths[0:-1] * lengths[1:]
         dots = (vectors[0:-1] * vectors[1:]).sum(1)
@@ -710,11 +664,17 @@ class PlaneSurface(Surface):
                     self.__corient = [-o for o in self.__corient]
         Geometry.__setattr__(self, name, value)
 
-#    def poly(self, resolution=None):
-#        polys = []
-#        for c in self.__curves:
-#            polys += [c.poly(resolution=resolution)]
-#        return np.vstack(tuple(polys))
+    def poly(self, res=None):  # repeated point at start and end
+        pcoors = []
+        #only exterior boundary
+        for c, o in zip(self.__curves, self.__corient):
+            poly = c.poly(res)
+            if o == -1:
+                poly = poly[::-1]
+            pcoors += poly[:-1].tolist()
+        if Point(pcoors[0]).ne(Point(pcoors[-1])):
+            pcoors = np.asarray(pcoors + [pcoors[0]])  # close polygon
+        return pcoors
 
     def add_hole(self, hole, res=50):
         ss = self
@@ -746,8 +706,8 @@ class PlaneSurface(Surface):
             del self.__holes[idx]
 
     def contains(self, other, default='all', res=50):
-        polygon = self.poly(res) #gon_coors
-        points = other.poly(res) #gon_coors
+        polygon = self.poly(res)
+        points = other.poly(res)
         test = tools.contains_points(polygon, points)
         if default == 'all':
             return test.all()
@@ -897,10 +857,6 @@ class TestSpline(TestPrimitivies):
         assert self.ABCD.is_closed is True
         assert self.ABCA.is_closed is True
         assert self.ABC.is_closed is False
-
-    def test_colinear(self):
-        assert self.ABEF.colinear is True
-        assert self.ABC.colinear is False
 
     def test_poly(self):
         np.testing.assert_almost_equal(self.ABC.poly(), self.ABC.coors)
@@ -1124,13 +1080,13 @@ class TestPlaneSurface(TestPrimitivies):
         s.gmsh.msh
         #s.gmsh.preview()
 
-    def test_surface_expand(self):
+    def test_surface_resize(self):
         s1 = PlaneSurface([self.AB, self.BC, self.CA], groups='ABC')
         s2 = s1.copy()
-        s2.expand(0.5)
-        s2.gmsh.msh        
-        #(s1-s2).gmsh.preview()
-        #s.gmsh.preview()
+        s2.resize(0.5)
+        s1.add_hole(s2)
+        s1.gmsh.msh        
+        # s1.gmsh.preview()
 
 
 #              o C

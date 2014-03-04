@@ -69,6 +69,13 @@ def contains_points(polygon, points, tol=1e-7):
     raise ValueError('Polygon and points are not coplanar')
 
 
+def multi_linspace(starts, stops, **kwargs):
+    assert len(starts) == len(stops)  # starts and stops should be equal in len
+    space = []
+    for st, sp in zip(starts, stops):
+        space += [np.linspace(st, sp, **kwargs)]
+    return np.asarray(space).T
+
 
 import pytest
 
