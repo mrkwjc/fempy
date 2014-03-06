@@ -77,6 +77,19 @@ def multi_linspace(starts, stops, **kwargs):
     return np.asarray(space).T
 
 
+def signed_angle(v1, v2):
+    dot = np.dot(v1, v2)  # (v1 * v2).sum()
+    slen = np.linalg.norm(v1) * np.linalg.norm(v2)
+    if slen == 0:
+        raise ValueError("Zero length vector.")
+    angle = np.arccos(round(dot/slen, 15))
+    cross = np.cross(v1, v2)
+    sign = np.sign(cross.sum())  # cross.sum(1): dot product with [1,1,1]
+    if not sign:
+        sign = np.sign(dot)
+    return angle*sign
+
+
 import pytest
 
 

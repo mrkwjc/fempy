@@ -37,7 +37,7 @@ class Geometry(object):
 
     Methods
     -------
-    
+
     """
     tol = 1e-7
 
@@ -51,7 +51,7 @@ class Geometry(object):
             setattr(self, k, v)
 
     def __repr__(self):
-        return '%s: %s' % (self.__class__.__name__, self.groups)
+        return '%s' % (self.__class__.__name__,)  # self.groups)
 
     def __add__(self, other):
         return self.add(other)
@@ -145,14 +145,6 @@ class Geometry(object):
         return np.array(coors)
 
     @property
-    def convex_hull(self):
-        coors = self.coors
-        from scipy.spatial import ConvexHull
-        hull = ConvexHull(coors)
-        hcoors = coors[hull.vertices]
-        return hcoors
-
-    @property
     def gmsh(self):
         if not hasattr(self, '__gmsh'):
             self.__gmsh = Gmsh(self)
@@ -164,26 +156,34 @@ class Geometry(object):
     def ne(self, other):
         return not self.eq(other)
 
-    def add(self, other):
+    def add(self, others):
         """
         This method always returns new Geometry object
         """
-        if not isinstance(other, Geometry):
-            sname = self.__class__.__name__
-            oname = other.__class__.__name__
-            raise TypeError('Cannot add %s to %s' % (sname, oname))
-        entities = self._entities.union(other._entities)
+        if not isinstance(others, (list, tuple)):
+            others = [others]
+        entities = self._entities
+        sname = self.__class__.__name__
+        for other in others:
+            if not isinstance(other, Geometry):
+                oname = other.__class__.__name__
+                raise TypeError('Cannot add %s to %s' % (oname, sname))
+            entities = entities.union(other._entities)
         return Geometry(entities)
 
-    def remove(self, other):
+    def remove(self, others):
         """
         This method always returns new Geometry object
         """
-        if not isinstance(other, Geometry):
-            sname = self.__class__.__name__
-            oname = other.__class__.__name__
-            raise TypeError('Cannot remove %s from %s' % (sname, oname))
-        entities = self._entities.difference(other._entities)
+        if not isinstance(others, (list, tuple)):
+            others = [others]
+        entities = self._entities
+        sname = self.__class__.__name__
+        for other in others:
+            if not isinstance(other, Geometry):
+                oname = other.__class__.__name__
+                raise TypeError('Cannot remove %s from %s' % (oname, sname))
+            entities = entities.difference(other._entities)
         return Geometry(entities)
 
     def copy(self):
@@ -196,7 +196,7 @@ class Geometry(object):
     def resize(self, m=1., center=None, resize_elsize_factor=True):
         coors = self.coors
         if center is None:
-            center = coors.mean(axis=0)  # self.convex_hull.mean(axis=1)
+            center = coors.mean(axis=0)
         vectors = coors - center
         updates = vectors * (m - 1.)
         for p, vec in zip(self.points, updates):
@@ -248,6 +248,7 @@ class Point(Geometry, Primitive):
 
     def move(self, vec):
         vec = tools.coors3D(vec)
+#        print vec
         self.__coors += vec
 
     def eq(self, other):
@@ -265,9 +266,10 @@ class Curve(Geometry, Primitive):
         if type(self) == type(other):
             sp = self.points
             op = other.points
-            check = [p1.eq(p2) for p1, p2 in zip(sp, op)]
-            if False not in check:
-                return True
+            if len(sp) == len(op):  # not necesserily true for splines
+                check = [p1.eq(p2) for p1, p2 in zip(sp, op)]
+                if False not in check:
+                    return True
         return False
 
     def is_reversed(self, other):
@@ -445,11 +447,7 @@ class CircularArc(Curve):
 
     @property
     def points(self):
-        return [self.start, self.center, self.end]  # TODO - tuple
-
-    @property
-    def coors(self):
-        np.array([self.start.coors, self.center.coors, self.end.coors])
+        return [self.start, self.center, self.end]
 
     @property
     def radius(self):
@@ -502,6 +500,205 @@ class CircularArc(Curve):
         u, v = self.plane[:-1]
         mcoors = r*np.cos(a/2.)*u + r*np.sin(a/2.)*v + c
         return Point(mcoors)
+
+
+class EllipticalArc(Curve):
+    def __init__(self, start, center, major, end, groups=[], **kwargs):
+        if 'tol' in kwargs:
+            self.tol = kwargs['tol']
+        self.__start = start
+        self.__center = center
+        self.__major = major
+        self.__end = end
+        assert center.ne(major)
+        assert tools.coplanar(self.coors, self.tol)
+        assert not tools.colinear([start.coors, center.coors, end.coors],
+                                  self.tol)
+        self.radiuses  # raises ValueError is radiuses cannot be calcukated
+        self.add_to_groups(groups)
+        Geometry.__init__(self, [self], **kwargs)
+
+    @property
+    def start(self):
+        return self.__start
+
+    @property
+    def center(self):
+        return self.__center
+
+    @property
+    def major(self):
+        return self.__major
+
+    @property
+    def end(self):
+        return self.__end
+
+    @property
+    def midpoint(self):
+        return self.__get_midpoint()
+
+    @property
+    def points(self):
+        return [self.start, self.center, self.major, self.end]
+
+    @property
+    def start_radius(self):
+        return self.center.distance(self.start)
+
+    @property
+    def end_radius(self):
+        return self.center.distance(self.end)
+
+    @property
+    def chord(self):
+        return self.start.distance(self.end)
+
+    @property
+    def plane(self):
+        return self.__get_plane()
+
+    @property
+    def start_polar_angle(self):
+        v1 = self.major.coors - self.center.coors  # self.__get_plane()[0]
+        v2 = self.start.coors - self.center.coors
+        return tools.signed_angle(v1, v2)
+
+    @property
+    def end_polar_angle(self):
+#        v1 = self.major.coors - self.center.coors  # self.__get_plane()[0]
+#        v2 = self.end.coors - self.center.coors
+#        return tools.signed_angle(v1, v2)
+        return self.start_polar_angle + self.polar_angle
+
+    @property
+    def polar_angle(self):
+        v1 = self.start.coors - self.center.coors
+        v2 = self.end.coors - self.center.coors
+        return tools.signed_angle(v1, v2)
+
+    @property
+    def start_parametric_angle(self):
+        return self.__get_parametric_angle(self.start_polar_angle)
+
+    @property
+    def end_parametric_angle(self):
+        return self.__get_parametric_angle(self.end_polar_angle)
+
+    @property
+    def parametric_angle(self):
+        return self.end_parametric_angle - self.start_parametric_angle
+
+    @property
+    def eccentricity(self):
+        A, B = self.radiuses
+        a = max(A, B)
+        b = min(A, B)
+        return np.sqrt(a**2 - b**2)/a
+
+    @property
+    def length(self):
+        a = max(self.radiuses)
+        t1 = self.start_parametric_angle
+        t2 = self.end_parametric_angle
+        m = self.eccentricity**2
+        from scipy.special import ellipeinc  # second kind
+        l1 = a*ellipeinc(t1, m)
+        l2 = a*ellipeinc(t2, m)
+        return l2 - l1
+
+    @property
+    def radiuses(self):
+        r_1 = self.start_radius
+        r_2 = self.end_radius
+        t_1 = self.start_polar_angle
+        t_2 = self.end_polar_angle
+        sqrt = np.sqrt
+        sin = np.sin
+        cos = np.cos
+        # M = np.array([[np.cos(sa), np.sin(sa)], [np.cos(ea), np.sin(ea)]])
+        # A, B = np.einsum('ij, j -> i', np.linalg.inv(M), [sr, er])
+        usa = r_1**2*r_2**2*(-cos(2*t_1) + cos(2*t_2)) / \
+            (r_1**2*sin(t_1)**2 - r_2**2*sin(t_2)**2)
+        usb = r_1**2*r_2**2*(cos(2*t_1) - cos(2*t_2)) / \
+            (r_1**2*cos(t_1)**2 - r_2**2*cos(t_2)**2)
+        if usa < self.tol or usb < self.tol:
+            raise ValueError(
+                "Wrong ellipse definition. Radiuses cannot be calculated."
+                )
+        A = sqrt(2)*sqrt(usa)/2.
+        B = sqrt(2)*sqrt(usb)/2.
+        return A, B
+
+    @property
+    def _lines(self):
+        midpoint = self.midpoint
+        return [Line(self.start, midpoint), Line(midpoint, self.end)]
+
+    def __get_plane(self):
+        c = self.center.coors
+        mc = self.major.coors - c
+        ec = self.end.coors - c
+        u = mc/np.linalg.norm(mc)
+        n = np.cross(u, ec)
+        if np.linalg.norm(n) == 0.:
+            ec = self.start.coors - c
+            n = np.cross(u, ec)
+        if tools.signed_angle(u, ec) < 0.:  # make xy ccw
+            n = -n
+        n = n/np.linalg.norm(n)
+        v = np.cross(n, u)
+        return u, v, n  # u - major axis, v - minor axis
+
+    def __get_parametric_angle(self, theta):
+        A, B = self.radiuses
+        n = int(theta // (np.pi/2.))
+        if n % 2 == 0:
+            frac = A/B  # we are in first or third quarter
+        else:
+            frac = B/A  # we are in second or fourth quarter
+        base = n * np.pi/2.
+        return base + np.arctan(frac * np.tan(theta-base))
+
+    def __get_midpoint(self):
+        c = self.center.coors
+        A, B = self.radiuses
+        # is this really midpoint ??
+        a = (self.start_parametric_angle + self.end_parametric_angle)/2.
+        u, v = self.plane[:-1]
+        mcoors = A*np.cos(a)*u + B*np.sin(a)*v + c
+        return Point(mcoors)
+
+    def poly(self, res=None):
+        if res is None:
+            return np.array([self.start.coors, self.midpoint.coors,
+                             self.end.coors])
+        c = self.center.coors
+        A, B = self.radiuses
+        t1 = self.start_parametric_angle
+        t2 = self.end_parametric_angle
+        u, v = self.plane[:-1]
+        ai = np.linspace(t1, t2, res)
+        pcoors = A*np.einsum('n, i -> ni', np.cos(ai), u) +\
+            B*np.einsum('n, i -> ni', np.sin(ai), v) + c
+        return pcoors
+
+    def eq(self, other):
+        if type(self) == type(other):
+            sp = self.start, self.midpoint, self.end
+            op = other.start, other.midpoint, other.end
+            if False not in [p1.eq(p2) for p1, p2 in zip(sp, op)]:
+                return True
+        return False
+
+    def is_reversed(self, other):
+        if type(self) == type(other):
+            sp = self.start, self.midpoint, self.end
+            op = other.end, other.midpoint, other.start
+            if False not in [p1.eq(p2) for p1, p2 in zip(sp, op)]:
+                return True
+        return False
+
 
 class Surface(Geometry, Primitive):
     pass
@@ -635,7 +832,7 @@ class PlaneSurface(Surface):
         slengths = lengths[0:-1] * lengths[1:]
         dots = (vectors[0:-1] * vectors[1:]).sum(1)
         cross = np.cross(vectors[0:-1], vectors[1:])
-        angles = np.arccos(dots/slengths)
+        angles = np.arccos((dots/slengths).round(15))
         signs = np.sign(cross.sum(1))  # cross.sum(1): dot product with [1,1,1]
         if (angles*signs).sum() < 0:  # is possible = 0 here?
             return -1  # clockwise
@@ -717,7 +914,6 @@ class PlaneSurface(Surface):
             return test
 
 
-
 ####################### Tests
 import pytest
 
@@ -737,6 +933,9 @@ class TestPrimitivies:
     K = Point([0.0001, 0.9999, 0], groups=['K', 'corners'])
     L = Point([-2., 0, 0], groups=['L'])
     M = Point([0., -2., 0], groups=['M'])
+    N = Point([0.5, 0.3, 0], groups=['N'])
+    O = Point([0.5, 0.1, 0], groups=['O'])
+    P = Point([0.5, -0.1, 0], groups=['P'])
 
 #               C, ~K
 #              o
@@ -794,7 +993,24 @@ class TestPrimitivies:
     CDB = CircularArc(C, D, B, groups=['CDB'])
     FBC = CircularArc(F, B, C, groups=['FBC'])
     BCJ = CircularArc(B, C, J, groups=['BCJ'])
-    
+
+    # Elliptical Arcs
+    EAEC = EllipticalArc(E, A, E, C)
+    EALC = EllipticalArc(E, A, L, C)
+    CALE = EllipticalArc(C, A, L, E)
+    CACE = EllipticalArc(C, A, C, E)
+    ECEJ = EllipticalArc(E, C, E, J)
+    EAFC = EllipticalArc(E, A, F, C)
+    BALM = EllipticalArc(B, A, L, M)
+    BAEM = EllipticalArc(B, A, E, M)
+    BAEC = EllipticalArc(B, A, E, C)
+    OAEM = EllipticalArc(O, A, E, M)
+    OALM = EllipticalArc(O, A, E, M)
+    OACL = EllipticalArc(O, A, C, L)
+    MAMO = EllipticalArc(M, A, M, O)
+    MALO = EllipticalArc(M, A, L, O)
+    MAEO = EllipticalArc(M, A, E, O)
+
     # Plane surfaces
     ABCAs = PlaneSurface([ABCA], groups=['domain'])
 
@@ -869,7 +1085,6 @@ class TestSpline(TestPrimitivies):
         np.testing.assert_almost_equal(xy[0], xy[-1])
 #        import pylab
 #        pylab.plot(xy.T[0], xy.T[1])
-        
 
 
 class TestCircularArc(TestPrimitivies):
@@ -916,10 +1131,70 @@ class TestCircularArc(TestPrimitivies):
                                        self.BCJ.end.coors])
         np.testing.assert_almost_equal(self.BCJ.poly(3)[1],
                                        self.BCJ.midpoint.coors)
-        np.testing.assert_almost_equal(self.BCJ.poly(11)[[0,5,10]],
+        np.testing.assert_almost_equal(self.BCJ.poly(11)[[0, 5, 10]],
                                        [self.BCJ.start.coors,
-                                       self.BCJ.midpoint.coors,
-                                       self.BCJ.end.coors])
+                                        self.BCJ.midpoint.coors,
+                                        self.BCJ.end.coors])
+
+
+class TestEllipticalArc(TestPrimitivies):
+    def test_degenerated_arc(self):
+        with pytest.raises(AssertionError):
+            EllipticalArc(self.D, self.B, self.D, self.E)  # colinear
+        with pytest.raises(AssertionError):
+            EllipticalArc(self.E, self.A, self.C, self.L)  # 180 degree
+        with pytest.raises(ValueError):
+            EllipticalArc(self.E, self.A, self.N, self.C)  # wrong radiuses
+
+    def test_eq_ne(self):
+        assert self.EAEC.eq(self.EAFC)
+        assert self.EAEC.eq(self.EALC)
+        assert self.MAMO.eq(self.MAEO)
+        assert self.MAMO.eq(self.MALO)
+        assert self.OAEM.eq(self.OALM)
+        assert self.CALE.eq(self.CACE)
+        assert self.OAEM.ne(self.MAMO)
+
+    def test_is_reversed(self):
+        assert self.OAEM.is_reversed(self.MAMO)
+        assert self.EALC.is_reversed(self.CALE)
+
+    def test_parametric_angle(self):
+        spcangle = round(self.EALC.start_parametric_angle, 7)
+        sprangle = round(self.EALC.start_polar_angle, 7)
+        epcangle = round(self.EALC.end_parametric_angle, 7)
+        eprangle = round(self.EALC.end_polar_angle, 7)
+        assert spcangle == sprangle
+        assert epcangle == eprangle
+
+    def test_radiuses(self):
+        aae = np.testing.assert_almost_equal
+        aae(self.CALE.radiuses, (2, 1))
+        aae(self.CACE.radiuses, (1, 2))
+
+    def test_length(self):
+        assert abs(self.EAEC.length - self.EALC.length) < 1e-7
+        assert self.BAEC.length - np.pi/2. < 1e-7
+
+    def test_midpoint(self):
+        target = np.array([np.sqrt(2), np.sqrt(2)/2,  0.])
+        check = abs(self.EAEC.midpoint.coors - target) < 1e-7
+        assert check.all()
+
+    def test_poly(self):
+        aae = np.testing.assert_almost_equal
+        aae(self.EAEC.poly(), [self.EAEC.start.coors,
+                               self.EAEC.midpoint.coors,
+                               self.EAEC.end.coors])
+        aae(self.EAEC.poly(3)[1], self.EAEC.midpoint.coors)
+        aae(self.EAEC.poly(11)[[0, 5, 10]], [self.EAEC.start.coors,
+                                             self.EAEC.midpoint.coors,
+                                             self.EAEC.end.coors])
+        np.testing.assert_almost_equal(self.EAEC.poly(50), self.EALC.poly(50))
+        x, y, z = self.EAEC.poly(50).T
+        #import pylab
+        #pylab.plot(x, y)
+        #pylab.show()
 
 
 class TestPlaneSurface(TestPrimitivies):
@@ -1042,6 +1317,11 @@ class TestPlaneSurface(TestPrimitivies):
         assert ABC.curves == [self.BC, self.CAB]
         assert ABC.corient == [-1, -1]
 
+    def test_two_curves_ellipse(self):
+        ABC = PlaneSurface([self.EAEC, self.CE], 'two curves')
+        ABC.gmsh.msh
+        #ABC.gmsh.preview()
+
     def test_colinear_lines(self):
         with pytest.raises(ValueError):
             PlaneSurface([self.AB, self.BE, self.AE])
@@ -1058,7 +1338,7 @@ class TestPlaneSurface(TestPrimitivies):
         s = PlaneSurface([self.MFCLM], holes=[h], groups='domain')
         s.gmsh.msh
         # s.gmsh.preview()
-        
+
     def test_surface_add(self):
         s1 = PlaneSurface([self.AB, self.BC, self.CA], groups='ABC')
         s2 = PlaneSurface([self.BE, self.CE, self.CB], groups='BEC')
@@ -1085,8 +1365,10 @@ class TestPlaneSurface(TestPrimitivies):
         s2 = s1.copy()
         s2.resize(0.5)
         s1.add_hole(s2)
-        s1.gmsh.msh        
+        s1.gmsh.msh
         # s1.gmsh.preview()
+    
+    ### TODO: tests for adding holes
 
 
 #              o C

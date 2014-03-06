@@ -235,6 +235,13 @@ class Gmsh(object):
                 end = points.index(curve.end) + 1
                 string += 'Circle(%i) = {%i, %i, %i};\n' \
                           % (i+1, start, center, end)
+            elif cname == 'EllipticalArc':
+                start = points.index(curve.start) + 1
+                center = points.index(curve.center) + 1
+                major = points.index(curve.major) + 1
+                end = points.index(curve.end) + 1
+                string += 'Ellipse(%i) = {%i, %i, %i, %i};\n' \
+                          % (i+1, start, center, major, end)
             elif cname == 'Spline':
                 pts = []
                 for p in curve.points:
