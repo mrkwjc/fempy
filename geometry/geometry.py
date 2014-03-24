@@ -324,45 +324,14 @@ class Line(Curve):
 
 
 class Spline(Curve):
-    def __init__(self, points, groups=[],  order=2, **kwargs):
+    def __init__(self, points, groups=[], **kwargs):
         if 'tol' in kwargs:
             self.tol = kwargs['tol']
         if len(points) == 2:
             assert points[0].ne(points[1])
         self.__points = points  # List of points
         self.add_to_groups(groups)
-        self.__order = order
         Geometry.__init__(self, [self], **kwargs)
-
-    def __spline(self, which=None):
-        from scipy.interpolate import InterpolatedUnivariateSpline as IUS
-        coors = self.coors
-        n = len(coors)
-        o = self.order
-        if self.is_closed:
-            coors = np.vstack((coors[-1-o:-1], coors, coors[1:1+o]))
-            n = n + 2*o
-
-        def mkspl(which):
-            return IUS(range(n), coors[:, which], k=o)
-
-        if which is None:
-            return mkspl(0), mkspl(1), mkspl(2)
-        return mkspl(which)
-
-    def __srange(self, res):
-        n = len(self.points)
-        o = self.order
-        N = np.linspace(0, n-1, res)
-        if self.is_closed:
-            N = np.linspace(o, n+o-1, res)
-        return N
-
-    @property
-    def order(self):
-        if self.__order >= len(self.points):
-            return len(self.points) - 1
-        return self.__order
 
     @property
     def start(self):
@@ -398,10 +367,13 @@ class Spline(Curve):
     def poly(self, res=None):
         if res is None:
             res = len(self.points)
-        N = self.__srange(res)
-        x = self.__spline(0)(N)
-        y = self.__spline(1)(N)
-        z = self.__spline(2)(N)
+        N = np.linspace(0, 1, res)
+        x, y, z = self.coors.T
+        ic = self.is_closed
+        # interpolate
+        x = tools.GmshSpline(x, closed=ic).eval(N)
+        y = tools.GmshSpline(y, closed=ic).eval(N)
+        z = tools.GmshSpline(z, closed=ic).eval(N)
         return np.array([x, y, z]).T
 
     # def length(self):  #AND SO ON...
