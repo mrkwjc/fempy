@@ -61,6 +61,23 @@ def Rectangles(a=[1., 0.5], b=[1., 0.5], lb=None, hole=False, **kwargs):
         return G
 
 
+def Polygon(coors, group='', **kwargs):
+    coors = g.tools.coors3D(coors)
+    group, prefix = _group_prefix(group)
+    pts = [g.Point(c) for c in coors]
+    if pts[0].ne(pts[-1]):
+        pts += [pts[0]]  # Close polygon if not closed
+    else:
+        pts[-1] = pts[0]
+    lines = []
+    for i in range(len(pts)-1):
+        l = g.Line(pts[i], pts[i+1], [prefix+'line%i' % i,
+                                      prefix+'boundary'])
+        lines += [l]
+    srf = g.PlaneSurface(lines, group, **kwargs)
+    return srf
+
+
 def Circle(r=1., center=(0, 0), group='', **kwargs):
     xc, yc = center
     group, prefix = _group_prefix(group)  # default group is 'domain'
@@ -93,6 +110,44 @@ def Circles(r=[1.0, 0.5], center=(0, 0), hole=False, **kwargs):
         return circles[0]  # if single circle with hole
     else:
         return g.Geometry(circles)
+
+
+def Ellipse(r=(1., 0.5), center=(0, 0), group='', **kwargs):
+    ra, rb = r
+    xc, yc = center
+    group, prefix = _group_prefix(group)  # default group is 'domain'
+    O = g.Point(center)
+    A = g.Point((xc+ra, yc))
+    B = g.Point((xc, yc+rb))
+    C = g.Point((xc-ra, yc))
+    D = g.Point((xc, yc-rb))
+    AOAB = g.EllipticalArc(A, O, A, B, [prefix+'q1', prefix+'boundary'])
+    BOAC = g.EllipticalArc(B, O, A, C, [prefix+'q2', prefix+'boundary'])
+    COAD = g.EllipticalArc(C, O, A, D, [prefix+'q3', prefix+'boundary'])
+    DOAA = g.EllipticalArc(D, O, A, A, [prefix+'q4', prefix+'boundary'])
+    if 'elsize' not in kwargs:
+        kwargs['elsize'] = sum(r)/10.
+    AOA = g.PlaneSurface([AOAB, BOAC, COAD, DOAA], group, **kwargs)
+    return AOA
+
+
+def Ellipses(r=[(1.0, 0.5), (0.5, 0.25)], center=(0, 0), hole=False, **kwargs):
+    ra, rb = zip(*r)
+    assert list(ra) == sorted(ra, reverse=True)  # in descending order?
+    assert list(rb) == sorted(rb, reverse=True)  # in descending order?
+    elps = [Ellipse(r=(ra[0], rb[0]), center=center, group='D0', **kwargs)]
+    for i in range(1, len(r)):
+        ei = Ellipse(r=(ra[i], rb[i]), center=center,
+                     group='D'+str(i), **kwargs)
+        elps[-1].add_hole(ei)
+        elps.append(ei)
+    if hole is True:
+        elps = elps[:-1]
+
+    if len(elps) == 1:
+        return elps[0]  # if single circle with hole
+    else:
+        return g.Geometry(elps)
 
 
 def RandomHull(r=1., n=5, center=(0, 0), res=200, clcurve=0, **kwargs):
@@ -173,39 +228,52 @@ def FlowRVE(r=1., h=0.1, elsize_factor=1., **kwargs):
     return srf
 
 
-if __name__ == '__main__':
-    #A = Point([0, 0, 0], elsize=0.1, groups=['A', 'corners'])
-    #B = Point([1, 0, 0], elsize=0.2, groups=['B', 'corners'])
-    #C = Point([0, 1, 0], elsize=0.5, groups=['C', 'corners'])
-    #L = Point([-2., 0, 0], groups=['L'])
-    #F = Point([1+np.sqrt(2), 0, 0], elsize=0.5, groups=['F'])
-    #J = Point([0, 0, 1], groups=['J', 'corners'])  # out of plane
-    #
-    #AB = Line(A, B, groups=['AB', 'boundary'])
-    #BC = Line(B, C, groups=['BC', 'boundary'])
-    #CA = Line(C, A, groups=['CA', 'boundary'])
-    #AC = Line(A, C, groups=['AC', 'boundary'])
-    #AL = Line(A, L, groups=['AL'])
-    #LC = Line(L, C, groups=['LC'])
-    #BCJ = CircularArc(B, C, J)
-    #FBC = CircularArc(F, B, C)
-    #CBF = CircularArc(F, B, C)
-    #ABCA = Spline([A, B, C, A], 'spline')
+####################################################################
+import pytest
 
-    #AOA = circles([1, 0.8, 0.5, 0.3, 0.2], hole=True, elsize_factor=0.5)
-    #AOA.gmsh.options.Mesh.CharacteristicLengthFactor = 0.5
-    #AOA.gmsh.preview()
-    #Rectangle().gmsh.preview()
-    fr = FlowRVE()
-    fr.gmsh.preview()
-#    R = Rectangle(3., 3.)
-#    C = Circles([0.3, 0.25])
-#    RC = R-C
-#    (RC+C).gmsh.preview()
-    #RH = RandomHull()
-    #RH.gmsh.preview()
-#    R = Rectangles([1, 0.5], [1, 0.5], lb=(-3,-3), hole=True)
-#    R.gmsh.preview()
-#    C = Circles([1, 0.5, 0.25], hole=False)
-#    C.gmsh.preview()
-    #pass
+
+class TestShapes:
+    def test_rectangle(self):
+        R = Rectangle()
+        R.gmsh.msh
+        R.gmsh.options.Mesh.CharacteristicLengthFactor = 0.5
+#        R.gmsh.preview()
+
+    def test_rectangles(self):
+        Rectangles().gmsh.msh
+        #Rectangles().gmsh.preview()
+
+    def test_polygon(self):
+        p = Polygon([[0, 0], [1, 0],[0, 1]])
+        p.gmsh.msh
+        #p.gmsh.preview()
+
+    def test_circle(self):
+        Circle().gmsh.msh
+        #Circle().gmsh.preview()
+
+    def test_circles(self):
+        Circles().gmsh.msh
+        #Circles().gmsh.preview()
+
+    def test_ellipse(self):
+        Ellipse().gmsh.msh
+        #Ellipse().gmsh.preview()
+
+    def test_ellipses(self):
+        E = Ellipses([(1, 0.5), (0.75, 0.4), (0.5, 0.25)])
+        E.gmsh.msh
+        #E.gmsh.options.Mesh.CharacteristicLengthFromCurvature = 1
+        #E.gmsh.preview()
+
+    def test_random_hull(self):
+        RandomHull().gmsh.msh
+        #RandomHull().gmsh.preview()
+
+    def test_flow_rve(self):
+        FlowRVE().gmsh.msh
+        #FlowRVE().gmsh.preview()
+
+
+if __name__ == '__main__':
+    pytest.main(str(__file__))  # Run tests from current file
