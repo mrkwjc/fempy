@@ -66,12 +66,13 @@ class Geometry(object):
                 e.__dict__['elsize'] = value
                 if e.elsize_factor is None:
                     e.__dict__['elsize_factor'] = 1.0
-        if name == 'elsize_factor':
+        elif name == 'elsize_factor':
             for e in self.points + self.curves + self.surfaces + self.volumes:
                 e.__dict__['elsize_factor'] = value
                 if e.elsize is None:
                     e.__dict__['elsize'] = 1.0
-        object.__setattr__(self, name, value)
+        else:
+            object.__setattr__(self, name, value)
 
     def __get_groups(self, entities):
         groups = {}
@@ -878,12 +879,14 @@ class PlaneSurface(Surface):
         os = hole
         if ss.contains(os):
             add_hole = True
-            # holes_to_remove = []
             for ssh in ss.holes:
-                if ssh.contains(os, 'any', res):  # or os.eq(ssh):
+                if not os.disjoint(ssh, res) and not ssh.disjoint(os, res):
                     add_hole = False
-                elif os.contains(ssh, 'any', res):  # or os.eq(ssh):
-                    add_hole = False
+                    break
+#                if ssh.contains(os, 'any', res):  # or os.eq(ssh):
+#                    add_hole = False
+#                elif os.contains(ssh, 'any', res):  # or os.eq(ssh):
+#                    add_hole = False
                     # holes_to_remove += [ssh]
             # ss.remove_holes(holes_to_remove)
             if add_hole:
@@ -902,17 +905,17 @@ class PlaneSurface(Surface):
             idx = self.__holes.index(h)
             del self.__holes[idx]
 
-    def contains(self, other, default='all', res=50):
+    def contains(self, other, res=50):
         polygon = self.poly(res)
         points = other.poly(res)
-        test = tools.contains_points(polygon, points)
-        if default == 'all':
-            return test.all()
-        elif default == 'any':
-            return test.any()
-        else:
-            return test
+        test = tools.contains(polygon, points)
+        return test
 
+    def disjoint(self, other, res=50):
+        polygon = self.poly(res)
+        points = other.poly(res)
+        test = tools.disjoint(polygon, points)
+        return test
 
 ####################### Tests
 import pytest
@@ -1175,6 +1178,7 @@ class TestEllipticalArc(TestPrimitivies):
     def test_length(self):
         assert abs(self.EAEC.length - self.EALC.length) < 1e-7
         assert self.BAEC.length - np.pi/2. < 1e-7
+        assert abs(self.EAEC.length - np.sqrt(93 + np.sqrt(3)/2)/4.) < 1e-7
 
     def test_midpoint(self):
         target = np.array([np.sqrt(2), np.sqrt(2)/2,  0.])
