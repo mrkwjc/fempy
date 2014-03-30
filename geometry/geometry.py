@@ -846,29 +846,26 @@ class PlaneSurface(Surface):
             pcoors = np.asarray(pcoors + [pcoors[0]])  # close polygon
         return pcoors
 
-    def add_hole(self, hole, res=50):
+    def add_hole(self, hole, validate=False, res=50):
         ss = self
         os = hole
-        if ss.contains(os):
-            add_hole = True
-            for ssh in ss.holes:
-                if not os.disjoint(ssh, res) and not ssh.disjoint(os, res):
-                    add_hole = False
-                    break
-#                if ssh.contains(os, 'any', res):  # or os.eq(ssh):
-#                    add_hole = False
-#                elif os.contains(ssh, 'any', res):  # or os.eq(ssh):
-#                    add_hole = False
-                    # holes_to_remove += [ssh]
-            # ss.remove_holes(holes_to_remove)
-            if add_hole:
-                ss.__holes = ss.__holes + [os]
-                return True
+        add_hole = True
+        if validate:
+            if ss.contains(os):
+                for ssh in ss.holes:
+                    if not os.disjoint(ssh, res) or not ssh.disjoint(os, res):
+                        add_hole = False
+                        break
+            else:
+                add_hole = False
+        if add_hole:
+            ss.__holes = ss.__holes + [os]
+            return True
         return False
 
-    def add_holes(self, holes):
+    def add_holes(self, holes, **kwargs):
         for i, h in enumerate(holes):
-            success = self.add_hole(h)
+            success = self.add_hole(h, **kwargs)
             if not success:
                 raise ValueError('Hole %i cannot be added' % i)
 

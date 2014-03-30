@@ -158,8 +158,8 @@ def RandomHull(r=1., n=5, center=(0, 0), res=200, clcurve=0, **kwargs):
         R = np.random.uniform(0, r, n)
         theta = np.random.uniform(0, 2*np.pi, n)
         x0, y0 = center
-        x = R * np.cos(theta)
-        y = R * np.sin(theta)
+        x = x0 + R * np.cos(theta)
+        y = y0 + R * np.sin(theta)
         coors = np.asarray([x, y]).T
         hull = ConvexHull(coors)
         hcoors = coors[hull.vertices]
