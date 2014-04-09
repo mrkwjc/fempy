@@ -152,10 +152,17 @@ class Geometry(object):
         return self.__gmsh
 
     def eq(self, other):
+        #return self._entities == other._entities
         return self == other
 
     def ne(self, other):
         return not self.eq(other)
+
+#    def __eq__(self, other):
+#        return self.eq(other)
+#
+#    def __ne__(self, other):
+#        return not self.eq(other)
 
     def add(self, others):
         """
@@ -193,6 +200,12 @@ class Geometry(object):
     def move(self, vec):
         for p in self.points:
             p.move(vec)
+
+    def rotate(self, angle, axis=[0., 0., 1.]):
+        # angle in radians
+        R = tools.rotation_matrix(axis, angle)
+        for p in self.points:
+            p._rotate(R)
 
     def resize(self, m=1., center=None, resize_elsize_factor=True):
         coors = self.coors
@@ -247,9 +260,11 @@ class Point(Geometry, Primitive):
     def coors(self):
         return self.__coors
 
+    def _rotate(self, R):
+        self.__coors = R.dot(self.__coors)
+
     def move(self, vec):
         vec = tools.coors3D(vec)
-#        print vec
         self.__coors += vec
 
     def eq(self, other):
@@ -732,16 +747,16 @@ class PlaneSurface(Surface):
                     points += [p]
         return points
 
-    @property
-    def coors(self):
-        coors = []
-        for p in self.points:
-            coors.append(p.coors)
-        return np.array(coors)
-
-    @property
-    def center(self):
-        return self.coors.mean(axis=0)
+#    @property
+#    def coors(self):
+#        coors = []
+#        for p in self.points:
+#            coors.append(p.coors)
+#        return np.array(coors)
+#
+#    @property
+#    def center(self):
+#        return self.coors.mean(axis=0)
 
     def __arrange(self, curves):
         # Create graph

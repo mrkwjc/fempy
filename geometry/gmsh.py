@@ -578,7 +578,7 @@ class GmshOptions(object):
         # Compute mesh element sizes from values given at geometry points
         Clip = 0
         # Enable clipping planes? (Plane[i]=2^i, i=0,...,5)
-        ColorCarousel = 1
+        ColorCarousel = 2  # M.W. 1 by default
         # Mesh coloring (0=by element type, 1=by elementary entity,
         # 2=by physical entity, 3=by partition)
         CpuTime = 0

@@ -150,9 +150,12 @@ def Ellipses(r=[(1.0, 0.5), (0.5, 0.25)], center=(0, 0), hole=False, **kwargs):
         return g.Geometry(elps)
 
 
-def RandomHull(r=1., n=5, center=(0, 0), res=200, clcurve=0, **kwargs):
+def RandomHull(r=1., n=5, center=(0, 0), res=200, clcurve=0, group='',
+               **kwargs):
     from scipy.spatial import ConvexHull
     from shapely.geometry import LinearRing
+
+    group, prefix = _group_prefix(group)  # default group is 'domain'
 
     def hull():
         R = np.random.uniform(0, r, n)
@@ -167,16 +170,16 @@ def RandomHull(r=1., n=5, center=(0, 0), res=200, clcurve=0, **kwargs):
         points = points + [points[0]]
         return points
 
-    spline = g.Spline(hull(), groups='boundary')
+    spline = g.Spline(hull(), groups=prefix+'boundary')
     vertices = spline.poly(res=res)
     while not LinearRing(vertices).is_simple:
-        spline = g.Spline(hull(), groups='boundary')
+        spline = g.Spline(hull(), groups=prefix+'boundary')
         vertices = spline.poly(res=res)
     if 'elsize' not in kwargs:
         radii = np.linalg.norm((vertices - vertices.mean(axis=0)), axis=1)
         elsize = radii.mean()/3.
         kwargs['elsize'] = elsize
-    surface = g.PlaneSurface([spline], groups='domain', **kwargs)
+    surface = g.PlaneSurface([spline], groups=group, **kwargs)
     surface.gmsh.options.Mesh.CharacteristicLengthFromCurvature = clcurve
     return surface
 

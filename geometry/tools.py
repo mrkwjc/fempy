@@ -120,6 +120,24 @@ def signed_angle(v1, v2):
     return angle*sign
 
 
+def rotation_matrix(axis, angle):
+    axis = coors3D(axis)
+    ux, uy, uz = axis/np.linalg.norm(axis)
+    c = np.cos(angle)  # angle in radians
+    s = np.sin(angle)
+    R = np.zeros((3, 3))
+    R[0, 0] = c + (ux**2)*(1-c)
+    R[0, 1] = ux*uy*(1-c) - uz*s
+    R[0, 2] = ux*uz*(1-c) + uy*s
+    R[1, 0] = uy*ux*(1-c) + uz*s
+    R[1, 1] = c + (uy**2)*(1-c)
+    R[1, 2] = uy*uz*(1-c) - ux*s
+    R[2, 0] = uz*ux*(1-c) - uy*s
+    R[2, 1] = uz*uy*(1-c) + ux*s
+    R[2, 2] = c + (uz**2)*(1-c)
+    return R
+
+
 class CubicSpline(object):
     def eval(self, xn, diff=0):
         n = self.n
