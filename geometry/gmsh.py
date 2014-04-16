@@ -28,9 +28,10 @@ class Gmsh(object):
                  14: (3, 'pyra14'),
                  15: (0, 'point')}
 
-    def __init__(self, geometry=None):
+    def __init__(self, geometry=None, verbose=True):
         self.__groups = {}
         self.geometry = geometry
+        self.verbose = verbose
         self.options = GmshOptions()
 
     def domain(self, order=1):
@@ -110,6 +111,17 @@ class Gmsh(object):
     def geo(self):
         self.__groups.clear()
         g = self.geometry
+        if isinstance(g, str):  # possibly .geo file
+            name, ext = os.path.splitext(g)
+            if ext == '.geo':
+                return open(g, 'r').read()
+            else:
+                return ''
+        elif isinstance(g, (tuple, list)):  # .geo and .msh file
+            return open(g[0], 'r').read()
+        else:
+            pass # Geometry object is assumed
+
         string = ''
         string += self.__points(g.points)
         string += self.__curves(g.points, g.curves)
@@ -123,22 +135,55 @@ class Gmsh(object):
 
     @property
     def msh(self):
+        g = self.geometry
+        if isinstance(g, str):  # possibly .msh file
+            name, ext = os.path.splitext(g)
+            if ext == '.msh':
+                return open(g, 'r').read()
+            else:
+                pass  # assumed the string is a .geo file (read later)
+        elif isinstance(g, (tuple, list)):  # .geo and .msh file
+            return open(g[1], 'r').read()
+        else:
+            pass  # Geometry object is assumed
+
         gfn = self.__write_tempfile(self.geo)
         mfn = gfn+'.msh'
         try:
             output = subprocess.check_output(['gmsh', '-3', gfn],
                                              stderr=subprocess.STDOUT)
         except subprocess.CalledProcessError, err:
-            print err.output
-            #print err.returncode
-            return
-        print output  # TODO: parse!
+            if self.verbose:
+                print err.output
+                #print err.returncode
+            raise Exception('Mesh cannot be generated because of errors.')
+        if self.verbose:
+            print output
         mfn_file = open(mfn, 'r')
         m = mfn_file.read()
         mfn_file.close()
         os.remove(gfn)
         os.remove(mfn)
         return m
+
+    def save(self, fname):
+        import os
+        name, ext = os.path.splitext(fname)
+        if ext == '.geo':
+            f = open(fname, 'w')
+            f.write(self.geo)
+            f.close()
+        elif ext == '.msh':
+            f = open(fname, 'w')
+            f.write(self.msh)
+            f.close()
+        else:
+            fg = open(fname+'.geo', 'w')
+            fm = open(fname+'.msh', 'w')
+            fg.write(self.geo)
+            fm.write(self.msh)
+            fg.close()
+            fm.close()
 
     def preview(self, default='geomsh'):
         if default == 'geomsh':
@@ -948,7 +993,21 @@ class GmshOptions(object):
 ####################### Tests
 import pytest
 
+
 # WRITE TESTS PLEASE!
+class TestGMSH:
+    def test_save_read(self):
+        from fempy.geometry import Rectangle
+        R = Rectangle()
+        R.gmsh.save('/tmp/rectangle')
+        GR = Gmsh(('/tmp/rectangle.geo', '/tmp/rectangle.msh'))
+        # GR.preview()
+        GR = Gmsh('/tmp/rectangle.geo')
+        # GR.preview()
+        GR = Gmsh('/tmp/rectangle.msh')
+        # GR.preview()
+        GR.domain
+
 
 if __name__ == '__main__':
     pytest.main(str(__file__))  # Run tests from current file

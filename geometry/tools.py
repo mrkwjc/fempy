@@ -5,6 +5,7 @@ Created on Fri Feb 21 18:08:22 2014
 @author: mwojc
 """
 import numpy as np
+import cPickle
 
 
 def coors3D(coors):
@@ -136,6 +137,60 @@ def rotation_matrix(axis, angle):
     R[2, 1] = uz*uy*(1-c) + ux*s
     R[2, 2] = c + (uz**2)*(1-c)
     return R
+
+
+def uniquify(seq, idfun=None):
+    # uses hash instesd of cmp so user defined __eq__ will not work
+    # order preserving
+    if idfun is None:
+        def idfun(x):
+            return x
+    seen = {}
+    result = []
+    for item in seq:
+        marker = idfun(item)
+        # in old Python versions:
+        # if seen.has_key(marker)
+        # but in new ones:
+        if marker in seen:
+            continue
+        seen[marker] = 1
+        result.append(item)
+    return result
+
+
+#def uniquify(seq):
+     # uses __eq__ but this is O(n^2), slow on large lists
+     # order preserving
+#    useq = []
+#    for i in seq:
+#        if i not in useq:
+#            useq.append(i)
+#    return useq
+
+
+def saveobj(obj, fname, ext='', protocol=2):
+    if ext:
+        if not ext.startswith('.') and not fname.endswith('.'):
+            ext = '.' + ext
+        if not fname.endswith(ext):
+            fname = fname + ext
+    f = open(fname, 'wb')
+    cPickle.dump(obj, f, protocol=protocol)
+    f.close()
+    return
+
+
+def loadobj(fname, ext=''):
+    if ext:
+        if not ext.startswith('.') and not fname.endswith('.'):
+            ext = '.' + ext
+        if not fname.endswith(ext):
+            fname = fname + ext
+    f = open(fname, 'rb')
+    obj = cPickle.load(f)
+    f.close()
+    return obj
 
 
 class CubicSpline(object):

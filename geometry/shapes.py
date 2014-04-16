@@ -277,6 +277,19 @@ class TestShapes:
         FlowRVE().gmsh.msh
         #FlowRVE().gmsh.preview()
 
+    def test_multipy(self):
+        R1 = Rectangle()
+        R2 = R1.copy()
+        R2.move([1, 0])
+        R = R1 + R2
+#        R.gmsh.preview()
+
+    def test_save_load(self):
+        R = Rectangle()
+        R.save('/tmp/aaabbbccc')
+        R2 = g.Geometry.load('/tmp/aaabbbccc')
+        R2.coors
+        R2.gmsh.msh
 
 if __name__ == '__main__':
     pytest.main(str(__file__))  # Run tests from current file

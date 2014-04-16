@@ -92,7 +92,8 @@ class Geometry(object):
                 pts += [entity]
             else:
                 pts += entity.points
-        return list(set(pts))   # TODO: order is lost!
+        #return list(set(pts))   # TODO: order is lost!
+        return tools.uniquify(pts)
 
     @property
     def curves(self):
@@ -104,7 +105,8 @@ class Geometry(object):
                 crv += [entity]
             else:
                 crv += entity.curves
-        return list(set(crv))
+        #return list(set(crv))
+        return tools.uniquify(crv)
 
     @property
     def surfaces(self):
@@ -116,7 +118,8 @@ class Geometry(object):
                 srf += [entity]
             else:
                 srf += entity.surfaces
-        return list(set(srf))
+        #return list(set(srf))
+        return tools.uniquify(srf)
 
     @property
     def volumes(self):
@@ -152,17 +155,10 @@ class Geometry(object):
         return self.__gmsh
 
     def eq(self, other):
-        #return self._entities == other._entities
         return self == other
 
     def ne(self, other):
         return not self.eq(other)
-
-#    def __eq__(self, other):
-#        return self.eq(other)
-#
-#    def __ne__(self, other):
-#        return not self.eq(other)
 
     def add(self, others):
         """
@@ -196,6 +192,13 @@ class Geometry(object):
 
     def copy(self):
         return copy.deepcopy(self)
+
+    def save(self, fname):
+        tools.saveobj(self, fname, ext='.Geometry')
+
+    @classmethod
+    def load(cls, fname):
+        return tools.loadobj(fname, ext='.Geometry')
 
     def move(self, vec):
         for p in self.points:
