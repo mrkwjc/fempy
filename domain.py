@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import numpy as np
+from fempy.geometry import tools
 
 
 class Domain(object):
@@ -38,6 +39,13 @@ class Domain(object):
         for e in self.elems():
             vol += e.gvol
         return vol
+
+    def save(self, fname):
+        tools.saveobj(self, fname, ext='.Domain')
+
+    @classmethod
+    def load(cls, fname):
+        return tools.loadobj(fname, ext='.Domain')
 
     def coors(self, group=None):
         if group is None:
@@ -160,7 +168,7 @@ class TestDomain(object):
     from fempy.geometry import Circles
     C = Circles()
 
-    def test_domian_from_gmsh(self):
+    def test_domain_from_gmsh(self):
         self.C.gmsh.domain(order=2)
 
 if __name__ == '__main__':

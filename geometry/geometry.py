@@ -817,15 +817,16 @@ class PlaneSurface(Surface):
 
     def __get_orientation(self):
         poly = self.poly()
-        vectors = poly - poly[:-1].mean(axis=0)  # minus center of polygon
-#        vectors = self.polygon_coors - self.polygon_center
+        pcenter = poly[:-1].mean(axis=0) + 10*self.tol  # shift a bit to
+                                                        # avoid perfect symm.
+        vectors = poly - pcenter
         lengths = np.sqrt((vectors**2).sum(1))
         slengths = lengths[0:-1] * lengths[1:]
         dots = (vectors[0:-1] * vectors[1:]).sum(1)
         cross = np.cross(vectors[0:-1], vectors[1:])
         angles = np.arccos((dots/slengths).round(15))
         signs = np.sign(cross.sum(1))  # cross.sum(1): dot product with [1,1,1]
-        if (angles*signs).sum() < 0:  # is possible = 0 here?
+        if (angles*signs).sum() < 0:  # is possible = 0 here? no, if no symm.
             return -1  # clockwise
         return 1  # counter-clockwise
 
@@ -1276,6 +1277,30 @@ class TestPlaneSurface(TestPrimitivies):
                            orientation=-1)
         assert ABC.curves == [self.AK, self.CA, self.BC, self.KB]
         assert ABC.corient == [-1, -1, -1, -1]
+
+    def test_cw_ccw_cieslik(self):
+        A = Point([0, 0], groups=['corners'], elsize=1)
+        B = Point([0, 462], groups=['corners'], elsize=1)
+        B1 = Point([0, 457], groups=['corners'], elsize=1)
+        C = Point([462, 462], groups=['corners'], elsize=1)
+        D = Point([462, 0], groups=['corners'], elsize=1)
+        D1 = Point([457, 0], groups=['corners'], elsize=1)
+
+        B1B = Line(B1, B, groups=['left'])
+        BC = Line(B, C, groups=['top'])
+        CD = Line(C, D, groups=['right'])
+        DD1 = Line(D, D1, groups=['bottom'])
+        B1AD1 = CircularArc(B1, A, D1)
+
+        BDC_Surface = PlaneSurface([B1B, BC, CD, DD1, B1AD1],
+                                   groups=['matrix2'],
+                                   elsize_factor=20.)
+
+        assert BDC_Surface.curves == [B1B, B1AD1, DD1, CD, BC]
+        assert BDC_Surface.corient == [-1, 1, -1, -1, -1]
+        BDC_Surface.orientation = -1
+        assert BDC_Surface.curves == [B1B, BC, CD, DD1, B1AD1]
+        assert BDC_Surface.corient == [1, 1, 1, 1, -1]
 
     def test_non_coplanar(self):
         with pytest.raises(ValueError):
