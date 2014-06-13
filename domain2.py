@@ -9,8 +9,8 @@ from fempy.elements import shape
 
 
 class GArray(np.ndarray):
-    def __new__(cls, coors, groups={}):
-        obj = np.asarray(coors).view(cls)
+    def __new__(cls, arr, groups={}):
+        obj = np.asarray(arr).view(cls)
         obj.groups = groups
         return obj
 
@@ -23,11 +23,24 @@ class GArray(np.ndarray):
         if isinstance(key, str):
             if key in self.groups.keys():
                 key = self.groups[key]
-            elif key == "--":
-                return self
             else:
                 raise ValueError("No such group: %s" % key)
         return np.ndarray.__getitem__(self, key).view(np.ndarray)
+
+
+def renumber(coors, conec, ngroups):
+        maxn = conec.max()
+        if maxn > len(coors) - 1:
+            raise ValueError("No such node in coors: %i" % maxn)
+        nlist = np.unique(conec)
+        if len(nlist) < len(coors):
+            clist = np.zeros(len(coors), dtype=int)
+            clist[nlist] = np.arange(len(nlist), dtype=int)
+            coors = coors[nlist]
+            conec = clist[conec]
+            for key, value in ngroups.items():
+                ngroups[key] = clist[value].tolist()
+        return nlist, coors, conec, ngroups
 
 
 class Domain(object):
@@ -41,8 +54,15 @@ class Domain(object):
 
     def __init__(self, coors, conec, elem=None, ngroups={}, egroups={},
                  ndofs=1, **kwargs):
+        nlist_, coors, conec, ngroups = renumber(coors, conec, ngroups)
         self.coors = GArray(coors, ngroups)
         self.conec = GArray(conec, egroups)
+        self.nlist = GArray(np.arange(self.nnode), ngroups)
+        self.nlist_ = GArray(nlist_, ngroups)  # for original numbers recovery
+        self.conec_ = GArray(nlist_[conec], egroups)  # original conec numbers
+        self.egroups = egroups
+        self.ngroups = ngroups
+        self.ndeg = np.bincount(conec.ravel())
         if isinstance(elem, str):
             self.elem = self.default_elems[elem]
         else:
@@ -53,6 +73,8 @@ class Domain(object):
         for name, value in kwargs.iteritems():
             setattr(self, name, value)
 
+#    def __getitem__(self, )
+
     #  Shape informations
     @property
     def ndime(self):
@@ -60,7 +82,7 @@ class Domain(object):
 
     @property
     def nnode(self):
-        return self.coors.shape[0]
+        return len(self.coors)
 
     @property
     def nelem(self):
@@ -72,41 +94,25 @@ class Domain(object):
 
     # Solution informations
     @property
-    def slist(self):
-#        return sorted(list(set(self.conec.ravel())))
-        return np.unique(self.conec)
-
-    @property
-    def scoors(self):
-        return self.coors[self.slist]
-
-    @property
-    def snnode(self):
-        return len(self.slist)
-
-    @property
     def size(self):
-        return self.snnode * self.ndofs
+        return self.nnode * self.ndofs
 
     @property
     def esize(self):
         return self.elem.nnode*self.ndofs
 
     @property
-    def npos(self):
-        slist = self.slist
+    def ni(self):
         ndofs = self.ndofs
-        snnode = len(self.slist)
-        pos = np.arange(snnode*ndofs).reshape((snnode, ndofs))
-        npos = np.zeros((self.nnode, ndofs), dtype=int) - 1
-        npos[slist] = pos
-        return self.ngaview(npos)
+        nnode = self.nnode
+        ni = np.arange(nnode*ndofs).reshape((nnode, ndofs))
+        return self.ngaview(ni)
 
     @property
-    def epos(self):
-        epos = self.npos[self.conec]
-        epos = epos.reshape((self.nelem, self.esize))
-        return self.egaview(epos)
+    def eni(self):
+        ei = self.ni[self.conec]
+        ei = ei.reshape((self.nelem, self.esize))
+        return self.egaview(ei)
 
 #    @property
 #    def eij(self):
@@ -119,11 +125,11 @@ class Domain(object):
     @property
     def eij(self):
         as_strided = np.lib.stride_tricks.as_strided
-        epos = self.epos
-        m, n = epos.shape
-        sz = epos.itemsize
-        ei = as_strided(epos, shape=(m, n, n), strides=(n*sz, sz, 0))
-        ej = as_strided(epos, shape=(m, n, n), strides=(n*sz, 0, sz))
+        eni = self.eni
+        m, n = eni.shape
+        sz = eni.itemsize
+        ei = as_strided(eni, shape=(m, n, n), strides=(n*sz, sz, 0))
+        ej = as_strided(eni, shape=(m, n, n), strides=(n*sz, 0, sz))
         return self.egaview(ei), self.egaview(ej)
 
     # Element informations
@@ -170,10 +176,15 @@ class Domain(object):
 
     @property
     def gshp(self):
-        # TODO: use strides here?
+        # TODO: use strides here? or np.tile at least
         e = np.ones(len(self.conec))
-        e = np.einsum('e, gn -> egn', e, self.elem.gshp)
-        return self.egaview(e)
+        gshp = np.einsum('e, gn -> egn', e, self.elem.gshp)
+        return self.egaview(gshp)
+
+#    @property
+#    def igshp(self):
+#        igshp = np.einsum('egn, g -> en', self.gshp, self.gvol)
+#        return self.egaview(igshp)
 
     @property
     def gshpd(self):
@@ -181,8 +192,25 @@ class Domain(object):
         if self.elem.ndime < self.ndime:  # For structural elements
             d = self.elem.ndime
             gijac = gijac[..., :d, :]
-        gshpd = np.einsum('egij, gni -> egnj', gijac, self.elem.gshpd)
+        gshpd = np.einsum('egik, gni -> egnk', gijac, self.elem.gshpd)
         return self.egaview(gshpd)
+
+#    @property
+#    def igshpd(self):
+#        igshpd = np.einsum('egnj, g -> enj', self.gshpd, self.gvol)
+#        return self.egaview(igshpd)
+
+    def phi(self, diff=0, ndofs=None):  # operator
+        if ndofs is None:
+            ndofs = self.ndime
+        ij = np.eye(ndofs)
+        if diff == 0:
+            phi = np.einsum('egn, ij -> egnij', self.gshp, ij)
+        elif diff == 1:
+            phi = np.einsum('egnk, ij -> egnijk', self.gshpd, ij)
+        else:
+            raise NotImplemented
+        return phi
 
     def ngaview(self, arr):
         arr = arr.view(GArray)
