@@ -34,18 +34,50 @@ class Elements(object):
     """
     __etypes__ = []  # allowed etypes
 
-    def __init__(self, coors, conec, etype, egroups={}, ndofs=1):
-        coors, conec, nlist = renumber(coors, conec)
+    def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
+                 boundary=None, ndofs=0):
+#        coors, conec, nlist = renumber(coors, conec)
         self.coors = coors
         self.conec = conec
-        self.nlist = nlist  # for 'global' conec recovery
+        self.nlist = np.unique(conec)  # for 'global' conec recovery
+        if egroups is None:
+            egroups = {}
+        if ngroups is None:
+            ngroups = {}
         self.egroups = egroups
+        self.ngroups = ngroups
+        self.eg2ng()  # get node groups from elems groups
+        self.estring = etype   
         if etype in self.__etypes__:
             self.etype = shape.etypes[etype]
         else:
             raise TypeError("Wrong element type.")
         assert self.conec.shape[1] == self.etype.nnode
+        self.boundary = boundary
         self.ndofs = ndofs
+        self.superdomain = None
+        if self.boundary:
+            self.boundary.superdomain = self
+
+    def __setattr__(self, name, value):
+        if name == 'ndofs':
+            if self.boundary is not None:
+                self.boundary.ndofs = value
+        object.__setattr__(self, name, value)
+
+    def __getitem__(self, name):
+        groups = name.split('+')
+        groups = [self.egroups[g.strip()] for g in groups]
+        group = sum(groups, [])
+        subdomain = self.__class__(self.coors, self.conec[group],
+                                   self.estring, ndofs=self.ndofs)
+        subdomain.superdomain = self
+        return subdomain
+
+    def eg2ng(self):
+        for egroup, enums in self.egroups.iteritems():
+            nnums = np.unique(self.conec[enums])
+            self.ngroups[egroup] = nnums.tolist()
 
     #  Shape informations
     @property
@@ -53,8 +85,12 @@ class Elements(object):
         return self.coors.shape[1]
 
     @property
-    def nnode(self):
+    def ncoors(self):
         return len(self.coors)
+
+    @property
+    def nnode(self):
+        return len(self.nlist)
 
     @property
     def nelem(self):
@@ -67,7 +103,7 @@ class Elements(object):
     # Solution informations
     @property
     def ndeg(self):
-        ndeg = np.bincount(self.conec.ravel())
+        ndeg = np.bincount(self.lconec.ravel())
         return ndeg
 
     @property
@@ -76,20 +112,56 @@ class Elements(object):
 
     @property
     def esize(self):
-        return self.etype.nnode*self.ndofs
+        return self.etype.nnode * self.ndofs
+
+    @property
+    def lnpos(self):
+        nc = self.ncoors
+        nn = self.nnode
+        lpos = np.zeros(nc, dtype=int) - 1
+        lpos[self.nlist] = np.arange(nn)
+        return lpos
+
+    @property
+    def lnipos(self):
+        nd = self.ndofs
+        nc = self.ncoors
+        nn = self.nnode
+        lnipos = np.zeros((nc, nd), dtype=int) - 1
+        lnipos[self.nlist] = np.arange(nn*nd).reshape((nn, nd))
+        return lnipos
+
+    @property
+    def lconec(self):
+        return self.lnpos[self.conec]
+
+    @property
+    def npos(self):
+        if self.superdomain:
+            return self.superdomain.npos
+        return self.lnpos
+
+    @property
+    def nipos(self):
+        if self.superdomain:
+            return self.superdomain.nipos
+        return self.lnipos
+
+    @property
+    def n(self):
+        return self.npos[self.nlist]
+
+    @property
+    def en(self):
+        return self.npos[self.conec]
 
     @property
     def ni(self):
-        if hasattr(self, 'npos'):   # allows 'global' numbering
-            return self.npos[self.nlist]
-        nd = self.ndofs
-        nn = self.nnode
-        ni = np.arange(nn*nd).reshape((nn, nd))
-        return ni
+        return self.nipos[self.nlist]
 
     @property
     def eni(self):
-        ei = self.ni[self.conec]
+        ei = self.nipos[self.conec]  # not renumbered conec
         ei = ei.reshape((self.nelem, self.esize))
         return ei
 
@@ -97,6 +169,7 @@ class Elements(object):
     def eij(self):
         as_strided = np.lib.stride_tricks.as_strided
         eni = self.eni
+#        eni = self.eni.reshape((self.nelem, self.esize))
         m, n = eni.shape
         sz = eni.itemsize
         ei = as_strided(eni, shape=(m, n, n), strides=(n*sz, sz, 0))
@@ -161,17 +234,48 @@ class Elements(object):
         gshpd = np.einsum('egik, gni -> egnk', gijac, self.etype.gshpd)
         return gshpd
 
-    @property
-    def phi(self):  # operator
-        ij = np.eye(self.ndofs)
+    def gshpo(self, i=None):  # operator
+        if i is None:
+            i = self.ndofs
+        ij = np.eye(i)
         phi = np.einsum('egn, ij -> egnij', self.gshp, ij)
         return phi
 
-    @property
-    def phiprim(self):  # operator
+    def gshpdo(self, i=None):  # operator
+        if i is None:
+            i = self.ndofs
         ij = np.eye(self.ndofs)
         phiprim = np.einsum('egnk, ij -> egnijk', self.gshpd, ij)
         return phiprim
+
+    def gfield(self, ftype='scalar', default=0.):
+        ne = self.nelem
+        ng = self.etype.ngauss
+        nd = self.ndime
+        if ftype == 'scalar':
+            field = np.zeros((ne, ng))
+        elif ftype == 'vector':
+            field = np.zeros((ne, ng, nd))
+        elif ftype == 'tensor':
+            field = np.zeros((ne, ng, nd, nd))
+        elif ftype == 'tensor4':
+            field = np.zeros((ne, ng, nd, nd, nd, nd))
+        field[:] = default
+        return field
+
+    def nfield(self, ftype='scalar', default=0.):
+        nn = self.nnode
+        nd = self.ndime
+        if ftype == 'scalar':
+            field = np.zeros((nn,))
+        elif ftype == 'vector':
+            field = np.zeros((nn, nd))
+        elif ftype == 'tensor':
+            field = np.zeros((nn, nd, nd))
+        elif ftype == 'tensor4':
+            field = np.zeros((nn, nd, nd, nd, nd))
+        field[:] = default
+        return field
 
 
 class Volume(Elements):
@@ -193,6 +297,13 @@ class Curve(Elements):
     1D line
     """
     __etypes__ = ['line2', 'line3']
+
+
+class Points(Elements):
+    """
+    0D points (dummy elements)
+    """
+    __etypes__ = ['point']
 
 
 class Surface3D(Surface):
@@ -331,8 +442,10 @@ class TestElements(object):
         e.gijac
         e.gshp
         e.gshpd
-        e.phi
-        e.phiprim
+        e.gshpo()
+        e.gshpdo()
+        e.gfield()
+        e.nfield()
 
 
 class TestVolume(TestElements):
@@ -443,4 +556,7 @@ class TestCurve3D(TestElements):
 
 
 if __name__ == '__main__':
-    pytest.main(str(__file__) + ' -v')  # Run tests from current file
+#    pytest.main(str(__file__) + ' -v')  # Run tests from current file
+    from fempy.geometry import *
+    r = Rectangle()
+    d = r.gmsh.domain4()
