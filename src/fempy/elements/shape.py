@@ -7,15 +7,58 @@ Created on Mon Feb 10 16:20:15 2014
 import numpy as np
 
 
+def geval(shp, shpd, gcoors, shpd2=None):
+    """
+    Evaluates shape functions at Gauss points.
+    Each shape functions class should call this function.
+    """
+    gshp = np.array([shp(xloc) for xloc in gcoors])
+    gshpd = np.array([shpd(xloc) for xloc in gcoors])
+    ngauss, nnode, ndime = gshpd.shape
+    if shpd2 is not None:
+        gshpd2 = np.array([shpd2(xloc) for xloc in gcoors])
+    else:
+        gshpd2 = None
+    return gshp, gshpd, gshpd2, ngauss, nnode, ndime
+
+
+def neval(ncoors, gcoors):
+    ngvec = np.array([gcoors - ni for ni in ncoors])
+    ingdist = 1./np.linalg.norm(ngvec, axis=-1)  # inv distance between g and n
+    isum = ingdist.sum(1)[..., np.newaxis]
+    nweights = ingdist - (isum-1)/len(gcoors)
+#    nweights = ingdist * 1./isum
+    return nweights
+
+
 class Shape(object):
-    def __init__(self):
-        self.gshp = np.array([self.shp(xloc) for xloc in self.gcoors])
-        self.gshpd = np.array([self.shpd(xloc) for xloc in self.gcoors])
-        self.ngauss, self.nnode, self.ndime = self.gshpd.shape
-        try:
-            self.gshpd2 = np.array([self.shpd2(xloc) for xloc in self.gcoors])
-        except AttributeError:
-            pass
+    pass
+
+
+class Point10(Shape):
+    """
+    1-node dummy point element
+    """
+    # Shape functions...
+    def shp(xloc):
+        shp = np.zeros(1)
+        shp[0] = 1.
+        return shp
+
+    #...and their derivatives
+    def shpd(xloc):
+        dshp = np.array(()).reshape((1, 0))
+        return dshp
+
+    # Coordinates of nodes
+    ncoors = np.array([[0.]])
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[0.000000000000000]])
+    gweights = np.array([1.])
+    # Evaluate at Gauss points (this line *must* sit here)
+    gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors)
+    # Calculate nodal weights for recovery fields from Gauss points to nodes
+    nweights = np.array([1.])
 
 
 class Line21(Shape):
@@ -23,7 +66,7 @@ class Line21(Shape):
     2-noded line with 1 Gauss point
     """
     # Shape functions...
-    def shp(self, xloc):
+    def shp(xloc):
         xi, = xloc
         shp = np.zeros(2)
         shp[0] = 0.5*(1.0-xi)
@@ -31,16 +74,22 @@ class Line21(Shape):
         return shp
 
     #...and their derivatives
-    def shpd(self, xloc):
+    def shpd(xloc):
         xi, = xloc
         dshp = np.zeros((2, 1))
         dshp[0, 0] = -0.5
         dshp[1, 0] = 0.5
         return dshp
 
-    #Coordinates and weights of Gauss points
+    # Coordinates of nodes
+    ncoors = np.array([[-1.], [1.]])
+    # Coordinates and weights of Gauss points
     gcoors = np.array([[0.000000000000000]])
     gweights = np.array([2.])
+    # Evaluate at Gauss points (this line *must* sit here)
+    gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors)
+    # Calculate nodal weights for recovery fields from Gauss points to nodes
+    nweights = neval(ncoors, gcoors)
 
 
 class Line32(Shape):
@@ -48,7 +97,7 @@ class Line32(Shape):
     3-noded line with 2 Gauss points
     """
     # Shape functions...
-    def shp(self, xloc):
+    def shp(xloc):
         xi, = xloc
         shp = np.zeros(3)
         shp[0] = 0.5*xi*(xi-1.0)
@@ -57,7 +106,7 @@ class Line32(Shape):
         return shp
 
     #...and their derivatives
-    def shpd(self, xloc):
+    def shpd(xloc):
         xi, = xloc
         dshp = np.zeros((3, 1))
         dshp[0, 0] = xi-0.5
@@ -66,7 +115,7 @@ class Line32(Shape):
         return dshp
 
     #...and their second derivatives
-    def shpd2(self, xloc):
+    def shpd2(xloc):
         xi, = xloc
         dshp2 = np.zeros((3, 1, 1))
         dshp2[0, 0, 0] = 1.
@@ -74,9 +123,15 @@ class Line32(Shape):
         dshp2[2, 0, 0] = -2.
         return dshp2
 
-    #Coordinates and weights of Gauss points
+    # Coordinates of nodes
+    ncoors = np.array([[-1.], [0.], [1.]])
+    # Coordinates and weights of Gauss points
     gcoors = np.array([[-0.577350269189626], [0.577350269189626]])
     gweights = np.array([1., 1.])
+    # Evaluate at Gauss points (this line *must* sit here)
+    gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors, shpd2)
+    # Calculate nodal weights for recovery fields from Gauss points to nodes
+    nweights = neval(ncoors, gcoors)
 
 
 class Tria31(Shape):
@@ -84,7 +139,7 @@ class Tria31(Shape):
     3-noded triangule with 1 Gauss point
     """
     # Shape functions...
-    def shp(self, xloc):
+    def shp(xloc):
         xi, et = xloc
         shp = np.zeros(3)
         shp[0] = 1.-xi-et
@@ -93,7 +148,7 @@ class Tria31(Shape):
         return shp
 
     #...and their derivatives
-    def shpd(self, xloc):
+    def shpd(xloc):
         xi, et = xloc
         dshp = np.zeros((3, 2))
         dshp[0, 0] = -1.
@@ -104,9 +159,18 @@ class Tria31(Shape):
         dshp[2, 1] = 1.
         return dshp
 
+    # Coordinates of nodes
+    ncoors = np.array([[0., 0.], [1., 0.], [0., 1.]])
     # Coordinates and weights of Gauss points
     gcoors = np.array([[0.333333333333333, 0.333333333333333]])
     gweights = np.array([0.5])
+    # Evaluate at Gauss points (this line *must* sit here)
+    gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors)
+    # Calculate nodal weights for recovery fields from Gauss points to nodes
+    nweights = neval(ncoors, gcoors)
+
+#    nshp = np.asarray([shp(xloc) for xloc in ncoors])
+#    assert np.allclose(nshp, np.eye(nnode))
 
 
 class Tria63(Shape):
@@ -114,7 +178,7 @@ class Tria63(Shape):
     6-noded triangle with 3 Gauss points
     """
     # Shape functions...
-    def shp(self, xloc):
+    def shp(xloc):
         xi, et = xloc
         shp = np.zeros(6)
         shp[0] = 2.*(0.5-xi-et)*(1.-xi-et)
@@ -126,7 +190,7 @@ class Tria63(Shape):
         return shp
 
     #...and their derivatives
-    def shpd(self, xloc):
+    def shpd(xloc):
         xi, et = xloc
         dshp = np.zeros((6, 2))
         dshp[0, 0] = 4.*(xi+et)-3.
@@ -144,7 +208,7 @@ class Tria63(Shape):
         return dshp
 
     #...and their second derivatives
-    def shpd2(self, xloc):
+    def shpd2(xloc):
         xi, et = xloc
         dshp2 = np.zeros((6, 2, 2))
         dshp2[0, 0, 0] = 4.
@@ -173,12 +237,22 @@ class Tria63(Shape):
         dshp2[5, 1, 1] = -8.
         return dshp2
 
+    # Coordinates of nodes
+    ncoors = np.array([[0., 0.], [1., 0.], [0., 1.],
+                       [.5, 0.], [.5, .5], [0., .5]])
     # Coordinates and weights of Gauss points
     gcoors = np.array([[0.166666666666667, 0.166666666666667],
                        [0.666666666666667, 0.166666666666667],
                        [0.166666666666667, 0.666666666666667]])
     gweights = np.array([0.166666666666666, 0.166666666666666,
                          0.166666666666666])
+    # Evaluate at Gauss points (this line *must* sit here)
+    gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors, shpd2)
+    # Calculate nodal weights for recovery fields from Gauss points to nodes
+    nweights = neval(ncoors, gcoors)
+
+#    nshp = np.asarray([shp(xloc) for xloc in ncoors])
+#    assert np.allclose(nshp, np.eye(nnode))
 
 
 class Tetr41(Shape):
@@ -186,7 +260,7 @@ class Tetr41(Shape):
     4-noded tetrahedra with 1 Gauss points
     """
     # Shape functions...
-    def shp(self, xloc):
+    def shp(xloc):
         xi, et, ze = xloc
         shp = np.zeros(4)
         shp[0] = 1.-xi-et-ze
@@ -196,7 +270,7 @@ class Tetr41(Shape):
         return shp
 
     #...and their derivatives
-    def shpd(self, xloc):
+    def shpd(xloc):
         xi, et, ze = xloc
         dshp = np.zeros((4, 3))
         dshp[0, 0] = -1.
@@ -213,10 +287,19 @@ class Tetr41(Shape):
         dshp[3, 2] = 1.
         return dshp
 
-    #Coordinates and weights of Gauss points
+    # Coordinates of nodes
+    ncoors = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
+    # Coordinates and weights of Gauss points
     gcoors = \
         np.array([[0.250000000000000, 0.250000000000000, 0.250000000000000]])
     gweights = np.array([0.166666666666667])
+    # Evaluate at Gauss points (this line *must* sit here)
+    gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors)
+    # Calculate nodal weights for recovery fields from Gauss points to nodes
+    nweights = neval(ncoors, gcoors)
+
+#    nshp = np.asarray([shp(xloc) for xloc in ncoors])
+#    assert np.allclose(nshp, np.eye(nnode))
 
 
 class Tetr104(Shape):
@@ -224,7 +307,7 @@ class Tetr104(Shape):
     10-noded tetrahedra with 4 Gauss points
     """
     # Shape functions...
-    def shp(self, xloc):
+    def shp(xloc):
         xi, et, ze = xloc
         a = 1.-xi-et-ze
         shp = np.zeros(10)
@@ -241,7 +324,7 @@ class Tetr104(Shape):
         return shp
 
     #...and their derivatives
-    def shpd(self, xloc):
+    def shpd(xloc):
         xi, et, ze = xloc
         dshp = np.zeros((10, 3))
         dshp[0, 0] = 1.-4.*(1.-xi-et-ze)
@@ -277,7 +360,7 @@ class Tetr104(Shape):
         return dshp
 
     #...and their second derivatives
-    def shpd2(self, xloc):
+    def shpd2(xloc):
         xi, et, ze = xloc
         dshp2 = np.zeros((10, 3, 3))
         dshp2[0, 0, 0] = 4.
@@ -371,7 +454,11 @@ class Tetr104(Shape):
         dshp2[8, 2, 2] = 0.
         dshp2[9, 2, 2] = 0.
 
-    #Coordinates and weights of Gauss points
+    # Coordinates of nodes
+    ncoors = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.],
+                       [.5, 0., 0.], [.5, .5, 0.], [0., .5, 0.],
+                       [0., 0., .5], [.5, 0., .5], [0., .5, .5]])
+    # Coordinates and weights of Gauss points
     gcoors = \
         np.array([[0.138196601125011, 0.138196601125011, 0.138196601125011],
                   [0.585410196624968, 0.138196601125011, 0.138196601125011],
@@ -380,3 +467,19 @@ class Tetr104(Shape):
     gweights = \
         np.array([0.041666666666667, 0.041666666666667, 0.041666666666667,
                   0.041666666666667])
+    # Evaluate at Gauss points (this line *must* sit here)
+    gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors, shpd2)
+    # Calculate nodal weights for recovery fields from Gauss points to nodes
+    nweights = neval(ncoors, gcoors)
+
+#    nshp = np.asarray([shp(xloc) for xloc in ncoors])
+#    assert np.allclose(nshp, np.eye(nnode))
+
+
+etypes = {'point': Point10,
+          'line2': Line21,
+          'line3': Line32,
+          'tria3': Tria31,
+          'tria6': Tria63,
+          'tetr4': Tetr41,
+          'tetr10': Tetr104}

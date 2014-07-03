@@ -21,7 +21,7 @@ def renumber(coors, conec):
     return coors, conec, nlist
 
 
-class Elements(object):
+class Domain(object):
     """
     Elements of the same type.
 
@@ -47,7 +47,7 @@ class Elements(object):
         self.egroups = egroups
         self.ngroups = ngroups
         self.eg2ng()  # get node groups from elems groups
-        self.estring = etype   
+        self.estring = etype
         if etype in self.__etypes__:
             self.etype = shape.etypes[etype]
         else:
@@ -278,28 +278,28 @@ class Elements(object):
         return field
 
 
-class Volume(Elements):
+class Volume(Domain):
     """
     3D volume
     """
     __etypes__ = ['tetr4', 'tetr10']
 
 
-class Surface(Elements):
+class Surface(Domain):
     """
     2D surface
     """
     __etypes__ = ['tria3', 'tria6']
 
 
-class Curve(Elements):
+class Curve(Domain):
     """
     1D line
     """
     __etypes__ = ['line2', 'line3']
 
 
-class Points(Elements):
+class Points(Domain):
     """
     0D points (dummy elements)
     """
@@ -450,52 +450,52 @@ class TestElements(object):
 
 class TestVolume(TestElements):
     def test_tetr4(self):
-        coors = np.loadtxt('data/tests/cylinder4n.coors')
-        conec = np.loadtxt('data/tests/cylinder4n.conec', dtype=int)
+        coors = np.loadtxt('tests/data/cylinder4n.coors')
+        conec = np.loadtxt('tests/data/cylinder4n.conec', dtype=int)
         c = Volume(coors, conec, 'tetr4')
         self.call_attributes(c)
 
     def test_tetr10(self):
-        coors = np.loadtxt('data/tests/cylinder10n.coors')
-        conec = np.loadtxt('data/tests/cylinder10n.conec', dtype=int)
+        coors = np.loadtxt('tests/data/cylinder10n.coors')
+        conec = np.loadtxt('tests/data/cylinder10n.conec', dtype=int)
         c = Volume(coors, conec, 'tetr10')
         self.call_attributes(c)
 
 
 class TestSurface(TestElements):
     def test_tria3(self):
-        coors = np.loadtxt('data/tests/circle3n.coors')
-        conec = np.loadtxt('data/tests/circle3n.conec', dtype=int)
+        coors = np.loadtxt('tests/data/circle3n.coors')
+        conec = np.loadtxt('tests/data/circle3n.conec', dtype=int)
         c = Surface(coors, conec, 'tria3')
         self.call_attributes(c)
 
     def test_tria6(self):
-        coors = np.loadtxt('data/tests/circle6n.coors')
-        conec = np.loadtxt('data/tests/circle6n.conec', dtype=int)
+        coors = np.loadtxt('tests/data/circle6n.coors')
+        conec = np.loadtxt('tests/data/circle6n.conec', dtype=int)
         c = Surface(coors, conec, 'tria6')
         self.call_attributes(c)
 
 
 class TestCurve(TestElements):
     def test_line2(self):
-        coors = np.loadtxt('data/tests/line2n.coors')
+        coors = np.loadtxt('tests/data/line2n.coors')
         coors.shape += (1,)
-        conec = np.loadtxt('data/tests/line2n.conec', dtype=int)
+        conec = np.loadtxt('tests/data/line2n.conec', dtype=int)
         c = Curve(coors, conec, 'line2')
         self.call_attributes(c)
 
     def test_line3(self):
-        coors = np.loadtxt('data/tests/line3n.coors')
+        coors = np.loadtxt('tests/data/line3n.coors')
         coors.shape += (1,)
-        conec = np.loadtxt('data/tests/line3n.conec', dtype=int)
+        conec = np.loadtxt('tests/data/line3n.conec', dtype=int)
         c = Curve(coors, conec, 'line3')
         self.call_attributes(c)
 
 
 class TestCurve2D(TestElements):
     def test_line2(self):
-        coors = np.loadtxt('data/tests/circum2n.coors')
-        conec = np.loadtxt('data/tests/circum2n.conec', dtype=int)
+        coors = np.loadtxt('tests/data/circum2n.coors')
+        conec = np.loadtxt('tests/data/circum2n.conec', dtype=int)
         c = Curve2D(coors, conec, 'line2')
         self.call_attributes(c)
         # More attributes
@@ -504,8 +504,8 @@ class TestCurve2D(TestElements):
         c.gjac
 
     def test_line3(self):
-        coors = np.loadtxt('data/tests/circum3n.coors')
-        conec = np.loadtxt('data/tests/circum3n.conec', dtype=int)
+        coors = np.loadtxt('tests/data/circum3n.coors')
+        conec = np.loadtxt('tests/data/circum3n.conec', dtype=int)
         c = Curve2D(coors, conec, 'line3')
         self.call_attributes(c)
         c.tangent
@@ -515,8 +515,8 @@ class TestCurve2D(TestElements):
 
 class TestSurface3D(TestElements):
     def test_tria3(self):
-        coors = np.loadtxt('data/tests/paraboloid3n.coors')
-        conec = np.loadtxt('data/tests/paraboloid3n.conec', dtype=int)
+        coors = np.loadtxt('tests/data/paraboloid3n.coors')
+        conec = np.loadtxt('tests/data/paraboloid3n.conec', dtype=int)
         c = Surface3D(coors, conec, 'tria3')
         self.call_attributes(c)
         c.tangent
@@ -524,8 +524,8 @@ class TestSurface3D(TestElements):
         c.gjac
 
     def test_tria6(self):
-        coors = np.loadtxt('data/tests/paraboloid6n.coors')
-        conec = np.loadtxt('data/tests/paraboloid6n.conec', dtype=int)
+        coors = np.loadtxt('tests/data/paraboloid6n.coors')
+        conec = np.loadtxt('tests/data/paraboloid6n.conec', dtype=int)
         c = Surface3D(coors, conec, 'tria6')
         self.call_attributes(c)
         c.tangent
@@ -535,8 +535,8 @@ class TestSurface3D(TestElements):
 
 class TestCurve3D(TestElements):
     def test_line2(self):
-        coors = np.loadtxt('data/tests/spiral2n.coors')
-        conec = np.loadtxt('data/tests/spiral2n.conec', dtype=int)
+        coors = np.loadtxt('tests/data/spiral2n.coors')
+        conec = np.loadtxt('tests/data/spiral2n.conec', dtype=int)
         c = Curve3D(coors, conec, 'line2')
         self.call_attributes(c)
         c.tangent
@@ -545,8 +545,8 @@ class TestCurve3D(TestElements):
         c.gjac
 
     def test_line3(self):
-        coors = np.loadtxt('data/tests/spiral3n.coors')
-        conec = np.loadtxt('data/tests/spiral3n.conec', dtype=int)
+        coors = np.loadtxt('tests/data/spiral3n.coors')
+        conec = np.loadtxt('tests/data/spiral3n.conec', dtype=int)
         c = Curve3D(coors, conec, 'line3')
         self.call_attributes(c)
         c.tangent
@@ -556,7 +556,7 @@ class TestCurve3D(TestElements):
 
 
 if __name__ == '__main__':
-#    pytest.main(str(__file__) + ' -v')  # Run tests from current file
-    from fempy.geometry import *
-    r = Rectangle()
-    d = r.gmsh.domain4()
+    pytest.main(str(__file__) + ' -v')  # Run tests from current file
+#    from fempy.geometry import *
+#    r = Rectangle()
+#    d = r.gmsh.domain()

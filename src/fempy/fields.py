@@ -53,8 +53,7 @@ K = sparse.coo_matrix((k.ravel(), (i.ravel(), j.ravel()))).tocsr()
 #F = d.nfield('vector')
 #np.add.at(F, b.en, f) #.reshape((b.nelem, b.esize)))
 
-from fempy.nfields import nScalar, nVector
-from fempy.gfields import egVector
+from fempy.fields import nScalar, nVector, egVector
 
 
 ## Assemble right hand side
