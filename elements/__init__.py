@@ -1,2 +1,0 @@
-#
-from solid import *
