@@ -8,6 +8,10 @@ import numpy as np
 import cPickle
 
 
+def norm(vec):
+    return np.sqrt(np.einsum('...i,...i', vec, vec))
+
+
 def coors3D(coors):
     if isinstance(coors, (int, float)):
         coors = [coors]
@@ -35,6 +39,20 @@ def coors3D(coors):
     else:
         raise ValueError('Wrong coordinates shape %s' % coors.shape)
     return coors3D
+
+
+def remove_dimensions(coors, tol=1e-7):
+    coors = np.asarray(coors)
+    assert len(coors.shape) == 2
+    rows, cols = coors.shape
+    assert cols <= 3
+    cid = []
+    for c in range(cols):
+        if not (abs(coors[:, c] - coors[0, c]) < tol).all():
+            cid.append(c)
+    if cid == []:
+        raise ValueError("Single point in coors")
+    return coors[:, cid]
 
 
 def rank(coors, tol=1e-7):

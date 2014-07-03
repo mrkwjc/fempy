@@ -21,91 +21,115 @@ class Gmsh(object):
                  7: (3, 'pyra5'),
                  8: (1, 'line3'),
                  9: (2, 'tria6'),
-                 10: (2, 'hexa9'),
+                 10: (2, 'quad9'),
                  11: (3, 'tetr10'),
                  12: (3, 'hexa27'),
                  13: (3, 'pris18'),
                  14: (3, 'pyra14'),
-                 15: (0, 'point')}
+                 15: (0, 'point'),
+                 16: (2, 'quad8')}
+    __dims = {0: 'point', 1: 'curve', 2: 'surface', 3: 'volume'}
 
     def __init__(self, geometry=None, verbose=True):
         self.__groups = {}
+        if isinstance(geometry, str):
+            geometry = os.path.realpath(geometry)
         self.geometry = geometry
         self.verbose = verbose
         self.options = GmshOptions()
 
-    def domain(self, order=1):
-        if order in [1, 2]:
-            self.geometry.gmsh.options.Mesh.ElementOrder = order
-        else:
-            raise ValueError('Not supported order: %s' % order)
-        nodes, elements = self.__parse_msh()
-        dims = {}
-        etypes = {}
-        egroups = {}
-        ngroups = {}
-        eentities = {}
-        nentities = {}
-        conec = {}
-        for i, el in enumerate(elements):
+    def domain(self):
+        coors, elinfo = self.__parse_msh()
+
+        # Coordinates
+        from fempy.geometry import tools
+        coors = tools.remove_dimensions(coors)
+
+        # Elements
+        def parse_line(el):
             dim, etype = self.__eltypes[el.pop(0)]
             ntags = el.pop(0)
-            egroup_number = el.pop(0) - 1
-            try:
-                group = self.__groups[dim][egroup_number]
-            except:
-                group = str(egroup_number)
-            entity_number = el.pop(0) - 1
-            entity = str(entity_number)  # TODO
-            # skip other tags
+            group = el.pop(0)
+            entity = el.pop(0)
             for j in range(ntags-2):
-                el.pop(0)
-            con = [n-1 for n in el]
-            # Save things
-            try:
-                dims[dim] += [i]
-            except KeyError:
-                dims[dim] = [i]
+                el.pop(0)  # skip other tags
+            con = np.asarray(el) - 1
+            return dim, etype, ntags, group, entity, con
+
+        conecs = {}
+        etypes = {}
+        egroups = {}
+        for i in range(len(elinfo)):
+            el = elinfo.pop(0)
+            dim, etype, ntags, group, entity, con = parse_line(el)
+            if dim not in conecs:
+                conecs[dim] = []
+            if dim not in etypes:
+                etypes[dim] = []
+            if dim not in egroups:
                 egroups[dim] = {}
-                ngroups[dim] = {}
-                eentities[dim] = {}
-                nentities[dim] = {}
-                etypes[dim] = {}
-                conec[dim] = {}
+            #####
+            pi = len(conecs[dim])
+            if pi == 0:
+                conecs[dim].append(con)
+                etypes[dim].append(etype)
+            else:  # pi > 0
+                pcon = conecs[dim][-1]
+                if not np.array_equiv(pcon, con):  # if repeated elem
+                    conecs[dim].append(con)
+                    etypes[dim].append(etype)
+                else:
+                    pi -= 1
+            # Get physical group
             try:
-                egroups[dim][group] += [i]
-                ngroups[dim][group].update(con)
-            except KeyError:
-                egroups[dim][group] = [i]
-                ngroups[dim][group] = set(con)
+                group = self.__groups[dim][group-1]
+            except:
+                group = 'gmsh_physical_%s_%s' % (self.__dims[dim], group)
+            # Add physical group
             try:
-                eentities[dim][entity] += [i]
-                nentities[dim][entity].update(con)
-            except KeyError:
-                eentities[dim][entity] = [i]
-                nentities[dim][entity] = set(con)
-            etypes[dim][i] = etype
-            conec[dim][i] = np.asarray(con)
+                egroups[dim][group].append(pi)
+            except:
+                egroups[dim][group] = [pi]
+            # Get and add gmsh entity group
+            entity = 'gmsh_%s_%s' % (self.__dims[dim], entity)
+            try:
+                if egroups[dim][entity][-1] != pi:
+                    egroups[dim][entity].append(pi)
+            except:
+                egroups[dim][entity] = [pi]
 
-        # create domain
-        from fempy.domain import Domain
-        for i, dim in enumerate(sorted(dims.keys())):
-            # if the only group in egroups is "0" then entities will serve
-            # as groups, this is the case if Mesh.SaveAll option is set to 1
-            if egroups[dim].keys() == ['0']:
-                egroups[dim] = eentities[dim]
-                ngroups[dim] = nentities[dim]
-            # sort ngroups
-            for key in ngroups[dim]:
-                ngroups[dim][key] = sorted(ngroups[dim][key])
+        # Domain
+        from fempy import domain
+        ndim = coors.shape[1]
+        dims = sorted(conecs.keys())
+        dom = None
+        for dim in dims:
+            etype = list(set(etypes[dim]))
+            if len(etype) > 1:
+                raise TypeError("Mixed element types not supported: %s"
+                                % etype)
+            else:
+                etype = etype[0]
+            conec = np.asarray(conecs[dim], dtype=int)
+            groups = egroups[dim]
 
-            # create domains
-            if i == 0:
-                domain = None
-            domain = Domain(nodes, conec[dim], etypes[dim],
-                            egroups=egroups[dim], ngroups=ngroups[dim],
-                            boundary=domain)
-        return domain
+            if dim == 0:
+                Domain = domain.Points
+            if dim == 1 and ndim == 1:
+                Domain = domain.Curve
+            if dim == 1 and ndim == 2:
+                Domain = domain.Curve2D
+            if dim == 1 and ndim == 3:
+                Domain = domain.Curve3D
+            if dim == 2 and ndim == 2:
+                Domain = domain.Surface
+            if dim == 2 and ndim == 3:
+                Domain = domain.Surface3D
+            if dim == 3 and ndim == 3:
+                Domain = domain.Volume
+
+            dom = Domain(coors, conec, etype, egroups=groups, boundary=dom)
+        return dom
 
     @property
     def geo(self):

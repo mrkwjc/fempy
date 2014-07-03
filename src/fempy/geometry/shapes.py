@@ -61,21 +61,29 @@ def Rectangles(a=[1., 0.5], b=[1., 0.5], lb=None, hole=False, **kwargs):
         return G
 
 
-def Polygon(coors, group='', **kwargs):
+def Polygon(coors, group='', close=True, surface=True, **kwargs):
     coors = g.tools.coors3D(coors)
     group, prefix = _group_prefix(group)
     pts = [g.Point(c) for c in coors]
-    if pts[0].ne(pts[-1]):
-        pts += [pts[0]]  # Close polygon if not closed
-    else:
+    is_closed = False
+    if pts[0].eq(pts[-1]):
         pts[-1] = pts[0]
+        is_closed = True
+    if close:
+        if pts[0].ne(pts[-1]):
+            pts += [pts[0]]  # Close polygon if not closed
+            is_closed = True
     lines = []
     for i in range(len(pts)-1):
         l = g.Line(pts[i], pts[i+1], [prefix+'line%i' % i,
                                       prefix+'boundary'])
         lines += [l]
-    srf = g.PlaneSurface(lines, group, **kwargs)
-    return srf
+    if is_closed and surface:
+        srf = g.PlaneSurface(lines, group, **kwargs)
+        return srf
+    else:
+        geo = g.Geometry(lines, group=group, **kwargs)
+        return geo
 
 
 def Circle(r=1., center=(0, 0), group='', **kwargs):

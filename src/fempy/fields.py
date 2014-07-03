@@ -26,7 +26,7 @@ def qform(domain, u, A, v, integral=True):
     return k
 
 geometry = Rectangle(elsize=0.05)
-domain = geometry.gmsh.domain4()
+domain = geometry.gmsh.domain()
 domain.ndofs = domain.ndime
 
 d = domain
