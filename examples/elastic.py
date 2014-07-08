@@ -7,96 +7,69 @@ Created on Fri Jun 27 21:30:46 2014
 
 from fempy.geometry import Rectangle
 from fempy.physics import LinearElastic
+from fempy.fields import nVector, gScalar, gVector, gTensor4
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 import numpy as np
 
 
-def integrate(domain, field):
-    return np.einsum('eg...,eg...->e...', field, domain.gvol)
-
-
-def qform(domain, u, A, v, integral=True):
-    d = domain
+def qform(u, A, v, assemble=True):
+    d = A.domain  # TODO: domain check
     A = np.einsum('egmipq, egpqrs -> egmirs', u, A)
     k = np.einsum('egmirs, egnjrs -> egminj', A, v)
-    if integral:
-        k = integrate(d, k)
-        k = k.reshape((d.nelem, d.esize, d.esize))
+    k = np.einsum('egminj, eg -> eminj', k, d.gvol)
+    if assemble:
+        d.ndofs = v.shape[-1]
+        i, j = d.eij
+        k = sparse.coo_matrix((k.ravel(), (i.ravel(), j.ravel()))).tocsr()
     return k
 
-geometry = Rectangle(elsize=0.05)
-domain = geometry.gmsh.domain()
-domain.ndofs = domain.ndime
 
-d = domain
-b = d.boundary
-
-## Assemble global matrix
-duo = d.gshpdo(d.ndime)  # egnijk
-epso = 0.5*(duo + duo.transpose(0, 1, 2, 3, 5, 4))
-cijkl = d.gfield('tensor4', LinearElastic(E=20000., v=0.35).c(2))
-k = qform(domain, epso, cijkl, epso)
-i, j = d.eij
-K = sparse.coo_matrix((k.ravel(), (i.ravel(), j.ravel()))).tocsr()
+def lform(f, v, assemble=True):
+    d = f.domain
+    f = np.einsum('egj, egnij -> egni', f, v)
+    f = np.einsum('egni, eg-> eni', f, d.gvol)
+    if assemble:
+        d.ndofs = v.shape[-1]
+        F = nVector(d.superdomain)
+        np.add.at(F, d.en, f)
+        f = F
+    return f
 
 
-### Assemble right hand side
-#p = b.nfield('scalar')  # pressure normal to boundary at gauss p points
-#pe = p[b.conec]
-#pe[b.egroups['left'] + b.egroups['right']] = 10.
-#po = d.boundary.gshpo(1)  # egnij - operator for pressure  i,j are 1
-#pg = np.einsum('egnij, en -> egn', po, pe)
-#f = np.einsum('egn, egk -> egnk', pg, b.normal)
-#f = integrate(b, f)  # enk
-#
-#F = d.nfield('vector')
-#np.add.at(F, b.en, f) #.reshape((b.nelem, b.esize)))
+d = Rectangle(elsize=0.05).gmsh.domain()
 
-from fempy.fields import nScalar, nVector, egVector
+## Assemble stiffness matrix
+cijkl = gTensor4(d, LinearElastic(20000., 0.3).c(2))
+epso = 0.5*(d.egnijk + d.egnikj)  # small strain tensor operator
+K = qform(epso, cijkl, epso)
 
+## Assemble body forces - weight
+rho = gScalar(d, 2.)
+gravity = gVector(d, [0., -9.81])
+F = lform((rho.T*gravity.T).T, d.egnij)
 
-## Assemble right hand side
-sides = b['left + right']
-#p = sides.nfield('scalar', 10.)  # pressure normal to boundary
-#pe = p[sides.lconec]
-#po = sides.gshpo(1)  # egnij - operator for pressure  i,j are 1
-#pg = np.einsum('egnij, en -> egn', po, pe)
+## Assemble boundary pressure
+s = d.boundary['left + right']
+p = gScalar(s, 10.)
+n = s.normal
+F += lform((p.T*n.T).T, s.egnij)
 
-p = nScalar(sides, 10.)  # nScalar
-n = egVector(sides, sides.normal)  # egVector
+## Dirichlet BC's
+LARGE = 1./np.spacing(K.max())**2
+b = d.boundary['bottom']
+bn = b.n
+bni = b.ni.ravel()
 
-f = p*n  # egnVector
+u0 = nVector(b, 0.)
+F[bn] = u0 * LARGE
+K[bni, bni] = LARGE
 
-#f = n*p  # gVector...
-
-# f = np.einsum('egn, egk -> egnk', p.egn, sides.normal)
-# f = integrate(sides, f)  # enk
-
-#f = nVector(sides, p.eg * n)
-F = nVector(domain)  # d.nfield('vector')
-F.assemble(p*n)
-#np.add.at(F, sides.en, f) #.reshape((b.nelem, b.esize)))
-
-
-
-### Dirichlet BC's
-bottomi = d.boundary.nipos[d.boundary.ngroups['bottom']]
-bottom = d.boundary.npos[d.boundary.ngroups['bottom']]
-LARGE = K.max()**2 #1./np.spacing(np.array(K[bottom.ravel(), bottom.ravel()])[0])
-U = d.nfield('vector')  # np.zeros_like(bottom, dtype=float)
-F.n[bottom] = U[bottom] * LARGE  # well we assig zeros, could be ommited
-K[bottomi.ravel(), bottomi.ravel()] = LARGE
-
-
-### Solve
-U = spsolve(K, F.n.ravel())[d.ni]
-
-
-
+## Solve
+U = spsolve(K, F.ravel())[d.ni]
 
 ###     View
 from fempy.view import FempyView
 view = FempyView(d.coors + U*500, d.conec, mesh_visible=True)
 view.point_scalars(np.sqrt((U**2).sum(1)), name='|u|')
-##    view.cell_scalars(sigma[:, 0, 1, 1], name='Syy')
+#    view.cell_scalars(sigma[:, 0, 1, 1], name='Syy')

@@ -55,15 +55,24 @@ class Domain(object):
         assert self.conec.shape[1] == self.etype.nnode
         self.boundary = boundary
         self.ndofs = ndofs
-        self.superdomain = None
+        self.superdomain = self
         if self.boundary:
             self.boundary.superdomain = self
+            self.ngroups.update(self.boundary.ngroups)
 
     def __setattr__(self, name, value):
         if name == 'ndofs':
+            object.__setattr__(self, name, value)
             if self.boundary is not None:
                 self.boundary.ndofs = value
-        object.__setattr__(self, name, value)
+        if name == 'superdomain':
+            object.__setattr__(self, name, value)
+            npos = self.npos
+            for key in self.ngroups.keys():
+                ngroup = self.ngroups[key]
+                self.ngroups[key] = npos[ngroup]
+        else:
+            object.__setattr__(self, name, value)
 
     def __getitem__(self, name):
         groups = name.split('+')
@@ -71,7 +80,7 @@ class Domain(object):
         group = sum(groups, [])
         subdomain = self.__class__(self.coors, self.conec[group],
                                    self.estring, ndofs=self.ndofs)
-        subdomain.superdomain = self
+        subdomain.superdomain = self.superdomain
         return subdomain
 
     def eg2ng(self):
@@ -137,15 +146,15 @@ class Domain(object):
 
     @property
     def npos(self):
-        if self.superdomain:
-            return self.superdomain.npos
-        return self.lnpos
+#        if self.superdomain:
+#            return self.superdomain.npos
+        return self.superdomain.lnpos
 
     @property
     def nipos(self):
-        if self.superdomain:
-            return self.superdomain.nipos
-        return self.lnipos
+#        if self.superdomain:
+#            return self.superdomain.nipos
+        return self.superdomain.lnipos
 
     @property
     def n(self):
@@ -234,48 +243,51 @@ class Domain(object):
         gshpd = np.einsum('egik, gni -> egnk', gijac, self.etype.gshpd)
         return gshpd
 
-    def gshpo(self, i=None):  # operator
-        if i is None:
-            i = self.ndofs
-        ij = np.eye(i)
+    @property
+    def egnij(self):
+        ij = np.eye(self.ndime)
         phi = np.einsum('egn, ij -> egnij', self.gshp, ij)
         return phi
 
-    def gshpdo(self, i=None):  # operator
-        if i is None:
-            i = self.ndofs
-        ij = np.eye(self.ndofs)
+    @property
+    def egnijk(self):
+        ij = np.eye(self.ndime)
         phiprim = np.einsum('egnk, ij -> egnijk', self.gshpd, ij)
         return phiprim
 
-    def gfield(self, ftype='scalar', default=0.):
-        ne = self.nelem
-        ng = self.etype.ngauss
-        nd = self.ndime
-        if ftype == 'scalar':
-            field = np.zeros((ne, ng))
-        elif ftype == 'vector':
-            field = np.zeros((ne, ng, nd))
-        elif ftype == 'tensor':
-            field = np.zeros((ne, ng, nd, nd))
-        elif ftype == 'tensor4':
-            field = np.zeros((ne, ng, nd, nd, nd, nd))
-        field[:] = default
-        return field
+    @property
+    def egnikj(self):
+        return self.egnijk.transpose(0, 1, 2, 3, 5, 4)
 
-    def nfield(self, ftype='scalar', default=0.):
-        nn = self.nnode
-        nd = self.ndime
-        if ftype == 'scalar':
-            field = np.zeros((nn,))
-        elif ftype == 'vector':
-            field = np.zeros((nn, nd))
-        elif ftype == 'tensor':
-            field = np.zeros((nn, nd, nd))
-        elif ftype == 'tensor4':
-            field = np.zeros((nn, nd, nd, nd, nd))
-        field[:] = default
-        return field
+
+#    def gfield(self, ftype='scalar', default=0.):
+#        ne = self.nelem
+#        ng = self.etype.ngauss
+#        nd = self.ndime
+#        if ftype == 'scalar':
+#            field = np.zeros((ne, ng))
+#        elif ftype == 'vector':
+#            field = np.zeros((ne, ng, nd))
+#        elif ftype == 'tensor':
+#            field = np.zeros((ne, ng, nd, nd))
+#        elif ftype == 'tensor4':
+#            field = np.zeros((ne, ng, nd, nd, nd, nd))
+#        field[:] = default
+#        return field
+#
+#    def nfield(self, ftype='scalar', default=0.):
+#        nn = self.nnode
+#        nd = self.ndime
+#        if ftype == 'scalar':
+#            field = np.zeros((nn,))
+#        elif ftype == 'vector':
+#            field = np.zeros((nn, nd))
+#        elif ftype == 'tensor':
+#            field = np.zeros((nn, nd, nd))
+#        elif ftype == 'tensor4':
+#            field = np.zeros((nn, nd, nd, nd, nd))
+#        field[:] = default
+#        return field
 
 
 class Volume(Domain):
@@ -442,10 +454,10 @@ class TestElements(object):
         e.gijac
         e.gshp
         e.gshpd
-        e.gshpo()
-        e.gshpdo()
-        e.gfield()
-        e.nfield()
+        e.egnij
+        e.egnijk
+#        e.gfield()
+#        e.nfield()
 
 
 class TestVolume(TestElements):
