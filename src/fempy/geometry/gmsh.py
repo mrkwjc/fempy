@@ -38,7 +38,13 @@ class Gmsh(object):
         self.verbose = verbose
         self.options = GmshOptions()
 
-    def domain(self):
+    def domain(self, order=None):
+        if order:
+            if order in [1, 2]:
+                self.geometry.gmsh.options.Mesh.ElementOrder = order
+            else:
+                raise ValueError('Not supported order: %s' % order)
+
         coors, elinfo = self.__parse_msh()
 
         # Coordinates

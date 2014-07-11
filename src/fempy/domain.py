@@ -228,14 +228,14 @@ class Domain(object):
         return gijac
 
     @property
-    def gshp(self):
+    def egn(self):
         # TODO: use strides here? or np.tile at least
         e = np.ones(len(self.conec))
         gshp = np.einsum('e, gn -> egn', e, self.etype.gshp)
         return gshp
 
     @property
-    def gshpd(self):
+    def egnk(self):
         gijac = self.gijac
         if self.etype.ndime < self.ndime:  # for structural elements
             d = self.etype.ndime
@@ -246,20 +246,54 @@ class Domain(object):
     @property
     def egnij(self):
         ij = np.eye(self.ndime)
-        phi = np.einsum('egn, ij -> egnij', self.gshp, ij)
+        phi = np.einsum('egn, ij -> egnij', self.egn, ij)
         return phi
 
     @property
     def egnijk(self):
         ij = np.eye(self.ndime)
-        phiprim = np.einsum('egnk, ij -> egnijk', self.gshpd, ij)
+        phiprim = np.einsum('egnk, ij -> egnijk', self.egnk, ij)
         return phiprim
 
     @property
     def egnikj(self):
         return self.egnijk.transpose(0, 1, 2, 3, 5, 4)
 
+#    @property
+#    def egnijpq(self):
+#        gshp = self.domain.gshp
+#        nd = self.domain.ndime
+#        ijpq = np.eye(nd**2).reshape((nd,)*4)
+#        return np.einsum('egn, ijpk -> egnijpq', gshp, ijpq)
+#
+#    @property
+#    def egnijpqk(self):
+#        gshpd = self.domain.gshpd
+#        nd = self.domain.ndime
+#        ijpq = np.eye(nd**2).reshape((nd,)*4)
+#        return np.einsum('egnk, ijpq -> egnijpqk', gshpd, ijpq)
 
+#    @property
+#    def fshapes(self):
+#        nn = self.nnode
+#        ne = self.nelem
+#        ng = self.etype.ngauss
+#        nd = self.ndime
+#
+#        class fshapes:
+#            nscalar = (nn,)
+#            nvector = (nn, nd)
+#            ntensor = (nn, nd, nd)
+#            ntensor3 = (nn, nd, nd, nd)
+#            ntensor4 = (nn, nd, nd, nd, nd)
+#            gscalar = (ne, ng)
+#            gvector = (ne, ng, nd)
+#            gtensor = (ne, ng, nd)
+#            gtensor3 = (ne, ng, nd, nd)
+#            gtensor4 = (ne, ng, nd, nd, nd)
+#
+#        return fshapes
+#
 #    def gfield(self, ftype='scalar', default=0.):
 #        ne = self.nelem
 #        ng = self.etype.ngauss
@@ -452,8 +486,8 @@ class TestElements(object):
         e.evol
         e.vol
         e.gijac
-        e.gshp
-        e.gshpd
+        e.egn
+        e.egnk
         e.egnij
         e.egnijk
 #        e.gfield()

@@ -7,42 +7,45 @@ Created on Fri Jul  4 11:39:16 2014
 import numpy as np
 
 
-class Field(np.ndarray):
-    def __new__(cls, domain, default=0., fshape=None, where='nodes'):
-        default = np.asarray(default)
-        if where == 'nodes':
-            shape = (domain.nnode,)
-        if where == 'elems':
-            shape = (domain.nelem,)
-        if where == 'gauss':
-            shape = (domain.nelem, domain.etype.ngauss)
-        # Create object
-        if fshape is None:
-            fshape = default.shape
-        if len(fshape) >= len(shape):
-            if fshape[0:len(shape)] == shape:
-                shape = fshape
-            else:
-                shape = shape + fshape
-        else:
-            shape = shape + fshape
-        obj = np.zeros(shape, dtype=default.dtype).view(cls)
-        try:
-            obj[:] = default
-        except:
-            raise ValueError("Wrong data shape")
-        obj.domain = domain
-        return obj
+def _newfield(cls, domain, shape, default):
+    default = np.asarray(default)
+    if default.shape == shape:
+        field = default.view(cls)
+    else:
+        field = np.empty(shape, dtype=default.dtype).view(cls)
+        field[:] = default
+    field.domain = domain
+    return field
 
-    def __array_finalize__(self, obj):
-        if obj is None:
+
+class Field(np.ndarray):
+    def __array_finalize__(self, field):
+        if field is None:
             return
-        self.domain = getattr(obj, 'domain', None)
+        self.domain = getattr(field, 'domain', None)
 
 
 class nField(Field):
-    def __new__(cls, domain, default=0., fshape=None):
-        return Field.__new__(cls, domain, default, fshape, where='nodes')
+    def __new__(cls, domain, default=0.):
+        default = np.asarray(default)
+        shape = default.shape
+        nn = domain.nnode
+        nd = domain.ndime
+        if shape == (nn,) or shape == ():
+            field = nScalar(domain, default)
+        elif shape == (nn, nd) or shape == (nd,):
+            field = nVector(domain, default)
+        elif shape == (nn, nd, nd) or shape == (nd, nd):
+            field = nTensor(domain, default)
+        elif shape == (nn, nd, nd, nd) or shape == (nd, nd, nd):
+            field = nTensor3(domain, default)
+        elif shape == (nn, nd, nd, nd, nd) or shape == (nd, nd, nd, nd):
+            field = nTensor4(domain, default)
+        else:
+            if shape[:1] != (nn,):
+                shape = (nn,) + shape
+            field = _newfield(cls, domain, shape, default)
+        return field
 
     def __getitem__(self, key):
         if isinstance(key, str):
@@ -53,102 +56,91 @@ class nField(Field):
         return np.ndarray.__getitem__(self, key).view(np.ndarray)
         ### TODO: get subdomain here?
 
+    def __setitem__(self, key, value):
+        if isinstance(key, str):
+            if key in self.domain.ngroups.keys():
+                key = self.domain.ngroups[key]
+            else:
+                raise ValueError("No such group: %s" % key)
+        return np.ndarray.__setitem__(self, key, value)  # .view(np.ndarray)
+        ### TODO: get subdomain here?
+
     @property
-    def fshape(self):
-        return self.shape[1:]
+    def n(self):
+        return self
 
     @property
     def en(self):
         conec = self.domain.lconec
-        return self[conec]
+        return self.n[conec]
 
     @property
     def eg(self):
         # gshp = domain.etype.gshp
-        gshp = self.domain.gshp
-        return np.einsum('egn,en...->eg...', gshp, self.en)
+        egn = self.domain.egn
+        eg = np.einsum('egn...,en...->eg...', egn, self.en)
+        return gField(self.domain, eg)
 
     @property
     def egk(self):
-        gshpd = self.domain.gshpd
-        return np.einsum('egnk,en...->eg...k', gshpd, self.en)
+        egnk = self.domain.egnk
+        egk = np.einsum('egnk...,en...->eg...k', egnk, self.en)
+        return gField(self.domain, egk)
 
 
 class nScalar(nField):
     def __new__(cls, domain, default=0.):
-        fshape = ()
-        return nField.__new__(cls, domain, default, fshape)
-
-    @property
-    def egn(self):
-        gshp = self.domain.gshp
-        return gshp
-
-    @property
-    def egnk(self):
-        gshpd = self.domain.gshpd
-        return gshpd
+        shape = (domain.nnode,)
+        return _newfield(cls, domain, shape, default)
 
 
 class nVector(nField):
     def __new__(cls, domain, default=0.):
-        fshape = (domain.ndime,)
-        return nField.__new__(cls, domain, default, fshape)
-
-    @property
-    def egnij(self):
-        gshp = self.domain.gshp
-        ij = np.eye(self.domain.ndime)
-        return np.einsum('egn, ij -> egnij', gshp, ij)
-
-    @property
-    def egnijk(self):
-        gshpd = self.domain.gshpd
-        ij = np.eye(self.domain.ndime)
-        return np.einsum('egnk, ij -> egnijk', gshpd, ij)
-
-    @property
-    def egnikj(self):
-        # convenience property
-        return self.egnijk.transpose(0, 1, 2, 3, 5, 4)
+        shape = (domain.nnode, domain.ndime)
+        return _newfield(cls, domain, shape, default)
 
 
 class nTensor(nField):
     def __new__(cls, domain, default=0.):
-        fshape = (domain.ndime,)*2
-        return nField.__new__(cls, domain, default, fshape)
-
-    @property
-    def egnijpq(self):
-        gshp = self.domain.gshp
-        nd = self.domain.ndime
-        ijpq = np.eye(nd**2).reshape((nd,)*4)
-        return np.einsum('egn, ijpk -> egnijpq', gshp, ijpq)
-
-    @property
-    def egnijpqk(self):
-        gshpd = self.domain.gshpd
-        nd = self.domain.ndime
-        ijpq = np.eye(nd**2).reshape((nd,)*4)
-        return np.einsum('egnk, ijpq -> egnijpqk', gshpd, ijpq)
+        shape = (domain.nnode,) + (domain.ndime,)*2
+        return _newfield(cls, domain, shape, default)
 
 
 class nTensor3(nField):
     def __new__(cls, domain, default=0.):
-        fshape = (domain.ndime,)*3
-        return nField.__new__(cls, domain, default, fshape)
+        shape = (domain.nnode,) + (domain.ndime,)*3
+        return _newfield(cls, domain, shape, default)
 
 
 class nTensor4(nField):
     def __new__(cls, domain, default=0.):
-        fshape = (domain.ndime,)*4
-        return nField.__new__(cls, domain, default, fshape)
+        shape = (domain.nnode,) + (domain.ndime,)*4
+        return _newfield(cls, domain, shape, default)
 
 
 ###############################################################################
 class gField(Field):
-    def __new__(cls, domain, default=0., fshape=None):
-        return Field.__new__(cls, domain, default, fshape, where='gauss')
+    def __new__(cls, domain, default=0.):
+        default = np.asarray(default)
+        shape = default.shape
+        ne = domain.nelem
+        ng = domain.etype.ngauss
+        nd = domain.ndime
+        if shape == (ne, ng) or shape == ():
+            field = gScalar(domain, default)
+        elif shape == (ne, ng, nd) or shape == (nd,):
+            field = gVector(domain, default)
+        elif shape == (ne, ng, nd, nd) or shape == (nd, nd):
+            field = gTensor(domain, default)
+        elif shape == (ne, ng, nd, nd, nd) or shape == (nd, nd, nd):
+            field = gTensor3(domain, default)
+        elif shape == (ne, ng, nd, nd, nd, nd) or shape == (nd, nd, nd, nd):
+            field = gTensor4(domain, default)
+        else:
+            if shape[:2] != (ne, ng):
+                shape = (ne, ng) + shape
+            field = _newfield(cls, domain, shape, default)
+        return field
 
     def __getitem__(self, key):
         if isinstance(key, str):
@@ -159,93 +151,126 @@ class gField(Field):
         return np.ndarray.__getitem__(self, key).view(np.ndarray)
         ### TODO: get subdomain here?
 
+    def __setitem__(self, key, value):
+        if isinstance(key, str):
+            if key in self.domain.egroups.keys():
+                key = self.domain.egroups[key]
+            else:
+                raise ValueError("No such group: %s" % key)
+        return np.ndarray.__setitem__(self, key, value)  # .view(np.ndarray)
+        ### TODO: get subdomain here?
+
     @property
-    def fshape(self):
-        return self.shape[2:]
+    def n(self):  # recovery from gauss to nodes
+        nweights = self.domain.etype.nweights
+        en = np.einsum('eg...,ng...->en...', self, nweights)
+        nfield = nField(self.domain, np.zeros(self.shape[2:]))
+        np.add.at(nfield, self.domain.en, en)  # assemble
+        nfield = np.einsum('n...,n...->n...', nfield, 1./self.domain.ndeg)
+        nfield = nField(self.domain, nfield)  # einsum above returns ndarray
+        return nfield
+
+    @property
+    def en(self):
+        conec = self.domain.lconec
+        return self.n[conec]
+
+    @property
+    def eg(self):
+        return self
+
+    @property
+    def egk(self):
+        egnk = self.domain.egnk
+        egk = np.einsum('egnk...,en...->eg...k', egnk, self.en)
+        return gField(self.domain, egk)
 
 
 class gScalar(gField):
     def __new__(cls, domain, default=0.):
-        fshape = ()
-        return gField.__new__(cls, domain, default, fshape)
-
-    @property
-    def n(self):  # recovery from gauss to nodes
-        nweights = self.domain.etype.nweights
-        en = np.einsum('eg, ng -> en', self, nweights)
-        nfield = nScalar(self.domain, fshape=self.fshape)
-        np.add.at(nfield, domain.en, en)  # assemble
-        nfield = np.einsum('n,n->n', 1./self.domain.ndeg, nfield)
-        return nfield
+        shape = (domain.nelem, domain.etype.ngauss)
+        return _newfield(cls, domain, shape, default)
 
 
 class gVector(gField):
     def __new__(cls, domain, default=0.):
-        fshape = (domain.ndime,)
-        return gField.__new__(cls, domain, default, fshape)
-
-    @property
-    def n(self):  # recovery from gauss to nodes
-        nweights = self.domain.etype.nweights
-        en = np.einsum('egi, ng -> eni', self, nweights)
-        nfield = nVector(self.domain, fshape=self.fshape)
-        np.add.at(nfield, domain.en, en)  # assemble
-        nfield = np.einsum('n,ni->ni', 1./self.domain.ndeg, nfield)
-        return nfield
+        shape = (domain.nelem, domain.etype.ngauss, domain.ndime)
+        return _newfield(cls, domain, shape, default)
 
 
 class gTensor(gField):
     def __new__(cls, domain, default=0.):
-        fshape = (domain.ndime,)*2
-        return gField.__new__(cls, domain, default, fshape)
-
-    @property
-    def n(self):  # recovery from gauss to nodes
-        nweights = self.domain.etype.nweights
-        en = np.einsum('egij, ng -> enij', self, nweights)
-        nfield = nTensor(self.domain, fshape=self.fshape)
-        np.add.at(nfield, domain.en, en)  # assemble
-        nfield = np.einsum('n,nij->nij', 1./self.domain.ndeg, nfield)
-        return nfield
+        shape = (domain.nelem, domain.etype.ngauss) + (domain.ndime,)*2
+        return _newfield(cls, domain, shape, default)
 
 
 class gTensor3(gField):
     def __new__(cls, domain, default=0.):
-        fshape = (domain.ndime,)*3
-        return gField.__new__(cls, domain, default, fshape)
-
-    @property
-    def n(self):  # recovery from gauss to nodes
-        nweights = self.domain.etype.nweights
-        en = np.einsum('egijp, ng -> enijp', self, nweights)
-        nfield = nTensor3(self.domain, fshape=self.fshape)
-        np.add.at(nfield, domain.en, en)  # assemble
-        nfield = np.einsum('n,nijp->nijp', 1./self.domain.ndeg, nfield)
-        return nfield
+        shape = (domain.nelem, domain.etype.ngauss) + (domain.ndime,)*3
+        return _newfield(cls, domain, shape, default)
 
 
 class gTensor4(gField):
     def __new__(cls, domain, default=0.):
-        fshape = (domain.ndime,)*4
-        return gField.__new__(cls, domain, default, fshape)
+        shape = (domain.nelem, domain.etype.ngauss) + (domain.ndime,)*4
+        return _newfield(cls, domain, shape, default)
 
-    @property
-    def n(self):  # recovery from gauss to nodes
-        nweights = self.domain.etype.nweights
-        en = np.einsum('egijpq, ng -> enijpq', self, nweights)
-        nfield = nTensor4(self.domain, fshape=self.fshape)
-        np.add.at(nfield, domain.en, en)  # assemble
-        nfield = np.einsum('n,nijpq->nijpq', 1./self.domain.ndeg, nfield)
-        return nfield
+
+###############################################################################
+def _ndot(a, b):
+    if len(b.shape) > len(a.shape):
+        a, b = b, a
+    if isinstance(b, nScalar):
+        r = np.einsum('n...,n...->n...', a, b)
+    elif isinstance(b, nVector):
+        r = np.einsum('n...j,nj...->n...', a, b)  # dot
+    elif isinstance(b, nTensor):
+        r = np.einsum('n...kl,nkl...->n...', a, b)  # tensordot
+    else:
+        r = np.dot(a, b)
+    return nField(a.domain, r)
+
+
+def _gdot(a, b):
+    if len(b.shape) > len(a.shape):
+        a, b = b, a
+    if isinstance(b, gScalar):
+        r = np.einsum('eg...,eg...->eg...', a, b)
+    elif isinstance(b, gVector):
+        r = np.einsum('eg...j,egj...->eg...', a, b)  # dot
+    elif isinstance(b, gTensor):
+        r = np.einsum('eg...kl,egkl...->eg...', a, b)  # tensordot
+    else:
+        r = np.dot(a, b)
+    return gField(a.domain, r)
+
+
+def dot(a, b):
+    if not isinstance(a, Field):
+        if not isinstance(b, Field):
+            raise ValueError("At least one operand have to be of 'Field' type")
+        else:
+            a, b = b, a
+
+    if isinstance(a, nField):
+        if not isinstance(b, Field):
+            b = nField(a.domain, b)
+        return _ndot(a.n, b.n)
+
+    if isinstance(a, gField):
+        if not isinstance(b, Field):
+            b = gField(a.domain, b)
+        return _gdot(a.eg, b.eg)
+
+
+def grad(a):
+    return a.egk
 
 
 if __name__ == '__main__':
-#    class DummyDomain(object):
-#        nnode=100
-#        ngroups = {'a':[0,1,2]}
-#    domain = DummyDomain()
     from fempy.geometry import Rectangle
     domain = Rectangle().gmsh.domain()
     s = nScalar(domain)
     v = nVector(domain)
     g = gVector(domain)
+    t = gTensor(domain, 2.)

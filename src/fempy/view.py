@@ -123,6 +123,27 @@ class FempyView(object):
         self.cvview.glyph.glyph.scale_factor = scale_factor
         self.cvview.glyph.color_mode = color_mode
 
+    def point_vectors(self, vectors, name='vectors',
+                      scale_factor=1.,
+                      color_mode='vector_coloring'):
+        """
+        Assigns vectors to mesh points
+        """
+        if vectors.shape[1] == 2:  # 2D
+            # stack zeros to 2D array - tvtk always wants 3D data
+            vectors = np.hstack((vectors, np.zeros((len(vectors), 1))))
+        self.mesh.point_data.vectors = vectors
+        self.mesh.point_data.vectors.name = name
+        self.mesh.modified()
+        try:
+            self.pvview
+        except AttributeError:
+            self.pvview = modules.Vectors()
+            self.engine.add_module(self.pvview)
+        self.pvview.name = name
+        self.pvview.glyph.glyph.scale_factor = scale_factor
+        self.pvview.glyph.color_mode = color_mode
+
 
 # MATPLOTLIB PLOT FUNCTIONS
 import matplotlib.pyplot as plt
