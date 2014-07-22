@@ -65,12 +65,12 @@ class Domain(object):
             object.__setattr__(self, name, value)
             if self.boundary is not None:
                 self.boundary.ndofs = value
-        if name == 'superdomain':
-            object.__setattr__(self, name, value)
-            npos = self.npos
-            for key in self.ngroups.keys():
-                ngroup = self.ngroups[key]
-                self.ngroups[key] = npos[ngroup]
+#        elif name == 'superdomain':
+#            object.__setattr__(self, name, value)
+#            npos = self.npos
+#            for key in self.ngroups.keys():
+#                ngroup = self.ngroups[key]
+#                self.ngroups[key] = npos[ngroup]
         else:
             object.__setattr__(self, name, value)
 
@@ -257,21 +257,19 @@ class Domain(object):
 
     @property
     def egnikj(self):
-        return self.egnijk.transpose(0, 1, 2, 3, 5, 4)
+        return self.egnijk.transpose(0, 1, 2, 3, 5, 4)  # TODO: remove?
 
-#    @property
-#    def egnijpq(self):
-#        gshp = self.domain.gshp
-#        nd = self.domain.ndime
-#        ijpq = np.eye(nd**2).reshape((nd,)*4)
-#        return np.einsum('egn, ijpk -> egnijpq', gshp, ijpq)
-#
-#    @property
-#    def egnijpqk(self):
-#        gshpd = self.domain.gshpd
-#        nd = self.domain.ndime
-#        ijpq = np.eye(nd**2).reshape((nd,)*4)
-#        return np.einsum('egnk, ijpq -> egnijpqk', gshpd, ijpq)
+    @property
+    def egnijpq(self):
+        nd = self.ndime
+        ijpq = np.eye(nd**2).reshape((nd,)*4)
+        return np.einsum('egn, ijpq -> egnijpq', self.egn, ijpq)
+
+    @property
+    def egnijpqk(self):
+        nd = self.ndime
+        ijpq = np.eye(nd**2).reshape((nd,)*4)
+        return np.einsum('egnk, ijpq -> egnijpqk', self.egnk, ijpq)
 
 #    @property
 #    def fshapes(self):
