@@ -337,10 +337,10 @@ class Gmsh(object):
                 if group not in groups:
                     groups += [group]
                     ip = len(groups)
-                    towrite[ip] = [i+1]
+                    towrite[ip] = [(i+1) * curve.orientation]
                 else:
                     ip = groups.index(group) + 1
-                    towrite[ip] += [i+1]
+                    towrite[ip] += [(i+1) * curve.orientation]
         string = ''
         self.__groups[1] = groups  # Save groups
         for ip in sorted(towrite.keys()):

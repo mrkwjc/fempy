@@ -281,6 +281,8 @@ class Point(Geometry, Primitive):
 
 
 class Curve(Geometry, Primitive):
+    orientation = 1  # physical orientation - manipulated in PlaneSurface
+
     def eq(self, other):
         if type(self) == type(other):
             sp = self.points
@@ -848,9 +850,12 @@ class PlaneSurface(Surface):
             c2 = value in [-1, 'cw', 'clockwise'] and \
                 current_orientation in [1, 'ccw', 'counterclockwise']
             if c1 or c2:
-                    self.__curves = [curves[0]] + curves[1:][::-1]
-                    self.__corient = [corient[0]] + corient[1:][::-1]
-                    self.__corient = [-o for o in self.__corient]
+                self.__curves = [curves[0]] + curves[1:][::-1]
+                self.__corient = [corient[0]] + corient[1:][::-1]
+                self.__corient = [-o for o in self.__corient]
+            for c, o in zip(self.__curves, self.__corient):
+                c.orientation = o   # This can make also
+                                    # unwanted changes!
         Geometry.__setattr__(self, name, value)
 
     def poly(self, res=None):  # repeated point at start and end
@@ -864,6 +869,16 @@ class PlaneSurface(Surface):
         if Point(pcoors[0]).ne(Point(pcoors[-1])):
             pcoors = np.asarray(pcoors + [pcoors[0]])  # close polygon
         return pcoors
+
+    def poly_center(self, res=None):
+        poly = self.poly(res=res)
+        return poly.mean(0)
+
+    def poly_bbox(self, res=None):
+        poly = self.poly(res=res)
+        mini = poly[poly.argmin(axis=0)]
+        maxi = poly[poly.argmax(axis=0)]
+        return mini, maxi
 
     def add_hole(self, hole, validate=False, res=50):
         ss = self
