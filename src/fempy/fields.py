@@ -50,6 +50,14 @@ class Field(np.ndarray):
     def field_shape(self):
         return self.shape[len(self.prefix_axes):]
 
+    @property
+    def prefix_length(self):
+        return len(self.prefix_axes)
+
+    @property
+    def field_length(self):
+        return len(self.field_axes)
+
 #    def transpose(self, axes=None):
 #        if axes is None:
 #            axes = self.prefix_axes + tuple(reversed(self.field_axes))
@@ -105,9 +113,9 @@ class nField(Field):
         return np.ndarray.__setitem__(self, key, value)  # .view(np.ndarray)
         ### TODO: get subdomain here?
 
-    @property
-    def prefix_axes(self):
-        return (0,)
+#    @property
+#    def prefix_axes(self):
+#        return (0,)
 
     @property
     def n(self):
@@ -301,11 +309,12 @@ class Operator(Field):
 
 #class Operator(gField):
     @property
-    def assemblee(self):
+    def assembly(self):
         integral = np.einsum('egn...,eg...->en...', self, self.domain.gvol)
-        assemblee = nField(self.domain.superdomain, np.zeros(self.field_shape))
-        np.add.at(assemblee, self.domain.en, integral)  # assemble
-        return assemblee
+        assembly = nField(self.domain.superdomain, np.zeros(self.field_shape))
+        np.add.at(assembly, self.domain.en, integral)  # assemble
+        return assembly
+
 
 class ScalarOperator(Operator):
     @property
@@ -340,71 +349,6 @@ class VectorNabla(VectorOperator):
 class TensorNabla(TensorOperator):
     pass
 
-#from fempy.domain import Domain
-#class Operator(Field):
-#    def __new__(cls, field):
-#        if isinstance(field, (ScalarOperator, nScalar, Domain)):
-#            operator = ScalarOperator(field)
-#        elif isinstance(field, (VectorOperator, nVector, Domain)):
-#            operator = VectorOperator(field)
-#        else:
-#            raise TypeError("Wrong field given.")
-#        return operator
-#
-#    def __getitem__(self, key):
-#        return gField.__getitem__(self, key)
-#
-#    def __setitem__(self, key, value):
-#        return gField.__setitem__(self, key, value)
-#
-#
-#class ScalarOperator(Operator):
-#    def __new__(cls, field):
-#        if isinstance(field, cls):
-#            return field  # if operator already
-#        if isinstance(field, Domain):
-#            d = field
-#        elif isinstance(field, nScalar):
-#            d = field.domain
-#        else:
-#            raise TypeError("Domain or nScalar needed")
-#        operator = d.egn.view(cls)
-#        operator.domain = d
-#        return operator
-#
-#    @property
-#    def prefix_axes(self):
-#        return (0, 1, 2)
-#
-#    @property
-#    def operator(self):
-#        return self
-#
-#    @property
-#    def nabla(self):
-#        nabla = self.domain.egnk.view(self.__class__)
-#        nabla.domain = domain
-#
-#
-#class VectorOperator(Operator):
-#    def __new__(cls, field):
-#        if isinstance(field, cls):
-#            return field  # if operator already
-#        if isinstance(field, Domain):
-#            d = field
-#        elif isinstance(field, nVector):
-#            d = field.domain
-#        else:
-#            raise ValueError("Domain or nVector needed")
-#        ij = np.eye(d.ndime)
-#        operator = np.einsum('egn, ij -> egnij', d.egn, ij).view(cls)
-#        operator.domain = d
-#        return operator
-#
-#    @property
-#    def prefix_axes(self):
-#        return (0, 1, 2, 3)
-
 
 ###############################################################################
 def dot(a, b):
@@ -418,13 +362,11 @@ def dot(a, b):
         cls = nField
         if not isinstance(b, Field):
             b = nField(a.domain, b)
-#        return _ndot(a.n, b.n)
 
     if isinstance(a, gField):
         cls = gField
         if not isinstance(b, Field):
             b = gField(a.domain, b)
-#        return _gdot(a.eg, b.eg)
 
     if len(b.shape) > len(a.shape):
         a, b = b, a
@@ -433,33 +375,6 @@ def dot(a, b):
     subscripts = '%s...%s,%s%s...->%s...' % (p, s, p, s, p)
     r = np.einsum(subscripts, a, b)
     return cls(b.domain, r)
-
-#def _ndot(a, b):
-#    if len(b.shape) > len(a.shape):
-#        a, b = b, a
-#    if isinstance(b, nScalar):
-#        r = np.einsum('n...,n...->n...', a, b)
-#    elif isinstance(b, nVector):
-#        r = np.einsum('n...j,nj...->n...', a, b)  # dot
-#    elif isinstance(b, nTensor):
-#        r = np.einsum('n...kl,nkl...->n...', a, b)  # tensordot
-#    else:
-#        r = np.dot(a, b)
-#    return nField(a.domain, r)
-#
-#
-#def _gdot(a, b):
-#    if len(b.shape) > len(a.shape):
-#        a, b = b, a
-#    if isinstance(b, gScalar):
-#        r = np.einsum('eg...,eg...->eg...', a, b)
-#    elif isinstance(b, gVector):
-#        r = np.einsum('eg...j,egj...->eg...', a, b)  # dot
-#    elif isinstance(b, gTensor):
-#        r = np.einsum('eg...kl,egkl...->eg...', a, b)  # tensordot
-#    else:
-#        r = np.dot(a, b)
-#    return gField(a.domain, r)
 
 
 def transpose(a):
@@ -483,7 +398,7 @@ def nabla(a):
 
 
 def assemble(a):
-    return a.assemblee
+    return a.assembly
     
 
 

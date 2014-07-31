@@ -63,29 +63,7 @@ def lform(f, v=None):
     return F
 
 
-#def ilform(f=None, v=None):
-#    d = f.domain
-#    if len(f.shape) == 2:
-#        if v is None:
-#            v = d.egn
-#        f = np.einsum('eg, egn -> egn', f, v)
-#        f = np.einsum('egn, eg-> en', f, d.gvol)  # integrate
-#        d.superdomain.ndofs = 1
-#        F = nScalar(d.superdomain)
-#    elif len(f.shape) == 3:
-#        if v is None:
-#            v = d.egnij
-#        f = np.einsum('egj, egnij -> egni', f, v)
-#        f = np.einsum('egni, eg-> eni', f, d.gvol)  # integrate
-#        d.superdomain.ndofs = 2
-#        F = nVector(d.superdomain)
-#    else:
-#        raise ValueError("Wrong f shape")
-#    np.add.at(F, d.en, f)  # assemble
-#    return F
-
-
-def solve(K, F, dirichlet, lagrange=None, ltangent=False, delta=1e-7):
+def solve(K, F, dirichlet, lagrange=None, ltangent=False, ldelta=1e-7):
     cls = type(F)
     # Dirichlet bcs
     LARGE = 1./np.spacing(K.max())**2
@@ -109,7 +87,7 @@ def solve(K, F, dirichlet, lagrange=None, ltangent=False, delta=1e-7):
             FB = np.asarray(FB)[:, np.newaxis]
             Ft = np.repeat(F, nl, axis=1)
             FBt = np.repeat(FB, nl, axis=1)
-            FBt[range(nl), range(nl)] += delta
+            FBt[range(nl), range(nl)] += ldelta
             F = np.bmat([[F, Ft], [FB, FBt]])
             sol = lu.solve(F).view(np.ndarray)
             U = sol[:-nl, 0][d.ni]
