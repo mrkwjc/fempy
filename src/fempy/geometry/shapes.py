@@ -158,8 +158,10 @@ def Ellipses(r=[(1.0, 0.5), (0.5, 0.25)], center=(0, 0), hole=False, **kwargs):
         return g.Geometry(elps)
 
 
-def RandomHull(r=1., n=5, center=(0, 0), res=200, clcurve=0, group='',
+def RandomHull(r=1., n=10, center=(0, 0), res=200, clcurve=0, group='',
                **kwargs):
+    assert n > 2
+
     from scipy.spatial import ConvexHull
     from shapely.geometry import LinearRing
 
@@ -174,7 +176,13 @@ def RandomHull(r=1., n=5, center=(0, 0), res=200, clcurve=0, group='',
         coors = np.asarray([x, y]).T
         hull = ConvexHull(coors)
         hcoors = coors[hull.vertices]
-        points = [g.Point(hc) for hc in hcoors]
+        nh = 2
+        dist = r/4.
+        while nh <= 2:
+            rhcoors = g.tools.reduce_coors(hcoors, dist)
+            nh = len(rhcoors)
+            dist = dist/2.
+        points = [g.Point(hc) for hc in rhcoors]
         points = points + [points[0]]
         return points
 

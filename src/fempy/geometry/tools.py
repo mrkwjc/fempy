@@ -55,6 +55,17 @@ def remove_dimensions(coors, tol=1e-7):
     return coors[:, cid]
 
 
+def reduce_coors(coors, dmin=1e-7):
+    from scipy.spatial.distance import pdist, squareform
+    dist = squareform(pdist(coors))
+    i, j = np.nonzero((dist < dmin))  # too close coors indices
+    i = i[i > j]  # indices to remove
+    mask = np.ones(len(coors), dtype=bool)
+    mask[i] = False
+    coors = coors[mask]
+    return coors
+
+
 def rank(coors, tol=1e-7):
     coors = coors3D(coors)
     center = coors.mean(axis=0)
