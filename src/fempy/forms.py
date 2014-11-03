@@ -69,7 +69,7 @@ def solve(K, F, dirichlet, lagrange=None, ltangent=False, ldelta=1e-7):
     LARGE = 1./np.spacing(K.max())**2
     d = F.domain
     for k, v in dirichlet.iteritems():
-        F[k] = v*LARGE
+        F[k] = np.array(v)*LARGE
         # TODO: Make possible: K[k, k] = LARGE
         if isinstance(k, str):
             k = d.ngroups[k]

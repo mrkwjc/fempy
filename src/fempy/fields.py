@@ -175,11 +175,11 @@ class nTensor(nField):
 
     @property
     def operator(self):
-        return TensorOperator(self.domain, self.domain.egnij)
+        return TensorOperator(self.domain, self.domain.egnijpq)
 
     @property
     def nabla(self):
-        return TensorNabla(self.domain, self.domain.egnijk)
+        return TensorNabla(self.domain, self.domain.egnijpqk)
 
 
 class nTensor3(nField):
@@ -297,7 +297,7 @@ class gTensor4(gField):
 
 
 ###############################################################################
-class Operator(Field):
+class Operator(gField):
     def __new__(cls, domain, field):
         return gField.__new__(cls, domain, field).view(cls)
 
@@ -374,6 +374,11 @@ def dot(a, b):
     s = 'ijklmnop'[:len(b.field_axes)]   # sufix
     subscripts = '%s...%s,%s%s...->%s...' % (p, s, p, s, p)
     r = np.einsum(subscripts, a, b)
+#    pa = 'abcdefgh'[:len(a.prefix_axes)]  # prefix
+#    pb = 'pqrstuvw'[:len(b.prefix_axes)]  # prefix
+#    s =  'ijklmno'[:len(b.field_axes)]   # sufix
+#    subscripts = '%s...%s,%s%s...->%s...' % (pa, s, pb, s, pa)
+#    r = np.einsum(subscripts, a, b)
     return cls(b.domain, r)
 
 
