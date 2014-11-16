@@ -2,12 +2,17 @@
 Fempy - finite element method in python
 =======================================
 
+.. image:: _static/notebooks/three.jpg
+    :scale: 40%
+    :align: center
+
 .. toctree::
-    :maxdepth: 2
+    :maxdepth: 1
 
     info
     install
-    apidocs
+    tutorials
+    acknowledgements
 
 ..
     Indices and tables
