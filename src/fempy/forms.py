@@ -46,6 +46,10 @@ def lform(f, v=None):
     if len(f.shape) == 2:
         if v is None:
             v = d.egn
+        else:
+            if v.domain != d:
+                raise TypeError("Different domains for 'f' and 'v'")
+            v = v.operator
         f = np.einsum('eg, egn -> egn', f, v)
         f = np.einsum('egn, eg-> en', f, d.gvol)  # integrate
         d.superdomain.ndofs = 1
@@ -53,6 +57,10 @@ def lform(f, v=None):
     elif len(f.shape) == 3:
         if v is None:
             v = d.egnij
+        else:
+            if v.domain != d:
+                raise TypeError("Different domains for 'f' and 'v'")
+            v = v.operator
         f = np.einsum('egj, egnij -> egni', f, v)
         f = np.einsum('egni, eg-> eni', f, d.gvol)  # integrate
         d.superdomain.ndofs = 2

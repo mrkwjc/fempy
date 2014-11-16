@@ -65,7 +65,7 @@ class Field(np.ndarray):
 
     @property
     def T(self):
-        if len(self.field_axes) > 2:
+        if len(self.field_axes) >= 2:
 #            return self.transpose()
             axes = self.prefix_axes + tuple(reversed(self.field_axes))
             return np.ndarray.transpose(self, axes)
@@ -351,13 +351,14 @@ class TensorNabla(TensorOperator):
 
 
 ###############################################################################
-def dot(a, b):
+def tensordot(a, b):
+    # assert type(a) == type(b)
+    #assert len(a.shape) >= len(b.shape)
     if not isinstance(a, Field):
         if not isinstance(b, Field):
-            return np.dot(a, b)
+            return np.tensordot(a, b)
         else:
             a, b = b, a
-
     if isinstance(a, nField):
         cls = nField
         if not isinstance(b, Field):
@@ -379,6 +380,43 @@ def dot(a, b):
 #    s =  'ijklmno'[:len(b.field_axes)]   # sufix
 #    subscripts = '%s...%s,%s%s...->%s...' % (pa, s, pb, s, pa)
 #    r = np.einsum(subscripts, a, b)
+    #return type(b).__bases__[-1](b.domain, r)
+    return cls(b.domain, r)
+
+
+def dot(a, b):
+    # assert type(a) == type(b)
+    # assert len(a.shape) >= len(b.shape)
+    if not isinstance(a, Field):
+        if not isinstance(b, Field):
+            return np.dot(a, b)
+        else:
+            a, b = b, a
+    if isinstance(a, nField):
+        cls = nField
+        if not isinstance(b, Field):
+            b = nField(a.domain, b)
+
+    if isinstance(a, gField):
+        cls = gField
+        if not isinstance(b, Field):
+            b = gField(a.domain, b)
+    if len(b.shape) > len(a.shape):
+        a, b = b, a
+    p = 'abcdefgh'[:len(b.prefix_axes)]  # prefix
+    sa = 'ijklmnop'[:len(a.field_axes)]   # sufix a
+    sb = 'qrstuvwx'[:len(b.field_axes)]   # sufix b
+    # Summation over Last axis of a and second to last axis of b
+    if len(sb) > 1:
+        sa = sa[:-1] + sb[-2]
+        sr = sa[:-1] + sb[:-2] + sb[-1]
+    elif len(sb) == 1:
+        sa = sa[:-1] + sb
+        sr = sa[:-1]
+    else:
+        sr = sa
+    subscripts = '%s%s,%s%s->%s%s' % (p, sa, p, sb, p, sr)
+    r = np.einsum(subscripts, a, b)
     return cls(b.domain, r)
 
 
@@ -404,8 +442,19 @@ def nabla(a):
 
 def assemble(a):
     return a.assembly
-    
 
+
+def polar(F):
+    W, S, V = np.linalg.svd(F)
+    R = dot(W, V)
+    VS = np.einsum('...ij, ...i->...ij', V, S)  # S is diagonal
+    U = dot(V.T, VS)
+    return R, U
+
+
+def principal(S):
+    evals, evecs = np.linalg.eig(S)
+    return gVector(S.domain, evals), gTensor(S.domain, evecs)
 
 
 if __name__ == '__main__':
