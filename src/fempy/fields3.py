@@ -47,6 +47,9 @@ class Field(np.ndarray):
     def saxes(self):
         return tuple(range(self.prefix, len(self.shape)))
 
+    def factory(self, data):
+        return Field(data, prefix=self.prefix)
+
 
 class nField(Field):
     def __new__(cls, domain, data):
@@ -88,6 +91,9 @@ class nField(Field):
             return
         Field.__array_finalize__(self, field)
         self.domain = getattr(field, 'domain', None)
+
+    def factory(self, data):
+        return nField(self.domain, data)
 
 
 class nScalar(nField):
@@ -199,36 +205,52 @@ def transpose(a, *axes):
     return np.transpose(a, axes)
 
 
-def tensordot(a, b, axes=2):
-    if not isinstance(a, Field):
-        if not isinstance(b, Field):
-            return np.tensordot(a, b, axes)
-    if not isinstance(a, Field):
-        rp = b.prefix
-        if not isinstance(a, np.ndarray):
-            a = np.asarray(a)
-        a = Field(a, 0)  # a.paxes is () here
-        if rp <= len(a.shape):
-            if a.shape[:rp] == b.shape[:rp]:
-                a.prefix = rp
-    if not isinstance(b, Field):
-        rp = a.prefix
-        if not isinstance(b, np.ndarray):
-            b = np.asarray(b)
-        b = Field(b, 0)  # b.paxes is () here
-        if rp <= len(b.shape):
-            if b.shape[:rp] == a.shape[:rp]:
-                b.prefix = rp
-    aps, afs = a.pshape, a.sshape
-    bps, bfs = b.pshape, b.sshape
-    assert aps == bps or aps == () or bps == ()  # test field prefixes
-    rps = max(aps, bps)
+def get_prefixes(a, b):
+    if not isinstance(a, Field) and not isinstance(b, Field):
+        a = np.asarray(a)
+        b = np.asarray(b)
+        ap = 0
+        bp = 0
+        rp = 0
+    elif isinstance(a, Field) and not isinstance(b, Field):
+        b = np.asarray(b)
+        ap = a.prefix
+        bp = 0
+        if len(b.shape) >= ap:
+            if b.shape[:ap] == a.pshape:
+                bp = a.prefix
+        rp = ap
+    elif not isinstance(a, Field) and isinstance(b, Field):
+        a = np.asarray(a)
+        bp = b.prefix
+        ap = 0
+        if len(a.shape) >= bp:
+            if a.shape[:bp] == b.pshape:
+                ap = b.prefix
+        rp = bp
+    else:
+        ap = a.prefix
+        bp = b.prefix
+        if a.pshape != b.pshape:
+            raise ValueError("Inconsistent fields: %s, %s)"
+                             % (a.pshape, b.pshape))
+        rp = ap
+    return ap, bp, rp
 
-    pa = 'abcdefgh'[:len(aps)]   # prefix
-    pb = 'abcdefgh'[:len(bps)]
-    pr = 'abcdefgh'[:len(rps)]
-    sa = 'ijklmnop'[:len(afs)]   # sufix
-    sb = 'qrstuvwx'[:len(bfs)]
+
+def tensordot(a, b, axes=2):
+    ap, bp, rp = get_prefixes(a, b)
+
+    # If not fields make regular tensordot
+    if ap == 0 and bp == 0:
+        return np.tensordot(a, b, axes)
+
+    # If there are fields use einsum
+    pa = 'abcdefgh'[:ap]   # prefix
+    pb = 'abcdefgh'[:bp]
+    pr = 'abcdefgh'[:rp]
+    sa = 'ijklmnop'[:(len(a.shape) - ap)]   # sufix
+    sb = 'qrstuvwx'[:(len(b.shape) - bp)]
 
     if isinstance(axes, int):
         axes = np.asarray([range(-axes, 0), range(0, axes)])
@@ -246,7 +268,11 @@ def tensordot(a, b, axes=2):
     subscripts = '%s%s,%s%s->%s%s' % (pa, sa, pb, sb, pr, sar+sbr)
     r = np.einsum(subscripts, a, b)
 
-    return Field(r, len(rps))
+    # Return type from field factory
+    if hasattr(a, 'factory'):
+        return a.factory(r)
+    else:
+        return b.factory(r)
 
 
 def dot(a, b):
@@ -369,7 +395,8 @@ class Test_Operations:
                            npf(self.fa[0], self.a, [[-1, -2], [0, 1]]))
         assert np.allclose(f(self.fa, transpose(self.fa), [-1, -2])[0],
                            np.dot(self.fa[0], transpose(self.fa[0])))
-
+        assert type(f(self.ft4, self.ft)) == Field
+        assert type(f(self.t4, self.t)) == np.ndarray
 
 
 class Test_nField:
