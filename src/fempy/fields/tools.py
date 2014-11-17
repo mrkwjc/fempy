@@ -5,6 +5,7 @@ Created on Fri Jul  4 11:39:16 2014
 @author: mwojc
 """
 import numpy as np
+from fields import Field
 
 
 def get_prefixes(a, b):
@@ -12,29 +13,49 @@ def get_prefixes(a, b):
         a = np.asarray(a)
         b = np.asarray(b)
         ap = 0
+        af = len(a.shape)
         bp = 0
+        bf = len(b.shape)
         rp = 0
     elif isinstance(a, Field) and not isinstance(b, Field):
         b = np.asarray(b)
         ap = a.prefix
+        af = a.sufix
         bp = 0
+        bf = len(b.shape)
         if len(b.shape) >= ap:
             if b.shape[:ap] == a.pshape:
-                bp = a.prefix
+                bp = ap
+                bf = len(b.shape[bp:])
         rp = ap
     elif not isinstance(a, Field) and isinstance(b, Field):
         a = np.asarray(a)
         bp = b.prefix
+        bf = b.sufix
         ap = 0
+        af = len(a.shape)
         if len(a.shape) >= bp:
             if a.shape[:bp] == b.pshape:
-                ap = b.prefix
+                ap = bp
+                af = len(b.shape[bp:])
         rp = bp
     else:
         ap = a.prefix
+        af = a.sufix
         bp = b.prefix
+        bf = b.sufix
         if a.pshape != b.pshape:
             raise ValueError("Inconsistent fields: %s, %s)"
                              % (a.pshape, b.pshape))
         rp = ap
-    return ap, bp, rp
+    return ap, af, bp, bf, rp
+
+
+def is_matrix_field(a):
+    return a.sufix == 2
+
+
+def is_square_matrix_field(a):
+    if is_matrix_field(a):
+        return a.sshape[0] == a.sshape[1]
+    return False
