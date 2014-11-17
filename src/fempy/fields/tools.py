@@ -37,7 +37,7 @@ def get_prefixes(a, b):
         if len(a.shape) >= bp:
             if a.shape[:bp] == b.pshape:
                 ap = bp
-                af = len(b.shape[bp:])
+                af = len(a.shape[ap:])
         rp = bp
     else:
         ap = a.prefix

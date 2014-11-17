@@ -134,11 +134,12 @@ def dot(a, b):
         if not isinstance(b, Field):
             return np.dot(a, b)
     # If fields use einsum (via tensordot)
-    axes = np.array([[-1], [-2]])
     ap, af, bp, bf, rp = tools.get_prefixes(a, b)
+    if af == 0 or bf == 0:  # scalar
+        return tensordot(a, b, 0)
     if bf == 1:  # vector on the right
-        axes[1, 0] = -1
-    return tensordot(a, b, axes)
+        return tensordot(a, b, 1)
+    return tensordot(a, b, np.array([[-1], [-2]]))
 
 ##########################################################
 import pytest
@@ -282,8 +283,14 @@ class Test_Operations:
                            npf(self.fa[0], self.a, [[-1, -2], [0, 1]]))
         assert np.allclose(f(self.fa, transpose(self.fa), [-1, -2])[0],
                            np.dot(self.fa[0], transpose(self.fa[0])))
+
         assert type(f(self.ft4, self.ft)) == Field
         assert type(f(self.t4, self.t)) == np.ndarray
+
+        with pytest.raises(IndexError):
+            f(self.fs, self.fv)
+        assert np.allclose(f(self.fs, self.fv, 0), f(self.fv, self.fs, 0))
+        assert np.allclose(f(self.fv, self.v, 1), f(self.v, self.fv, 1))
 
     def test_dot(self):
         f = dot
@@ -301,6 +308,11 @@ class Test_Operations:
                            npf(self.v, self.ft[0, 0]))
         assert np.allclose(f(self.v, self.fv)[0, 0],
                            npf(self.v, self.fv[0, 0]))
+
+        assert np.allclose(f(self.fs, self.fv), f(self.fv, self.fs))
+        assert np.allclose(f(self.fv, self.v), f(self.v, self.fv))
+        assert np.allclose(f(self.fs, self.v)[0, 0],
+                           npf(self.v, self.fs[0, 0]))
 
 
 if __name__ == '__main__':
