@@ -1,0 +1,35 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Wed Nov 19 21:32:10 2014
+
+@author: mwojc
+"""
+import os
+
+filedir = os.path.dirname(__file__)
+testdir = os.path.realpath(filedir + '/../tests') + '/'
+testdata = os.path.realpath(filedir + '/../tests/data') + '/'
+
+
+def gettestfile(module):
+    module = module.replace(filedir, '')
+    p, s = os.path.split(module)
+    s = s.replace('.pyc', '.py')
+    testfile = p + '/test_' + s
+    testfile = testdir + testfile
+    print testfile
+    open(testfile)  # for rising possible IOError
+    return testfile
+
+
+def testmodule(module, opts=''):
+    try:
+        testfile = gettestfile(module)
+        d, f = os.path.split(testfile)
+        curdir = os.getcwd()
+        os.chdir(d)
+        import pytest
+        pytest.main(str(f) + ' ' + opts)
+        os.chdir(curdir)
+    except IOError:
+        pass  # Skip testing silently if no testing file

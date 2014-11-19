@@ -56,5 +56,5 @@ def lform(f, v=None):
 
 
 if __name__ == '__main__':
-    import pytest
-    pytest.main('test_operators.py' + ' -v')
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')

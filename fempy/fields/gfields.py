@@ -185,8 +185,8 @@ class gTensor4(gField):
 
 
 if __name__ == '__main__':
-    import pytest
-    pytest.main('test_gfields.py' + ' -v')
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')
 
 #    coors = np.loadtxt('../tests/data/paraboloid6n.coors')
 #    conec = np.loadtxt('../tests/data/paraboloid6n.conec', dtype=int)

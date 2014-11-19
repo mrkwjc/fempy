@@ -75,5 +75,5 @@ class Field(np.ndarray):
 
 
 if __name__ == '__main__':
-    import pytest
-    pytest.main('test_fields.py' + ' -v')
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')

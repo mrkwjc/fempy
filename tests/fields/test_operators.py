@@ -9,12 +9,13 @@ from fempy.fields.nfields import nField, nScalar, nVector, nList
 from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
 from fempy.fields.gfields import gField, gScalar, gVector, gList
 from fempy.fields.gfields import gTensor, gMatrix, gTensor3, gTensor4
+from fempy.testing import testdata
 
 
 # TODO: Rewrite with operators which are called in fields.
 class Test_Operators_nField:
-    coors = np.loadtxt('../data/paraboloid6n.coors')
-    conec = np.loadtxt('../data/paraboloid6n.conec', dtype=int)
+    coors = np.loadtxt(testdata + 'paraboloid6n.coors')
+    conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 
@@ -101,8 +102,8 @@ class Test_Operators_nField:
 
 
 class Test_Operators_gField:
-    coors = np.loadtxt('../data/paraboloid6n.coors')
-    conec = np.loadtxt('../data/paraboloid6n.conec', dtype=int)
+    coors = np.loadtxt(testdata + 'paraboloid6n.coors')
+    conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 

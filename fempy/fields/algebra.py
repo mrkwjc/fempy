@@ -78,6 +78,5 @@ def dot(a, b):
 
 
 if __name__ == '__main__':
-    import pytest
-    # pytest.main(str(__file__) + ' -v')  # Run tests from current file
-    pytest.main('test_algebra.py' + ' -v')
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')
