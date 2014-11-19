@@ -5,12 +5,12 @@ Created on Wed Nov 19 10:49:39 2014
 @author: mwojc
 """
 import numpy as np
-from fields import Field
-from algebra import transpose, tensordot, dot
+from fempy.fields.fields import Field
+from fempy.fields.algebra import transpose, tensordot, dot
 import pytest
 
 
-class Test_Operations:
+class Test_Algebra:
     s = np.random.rand(1)[0]
     v = np.random.rand(3)
     t = np.random.rand(3, 3)

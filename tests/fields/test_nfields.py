@@ -5,9 +5,9 @@ Created on Wed Nov 19 11:05:58 2014
 @author: mwojc
 """
 import numpy as np
-from nfields import nField, nScalar, nVector, nList, nTensor, nMatrix
-from nfields import nTensor3, nTensor4
-from algebra import dot, tensordot
+from fempy.fields.nfields import nField, nScalar, nVector, nList
+from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
+from fempy.fields.algebra import dot, tensordot
 import pytest
 
 

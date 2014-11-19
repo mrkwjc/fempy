@@ -5,16 +5,16 @@ Created on Wed Nov 19 11:15:18 2014
 @author: mwojc
 """
 import numpy as np
-from nfields import nField, nScalar, nVector, nList, nTensor, nMatrix
-from nfields import nTensor3, nTensor4
-from gfields import gField, gScalar, gVector, gList, gTensor, gMatrix
-from gfields import gTensor3, gTensor4
+from fempy.fields.nfields import nField, nScalar, nVector, nList
+from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
+from fempy.fields.gfields import gField, gScalar, gVector, gList
+from fempy.fields.gfields import gTensor, gMatrix, gTensor3, gTensor4
 
 
 # TODO: Rewrite with operators which are called in fields.
 class Test_Operators_nField:
-    coors = np.loadtxt('../tests/data/paraboloid6n.coors')
-    conec = np.loadtxt('../tests/data/paraboloid6n.conec', dtype=int)
+    coors = np.loadtxt('../data/paraboloid6n.coors')
+    conec = np.loadtxt('../data/paraboloid6n.conec', dtype=int)
     from fempy.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 
@@ -101,8 +101,8 @@ class Test_Operators_nField:
 
 
 class Test_Operators_gField:
-    coors = np.loadtxt('../tests/data/paraboloid6n.coors')
-    conec = np.loadtxt('../tests/data/paraboloid6n.conec', dtype=int)
+    coors = np.loadtxt('../data/paraboloid6n.coors')
+    conec = np.loadtxt('../data/paraboloid6n.conec', dtype=int)
     from fempy.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 

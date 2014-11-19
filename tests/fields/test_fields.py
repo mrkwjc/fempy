@@ -7,8 +7,8 @@ Created on Wed Nov 19 10:45:27 2014
 
 ##########################################################
 import numpy as np
-from fields import Field
-from algebra import transpose
+from fempy.fields.fields import Field
+from fempy.fields.algebra import transpose
 
 
 class Test_Field:
