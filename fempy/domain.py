@@ -36,7 +36,7 @@ class Domain(object):
 
     def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
                  boundary=None, ndofs=0):
-#        coors, conec, nlist = renumber(coors, conec)
+        # coors, conec, nlist = renumber(coors, conec)
         self.coors = coors
         self.conec = conec
         self.nlist = np.unique(conec)  # for 'global' conec recovery
@@ -115,13 +115,13 @@ class Domain(object):
         ndeg = np.bincount(self.lconec.ravel())
         return ndeg
 
-    @property
-    def size(self):
-        return self.nnode * self.ndofs
+    def size(self, sshape=()):
+        ndofs = np.prod(sshape, dtype=int)
+        return self.nnode * ndofs
 
-    @property
-    def esize(self):
-        return self.etype.nnode * self.ndofs
+    def esize(self, sshape=()):
+        ndofs = np.prod(sshape, dtype=int)
+        return self.etype.nnode * ndofs
 
     @property
     def lnpos(self):
@@ -131,9 +131,8 @@ class Domain(object):
         lpos[self.nlist] = np.arange(nn)
         return lpos
 
-    @property
-    def lnipos(self):
-        nd = self.ndofs
+    def lnipos(self, sshape=()):
+        nd = np.prod(sshape, dtype=int)
         nc = self.ncoors
         nn = self.nnode
         lnipos = np.zeros((nc, nd), dtype=int) - 1
@@ -146,15 +145,10 @@ class Domain(object):
 
     @property
     def npos(self):
-#        if self.superdomain:
-#            return self.superdomain.npos
         return self.superdomain.lnpos
 
-    @property
-    def nipos(self):
-#        if self.superdomain:
-#            return self.superdomain.nipos
-        return self.superdomain.lnipos
+    def nipos(self, sshape=()):
+        return self.superdomain.lnipos(sshape)
 
     @property
     def n(self):
@@ -164,20 +158,17 @@ class Domain(object):
     def en(self):
         return self.npos[self.conec]
 
-    @property
-    def ni(self):
-        return self.nipos[self.nlist]
+    def ni(self, sshape=()):
+        return self.nipos(sshape)[self.nlist]
 
-    @property
-    def eni(self):
-        ei = self.nipos[self.conec]  # not renumbered conec
-        ei = ei.reshape((self.nelem, self.esize))
+    def eni(self, sshape=()):
+        ei = self.nipos(sshape)[self.conec]  # not renumbered conec
+        ei = ei.reshape((self.nelem, self.esize(sshape)))
         return ei
 
-    @property
-    def eij(self):
+    def eij(self, sshape=()):
         as_strided = np.lib.stride_tricks.as_strided
-        eni = self.eni
+        eni = self.eni(sshape)
 #        eni = self.eni.reshape((self.nelem, self.esize))
         m, n = eni.shape
         sz = eni.itemsize
@@ -270,56 +261,6 @@ class Domain(object):
         nd = self.ndime
         ijpq = np.eye(nd**2).reshape((nd,)*4)
         return np.einsum('egnk, ijpq -> egnijpqk', self.egnk, ijpq)
-
-#    @property
-#    def fshapes(self):
-#        nn = self.nnode
-#        ne = self.nelem
-#        ng = self.etype.ngauss
-#        nd = self.ndime
-#
-#        class fshapes:
-#            nscalar = (nn,)
-#            nvector = (nn, nd)
-#            ntensor = (nn, nd, nd)
-#            ntensor3 = (nn, nd, nd, nd)
-#            ntensor4 = (nn, nd, nd, nd, nd)
-#            gscalar = (ne, ng)
-#            gvector = (ne, ng, nd)
-#            gtensor = (ne, ng, nd)
-#            gtensor3 = (ne, ng, nd, nd)
-#            gtensor4 = (ne, ng, nd, nd, nd)
-#
-#        return fshapes
-#
-#    def gfield(self, ftype='scalar', default=0.):
-#        ne = self.nelem
-#        ng = self.etype.ngauss
-#        nd = self.ndime
-#        if ftype == 'scalar':
-#            field = np.zeros((ne, ng))
-#        elif ftype == 'vector':
-#            field = np.zeros((ne, ng, nd))
-#        elif ftype == 'tensor':
-#            field = np.zeros((ne, ng, nd, nd))
-#        elif ftype == 'tensor4':
-#            field = np.zeros((ne, ng, nd, nd, nd, nd))
-#        field[:] = default
-#        return field
-#
-#    def nfield(self, ftype='scalar', default=0.):
-#        nn = self.nnode
-#        nd = self.ndime
-#        if ftype == 'scalar':
-#            field = np.zeros((nn,))
-#        elif ftype == 'vector':
-#            field = np.zeros((nn, nd))
-#        elif ftype == 'tensor':
-#            field = np.zeros((nn, nd, nd))
-#        elif ftype == 'tensor4':
-#            field = np.zeros((nn, nd, nd, nd, nd))
-#        field[:] = default
-#        return field
 
 
 class Volume(Domain):
@@ -452,7 +393,7 @@ class Curve3D(Curve):
         t = self.tangent
         o = self.orient
         n = self.normal  # WARNING: efficiency, tangent and normal calculated
-                         #          couple of times
+        #                #          couple of times
         gjac = np.zeros((self.nelem, self.etype.ngauss, 3, 3))
         gjac[..., 0] = t
         gjac[..., 1] = o
@@ -460,147 +401,10 @@ class Curve3D(Curve):
         return gjac
 
 
-## Testing
-import pytest
-
-
-class TestElements(object):
-    def call_attributes(self, e):
-        e.ndime
-        e.nnode
-        e.nelem
-        e.ngauss
-        e.ndeg
-        e.size
-        e.esize
-        e.ni
-        e.eni
-        e.eij
-        e.ecoors
-        e.gcoors
-        e.gjac
-        e.gdet
-        e.gvol
-        e.evol
-        e.vol
-        e.gijac
-        e.egn
-        e.egnk
-        e.egnij
-        e.egnijk
-#        e.gfield()
-#        e.nfield()
-
-
-class TestVolume(TestElements):
-    def test_tetr4(self):
-        coors = np.loadtxt('tests/data/cylinder4n.coors')
-        conec = np.loadtxt('tests/data/cylinder4n.conec', dtype=int)
-        c = Volume(coors, conec, 'tetr4')
-        self.call_attributes(c)
-
-    def test_tetr10(self):
-        coors = np.loadtxt('tests/data/cylinder10n.coors')
-        conec = np.loadtxt('tests/data/cylinder10n.conec', dtype=int)
-        c = Volume(coors, conec, 'tetr10')
-        self.call_attributes(c)
-
-
-class TestSurface(TestElements):
-    def test_tria3(self):
-        coors = np.loadtxt('tests/data/circle3n.coors')
-        conec = np.loadtxt('tests/data/circle3n.conec', dtype=int)
-        c = Surface(coors, conec, 'tria3')
-        self.call_attributes(c)
-
-    def test_tria6(self):
-        coors = np.loadtxt('tests/data/circle6n.coors')
-        conec = np.loadtxt('tests/data/circle6n.conec', dtype=int)
-        c = Surface(coors, conec, 'tria6')
-        self.call_attributes(c)
-
-
-class TestCurve(TestElements):
-    def test_line2(self):
-        coors = np.loadtxt('tests/data/line2n.coors')
-        coors.shape += (1,)
-        conec = np.loadtxt('tests/data/line2n.conec', dtype=int)
-        c = Curve(coors, conec, 'line2')
-        self.call_attributes(c)
-
-    def test_line3(self):
-        coors = np.loadtxt('tests/data/line3n.coors')
-        coors.shape += (1,)
-        conec = np.loadtxt('tests/data/line3n.conec', dtype=int)
-        c = Curve(coors, conec, 'line3')
-        self.call_attributes(c)
-
-
-class TestCurve2D(TestElements):
-    def test_line2(self):
-        coors = np.loadtxt('tests/data/circum2n.coors')
-        conec = np.loadtxt('tests/data/circum2n.conec', dtype=int)
-        c = Curve2D(coors, conec, 'line2')
-        self.call_attributes(c)
-        # More attributes
-        c.tangent
-        c.normal
-        c.gjac
-
-    def test_line3(self):
-        coors = np.loadtxt('tests/data/circum3n.coors')
-        conec = np.loadtxt('tests/data/circum3n.conec', dtype=int)
-        c = Curve2D(coors, conec, 'line3')
-        self.call_attributes(c)
-        c.tangent
-        c.normal
-        c.gjac
-
-
-class TestSurface3D(TestElements):
-    def test_tria3(self):
-        coors = np.loadtxt('tests/data/paraboloid3n.coors')
-        conec = np.loadtxt('tests/data/paraboloid3n.conec', dtype=int)
-        c = Surface3D(coors, conec, 'tria3')
-        self.call_attributes(c)
-        c.tangent
-        c.normal
-        c.gjac
-
-    def test_tria6(self):
-        coors = np.loadtxt('tests/data/paraboloid6n.coors')
-        conec = np.loadtxt('tests/data/paraboloid6n.conec', dtype=int)
-        c = Surface3D(coors, conec, 'tria6')
-        self.call_attributes(c)
-        c.tangent
-        c.normal
-        c.gjac
-
-
-class TestCurve3D(TestElements):
-    def test_line2(self):
-        coors = np.loadtxt('tests/data/spiral2n.coors')
-        conec = np.loadtxt('tests/data/spiral2n.conec', dtype=int)
-        c = Curve3D(coors, conec, 'line2')
-        self.call_attributes(c)
-        c.tangent
-        c.normal
-        c.orient
-        c.gjac
-
-    def test_line3(self):
-        coors = np.loadtxt('tests/data/spiral3n.coors')
-        conec = np.loadtxt('tests/data/spiral3n.conec', dtype=int)
-        c = Curve3D(coors, conec, 'line3')
-        self.call_attributes(c)
-        c.tangent
-        c.normal
-        c.orient
-        c.gjac
-
-
 if __name__ == '__main__':
-    pytest.main(str(__file__) + ' -v')  # Run tests from current file
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')
+
 #    from fempy.geometry import *
 #    r = Rectangle()
 #    d = r.gmsh.domain()

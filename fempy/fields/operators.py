@@ -6,6 +6,7 @@ Created on Tue Nov 18 23:24:04 2014
 """
 
 import numpy as np
+from scipy import sparse
 from algebra import dot
 from nfields import nField
 from gfields import gField, Operator, Nabla
@@ -63,10 +64,10 @@ def operator(f):
 
 def nabla(f):
     egnk = f.domain.egnk
-    prefix = len(egnk.shape) + f.sufix
+    prefix = len(egnk.shape) - 1 + f.sufix
     if f.sufix > 0:
         ss = f.sshape
-        eye = np.eye(np.prod(ss)).reshape(ss*2)
+        eye = np.eye(np.prod(ss, dtype=int)).reshape(ss*2)
         egnk = np.einsum('egnk...,...->egn...k', egnk, eye)
         # TODO: use numpy as_strided here for memory saving
     return Nabla(egnk, prefix)
@@ -89,29 +90,32 @@ def lform(f, v=None):
     return F
 
 
-#def qform(A, u, v=None):
-#    d = A.domain
-#    A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
-#    if not v:
-#        v = u
-#    # TODO: checks for A, u, v shapes
-#    sfx = u.sufix
-#    i = 'abcd'[:sfx-1]
-#    j = 'efgh'[:sfx-1]
-#    pq = 'ijklmopq'[:sfx]
-#    rs = 'rstuvwxy'[:sfx]
-#    # A = np.einsum('egmipq, egpqrs -> egmirs', u, A)
-#    # k = np.einsum('egmirs, egnjrs -> egminj', A, v)
-#    A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
-#    k = np.einsum('egm%s%s, egn%s%s -> egm%sn%s' % (i, rs, j, rs, i, j), A, v)
-#    sshp = u.sshape[:-1]
-#    i, j = d.eij(sshp)
-#    k = k.ravel()
-#    i = i.ravel()
-#    j = j.ravel()
-#    shape = (d.superdomain.size, d.superdomain.size)
-#    K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsr()  # assemble
-#    return K
+def qform(A, u, v=None):
+    d = A.domain
+    A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
+    if not v:
+        v = u
+    # TODO: checks for A, u, v shapes
+    sfx = u.sufix
+    i = 'abcd'[:sfx-1]
+    j = 'fhyz'[:sfx-1]
+    pq = 'ijklopq'[:sfx]
+    rs = 'rstuvwx'[:sfx]
+    print sfx, i, j
+    print pq, rs
+    A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
+    k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
+    print k.shape
+    sshp = u.sshape[:-1]
+    i, j = d.eij(sshp)
+    k = k.ravel()
+    i = i.ravel()
+    j = j.ravel()
+    shape = (d.superdomain.size(sshp), d.superdomain.size(sshp))
+    print shape
+    print k.shape, i.shape, j.shape
+    K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsr()  # assemble
+    return K
 
 
 if __name__ == '__main__':

@@ -5,7 +5,7 @@ Created on Wed Nov 19 11:15:18 2014
 @author: mwojc
 """
 import numpy as np
-from fempy.fields.operators import lform
+from fempy.fields.operators import nabla, lform, qform
 from fempy.fields.nfields import nField, nScalar, nVector, nList
 from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
 from fempy.fields.gfields import gField, gScalar, gVector, gList
@@ -122,6 +122,25 @@ class Test_Operators_nField:
             s[:] = v[..., i]
             np.allclose(lform(s).sum(), r[i])
 
+    def test_qform(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4, gf = self.get_fields()
+
+        u = nabla(s)
+        A = t
+        K = qform(A, u)
+        assert K.shape == (nn,)*2
+
+        u = nabla(v)
+        A = t4
+        K = qform(A, u)
+        assert K.shape == (nn*nd,)*2
+
+        u = nabla(t)
+        A = gField(t.domain, np.random.rand(*(nd,)*6))  # sixth order
+        K = qform(A, u)
+        assert K.shape == (nn*nd*nd,)*2
+
 
 class Test_Operators_gField:
     coors = np.loadtxt(testdata + 'paraboloid6n.coors')
@@ -227,6 +246,25 @@ class Test_Operators_gField:
         for i in range(nd):
             s[:] = v[..., i]
             np.allclose(lform(s).sum(), r[i])
+
+    def test_qform(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4 = self.get_fields()
+
+        u = nabla(s)
+        A = t
+        K = qform(A, u)
+        assert K.shape == (nn,)*2
+
+        u = nabla(v)
+        A = t4
+        K = qform(A, u)
+        assert K.shape == (nn*nd,)*2
+
+        u = nabla(t)
+        A = gField(t.domain, np.random.rand(*(nd,)*6))  # sixth order
+        K = qform(A, u)
+        assert K.shape == (nn*nd*nd,)*2
 
 
 if __name__ == '__main__':

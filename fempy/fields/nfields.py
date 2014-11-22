@@ -181,6 +181,19 @@ class nTensor4(nField):
         return nField.__new__(cls, domain, data)
 
 
+#class nTensor6(nField):
+#    def __new__(cls, domain, data=None):
+#        nn = domain.nnode
+#        nd = domain.ndime
+#        if data is None:
+#            data = np.zeros((nn,) + (nd,)*6)
+#        data = np.asarray(data)
+#        if data.shape == ():
+#            data = np.tile(data, (nd,)*6)
+#        assert data.shape == (nn,) + (nd,)*6 or data.shape == (nd,)*6
+#        return nField.__new__(cls, domain, data)
+
+
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
