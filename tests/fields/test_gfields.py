@@ -212,20 +212,14 @@ class Test_gField:
         ng = d.etype.ngauss
         nd = d.ndime
 
-        f = gList(d)
-        assert type(f) == gList
-        assert f.shape == (ne, ng, nd)
-        assert np.allclose(f, 0.)
-        assert f.domain is d
-
         f = gList(d, [1., 1., 0.])
-        assert type(f) == gList
+        assert type(f) == gVector
         assert f.shape == (ne, ng, nd)
         assert np.allclose(f[..., -1], 0.)
         assert f.domain is d
 
         f = gList(d, gVector(d, [1., 1., 0.]))
-        assert type(f) == gList
+        assert type(f) == gVector
         assert f.shape == (ne, ng, nd)
         assert np.allclose(f[..., -1], 0.)
         assert f.domain is d
@@ -256,20 +250,14 @@ class Test_gField:
         ng = d.etype.ngauss
         nd = d.ndime
 
-        f = gMatrix(d)
-        assert type(f) == gMatrix
-        assert f.shape == (ne, ng, nd, nd)
-        assert np.allclose(f, 0.)
-        assert f.domain is d
-
         f = gMatrix(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
-        assert type(f) == gMatrix
+        assert type(f) == gTensor
         assert f.shape == (ne, ng, nd, nd)
         assert np.allclose(f[..., -1, 0], 2.)
         assert f.domain is d
 
         f = gMatrix(d, gTensor(d))
-        assert type(f) == gMatrix
+        assert type(f) == gTensor
         assert f.shape == (ne, ng, nd, nd)
         assert np.allclose(f, 0.)
         assert f.domain is d

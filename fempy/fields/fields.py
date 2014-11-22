@@ -27,6 +27,17 @@ class Field(np.ndarray):
         if not hasattr(self.__class__, 'groups'):
             self.groups = getattr(field, 'groups', {})
 
+    def __array_wrap__(self, out_arr, context=None):
+        arr = out_arr
+        if len(arr.shape) >= self.prefix:
+            if arr.shape[:self.prefix] == self.pshape:
+                # arr = np.ndarray.__array_wrap__(self, out_arr, context)
+                arr = self.factory(arr)
+        if arr.ndim == 0:
+            arr = arr[()]
+            #arr = arr.dtype.type(arr)  # cast zero length arr to python type
+        return arr
+
     def __getslice__(self, i, j):
         return np.ndarray.__getslice__(self, i, j).view(np.ndarray)
 
@@ -70,8 +81,10 @@ class Field(np.ndarray):
     def saxes(self):
         return tuple(range(self.prefix, len(self.shape)))
 
-    def factory(self, data):
-        return Field(data, prefix=self.prefix)
+    def factory(self, data=None):
+        if data is None:
+            data = np.zeros(self.sshape)
+        return self.__class__(data, prefix=self.prefix, groups=self.groups)
 
 
 if __name__ == '__main__':

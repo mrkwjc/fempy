@@ -8,51 +8,110 @@ Created on Tue Nov 18 23:24:04 2014
 import numpy as np
 from algebra import dot
 from nfields import nField
+from gfields import gField, Operator, Nabla
 
 #############################################################################
 # Operators for gfields, nfields
 
 
-def grad(a):
-    return a.egk
+def onnodes(f):
+    if isinstance(f, nField):
+        n = f
+    else:  # recovery from gauss to nodes (smoothing)
+        nweights = f.domain.etype.nweights
+        en = np.einsum('eg...,ng...->en...', f, nweights)
+        n = nField(f.domain, np.zeros(f.sshape))
+        np.add.at(n, f.domain.en, en)  # assemble
+        n = dot(n, 1./f.domain.ndeg)
+    return n
+
+
+def onelems(f):
+    n = onnodes(f)
+    conec = f.domain.lconec
+    en = n[conec]
+    return en
+
+
+def ongauss(f):
+    if isinstance(f, gField):
+        eg = f
+    else:
+        # gn = domain.etype.gshp
+        egn = f.domain.egn
+        eg = np.einsum('egn...,en...->eg...', egn, onelems(f))
+        eg = gField(f.domain, eg)
+    return eg
+
+
+def grad(f):
+    egnk = f.domain.egnk
+    egk = np.einsum('egnk...,en...->eg...k', egnk, onelems(f))
+    return gField(f.domain, egk)
 
 
 def operator(f):
     egn = f.domain.egn
-    if f.sufix == 0:
-        return egn  # scalar field
-    ss = f.sshape
-    eye = np.eye(np.prod(ss)).reshape(ss*2)
-    return np.einsum('egn...,...->egn...', egn, eye)
-    # TODO: use numpy as_strided here for memory saving
+    prefix = len(egn.shape) + f.sufix
+    if f.sufix > 0:
+        ss = f.sshape
+        eye = np.eye(np.prod(ss)).reshape(ss*2)
+        egn = np.einsum('egn...,...->egn...', egn, eye)
+        # TODO: use numpy as_strided here for memory saving
+    return Operator(egn, prefix)
 
 
 def nabla(f):
     egnk = f.domain.egnk
-    if f.sufix == 0:
-        return egnk  # scalar field
-    ss = f.sshape
-    eye = np.eye(np.prod(ss)).reshape(ss*2)
-    return np.einsum('egnk...,...->egn...k', egnk, eye)
-    # TODO: use numpy as_strided here for memory saving
+    prefix = len(egnk.shape) + f.sufix
+    if f.sufix > 0:
+        ss = f.sshape
+        eye = np.eye(np.prod(ss)).reshape(ss*2)
+        egnk = np.einsum('egnk...,...->egn...k', egnk, eye)
+        # TODO: use numpy as_strided here for memory saving
+    return Nabla(egnk, prefix)
 
 
 def lform(f, v=None):
     d = f.domain
-    f = dot(f.eg, d.gvol)  # multiply by volumes
+    eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     if not v:
-        v = f.egn
-    if v.shape != f.shape + f.sshape:
+        v = operator(eg)
+    if v.shape[:2] + v.shape[3:] != eg.shape + eg.sshape \
+       or v.shape[2] != d.etype.nnode:
         raise TypeError("Incompatibile shapes of 'f' and 'v'")
-    i = 'ijklmopq'[:f.sufix]
-    j = 'rstuvwxy'[:f.sufix]
+    i = 'ijklmopq'[:eg.sufix]
+    j = 'rstuvwxy'[:eg.sufix]
     subscripts = 'eg%s,egn%s%s->en%s' % (j, i, j, i)
-    f = np.einsum(subscripts, f, v)  # to be assembled now
+    en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
     F = nField(d.superdomain, np.zeros(f.sshape))
-    # TODO: above will create vector and tensor even if 'f' was list or matrix
-    #       try to avoid direct call of nField here. f.factory should be used?
-    np.add.at(F, d.en, f)  # assemble
+    np.add.at(F, d.en, en)  # assemble
     return F
+
+
+#def qform(A, u, v=None):
+#    d = A.domain
+#    A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
+#    if not v:
+#        v = u
+#    # TODO: checks for A, u, v shapes
+#    sfx = u.sufix
+#    i = 'abcd'[:sfx-1]
+#    j = 'efgh'[:sfx-1]
+#    pq = 'ijklmopq'[:sfx]
+#    rs = 'rstuvwxy'[:sfx]
+#    # A = np.einsum('egmipq, egpqrs -> egmirs', u, A)
+#    # k = np.einsum('egmirs, egnjrs -> egminj', A, v)
+#    A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
+#    k = np.einsum('egm%s%s, egn%s%s -> egm%sn%s' % (i, rs, j, rs, i, j), A, v)
+#    sshp = u.sshape[:-1]
+#    i, j = d.eij(sshp)
+#    k = k.ravel()
+#    i = i.ravel()
+#    j = j.ravel()
+#    shape = (d.superdomain.size, d.superdomain.size)
+#    K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsr()  # assemble
+#    return K
 
 
 if __name__ == '__main__':

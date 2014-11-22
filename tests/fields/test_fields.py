@@ -112,6 +112,14 @@ class Test_Field:
         fT = np.transpose(self.r4, (0, 1, 4, 3, 2))
         assert (fT == transpose(f)).all()
 
+    def test_ufuncs(self):
+        # ufuncs should return field only if pshape of the result is the same
+        f = Field(self.r0)  # scalar
+        assert isinstance(np.sum(f), float)
+        f = Field(self.r2)  # tensor
+        assert isinstance(np.sum(f, 2), Field)
+        assert isinstance(np.sum(f, 0), np.ndarray)
+
 
 if __name__ == '__main__':
     import pytest

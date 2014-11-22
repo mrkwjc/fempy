@@ -200,20 +200,14 @@ class Test_nField:
         nn = d.nnode
         nd = d.ndime
 
-        f = nList(d)
-        assert type(f) == nList
-        assert f.shape == (nn, nd)
-        assert np.allclose(f, 0.)
-        assert f.domain is d
-
         f = nList(d, [1., 1., 0.])
-        assert type(f) == nList
+        assert type(f) == nVector
         assert f.shape == (nn, nd)
         assert np.allclose(f[..., -1], 0.)
         assert f.domain is d
 
         f = nList(d, nVector(d, [1., 1., 0.]))
-        assert type(f) == nList
+        assert type(f) == nVector
         assert f.shape == (nn, nd)
         assert np.allclose(f[..., -1], 0.)
         assert f.domain is d
@@ -243,20 +237,14 @@ class Test_nField:
         nn = d.nnode
         nd = d.ndime
 
-        f = nMatrix(d)
-        assert type(f) == nMatrix
-        assert f.shape == (nn, nd, nd)
-        assert np.allclose(f, 0.)
-        assert f.domain is d
-
         f = nMatrix(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
-        assert type(f) == nMatrix
+        assert type(f) == nTensor
         assert f.shape == (nn, nd, nd)
         assert np.allclose(f[..., -1, 0], 2.)
         assert f.domain is d
 
         f = nMatrix(d, nTensor(d))
-        assert type(f) == nMatrix
+        assert type(f) == nTensor
         assert f.shape == (nn, nd, nd)
         assert np.allclose(f, 0.)
         assert f.domain is d
@@ -332,6 +320,15 @@ class Test_nField:
         assert type(dot(t2, v)) == nVector
         assert type(dot(v, v)) == nScalar
         assert type(dot(t2, t2)) == nTensor
+
+    def test_ufuncs(self):
+        d = self.domain
+        f = nField(d, [2, 3, 4.])  # scalar
+        assert isinstance(np.sum(f), float)
+        f = nField(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])  # tensor
+        assert isinstance(np.sum(f, 2), nVector)
+        assert isinstance(np.sum(f, f.saxes), nScalar)
+        assert isinstance(np.sum(f, 0), np.ndarray)
 
 
 if __name__ == '__main__':

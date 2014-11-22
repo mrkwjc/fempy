@@ -5,6 +5,7 @@ Created on Wed Nov 19 11:15:18 2014
 @author: mwojc
 """
 import numpy as np
+from fempy.fields.operators import lform
 from fempy.fields.nfields import nField, nScalar, nVector, nList
 from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
 from fempy.fields.gfields import gField, gScalar, gVector, gList
@@ -42,8 +43,6 @@ class Test_Operators_nField:
     def test_eg_egk(self):
         nn, nd, ne, ng = self.get_dims()
         s, v, l, t, m, t3, t4, gf = self.get_fields()
-        lv = nList(self.domain, [1, 2, 3])
-        mt = nMatrix(self.domain, (3, 3))
 
         assert s.eg.shape == (ne, ng)
         assert v.eg.shape == (ne, ng, nd)
@@ -55,10 +54,8 @@ class Test_Operators_nField:
         assert type(s.eg) == gScalar
         assert type(v.eg) == gVector
         assert type(l.eg) == gList
-        assert type(lv.eg) == gList
         assert type(t.eg) == gTensor
         assert type(m.eg) == gMatrix
-        assert type(mt.eg) == gMatrix
         assert type(t3.eg) == gTensor3
         assert type(t4.eg) == gTensor4
 
@@ -72,10 +69,8 @@ class Test_Operators_nField:
         assert type(s.egk) == gVector
         assert type(v.egk) == gTensor
         assert type(l.egk) == gMatrix
-        assert type(lv.egk) == gMatrix
         assert type(t.egk) == gTensor3
         assert type(m.egk) == gField
-        assert type(mt.egk) == gField
         assert type(t3.egk) == gTensor4
         assert type(t4.egk) == gField
 
@@ -99,6 +94,33 @@ class Test_Operators_nField:
             fegk = np.einsum('egn%s%sd,en%s->eg%sd'
                              % (i, j, j, i), f.egnk, f.en)
             np.allclose(fegk, f.egk)
+
+    def test_lform(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4, gf = self.get_fields()
+
+        s[:] = 1.
+        assert np.allclose(lform(s).sum(), s.domain.vol)
+        v[:] = 1.
+        assert np.allclose(lform(v).sum(), v.domain.vol*nd)
+        t[:] = 1.
+        assert np.allclose(lform(t).sum(), t.domain.vol*nd**2)
+        l[:] = 1.
+        assert np.allclose(lform(l).sum(), l.domain.vol*5)
+        m[:] = 1.
+        assert np.allclose(lform(m).sum(), m.domain.vol*6)
+        assert type(lform(m)) == nMatrix
+        t3[:] = 1.
+        assert np.allclose(lform(t3).sum(), t3.domain.vol*nd**3)
+        t4[:] = 1.
+        assert np.allclose(lform(t4).sum(), t4.domain.vol*nd**4)
+
+        v[:] = np.random.rand(*v.shape)
+        V = lform(v)
+        r = V.sum(0)
+        for i in range(nd):
+            s[:] = v[..., i]
+            np.allclose(lform(s).sum(), r[i])
 
 
 class Test_Operators_gField:
@@ -134,6 +156,43 @@ class Test_Operators_gField:
         assert type(l.n) == nList
         assert np.allclose(l.n[0], [1, 2, 3, 4, 5.])
 
+    def test_eg_egk(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4 = self.get_fields()
+
+        assert s.eg.shape == (ne, ng)
+        assert v.eg.shape == (ne, ng, nd)
+        assert l.eg.shape == (ne, ng, 5)
+        assert t.eg.shape == (ne, ng, nd, nd)
+        assert m.eg.shape == (ne, ng, 2, 3)
+        assert t3.eg.shape == (ne, ng, nd, nd, nd)
+        assert t4.eg.shape == (ne, ng, nd, nd, nd, nd)
+        assert type(s.eg) == gScalar
+        assert type(v.eg) == gVector
+        assert type(l.eg) == gList
+        assert type(t.eg) == gTensor
+        assert type(m.eg) == gMatrix
+        assert type(t3.eg) == gTensor3
+        assert type(t4.eg) == gTensor4
+
+        assert s.egk.shape == (ne, ng, nd)
+        assert v.egk.shape == (ne, ng, nd, nd)
+        assert l.egk.shape == (ne, ng, 5, nd)
+        assert t.egk.shape == (ne, ng, nd, nd, nd)
+        assert m.egk.shape == (ne, ng, 2, 3, nd)
+        assert t3.egk.shape == (ne, ng, nd, nd, nd, nd)
+        assert t4.egk.shape == (ne, ng, nd, nd, nd, nd, nd)
+        assert type(s.egk) == gVector
+        assert type(v.egk) == gTensor
+        assert type(l.egk) == gMatrix
+        assert type(t.egk) == gTensor3
+        assert type(m.egk) == gField
+        assert type(t3.egk) == gTensor4
+        assert type(t4.egk) == gField
+
+        assert np.allclose(t4.eg, 1.)
+        assert np.allclose(t4.egk, 0.)
+
     def test_egn_egnk(self):
         nn, nd, ne, ng = self.get_dims()
         s, v, l, t, m, t3, t4 = self.get_fields()
@@ -141,6 +200,33 @@ class Test_Operators_gField:
         for f in s, v, l, t, m, t3, t4:
             f.egn.shape == f.shape + f.sshape
             f.egnk == f.shape + f.sshape + (nd,)
+
+    def test_lform(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4 = self.get_fields()
+
+        s[:] = 1.
+        assert np.allclose(lform(s).sum(), s.domain.vol)
+        v[:] = 1.
+        assert np.allclose(lform(v).sum(), v.domain.vol*nd)
+        t[:] = 1.
+        assert np.allclose(lform(t).sum(), t.domain.vol*nd**2)
+        l[:] = 1.
+        assert np.allclose(lform(l).sum(), l.domain.vol*5)
+        m[:] = 1.
+        assert np.allclose(lform(m).sum(), m.domain.vol*6)
+        assert type(lform(m)) == nMatrix
+        t3[:] = 1.
+        assert np.allclose(lform(t3).sum(), t3.domain.vol*nd**3)
+        t4[:] = 1.
+        assert np.allclose(lform(t4).sum(), t4.domain.vol*nd**4)
+
+        v[:] = np.random.rand(*v.shape)
+        V = lform(v)
+        r = V.sum(0)
+        for i in range(nd):
+            s[:] = v[..., i]
+            np.allclose(lform(s).sum(), r[i])
 
 
 if __name__ == '__main__':

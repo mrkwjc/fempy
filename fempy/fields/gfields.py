@@ -19,26 +19,25 @@ class gField(Field):
             default = data
             data = np.empty((ne, ng) + data.shape, dtype=data.dtype)
             data[:] = default
-        if cls is gField:
-            # Field factory
-            sshape = data.shape[prefix:]
-            if sshape == ():
-                cls = gScalar
-            elif len(sshape) == 1 and sshape == (nd,):
-                cls = gVector
-            elif len(sshape) == 1 and sshape != (nd,):
-                cls = gList
-            elif len(sshape) == 2 and sshape == (nd,)*2:
-                cls = gTensor
-            elif len(sshape) == 2 and sshape != (nd,)*2:
-                cls = gMatrix
-            elif sshape == (nd,)*3:
-                cls = gTensor3
-            elif sshape == (nd,)*4:
-                cls = gTensor4
-            else:
-                pass
-            #
+        # Field factory
+        sshape = data.shape[prefix:]
+        if sshape == ():
+            cls = gScalar
+        elif len(sshape) == 1 and sshape == (nd,):
+            cls = gVector
+        elif len(sshape) == 1 and sshape != (nd,):
+            cls = gList
+        elif len(sshape) == 2 and sshape == (nd,)*2:
+            cls = gTensor
+        elif len(sshape) == 2 and sshape != (nd,)*2:
+            cls = gMatrix
+        elif sshape == (nd,)*3:
+            cls = gTensor3
+        elif sshape == (nd,)*4:
+            cls = gTensor4
+        else:
+            pass
+        #
         f = Field.__new__(cls, data, prefix=prefix)
         f.domain = domain
         return f
@@ -54,19 +53,24 @@ class gField(Field):
         return self.domain.egroups
 
     @property
-    def n(self):  # recovery from gauss to nodes
-        from algebra import dot
-        from nfields import nField
-        nweights = self.domain.etype.nweights
-        en = np.einsum('eg...,ng...->en...', self, nweights)
-        nfield = nField(self.domain, np.zeros(self.sshape))
-        np.add.at(nfield, self.domain.en, en)  # assemble
-        nfield = dot(nfield, 1./self.domain.ndeg)
-        return nfield
+    def n(self):
+        from operators import onnodes
+        return onnodes(self)
+
+    @property
+    def en(self):
+        from operators import onelems
+        return onelems(self)
 
     @property
     def eg(self):
-        return self
+        from operators import ongauss
+        return ongauss(self)
+
+    @property
+    def egk(self):
+        from operators import grad
+        return grad(self)
 
     @property
     def egn(self):
@@ -93,7 +97,21 @@ class gScalar(gField):
         return gField.__new__(cls, domain, data)
 
 
-class gVector(gField):
+class gList(gField):
+    def __new__(cls, domain, data):
+        ne = domain.nelem
+        ng = domain.etype.ngauss
+        if isinstance(data, int):
+            data = np.zeros((ne, ng, data))
+        else:
+            data = np.asarray(data)
+            assert len(data.shape) in (1, 3)
+            if len(data.shape) == 3:
+                assert data.shape[:2] == (ne, ng)
+        return gField.__new__(cls, domain, data)
+
+
+class gVector(gList):
     def __new__(cls, domain, data=None):
         ne = domain.nelem
         ng = domain.etype.ngauss
@@ -107,40 +125,8 @@ class gVector(gField):
         return gField.__new__(cls, domain, data)
 
 
-class gList(gField):
-    def __new__(cls, domain, data=None):
-        if data is None:
-            return gVector.__new__(cls, domain, data)
-        ne = domain.nelem
-        ng = domain.etype.ngauss
-        if isinstance(data, int):
-            data = np.zeros((ne, ng, data))
-        else:
-            data = np.asarray(data)
-            assert len(data.shape) in (1, 3)
-            if len(data.shape) == 3:
-                assert data.shape[:2] == (ne, ng)
-        return gField.__new__(cls, domain, data)
-
-
-class gTensor(gField):
-    def __new__(cls, domain, data=None):
-        ne = domain.nelem
-        ng = domain.etype.ngauss
-        nd = domain.ndime
-        if data is None:
-            data = np.zeros((ne, ng, nd, nd))
-        data = np.asarray(data)
-        if data.shape == ():
-            data = np.tile(data, (nd, nd))
-        assert data.shape == (ne, ng, nd, nd) or data.shape == (nd,)*2
-        return gField.__new__(cls, domain, data)
-
-
 class gMatrix(gField):
-    def __new__(cls, domain, data=None):
-        if data is None:
-            return gTensor.__new__(cls, domain, data)
+    def __new__(cls, domain, data):
         ne = domain.nelem
         ng = domain.etype.ngauss
         if isinstance(data, int):
@@ -153,6 +139,20 @@ class gMatrix(gField):
                 data = np.zeros(tuple(data))
             if len(data.shape) == 4:
                 assert data.shape[:2] == (ne, ng)
+        return gField.__new__(cls, domain, data)
+
+
+class gTensor(gMatrix):
+    def __new__(cls, domain, data=None):
+        ne = domain.nelem
+        ng = domain.etype.ngauss
+        nd = domain.ndime
+        if data is None:
+            data = np.zeros((ne, ng, nd, nd))
+        data = np.asarray(data)
+        if data.shape == ():
+            data = np.tile(data, (nd, nd))
+        assert data.shape == (ne, ng, nd, nd) or data.shape == (nd,)*2
         return gField.__new__(cls, domain, data)
 
 
@@ -182,6 +182,14 @@ class gTensor4(gField):
             data = np.tile(data, (nd, nd, nd, nd))
         assert data.shape == (ne, ng, nd, nd, nd, nd) or data.shape == (nd,)*4
         return gField.__new__(cls, domain, data)
+
+
+class Operator(Field):
+    pass
+
+
+class Nabla(Field):
+    pass
 
 
 if __name__ == '__main__':
