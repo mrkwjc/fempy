@@ -7,72 +7,73 @@ Created on Wed Jul  9 12:02:28 2014
 import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve, splu
-from fempy.fields import nScalar, nVector
+#from fempy.fields import nScalar, nVector
 
 
-def qform(A, u=None, v=None):
-    d = A.domain
-    if len(A.shape) == 4:  # scalar problem
-        if u is None:
-            u = d.egnk
-        if v is None:
-            v = u
-        A = np.einsum('egmk, egkl -> egml', u, A)
-        k = np.einsum('egml, egnl -> egmn', A, v)
-        k = np.einsum('egmn, eg -> emn', k, d.gvol)  # integrate
-        d.superdomain.ndofs = 1
-    elif len(A.shape) == 6:  # vector problem
-        if u is None:
-            u = d.egnijk
-        if v is None:
-            v = u
-        A = np.einsum('egmipq, egpqrs -> egmirs', u, A)
-        k = np.einsum('egmirs, egnjrs -> egminj', A, v)
-        k = np.einsum('egminj, eg -> eminj', k, d.gvol)  # integrate
-        d.superdomain.ndofs = 2
-    else:
-        raise ValueError("Wrong A shape")
-    i, j = d.eij
-    k = k.ravel()
-    i = i.ravel()
-    j = j.ravel()
-    shape = (d.superdomain.size, d.superdomain.size)
-    K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsr()  # assemble
-    return K
-
-
-def lform(f, v=None):
-    d = f.domain
-    if len(f.shape) == 2:
-        if v is None:
-            v = d.egn
-        else:
-            if v.domain != d:
-                raise TypeError("Different domains for 'f' and 'v'")
-            v = v.operator
-        f = np.einsum('eg, egn -> egn', f, v)
-        f = np.einsum('egn, eg-> en', f, d.gvol)  # integrate
-        d.superdomain.ndofs = 1
-        F = nScalar(d.superdomain)
-    elif len(f.shape) == 3:
-        if v is None:
-            v = d.egnij
-        else:
-            if v.domain != d:
-                raise TypeError("Different domains for 'f' and 'v'")
-            v = v.operator
-        f = np.einsum('egj, egnij -> egni', f, v)
-        f = np.einsum('egni, eg-> eni', f, d.gvol)  # integrate
-        d.superdomain.ndofs = 2
-        F = nVector(d.superdomain)
-    else:
-        raise ValueError("Wrong f shape")
-    np.add.at(F, d.en, f)  # assemble
-    return F
+#def qform(A, u=None, v=None):
+#    d = A.domain
+#    if len(A.shape) == 4:  # scalar problem
+#        if u is None:
+#            u = d.egnk
+#        if v is None:
+#            v = u
+#        A = np.einsum('egmk, egkl -> egml', u, A)
+#        k = np.einsum('egml, egnl -> egmn', A, v)
+#        k = np.einsum('egmn, eg -> emn', k, d.gvol)  # integrate
+#        d.superdomain.ndofs = 1
+#    elif len(A.shape) == 6:  # vector problem
+#        if u is None:
+#            u = d.egnijk
+#        if v is None:
+#            v = u
+#        A = np.einsum('egmipq, egpqrs -> egmirs', u, A)
+#        k = np.einsum('egmirs, egnjrs -> egminj', A, v)
+#        k = np.einsum('egminj, eg -> eminj', k, d.gvol)  # integrate
+#        d.superdomain.ndofs = 2
+#    else:
+#        raise ValueError("Wrong A shape")
+#    i, j = d.eij
+#    k = k.ravel()
+#    i = i.ravel()
+#    j = j.ravel()
+#    shape = (d.superdomain.size, d.superdomain.size)
+#    K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsr()  # assemble
+#    return K
+#
+#
+#def lform(f, v=None):
+#    d = f.domain
+#    if len(f.shape) == 2:
+#        if v is None:
+#            v = d.egn
+#        else:
+#            if v.domain != d:
+#                raise TypeError("Different domains for 'f' and 'v'")
+#            v = v.operator
+#        f = np.einsum('eg, egn -> egn', f, v)
+#        f = np.einsum('egn, eg-> en', f, d.gvol)  # integrate
+#        d.superdomain.ndofs = 1
+#        F = nScalar(d.superdomain)
+#    elif len(f.shape) == 3:
+#        if v is None:
+#            v = d.egnij
+#        else:
+#            if v.domain != d:
+#                raise TypeError("Different domains for 'f' and 'v'")
+#            v = v.operator
+#        f = np.einsum('egj, egnij -> egni', f, v)
+#        f = np.einsum('egni, eg-> eni', f, d.gvol)  # integrate
+#        d.superdomain.ndofs = 2
+#        F = nVector(d.superdomain)
+#    else:
+#        raise ValueError("Wrong f shape")
+#    np.add.at(F, d.en, f)  # assemble
+#    return F
 
 
 def solve(K, F, dirichlet, lagrange=None, ltangent=False, ldelta=1e-7):
     cls = type(F)
+    ss = F.sshape
     # Dirichlet bcs
     LARGE = 1./np.spacing(K.max())**2
     d = F.domain
@@ -81,7 +82,7 @@ def solve(K, F, dirichlet, lagrange=None, ltangent=False, ldelta=1e-7):
         # TODO: Make possible: K[k, k] = LARGE
         if isinstance(k, str):
             k = d.ngroups[k]
-        ni = d.ni[k]
+        ni = d.ni(ss)[k]
         K[ni, ni] = LARGE
     F = F.ravel()  # Can be ravelled here
     if lagrange is not None:
@@ -98,19 +99,19 @@ def solve(K, F, dirichlet, lagrange=None, ltangent=False, ldelta=1e-7):
             FBt[range(nl), range(nl)] += ldelta
             F = np.bmat([[F, Ft], [FB, FBt]])
             sol = lu.solve(F).view(np.ndarray)
-            U = sol[:-nl, 0][d.ni]
+            U = sol[:-nl, 0][d.ni(ss)]
             lmbd = sol[-nl:, 0].T
             tlmbd = sol[-nl:, 1:]
             tangent = np.linalg.solve(FBt.T, tlmbd.T)
         else:
             F = np.append(F, FB)  # ravelled
             sol = lu.solve(F)  # spsolve(K, F)
-            U = sol[d.ni]
+            U = sol[d.ni(ss)]
             lmbd = sol[-nl:]
     else:
         lu = splu(K)
         sol = lu.solve(F)  # spsolve(K, F)
-        U = sol[d.ni]
+        U = sol[d.ni(ss)]
     U = np.squeeze(U)  # if scalar
     U = cls(d, U)
     if lagrange is not None:

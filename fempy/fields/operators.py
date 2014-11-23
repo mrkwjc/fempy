@@ -76,11 +76,11 @@ def nabla(f):
 def lform(f, v=None):
     d = f.domain
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
-    if not v:
+    if v is None:
         v = operator(eg)
-    if v.shape[:2] + v.shape[3:] != eg.shape + eg.sshape \
-       or v.shape[2] != d.etype.nnode:
-        raise TypeError("Incompatibile shapes of 'f' and 'v'")
+#    if v.shape[:2] + v.shape[3:] != eg.shape + eg.sshape \
+#       or v.shape[2] != d.etype.nnode:
+#        raise TypeError("Incompatibile shapes of 'f' and 'v'")
     i = 'ijklmopq'[:eg.sufix]
     j = 'rstuvwxy'[:eg.sufix]
     subscripts = 'eg%s,egn%s%s->en%s' % (j, i, j, i)
@@ -93,7 +93,7 @@ def lform(f, v=None):
 def qform(A, u, v=None):
     d = A.domain
     A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
-    if not v:
+    if v is None:
         v = u
     # TODO: checks for A, u, v shapes
     sfx = u.sufix
@@ -101,19 +101,14 @@ def qform(A, u, v=None):
     j = 'fhyz'[:sfx-1]
     pq = 'ijklopq'[:sfx]
     rs = 'rstuvwx'[:sfx]
-    print sfx, i, j
-    print pq, rs
     A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
     k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
-    print k.shape
     sshp = u.sshape[:-1]
     i, j = d.eij(sshp)
     k = k.ravel()
     i = i.ravel()
     j = j.ravel()
     shape = (d.superdomain.size(sshp), d.superdomain.size(sshp))
-    print shape
-    print k.shape, i.shape, j.shape
     K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsr()  # assemble
     return K
 
