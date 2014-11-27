@@ -14,6 +14,8 @@ class Field(np.ndarray):
         assert len(shape) >= prefix
         field = data.view(cls)
         field.prefix = prefix
+        field.pshape = data.shape[:prefix]
+        field.sshape = data.shape[prefix:]
         if not isinstance(groups, dict):
             groups = {}
         if not hasattr(cls, 'groups'):
@@ -24,18 +26,18 @@ class Field(np.ndarray):
         if field is None:
             return
         self.prefix = getattr(field, 'prefix', 1)
+        self.pshape = getattr(field, 'pshape', ())
+        self.sshape = getattr(field, 'sshape', ())
         if not hasattr(self.__class__, 'groups'):
             self.groups = getattr(field, 'groups', {})
 
     def __array_wrap__(self, out_arr, context=None):
-        arr = out_arr
+        arr = out_arr.view(np.ndarray)
         if len(arr.shape) >= self.prefix:
             if arr.shape[:self.prefix] == self.pshape:
-                # arr = np.ndarray.__array_wrap__(self, out_arr, context)
                 arr = self.factory(arr)
         if arr.ndim == 0:
             arr = arr[()]
-            #arr = arr.dtype.type(arr)  # cast zero length arr to python type
         return arr
 
     def __getslice__(self, i, j):
@@ -54,10 +56,14 @@ class Field(np.ndarray):
         if isinstance(key, str):
             key = (key,)
         if isinstance(key, tuple) and isinstance(key[0], str):
-            if key[0] in self.groups.keys():
-                k = self.groups[key[0]]
-            else:
-                raise ValueError("No such group: %s" % key[0])
+            skeys = [k.strip() for k in key[0].split(',')]
+            k = []
+            for skey in skeys:
+                if skey in self.groups.keys():
+                    sk = self.groups[skey]
+                    k += list(sk)
+                else:
+                    raise ValueError("No such group: %s" % skey)
             key = (k,) + key[1:]
         return key
 
@@ -65,17 +71,17 @@ class Field(np.ndarray):
     def sufix(self):
         return len(self.shape) - self.prefix
 
-    @property
-    def pshape(self):
-        return self.shape[:self.prefix]
+#    @property
+#    def pshape(self):
+#        return self.shape[:self.prefix]
 
     @property
     def paxes(self):
         return tuple(range(self.prefix))
 
-    @property
-    def sshape(self):
-        return self.shape[self.prefix:]
+#    @property
+#    def sshape(self):
+#        return self.shape[self.prefix:]
 
     @property
     def saxes(self):
