@@ -45,6 +45,13 @@ def ongauss(f):
     return eg
 
 
+def onboundary(f):
+    cls = type(f)
+    d = f.domain.boundary
+    field = onnodes(f)[d.n]
+    return cls(d, field)
+
+
 def grad(f):
     egnk = f.domain.egnk
     egk = np.einsum('egnk...,en...->eg...k', egnk, onelems(f))
@@ -78,14 +85,14 @@ def lform(f, v=None):
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     if v is None:
         v = operator(eg)
-#    if v.shape[:2] + v.shape[3:] != eg.shape + eg.sshape \
-#       or v.shape[2] != d.etype.nnode:
-#        raise TypeError("Incompatibile shapes of 'f' and 'v'")
-    i = 'ijklmopq'[:eg.sufix]
+    # TODO: checks for A, u, v shapes
+    # i = 'ijklmopq'[:v.sufix]
     j = 'rstuvwxy'[:eg.sufix]
-    subscripts = 'eg%s,egn%s%s->en%s' % (j, i, j, i)
+    #   # subscripts = 'eg%s,egn%s->en%s' % (j, i, j, i)
+    subscripts = 'eg%s...,egn...%s->en...' % (j, j)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
-    F = nField(d.superdomain, np.zeros(f.sshape))
+    # F = nField(d.superdomain, np.zeros(f.sshape))
+    F = nField(d.superdomain, np.zeros(en.shape[2:]))
     np.add.at(F, d.en, en)  # assemble
     return F
 
@@ -111,6 +118,10 @@ def qform(A, u, v=None):
     shape = (d.superdomain.size(sshp), d.superdomain.size(sshp))
     K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsr()  # assemble
     return K
+
+
+def dirichlet(f):
+    return f.__class__(f.domain, False)
 
 
 if __name__ == '__main__':
