@@ -77,6 +77,10 @@ def dot(a, b):
     return tensordot(a, b, np.array([[-1], [-2]]))
 
 
+def flatten(a):
+    return a.reshape(a.pshape + (np.prod(a.sshape, int),))
+
+
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
