@@ -35,7 +35,7 @@ class Domain(object):
     __etypes__ = []  # allowed etypes
 
     def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
-                 boundary=None, ndofs=0):
+                 boundary=None):
         # coors, conec, nlist = renumber(coors, conec)
         self.coors = coors
         self.conec = conec
@@ -54,25 +54,25 @@ class Domain(object):
             raise TypeError("Wrong element type.")
         assert self.conec.shape[1] == self.etype.nnode
         self.boundary = boundary
-        self.ndofs = ndofs
+        #self.ndofs = ndofs
         self.superdomain = self
         if self.boundary:
             self.boundary.superdomain = self
             self.ngroups.update(self.boundary.ngroups)
 
-    def __setattr__(self, name, value):
-        if name == 'ndofs':
-            object.__setattr__(self, name, value)
-            if self.boundary is not None:
-                self.boundary.ndofs = value
-#        elif name == 'superdomain':
+#    def __setattr__(self, name, value):
+#        if name == 'ndofs':
 #            object.__setattr__(self, name, value)
-#            npos = self.npos
-#            for key in self.ngroups.keys():
-#                ngroup = self.ngroups[key]
-#                self.ngroups[key] = npos[ngroup]
-        else:
-            object.__setattr__(self, name, value)
+#            if self.boundary is not None:
+#                self.boundary.ndofs = value
+##        elif name == 'superdomain':
+##            object.__setattr__(self, name, value)
+##            npos = self.npos
+##            for key in self.ngroups.keys():
+##                ngroup = self.ngroups[key]
+##                self.ngroups[key] = npos[ngroup]
+#        else:
+#            object.__setattr__(self, name, value)
 
     def __getitem__(self, name):
         groups = name.split('+')
@@ -116,12 +116,15 @@ class Domain(object):
         return ndeg
 
     def size(self, sshape=()):
-        ndofs = np.prod(sshape, dtype=int)
+        ndofs = self.ndofs(sshape)
         return self.nnode * ndofs
 
     def esize(self, sshape=()):
-        ndofs = np.prod(sshape, dtype=int)
+        ndofs = self.ndofs(sshape)
         return self.etype.nnode * ndofs
+
+    def ndofs(self, sshape=()):
+        return np.prod(sshape, dtype=int)
 
     @property
     def lnpos(self):
@@ -132,11 +135,11 @@ class Domain(object):
         return lpos
 
     def lnipos(self, sshape=()):
-        nd = np.prod(sshape, dtype=int)
+        nd = self.ndofs(sshape)
         nc = self.ncoors
         nn = self.nnode
-        lnipos = np.zeros((nc, nd), dtype=int) - 1
-        lnipos[self.nlist] = np.arange(nn*nd).reshape((nn, nd))
+        lnipos = np.zeros((nc,)+sshape, dtype=int) - 1
+        lnipos[self.nlist] = np.arange(nn*nd).reshape((nn,)+sshape)
         return lnipos
 
     @property
