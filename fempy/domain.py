@@ -79,7 +79,7 @@ class Domain(object):
         groups = [self.egroups[g.strip()] for g in groups]
         group = sum(groups, [])
         subdomain = self.__class__(self.coors, self.conec[group],
-                                   self.estring, ndofs=self.ndofs)
+                                   self.estring)
         subdomain.superdomain = self.superdomain
         return subdomain
 
