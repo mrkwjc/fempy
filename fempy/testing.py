@@ -17,7 +17,6 @@ def gettestfile(module):
     s = s.replace('.pyc', '.py')
     testfile = p + '/test_' + s
     testfile = testdir + testfile
-    print testfile
     open(testfile)  # for rising possible IOError
     return testfile
 
