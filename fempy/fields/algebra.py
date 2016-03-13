@@ -81,6 +81,25 @@ def flatten(a):
     return a.reshape(a.pshape + (np.prod(a.sshape, int),))
 
 
+def trace(a):
+    return np.trace(a, axis1=-2, axis2=-1)  # Valid for 2D arrays
+
+
+def diagonal(a):  # Valid for 2D arrays
+    return np.diagonal(a, axis1=-2, axis2=-1)
+
+
+def identity_like(a):  # Valid for 2D fields
+    n = a.sshape[-1]
+    i = np.identity(n, dtype=a.dtype)
+    return np.zeros_like(a) + i
+
+
+def eye_like(a, k=0):  # Valid for 2D fields
+    i = np.eye(*a.sshape, k=k, dtype=a.dtype)
+    return np.zeros_like(a) + i
+
+
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
