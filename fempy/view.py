@@ -72,7 +72,12 @@ class FempyView(object):
         self.meshview = meshview
         self.outline = outline
 
-    def point_scalars(self, scalars, name='scalars'):
+    def add_lines(self, points, lines):  ## To be rethinked!
+        lines = tvtk.PolyData(points=points, lines=lines)
+        source = VTKDataSource(data=lines)
+        self.engine.add_source(source)
+        
+    def point_scalars(self, scalars, name='scalars', legend=True):
         """
         Assigns scalars to mesh points
         """
@@ -84,7 +89,17 @@ class FempyView(object):
         except AttributeError:
             self.psview = modules.Surface()
             self.engine.add_module(self.psview)  # added to engine
+        # Legend
+        module_manager = self.engine.scenes[0].children[0].children[0]
+        if not module_manager.scalar_lut_manager.show_scalar_bar:
+            module_manager.scalar_lut_manager.show_scalar_bar = True
         self.psview.name = name
+        self.legend(legend)
+
+    def legend(self, state=True):
+        module_manager = self.engine.scenes[0].children[0].children[0]
+        module_manager.scalar_lut_manager.show_scalar_bar = state
+        module_manager.scalar_lut_manager.show_legend = state
 
     def cell_scalars(self, scalars, name='scalars'):
         """
@@ -146,31 +161,31 @@ class FempyView(object):
 
 
 # MATPLOTLIB PLOT FUNCTIONS
-import matplotlib.pyplot as plt
-import pylab
-
-
-def pylab_plot(coors, z, u=None, bcs=None, n=300, label=''):
-    if u is not None:
-        coorsu = coors+u
-    else:
-        coorsu = coors
-    x = coorsu.T[0]
-    y = coorsu.T[1]
-    xi = np.linspace(x.min(), x.max(), n)
-    yi = np.linspace(y.min(), y.max(), n)
-    zi = pylab.griddata(x, y, z, xi, yi)  # ,interp='linear')
-
-    plt.imshow(zi, interpolation='bicubic', origin='lower',
-               cmap=pylab.cm.RdYlGn_r,
-               extent=(x.min(), x.max(), y.min(), y.max()))
-    plt.contour(xi, yi, zi, 10, colors=['black'])
-    if bcs is not None:    
-        bcs = coorsu[bcs]    
-        plt.scatter(bcs.T[0], bcs.T[1], c='r')
-    plt.axis('scaled')
-    plt.xlim(x.min()-0.2*abs(x.min()), x.max()+0.2*abs(x.max()))
-    plt.ylim(y.min()-0.2*abs(y.min()), y.max()+0.2*abs(y.max()))
-    plt.xlabel(label)
-
-    plt.show()
+#import matplotlib.pyplot as plt
+#import pylab
+#
+#
+#def pylab_plot(coors, z, u=None, bcs=None, n=300, label=''):
+#    if u is not None:
+#        coorsu = coors+u
+#    else:
+#        coorsu = coors
+#    x = coorsu.T[0]
+#    y = coorsu.T[1]
+#    xi = np.linspace(x.min(), x.max(), n)
+#    yi = np.linspace(y.min(), y.max(), n)
+#    zi = pylab.griddata(x, y, z, xi, yi)  # ,interp='linear')
+#
+#    plt.imshow(zi, interpolation='bicubic', origin='lower',
+#               cmap=pylab.cm.RdYlGn_r,
+#               extent=(x.min(), x.max(), y.min(), y.max()))
+#    plt.contour(xi, yi, zi, 10, colors=['black'])
+#    if bcs is not None:    
+#        bcs = coorsu[bcs]    
+#        plt.scatter(bcs.T[0], bcs.T[1], c='r')
+#    plt.axis('scaled')
+#    plt.xlim(x.min()-0.2*abs(x.min()), x.max()+0.2*abs(x.max()))
+#    plt.ylim(y.min()-0.2*abs(y.min()), y.max()+0.2*abs(y.max()))
+#    plt.xlabel(label)
+#
+#    plt.show()
