@@ -184,7 +184,7 @@ class gTensor4(gField):
         return gField.__new__(cls, domain, data)
 
 
-class Operator(Field):
+class Operator(Field): # TODO, add domain attribute!
     pass
 
 
