@@ -7,7 +7,7 @@ Created on Tue Nov 18 23:24:04 2014
 
 import numpy as np
 from scipy import sparse
-from algebra import dot
+from algebra import dot, trace, tensordot, transpose, identity_like
 from nfields import nField
 from gfields import gField, Operator, Nabla
 
@@ -22,7 +22,7 @@ def onnodes(f):
         nweights = f.domain.etype.nweights
         en = np.einsum('eg...,ng...->en...', f, nweights)
         n = nField(f.domain, np.zeros(f.sshape))
-        np.add.at(n, f.domain.en, en)  # assemble
+        np.add.at(n, f.domain.lconec, en)  # assemble
         n = dot(n, 1./f.domain.ndeg)
     return n
 
@@ -46,6 +46,7 @@ def ongauss(f):
 
 
 def onboundary(f):
+    f = onnodes(f)
     cls = type(f)
     d = f.domain.boundary
     field = onnodes(f)[d.n]
@@ -101,7 +102,7 @@ def qform(A, u, v=None):
     d = A.domain
     A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
     if v is None:
-        v = u
+        v = u  ## TODO
     # TODO: checks for A, u, v shapes
     sfx = u.sufix
     i = 'abcd'[:sfx-1]
@@ -116,12 +117,65 @@ def qform(A, u, v=None):
     i = i.ravel()
     j = j.ravel()
     shape = (d.superdomain.size(sshp), d.superdomain.size(sshp))
-    K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsr()  # assemble
+    K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsc()  # assemble
     return K
 
 
 def dirichlet(f):
     return f.__class__(f.domain, False)
+
+
+def polar(F):
+    W, S, V = np.linalg.svd(F)
+    R = dot(W, V)
+    VS = np.einsum('...ij, ...i->...ij', V, S)  # S is diagonal
+    U = dot(V.T, VS)
+    return F.factory(R), F.factory(U)
+
+
+def principal(S):  # for tensors
+    evals, evecs = np.linalg.eig(S)
+    return S.factory(evals), S.factory(evecs)
+
+
+def meandev(S):  # for tensors
+    n = S.sshape[-1]
+    mean = trace(S)/n
+    dev = S.copy()
+    for i in range(n):
+        dev[..., i, i] -= mean
+    return mean, dev
+
+
+#def meandev2(S):  # for tensors
+#    n = S.sshape[-1]
+#    mean = trace(S)/n
+#    dev = S - dot(identity_like(S), mean)
+#    return mean, dev
+
+def i1(S):
+    return trace(S)
+
+
+def i2(S):
+    return 0.5*(trace(S)**2 - tensordot(S, transpose(S)))
+
+
+def i3(S):
+    return np.linalg.det(S)
+
+
+def invariants(S, dev=False):  # for tensors
+    # in 2D case: I2 == I3
+    I1 = trace(S)
+    I2 = 0.5*(I1**2 - tensordot(S, transpose(S)))  # - trace(dot(S, S)))
+    I3 = np.linalg.det(S)
+    if not dev:
+        return I1, I2, I3
+    else:
+        mean, D = meandev(S)
+        J1, J2, J3 = invariants(D)
+        return I1, I2, I3, J1, J2, J3
 
 
 if __name__ == '__main__':
