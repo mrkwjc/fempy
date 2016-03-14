@@ -70,7 +70,7 @@ class FempyView(object):
         meshview.actor.property.line_width = 1
         meshview.actor.mapper.scalar_visibility = False  # do not colorize!
         meshview.visible = mesh_visible
-        #engine.add_module(meshview)  # added to engine
+        # engine.add_module(meshview)  # added to engine
 
         # Populating class
         self.mesh = mesh
@@ -81,11 +81,11 @@ class FempyView(object):
         self.meshview = meshview
         self.outline = outline
 
-    def add_lines(self, points, lines):  ## To be rethinked!
+    def add_lines(self, points, lines):  # To be rethinked!
         lines = tvtk.PolyData(points=points, lines=lines)
         source = VTKDataSource(data=lines)
         self.engine.add_source(source)
-        
+
     def point_scalars(self, scalars, name='scalars', legend=True):
         """
         Assigns scalars to mesh points
@@ -101,11 +101,7 @@ class FempyView(object):
         self.psview.name = name
         self.point_scalars_legend(legend, title=name)
 
-    def point_scalars_legend(self, state=True, title=None):
-        try:
-            lut = self.psview.module_manager.scalar_lut_manager
-        except AttributeError:
-            return
+    def _scalars_legend(self, lut, state=True, title=None):
         if state:
             lut.use_default_name = False
             if title is None:
@@ -120,12 +116,26 @@ class FempyView(object):
 #            lut.label_text_property.font_family = 'courier'
             lut.label_text_property.italic = False
             lut.label_text_property.bold = False
-            lut.scalar_bar_representation.position2 = np.array([ 0.12,  0.8])
-            lut.scalar_bar_representation.position = np.array([ 0.85,  0.1])
+            lut.scalar_bar_representation.position2 = np.array([0.12,  0.8])
+            lut.scalar_bar_representation.position = np.array([0.85,  0.1])
         lut.show_scalar_bar = state
         lut.show_legend = state
 
-    def cell_scalars(self, scalars, name='scalars'):
+    def point_scalars_legend(self, state=True, title=None):
+        try:
+            lut = self.psview.module_manager.scalar_lut_manager
+        except AttributeError:
+            return
+        self._scalars_legend(lut, state=state, title=title)
+
+    def cell_scalars_legend(self, state=True, title=None):
+        try:
+            lut = self.csview.module_manager.scalar_lut_manager
+        except AttributeError:
+            return
+        self._scalars_legend(lut, state=state, title=title)
+
+    def cell_scalars(self, scalars, name='scalars', legend=False):
         """
         Assigns scalars to mesh cells
         """
@@ -136,8 +146,9 @@ class FempyView(object):
             self.csview
         except AttributeError:
             self.csview = modules.Surface()
-            self.engine.add_module(self.csview)  # added to engine
+            self.engine.add_module(self.csview, self.source)  # added to engine
         self.csview.name = name
+        self.cell_scalars_legend(legend, title=name)
 
     def cell_vectors(self, vectors, name='vectors',
                      scale_factor=1.,
