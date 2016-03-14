@@ -7,60 +7,50 @@ Created on Fri Jun 27 21:30:46 2014
 
 from fempy.geometry import Rectangle
 from fempy.physics import LinearElastic
-from fempy.fields import nVector, gScalar, gVector, gTensor4
-from fempy.fields import dot, grad, nabla
-from fempy.forms import qform, lform, solve
+from fempy.fields.nfields import nVector
+from fempy.fields.gfields import gScalar, gVector, gTensor4
+from fempy.fields.operators import dot, grad, nabla, operator, onboundary
+from fempy.fields.operators import qform, lform, dirichlet, onnodes
+from fempy.fields.algebra import transpose, tensordot
+from fempy.solution import solve
 
-d = Rectangle(elsize=0.05).gmsh.domain()  # function space
+d = Rectangle(elsize_factor=0.5).gmsh.domain(1)
 
-## Assemble stiffness matrix
-u = v = nVector(d)  # trial and test vector (on the same function space 'd')
-nu = nv = nabla(u)
-euij = evkl = 0.5*(nu + nu.T)
+# Assemble stiffness matrix
+u = nVector(d)  # trial and test vector (on the same function space 'd')
+nu = nabla(u)
+bu = 0.5*(nu + transpose(nu))  # small strain operator
 cijkl = gTensor4(d, LinearElastic(20000., 0.3).c(2))
-K = qform(cijkl, euij, evkl)
+K = qform(cijkl, bu, bu)  # the same trial and test
 
-#cijkl = gTensor4(d, LinearElastic(20000., 0.3).c(2))
-#epso = 0.5*(d.egnijk + d.egnikj)  # small strain tensor operator
-#K = qform(cijkl, epso)
-
-## Assemble body forces - weight
-rho = gScalar(d, 0.)
+# Assemble body forces - weight
+rho = gScalar(d, 2.)
 gravity = gVector(d, [0., -9.81])
 weight = dot(rho, gravity)
-F = lform(weight, v)
+F = lform(weight, operator(u))
 
-#rho = d.gscalar(0.)
-#gravity = d.gvector([0., -9.81])
-#weight = fp.dot(rho, gravity)
-
-## Assemble boundary pressure
+# Assemble boundary pressure
 p = gScalar(d.boundary)
-p['left'] = 10.
-p['right'] = 10.
+p['left, right'] = 10.
 n = d.boundary.normal
 f = dot(p, n)
-F += lform(f)
+F += lform(f, operator(onboundary(u)))  # u.boundary.operator
 
-## Dirichlet BC's
-#u.dirichlet('bottom', 0, 0.)
-#r = nVector(d, False)
-#u['bottom', 0] = 0.
-#r['bottom', 0] = True
-#u.dirichlet = {'bottom': (0, 0.)}
-bcs = {'bottom': (0, 0.)}
+# Dirichlet BC's
+r = dirichlet(u)
+r['bottom'] = True
 
-## Solve
-U = solve(K, F, bcs)
+# Solve (linear)
+U, R = solve(K, F, u, r)
 
-## Strain
-du = grad(U)
-eps = 0.5*(du + du.T)
-sigma = dot(cijkl, eps)
+# Strains and stresses
+du = grad(u)
+eps = 0.5*(du + transpose(du))
+sigma = tensordot(cijkl, eps)
 
-###     View
+# View
 from fempy.view import FempyView
-view = FempyView(d.coors + U*500, d.conec, mesh_visible=True)
-#view.point_scalars(np.sqrt((U**2).sum(1)), name='|u|')
-#view.cell_scalars(sigma[:, 0, 1, 1], name='Syy')
-view.point_scalars(sigma.n[:, 1, 1], name='Syy')
+d.coors += u*500  # add displacements to mesh
+view = FempyView(d, mesh_visible=True)
+view.cell_scalars(sigma[:, 0, 1, 1], name='Syy', legend=True)
+# view.point_scalars(onnodes(sigma)[:, 1, 1], name='Syy')

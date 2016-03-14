@@ -6,36 +6,39 @@ Created on Fri Jun 27 21:30:46 2014
 """
 
 from fempy.geometry import Rectangle
-from fempy.fields import gScalar, gTensor, dot, grad
-import numpy as np
-from fempy.forms import qform, lform, solve
+from fempy.fields.gfields import gScalar, gTensor
+from fempy.fields.nfields import nScalar
+from fempy.fields.operators import dot, grad, nabla, qform, lform, dirichlet
+from fempy.solution import solve
 
 
-d = Rectangle(elsize_factor=0.5).gmsh.domain(order=1)
+d = Rectangle(elsize_factor=0.5).gmsh.domain(order=2)
 
 ## Assemble stiffness matrix
+p = nScalar(d)
 kij = gTensor(d, [[1., 0], [0, 1.]])
-K = qform(kij)
+K = qform(kij, nabla(p))
 
 ## Assemble flux
 q = gScalar(d.boundary)
-q['left'] = 1.
-q['bottom'] = 1.
+q['left, bottom'] = 1.
 Q = -lform(q)
 
 # Dirichlet BC's - prescribed pressures
-bcs = {'top':   1.,
-       'right': 1.}
+r = dirichlet(p)
+p['top, right'] = 1.
+r['top, right'] = True
 
 ## Solve
-P = solve(K, Q, bcs)
+P, R = solve(K, Q, p, r)
 
 ## Retrieve velocities
 V = -dot(kij, grad(P))
+Q2 = lform(V, nabla(p))
 
 #### View
 from fempy.view import FempyView
-view = FempyView(d.coors, d.conec, mesh_visible=False)
+view = FempyView(d, mesh_visible=False)
 view.point_scalars(P, name='p')
 view.point_vectors(V.n, name='v',
                    scale_factor=0.05,
