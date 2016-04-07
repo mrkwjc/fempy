@@ -59,3 +59,12 @@ def is_square_matrix_field(a):
     if is_matrix_field(a):
         return a.sshape[0] == a.sshape[1]
     return False
+
+
+def is_broadcastable(shp1, shp2):
+    for a, b in zip(shp1[::-1], shp2[::-1]):
+        if a == 1 or b == 1 or a == b:
+            pass
+        else:
+            return False
+    return True
