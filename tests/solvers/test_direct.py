@@ -10,7 +10,7 @@ from scipy import sparse
 from fempy.solvers import direct
 from fempy.fields import nfields
 
-#import pytest
+import pytest
 
 
 class DummyDomain(object):
@@ -21,26 +21,31 @@ class DummyDomain(object):
 class Test_LU:
     def get_matrix(self, n):
         Adense = np.random.rand(n, n)
-        Asparse = sparse.csr_matrix(Adense) # + Adense.T)
+        Asparse = sparse.csr_matrix(Adense)  # + Adense.T)
         return Asparse
 
-    def test_scalar_field_solve(self):
-        Field = nfields.nScalar
-        ndime = 2
-        nnode = 12
+    def test_field_solve(self):
+        self.field_solve(nfields.nScalar, ndime=2)
+        self.field_solve(nfields.nScalar, ndime=3)
+        self.field_solve(nfields.nVector, ndime=2)
+        self.field_solve(nfields.nVector, ndime=3)
+        self.field_solve(nfields.nTensor, ndime=2)
+        self.field_solve(nfields.nTensor, ndime=3)
+
+    def field_solve(self, Field, ndime=2, nnode=36):
         domain = DummyDomain(ndime=ndime, nnode=nnode)
         b = Field(domain, 1.)
         size = b.size
         shape = b.shape
-
         A = self.get_matrix(size)
+
         # bsc is True everywhere
         bcs = np.ones_like(b, dtype=np.bool)
         lu = direct.LU(A, bcs)
         x = lu.solve(b)
-        assert isinstance(x, nfields.nScalar)
+        assert isinstance(x, Field)
         x, r = lu.solve(b, residuals=True)
-        assert isinstance(r, nfields.nScalar)
+        assert isinstance(r, Field)
         assert np.allclose(x, 0.)
         assert np.allclose(r, -1)
 
@@ -65,13 +70,57 @@ class Test_LU:
         x, r = lu.solve(b, x, residuals=True)
         assert np.allclose(x[bcs], 2.)
         assert np.allclose(r[~bcs], 0.)
-        assert np.allclose(r, A*x.ravel() - b.ravel())
-        
-        # use multiple 'b
-        x, r = lu.solve([b, b*2], residuals=True)
+        assert np.allclose(r.ravel(), A*x.ravel() - b.ravel())
 
+        # use multiple 'b' and 'x'
+        x = lu.solve([b, b*2])
+        assert np.allclose(x[0]*2, x[1])
+        x, r = lu.solve([b, b*2], residuals=True)
+        assert np.allclose(x[0]*2, x[1])
+        x = x[0]
+        x[bcs] = 2.
+        x, r = lu.solve([b, b*2], x, residuals=True)
+        assert np.allclose(r[0].ravel(), A*x[0].ravel() - b.ravel())
+        assert np.allclose(r[1].ravel(), A*x[1].ravel() - (b*2).ravel())
+        x = x[0]
+        x[bcs] = 2.
+        x, r = lu.solve(b, [x, x*2], residuals=True)
+        assert np.allclose(r[0].ravel(), A*x[0].ravel() - b.ravel())
+        assert np.allclose(r[1].ravel(), A*x[1].ravel() - b.ravel())
+        x = x[0]
+        x[bcs] = 2.
+        x, r = lu.solve([b, b*2], [x, x*2], residuals=True)
+        assert np.allclose(r[0].ravel(), A*x[0].ravel() - b.ravel())
+        assert np.allclose(r[1].ravel(), A*x[1].ravel() - (b*2).ravel())
+        x = x[0]
+        x[bcs] = 2.
+        with pytest.raises(AssertionError):
+            x, r = lu.solve([b, b*2], [0.5*x, x, x*2], residuals=True)
+        with pytest.raises(AssertionError):
+            x, r = lu.solve([b, b, b*2], [0.5*x, x*2], residuals=True)
+
+        # input and output types
+        lu.bcs = Field(domain, lu.bcs)
+        bb = np.asarray([b, b*2])
+        bb = bb.reshape(bb.shape[0], -1).T
+        x, r = lu.solve(bb, residuals=True)
+        assert isinstance(x[0], Field)
+        assert isinstance(r[0], Field)
+        bb = np.asarray([b, b*2])
+        bb = bb.reshape(bb.shape[0], -1).T
+        x, r = lu.solve(bb, residuals=True, raw_output=True)
+        assert x.shape == bb.shape
+        assert r.shape == bb.shape
+        x, r = lu.solve(b, residuals=True, raw_output=True)
+        assert not isinstance(x, Field)
+
+        # wrong b, x shape
+        with pytest.raises(AssertionError):
+            x, r = lu.solve(b[1:], residuals=True)
+        with pytest.raises(AssertionError):
+            x, r = lu.solve(b, x[1:], residuals=True)
 
 
 if __name__ == '__main__':
-    import pytest
+    # import pytest
     pytest.main(str(__file__) + ' -v')  # Run tests from current file
