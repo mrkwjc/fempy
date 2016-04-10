@@ -8,7 +8,7 @@ import numpy as np
 from scipy.sparse import linalg as splinalg
 
 
-class LU(object):
+class Solver(object):
     def __init__(self, A, bcs, **kwargs):
         self.setup(A, bcs, **kwargs)
 
@@ -16,19 +16,20 @@ class LU(object):
         bcsr = bcs.ravel()
         A0 = A[~bcsr]  # TODO: do this in place!
         A0 = A0[:, ~bcsr]
-        lubcs = splinalg.splu(A0, **kwargs)
-        self.bcs = bcs  # keep this for solve and residual recovery
-        self.abcs = A[bcsr]  # keep this for solve and residual recovery
-        self.abcsT = A[:, bcsr]
-        self.lubcs = lubcs
-        self.N = A.shape[0]
-        self.n = A0.shape[0]
-        self.nbcs = self.N - self.n
+        self.bcs = bcs
+        self.n = A.shape[0]
+        self.nbcs = self.n - A0.shape[0]
+        self.bcs_rows = A[bcsr]  # keep this for solve and residual recovery
+        self.bcs_cols = A[:, bcsr]
+        self._solver_setup(A0, **kwargs)
 
     def solve(self, b, x=None, residuals=False, raw_output=False):
+        assert b is not None or x is not None, "b and/or x have to be given"
         bcs = self.bcs
         bcsr = bcs.ravel()
         # Prepare right hand side
+#        if b is None:
+#            bb = np.zeros_like(x)
         bb = np.asarray(b)
         assert bb.size % bcs.size == 0, "Wrong right hand side shape"
         if bb.size == bcs.size:  # this is single 'b'
@@ -63,11 +64,13 @@ class LU(object):
         xxbcsT = xx[bcsr]
         if xx.ndim == 2:
             xxbcsT = xxbcsT.reshape(self.nbcs, -1)
-        b0 = bb - self.abcsT * xxbcsT  # "Apply" bcs
+        b0 = bb - self.bcs_cols * xxbcsT  # "Apply" bcs
         b0 = b0[~bcsr]
         if xx.ndim == 2:
-            b0 = b0.reshape(self.n, -1)
-        x0 = self.lubcs.solve(b0)
+            b0 = b0.reshape(self.n-self.nbcs, -1)
+        ### Call used defined solver, b0 is 1D or 2D
+        x0 = self._solve(b0)
+        ###
         xx[~bcsr] = x0.ravel()
         # Get residuals
         if residuals:
@@ -75,7 +78,7 @@ class LU(object):
             bbbcs = bb[bcsr]
             if xx.ndim == 2:
                 bbbcs = bbbcs.reshape(self.nbcs, -1)
-            rr[bcsr] = (self.abcs * xx - bbbcs).ravel()
+            rr[bcsr] = (self.bcs_rows * xx - bbbcs).ravel()
         # Return if raw output requested
         if raw_output:
             if residuals:
@@ -108,13 +111,34 @@ class LU(object):
         else:
             return xres
 
+    def _solver_setup(self, A0, **kwargs):
+        """
+        User defined solver setup. By default this method simply assignes
+        attribute A0 th the solver instance.
+        """
+        self.A0 = A0
+
+    def _solve(self, b0):
+        """
+        User defined solve method. b0 can be 1D or 2D for single or multiple
+        right hand side vectors. Both cases should be covered here.
+        """
+        raise NotImplementedError
+
+
+class LUSolver(Solver):
+    def _solver_setup(self, A0, **kwargs):
+        self.splu = splinalg.splu(A0, **kwargs)
+
+    def _solve(self, b0):
+        return self.splu.solve(b0)
 
 def lusolve(A, b, bcs, x=None, residuals=False, **kwargs):
-    lu = LU(A, bcs, **kwargs)
+    lu = LUSolver(A, bcs, **kwargs)
     return lu.solve(b, x, residuals)
 
 # default direct solver
-Direct = LU
+Direct = LUSolver
 dsolve = lusolve
 
 

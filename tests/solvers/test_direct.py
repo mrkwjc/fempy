@@ -18,7 +18,7 @@ class DummyDomain(object):
         self.__dict__.update(kwargs)
 
 
-class Test_LU:
+class Test_LUSolver:
     def get_matrix(self, n):
         Adense = np.random.rand(n, n)
         Asparse = sparse.csr_matrix(Adense)  # + Adense.T)
@@ -41,7 +41,7 @@ class Test_LU:
 
         # bsc is True everywhere
         bcs = np.ones_like(b, dtype=np.bool)
-        lu = direct.LU(A, bcs)
+        lu = direct.LUSolver(A, bcs)
         x = lu.solve(b)
         assert isinstance(x, Field)
         x, r = lu.solve(b, residuals=True)
@@ -51,7 +51,7 @@ class Test_LU:
 
         # bsc is False everywhere
         bcs = np.zeros_like(b, dtype=np.bool)
-        lu = direct.LU(A, bcs)
+        lu = direct.LUSolver(A, bcs)
         x, r = lu.solve(b, residuals=True)
         assert np.allclose(x.ravel(), np.linalg.solve(A.todense(), b.ravel()))
         assert np.allclose(r, 0.)
@@ -59,7 +59,7 @@ class Test_LU:
         # bsc is True and False
         bcs = np.random.randint(2, size=size).reshape(shape)
         bcs = np.asarray(bcs, dtype=np.bool)
-        lu = direct.LU(A, bcs)
+        lu = direct.LUSolver(A, bcs)
         x, r = lu.solve(b, residuals=True)
         assert np.allclose(x[bcs], 0.)
         assert np.allclose(r[~bcs], 0.)
