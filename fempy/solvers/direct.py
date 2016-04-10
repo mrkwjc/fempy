@@ -23,14 +23,19 @@ class Solver(object):
         self.bcs_cols = A[:, bcsr]
         self._solver_setup(A0, **kwargs)
 
-    def solve(self, b, x=None, residuals=False, raw_output=False):
+    def solve(self, b=None, x=None, residuals=False, raw_output=False):
         assert b is not None or x is not None, "b and/or x have to be given"
+        if b is not None:
+            bb = np.asarray(b)
+        if x is not None:
+            xx = np.asarray(x)
+        if b is None:
+            bb = np.zeros_like(xx)
+        if x is None:
+            xx = np.zeros_like(bb)
         bcs = self.bcs
         bcsr = bcs.ravel()
         # Prepare right hand side
-#        if b is None:
-#            bb = np.zeros_like(x)
-        bb = np.asarray(b)
         assert bb.size % bcs.size == 0, "Wrong right hand side shape"
         if bb.size == bcs.size:  # this is single 'b'
             bb = bb.ravel()
@@ -38,20 +43,17 @@ class Solver(object):
             if bb.shape[0] != bcs.size:
                 bb = bb.reshape(bb.shape[0], -1).T
         # Prepare left hand side
-        if x is None:
-            xx = np.zeros_like(bb)
+        assert xx.size % bcs.size == 0, "Wrong left hand side"
+        if xx.size == bcs.size:
+            xx = xx.ravel()
         else:
-            xx = np.asarray(x)
-            assert xx.size % bcs.size == 0, "Wrong left hand side"
-            if xx.size == bcs.size:
-                xx = xx.ravel()
-            else:
-                if xx.shape[0] != bcs.size:
-                    xx = xx.reshape(xx.shape[0], -1).T
+            if xx.shape[0] != bcs.size:
+                xx = xx.reshape(xx.shape[0], -1).T
         # is bb and xx aligned?
         if (bb.ndim == 1 and xx.ndim == 1):
             pass
         elif (bb.ndim == 2 and xx.ndim == 2):
+            print bb.shape, xx.shape
             assert bb.shape == xx.shape, "Left and right hand side not aligned"
         elif bb.ndim == 1 and xx.ndim == 2:
             bb = np.tile(bb[:, None], xx.shape[1])
@@ -68,8 +70,7 @@ class Solver(object):
         b0 = b0[~bcsr]
         if xx.ndim == 2:
             b0 = b0.reshape(self.n-self.nbcs, -1)
-        ### Call used defined solver, b0 is 1D or 2D
-        x0 = self._solve(b0)
+        x0 = self._solve(b0)  # here we call used defined solver
         ###
         xx[~bcsr] = x0.ravel()
         # Get residuals

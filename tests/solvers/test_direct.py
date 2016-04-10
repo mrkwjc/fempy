@@ -77,6 +77,8 @@ class Test_LUSolver:
         assert np.allclose(x[0]*2, x[1])
         x, r = lu.solve([b, b*2], residuals=True)
         assert np.allclose(x[0]*2, x[1])
+        x, r = lu.solve(x=[x[0], x[0]*2], residuals=True)
+        assert np.allclose(r[0], r[1]/2.)
         x = x[0]
         x[bcs] = 2.
         x, r = lu.solve([b, b*2], x, residuals=True)
