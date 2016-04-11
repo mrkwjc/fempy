@@ -71,6 +71,10 @@ class Field(np.ndarray):
     def sufix(self):
         return len(self.shape) - self.prefix
 
+    @property
+    def ssize(self):
+        return np.prod(self.sshape, dtype=int)
+
 #    @property
 #    def pshape(self):
 #        return self.shape[:self.prefix]
