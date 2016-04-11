@@ -42,16 +42,16 @@ class Model(object):
     def update(self):
         raise NotImplementedError
 
-    def lusetup(self, *args, **kwargs):
-        self.solver = LUSolver(self.jac, self.bcs)
+    def lusetup(self, **kwargs):
+        self.solver = LUSolver(self.jac, self.bcs, **kwargs)
 
-    def lusolve(self):
-        x, r = self.solver.solve(self.rhs, self.lhs, residuals=True)
+    def lusolve(self, **kwargs):
+        x, r = self.solver.solve(self.rhs, self.lhs, residuals=True, **kwargs)
         self.lhs[:] = x
         self.res[:] = r
         return x, r
 
-    def dsolve(self, *args, **kwargs):
+    def solve(self, *args, **kwargs):
         self.lusetup(*args, **kwargs)
         return self.lusolve()
 
@@ -125,7 +125,7 @@ if __name__ == "__main__":
     m.bcs['top', 1] = True
     m.bcs['bottom'] = True
 
-    u, res = m.dsolve()
+    u, res = m.solve()
 
     # Strains and stresses
     du = grad(u)
