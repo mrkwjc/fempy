@@ -38,6 +38,8 @@ F += lform(f, operator(onboundary(u)))  # u.boundary.operator
 
 # Dirichlet BC's
 r = dirichlet(u)
+u['top', 1] = -0.0005
+r['top', 1] = True
 r['bottom'] = True
 
 # Solve (linear)
