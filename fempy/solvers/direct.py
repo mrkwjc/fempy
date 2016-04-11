@@ -9,10 +9,16 @@ from scipy.sparse import linalg as splinalg
 
 
 class Solver(object):
-    def __init__(self, A, bcs, **kwargs):
+    def __init__(self, A, bcs=None, **kwargs):
         self.setup(A, bcs, **kwargs)
 
-    def setup(self, A, bcs, **kwargs):
+    def setup(self, A, bcs=None, **kwargs):
+        if bcs is None:
+            bcs = np.ones(A.shape[0], dtype=np.bool)
+        if hasattr(bcs, 'domain'):  # this is field
+            oshape = bcs.pshape + bcs.sshape
+            if bcs.shape != oshape:  # bcs was reshaped
+                bcs = bcs.reshape(oshape)  # TODO: make this in Field?
         bcsr = bcs.ravel()
         A0 = A[~bcsr]  # TODO: do this in place!
         A0 = A0[:, ~bcsr]
@@ -23,7 +29,8 @@ class Solver(object):
         self.bcs_cols = A[:, bcsr]
         self._solver_setup(A0, **kwargs)
 
-    def solve(self, b=None, x=None, residuals=False, raw_output=False):
+    def solve(self, b=None, x=None, lagrange=None, residuals=False,
+              raw_output=False, **kwargs):
         assert b is not None or x is not None, "b and/or x have to be given"
         if b is not None:
             bb = np.asarray(b)
@@ -53,7 +60,6 @@ class Solver(object):
         if (bb.ndim == 1 and xx.ndim == 1):
             pass
         elif (bb.ndim == 2 and xx.ndim == 2):
-            print bb.shape, xx.shape
             assert bb.shape == xx.shape, "Left and right hand side not aligned"
         elif bb.ndim == 1 and xx.ndim == 2:
             bb = np.tile(bb[:, None], xx.shape[1])
@@ -68,9 +74,15 @@ class Solver(object):
             xxbcsT = xxbcsT.reshape(self.nbcs, -1)
         b0 = bb - self.bcs_cols * xxbcsT  # "Apply" bcs
         b0 = b0[~bcsr]
+        x0 = xx[~bcsr]
         if xx.ndim == 2:
             b0 = b0.reshape(self.n-self.nbcs, -1)
-        x0 = self._solve(b0)  # here we call used defined solver
+            x0 = x0.reshape(self.n-self.nbcs, -1)
+        # here we call used defined solver
+        if lagrange is None:
+            x0 = self._solve(b0, x0, **kwargs)
+        else:
+            x0 = self._solve_lagrange(b0, x0, lagrange, **kwargs)
         ###
         xx[~bcsr] = x0.ravel()
         # Get residuals
@@ -105,12 +117,29 @@ class Solver(object):
                 rres = rr.T
                 rres = rres.reshape(rres.shape[0], *bcs.shape)
                 if hasattr(bcs, 'factory'):
-                    rres = tuple([bcs.factory(ri) for ri in xres])
+                    rres = tuple([bcs.factory(ri) for ri in rres])
         # Return finally
         if residuals:
             return xres, rres
         else:
             return xres
+
+    def _solve_lagrange(self, b0, x0, lagrange, **kwargs):
+        B, c = lagrange
+        B0 = B[:, ~self.bcs.ravel()]  # dense matrix k x n
+        B0T = B0.T
+        xb = self._solve(B0T, x0 if x0.ndim==1 else x0[:,0])  # x0 hacked
+                                                              # for iterative s
+        xf = self._solve(b0, x0)
+        A_lmbd = np.dot(B0, xb)
+        b_lmbd = (np.dot(B0, xf).T - c).T
+        lmbd = np.linalg.solve(A_lmbd, b_lmbd)
+        b1 = b0 - np.dot(B0T, lmbd)
+        x0 = self._solve(b1, x0)
+        self.A_lmbd = A_lmbd
+        self.b_lmbd = b_lmbd
+        self.lmbd = lmbd
+        return x0
 
     def _solver_setup(self, A0, **kwargs):
         """
@@ -119,7 +148,7 @@ class Solver(object):
         """
         self.A0 = A0
 
-    def _solve(self, b0):
+    def _solve(self, b0, x0, **kwargs):
         """
         User defined solve method. b0 can be 1D or 2D for single or multiple
         right hand side vectors. Both cases should be covered here.
@@ -131,16 +160,48 @@ class LUSolver(Solver):
     def _solver_setup(self, A0, **kwargs):
         self.splu = splinalg.splu(A0, **kwargs)
 
-    def _solve(self, b0):
+    def _solve(self, b0, x0, **kwargs):
         return self.splu.solve(b0)
 
-def lusolve(A, b, bcs, x=None, residuals=False, **kwargs):
+
+class LgmresSolver(Solver):
+    def _solver_setup(self, A0, **kwargs):
+        self.A0 = A0
+        spilu = splinalg.spilu(A0, **kwargs)
+        self.M0 = splinalg.LinearOperator(A0.shape, matvec=spilu.solve)
+
+    def _solve(self, b0, x0, tol=1e-8, **kwargs):
+        if len(b0) == 0:
+            return x0
+        A0 = self.A0
+        M0 = self.M0
+        if b0.ndim == 1:
+            x, info = splinalg.lgmres(A0, b0, x0, M=M0, tol=tol, **kwargs)
+            self.info = info
+            return x
+        else:
+            xres = []
+            ires = []
+            if x0.ndim == 1:  # possible case when lagrange solving
+                zipped = [(bi, x0) for bi in b0.T]
+            else:
+                zipped = zip(b0.T, x0.T)
+            for bi, xi in zipped:
+                x, info = splinalg.lgmres(A0, bi, xi, M=M0, tol=tol, **kwargs)
+                xres += [x]
+                ires += [info]
+            self.info = ires
+            return np.asarray(xres).T
+
+
+def lusolve(A, b=None, x=None, bcs=None, residuals=False, **kwargs):
     lu = LUSolver(A, bcs, **kwargs)
     return lu.solve(b, x, residuals)
 
-# default direct solver
-Direct = LUSolver
-dsolve = lusolve
+#
+## default direct solver
+#Direct = LUSolver
+#dsolve = lusolve
 
 
 if __name__ == '__main__':
