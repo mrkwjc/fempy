@@ -7,7 +7,7 @@ Created on Tue Nov 18 23:24:04 2014
 
 import numpy as np
 from scipy import sparse
-from algebra import dot, trace, tensordot, transpose, identity_like
+from algebra import dot, trace, tensordot, transpose
 from nfields import nField
 from gfields import gField, Operator, Nabla
 
@@ -53,12 +53,6 @@ def onboundary(f):
     return cls(d, field)
 
 
-def grad(f):
-    egnk = f.domain.egnk
-    egk = np.einsum('egnk...,en...->eg...k', egnk, onelems(f))
-    return gField(f.domain, egk)
-
-
 def operator(f):
     egn = f.domain.egn
     prefix = len(egn.shape) + f.sufix
@@ -79,6 +73,21 @@ def nabla(f):
         egnk = np.einsum('egnk...,...->egn...k', egnk, eye)
         # TODO: use numpy as_strided here for memory saving
     return Nabla(egnk, prefix)
+
+
+def grad(f):
+    egnk = f.domain.egnk
+    egk = np.einsum('egnk...,en...->eg...k', egnk, onelems(f))
+    return gField(f.domain, egk)
+
+
+def integrate(f):
+    d = f.domain
+    eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
+    en = np.einsum('eg...k,egn...k->en...', eg, d.egnk)
+    F = nField(d.superdomain, np.zeros(f.sshape[:-1]))
+    np.add.at(F, d.en, en)  # assemble
+    return F
 
 
 def lform(f, v=None):
