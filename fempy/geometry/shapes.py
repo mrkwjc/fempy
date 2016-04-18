@@ -23,10 +23,14 @@ def Rectangle(a=1., b=1., lb=None, group='', **kwargs):
         lb = -a/2., -b/2.
     group, prefix = _group_prefix(group)
     x0, y0 = lb
-    A = g.Point([x0, y0])
-    B = g.Point([x0+a, y0])
-    C = g.Point([x0+a, y0+b])
-    D = g.Point([x0, y0+b])
+    A = g.Point([x0, y0],
+                groups=[prefix + 'bottom_left', prefix + 'corners'])
+    B = g.Point([x0+a, y0],
+                groups=[prefix + 'bottom_right', prefix + 'corners'])
+    C = g.Point([x0+a, y0+b],
+                groups=[prefix + 'top_right', prefix + 'corners'])
+    D = g.Point([x0, y0+b],
+                groups=[prefix + 'top_left', prefix + 'corners'])
 
     AB = g.Line(A, B, [prefix + 'bottom', prefix + 'boundary'])
     BC = g.Line(B, C, [prefix + 'right', prefix + 'boundary'])
