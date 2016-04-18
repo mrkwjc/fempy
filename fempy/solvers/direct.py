@@ -92,6 +92,8 @@ class Solver(object):
             if xx.ndim == 2:
                 bbbcs = bbbcs.reshape(self.nbcs, -1)
             rr[bcsr] = (self.bcs_rows * xx - bbbcs).ravel()
+            if lagrange is not None:
+                rr[~bcsr] -= np.dot(self.B0T, self.lmbd).ravel()
         # Return if raw output requested
         if raw_output:
             if residuals:
@@ -128,7 +130,7 @@ class Solver(object):
         B, c = lagrange
         B0 = B[:, ~self.bcs.ravel()]  # dense matrix k x n
         B0T = B0.T
-        xb = self._solve(B0T, x0 if x0.ndim==1 else x0[:,0])  # x0 hacked
+        xb = self._solve(B0T, x0 if x0.ndim==1 else x0[:, 0])  # x0 hacked
                                                               # for iterative s
         xf = self._solve(b0, x0)
         A_lmbd = np.dot(B0, xb)
@@ -136,6 +138,8 @@ class Solver(object):
         lmbd = np.linalg.solve(A_lmbd, b_lmbd)
         b1 = b0 - np.dot(B0T, lmbd)
         x0 = self._solve(b1, x0)
+        self.B0 = B0
+        self.B0T = B0T
         self.A_lmbd = A_lmbd
         self.b_lmbd = b_lmbd
         self.lmbd = lmbd
