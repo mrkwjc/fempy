@@ -23,12 +23,15 @@ def geval(shp, shpd, gcoors, shpd2=None):
 
 
 def neval(ncoors, gcoors):
-    ngvec = np.array([gcoors - ni for ni in ncoors])
-    ingdist = 1./np.linalg.norm(ngvec, axis=-1)  # inv distance between g and n
-    isum = ingdist.sum(1)[..., np.newaxis]
-    nweights = ingdist - (isum-1)/len(gcoors)
-#    nweights = ingdist * 1./isum
-    return nweights
+    gni = np.array([ncoors - gi for gi in gcoors])
+    gn = np.linalg.norm(gni, axis=-1)  # distance
+    gn = 1/gn**3  # not normalized weights
+    n = gn.sum(0)
+    gn = gn/n  # normalized weights
+#    gn[gn>gn.min(0)] = 0
+#    gn[gn.nonzero()] = 1.
+#    gn /= gn.sum(0)
+    return gn
 
 
 class Shape(object):

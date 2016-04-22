@@ -15,16 +15,36 @@ from gfields import gField, Operator, Nabla
 # Operators for gfields, nfields
 
 
-def onnodes(f):
+def onnodes(f, order=2, power=3):
     if isinstance(f, nField):
-        n = f
-    else:  # recovery from gauss to nodes (smoothing)
-        nweights = f.domain.etype.nweights
-        en = np.einsum('eg...,ng...->en...', f, nweights)
-        n = nField(f.domain, np.zeros(f.sshape))
-        np.add.at(n, f.domain.lconec, en)  # assemble
-        n = dot(n, 1./f.domain.ndeg)
-    return n
+        return f
+    # Get weights
+    d = f.domain
+    ec = d.ecoors
+    gc = d.gcoors
+    egni = np.einsum('eni,g->egni', ec, np.ones(d.etype.ngauss))
+    egni = (egni.transpose(2, 0, 1, 3) - gc).transpose(1, 2, 0, 3)  # egni
+    egn = np.linalg.norm(egni, axis=-1)  # egn, distance
+    egn = 1./egn**power
+    e1n = egn.sum(1, keepdims=True)
+    egn = egn/e1n  # normalized weights
+    # Calculate nodal values using weights
+    en = np.einsum('eg...,egn...->en...', f, egn)
+    n = nField(d, np.zeros(f.sshape))
+    np.add.at(n, d.lconec, en)  # assemble
+    # And average them (not weighted here)
+    n = dot(n, 1./d.ndeg)
+    nres = n
+    # if order > 1 calculate derivatives and update
+    for i in range(order):
+        egi = grad(nres)  # interpolated field derivatives (with shape func.)
+        df = np.einsum('eg...i,egni->egn...', egi, egni)
+        df = np.einsum('egn...,egn...->en...', df, egn)
+        dn = nField(d, np.zeros(f.sshape))
+        np.add.at(dn, d.lconec, df)  # assemble
+        dn = dot(dn, 1./d.ndeg)
+        nres = n + dn
+    return nres
 
 
 def onelems(f):
