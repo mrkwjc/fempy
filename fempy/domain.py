@@ -54,11 +54,14 @@ class Domain(object):
             raise TypeError("Wrong element type.")
         assert self.conec.shape[1] == self.etype.nnode
         self.boundary = boundary
-        #self.ndofs = ndofs
+        # self.ndofs = ndofs
         self.superdomain = self
         if self.boundary:
             self.boundary.superdomain = self
             self.ngroups.update(self.boundary.ngroups)
+
+#    def update(self):
+        
 
 #    def __setattr__(self, name, value):
 #        if name == 'ndofs':

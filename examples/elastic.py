@@ -14,7 +14,7 @@ from fempy.fields.operators import qform, lform, dirichlet, onnodes
 from fempy.fields.algebra import transpose, tensordot
 from fempy.solution import solve
 
-d = Rectangle(elsize_factor=0.5).gmsh.domain(1)
+d = Rectangle(elsize=0.05).gmsh.domain(1)
 
 # Assemble stiffness matrix
 u = nVector(d)  # trial and test vector (on the same function space 'd')
@@ -24,22 +24,22 @@ cijkl = gTensor4(d, LinearElastic(20000., 0.3).c(2))
 K = qform(cijkl, bu, bu)  # the same trial and test
 
 # Assemble body forces - weight
-rho = gScalar(d, 2.)
+rho = gScalar(d, 0.)
 gravity = gVector(d, [0., -9.81])
 weight = dot(rho, gravity)
 F = lform(weight, operator(u))
 
 # Assemble boundary pressure
 p = gScalar(d.boundary)
-p['left, right'] = 10.
+p['top'] = 10.
 n = d.boundary.normal
 f = dot(p, n)
 F += lform(f, operator(onboundary(u)))  # u.boundary.operator
 
 # Dirichlet BC's
 r = dirichlet(u)
-u['top', 1] = -0.0005
-r['top', 1] = True
+#u['top', 1] = -0.0005
+#r['top', 1] = True
 r['bottom'] = True
 
 # Solve (linear)
@@ -54,5 +54,5 @@ sigma = tensordot(cijkl, eps)
 from fempy.view import FempyView
 d.coors += u*500  # add displacements to mesh
 view = FempyView(d, mesh_visible=True)
-view.cell_scalars(sigma[:, 0, 1, 1], name='Syy', legend=True)
-# view.point_scalars(onnodes(sigma)[:, 1, 1], name='Syy')
+#view.cell_scalars(sigma[:, 0, 1, 1], name='Syy', legend=True)
+view.point_scalars(onnodes(sigma)[:, 1, 1], name='Syy')

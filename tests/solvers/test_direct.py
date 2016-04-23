@@ -162,7 +162,7 @@ class Test_LUSolver:
         lu = direct.LUSolver(A, bcs)
         x, r = lu.solve(b, lagrange=(B, c), residuals=True)
         assert np.allclose(r.ravel(),
-                           A*x.ravel() + np.dot(B.T, lu.lmbd) - b.ravel())
+                           A*x.ravel() - b.ravel())
         x0 = x
         lmbd0 = lu.lmbd
 
@@ -175,7 +175,7 @@ class Test_LUSolver:
         assert np.allclose(x0, x)
         assert np.allclose(lmbd0, lmbd)
         assert np.allclose(r.ravel(),
-                           A*x.ravel() + np.dot(B.T, lmbd) - b.ravel())
+                           A*x.ravel() - b.ravel())
 
         # input bcs is ravelled Field
 

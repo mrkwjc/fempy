@@ -126,11 +126,7 @@ if __name__ == "__main__":
     m.bcs['bottom'] = True
 
     u, res = m.solve()
-
-    # Strains and stresses
-    du = grad(u)
-    eps = 0.5*(du + transpose(du))
-    sigma = tensordot(m.cijkl, eps)
+    eps, sigma = m.epsigma
 
     # View
     from fempy.view import FempyView

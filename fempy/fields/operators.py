@@ -78,8 +78,16 @@ def operator(f):
     prefix = len(egn.shape) + f.sufix
     if f.sufix > 0:
         ss = f.sshape
-        eye = np.eye(np.prod(ss)).reshape(ss*2)
-        egn = np.einsum('egn...,...->egn...', egn, eye)
+        pss = np.prod(ss, dtype=int)
+        op = np.zeros((pss, pss) + egn.shape)
+        op[range(pss), range(pss)] = egn
+        ax = range(len(op.shape))
+        op = op.transpose(ax[2:] + [0, 1])
+        op = op.reshape(op.shape[:-2] + ss*2)
+        egn = op
+        # ss = f.sshape
+        # eye = np.eye(np.prod(ss)).reshape(ss*2)
+        # egn = np.einsum('egn...,...->egn...', egn, eye)
         # TODO: use numpy as_strided here for memory saving
     return Operator(egn, prefix)
 
@@ -89,8 +97,16 @@ def nabla(f):
     prefix = len(egnk.shape) - 1 + f.sufix
     if f.sufix > 0:
         ss = f.sshape
-        eye = np.eye(np.prod(ss, dtype=int)).reshape(ss*2)
-        egnk = np.einsum('egnk...,...->egn...k', egnk, eye)
+        pss = np.prod(ss, dtype=int)
+        op = np.zeros((pss, pss) + egnk.shape)
+        op[range(pss), range(pss)] = egnk
+        ax = range(len(op.shape))
+        op = op.transpose(ax[2:-1] + [0, 1, -1])
+        op = op.reshape(op.shape[:-3] + ss*2 + (op.shape[-1],))
+        egnk = op
+        # ss = f.sshape
+        # eye = np.eye(np.prod(ss, dtype=int)).reshape(ss*2)
+        # egnk = np.einsum('egnk...,...->egn...k', egnk, eye)
         # TODO: use numpy as_strided here for memory saving
     return Nabla(egnk, prefix)
 
