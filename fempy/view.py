@@ -18,7 +18,7 @@ logging.disable(logging.ERROR)  # This is because of cluttering errors
 
 ctypes = {'point': tvtk.Vertex().cell_type,
           'line2': tvtk.Line().cell_type,
-          'line3': tvtk.Line().cell_type,
+          'line3': tvtk.QuadraticEdge().cell_type,
           'tria3': tvtk.Triangle().cell_type,
           'tria6': tvtk.QuadraticTriangle().cell_type,
           'tetr4': tvtk.Tetra().cell_type,
@@ -152,7 +152,7 @@ class FempyView(object):
 
     def cell_vectors(self, vectors, name='vectors',
                      scale_factor=1.,
-                     color_mode='vector_coloring'):
+                     color_mode='color_by_vector'):
         """
         Assigns vectors to mesh cells
         """
@@ -175,7 +175,7 @@ class FempyView(object):
 
     def point_vectors(self, vectors, name='vectors',
                       scale_factor=1.,
-                      color_mode='vector_coloring'):
+                      color_mode='color_by_vector'):
         """
         Assigns vectors to mesh points
         """
