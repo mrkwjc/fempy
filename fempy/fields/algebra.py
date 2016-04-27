@@ -78,7 +78,7 @@ def dot(a, b):
 
 
 def flatten(a):
-    return a.reshape(a.pshape + (np.prod(a.sshape, int),))
+    return a.reshape(a.pshape + (np.prod(a.sshape, dtype=int),))
 
 
 def trace(a):
