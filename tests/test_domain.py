@@ -14,14 +14,11 @@ class TestElements(object):
     def call_attributes(self, e):
         e.ndime
         e.nnode
+        e.edime
         e.nelem
         e.ngauss
         e.ndeg
-        e.size()
-        e.esize()
-        e.ni()
-        e.eni()
-        e.eij()
+        e.nconec
         e.ecoors
         e.gcoors
         e.gjac
@@ -32,8 +29,6 @@ class TestElements(object):
         e.gijac
         e.egn
         e.egnk
-        e.egnij
-        e.egnijk
 
 
 class TestVolume(TestElements):
@@ -141,6 +136,36 @@ class TestCurve3D(TestElements):
         c.normal
         c.orient
         c.gjac
+
+
+class TestNumbering(object):
+    """
+      6 __7__ 8
+       |\ |\ |
+      3|_\4_\|5
+       |\ |\ |
+       |_\|_\|
+      0   1   2
+
+    """
+
+    coors = np.array([[0, 0], [0, 1], [2, 2], [1, 0], [1, 1], [1, 2], [2, 0],
+                      [2, 1], [2, 2]], dtype=float)
+    conec = np.array([[0, 1, 3], [1, 4, 2], [1, 2, 4], [2, 5, 4], [3, 4, 6],
+                      [4, 7, 6], [4, 5, 7], [5, 8, 7]])
+    bconec = np.array([[0, 1], [1, 2], [2, 5], [5, 8], [8, 7], [7, 6], [6, 3],
+                       [3, 0]])
+
+    boundary = Curve2D(coors, bconec, 'line2', ngroups={'right': [2, 5, 8]})
+    domain = Surface(coors, conec, 'tria3', boundary=boundary)
+
+    def test_ngroups_numbers(self):
+        from fempy.fields.nfields import nScalar
+        b = self.boundary
+        u = nScalar(b, np.arange(b.nnode))
+        np.allclose(u['right'], [2, 5, 8])
+
+
 
 
 if __name__ == '__main__':

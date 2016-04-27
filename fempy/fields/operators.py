@@ -31,7 +31,7 @@ def onnodes(f, order=2, power=3):
     # Calculate nodal values using weights
     en = np.einsum('eg...,egn...->en...', f, egn)
     n = nField(d, np.zeros(f.sshape))
-    np.add.at(n, d.lconec, en)  # assemble
+    np.add.at(n, d.conec, en)  # assemble
     # And average them (not weighted here)
     n = dot(n, 1./d.ndeg)
     nres = n
@@ -41,7 +41,7 @@ def onnodes(f, order=2, power=3):
         df = np.einsum('eg...i,egni->egn...', egi, egni)
         df = np.einsum('egn...,egn...->en...', df, egn)
         dn = nField(d, np.zeros(f.sshape))
-        np.add.at(dn, d.lconec, df)  # assemble
+        np.add.at(dn, d.conec, df)  # assemble
         dn = dot(dn, 1./d.ndeg)
         nres = n + dn
     return nres
@@ -49,7 +49,7 @@ def onnodes(f, order=2, power=3):
 
 def onelems(f):
     n = onnodes(f)
-    conec = f.domain.lconec
+    conec = f.domain.conec
     en = n[conec]
     return en
 
@@ -66,11 +66,12 @@ def ongauss(f):
 
 
 def onboundary(f):
-    f = onnodes(f)
-    cls = type(f)
-    d = f.domain.boundary
-    field = onnodes(f)[d.n]
-    return cls(d, field)
+    return onnodes(f)[f.d.boundary.nconec]
+#    f = onnodes(f)
+#    cls = type(f)
+#    d = f.domain.boundary
+#    field = onnodes(f)[d.n]
+#    return cls(d, field)
 
 
 def operator(f):
@@ -121,8 +122,10 @@ def integrate(f):
     d = f.domain
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     en = np.einsum('eg...k,egn...k->en...', eg, d.egnk)
-    F = nField(d.superdomain, np.zeros(f.sshape[:-1]))
-    np.add.at(F, d.en, en)  # assemble
+    # F = nField(d.superdomain, np.zeros(f.sshape[:-1]))
+    # np.add.at(F, d.en, en)  # assemble
+    F = nField(d, np.zeros(f.sshape[:-1]))
+    np.add.at(F, d.conec, en)  # assemble
     return F
 
 
@@ -138,8 +141,10 @@ def lform(f, v=None):
     subscripts = 'eg%s...,egn...%s->en...' % (j, j)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
     # F = nField(d.superdomain, np.zeros(f.sshape))
-    F = nField(d.superdomain, np.zeros(en.shape[2:]))
-    np.add.at(F, d.en, en)  # assemble
+    #F = nField(d.superdomain, np.zeros(en.shape[2:]))
+    #np.add.at(F, d.en, en)  # assemble
+    F = nField(d, np.zeros(en.shape[2:]))
+    np.add.at(F, d.conec, en)  # assemble
     return F
 
 
@@ -157,11 +162,24 @@ def qform(A, u, v=None):
     A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
     k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
     sshp = u.sshape[:-1]
-    i, j = d.eij(sshp)
+    if len(sshp) == 2:   # TODO: this have to be taken from operator u
+        from fempy.fields.nfields import nTensor
+        t = nTensor(d)
+        i, j = t.eij
+        shape = (t.size,)*2
+    elif len(sshp) == 1:
+        i, j = d.coors.eij #(sshp)
+        shape = (d.coors.size,)*2
+    else:
+        from fempy.fields.nfields import nScalar
+        s = nScalar(d)
+        i, j = s.eij
+        shape = (s.size,)*2
     k = k.ravel()
     i = i.ravel()
     j = j.ravel()
-    shape = (d.superdomain.size(sshp), d.superdomain.size(sshp))
+    #shape = (d.superdomain.size(sshp), d.superdomain.size(sshp))
+    #shape = (d.coors.size,)*2
     K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsc()  # assemble
     return K
 

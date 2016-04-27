@@ -49,6 +49,32 @@ class nField(Field):
         self.domain = getattr(field, 'domain', None)
 
     @property
+    def ndofs(self):
+        return np.prod(self.sshape, dtype=int)
+
+    @property
+    def edofs(self):
+        return self.domain.etype.nnode * self.ndofs
+
+    @property
+    def npos(self):
+        return np.arange(self.size).reshape(-1, self.ndofs)
+
+    @property
+    def epos(self):
+        return self.npos[self.domain.conec].reshape(-1, self.edofs)
+
+    @property
+    def eij(self):
+        as_strided = np.lib.stride_tricks.as_strided
+        epos = self.epos
+        m, n = epos.shape
+        sz = epos.itemsize
+        ei = as_strided(epos, shape=(m, n, n), strides=(n*sz, sz, 0))
+        ej = as_strided(epos, shape=(m, n, n), strides=(n*sz, 0, sz))
+        return ei, ej
+
+    @property
     def groups(self):
         return self.domain.ngroups
 

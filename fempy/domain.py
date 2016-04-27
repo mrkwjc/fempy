@@ -5,6 +5,8 @@ Created on Tue Jun  3 12:35:53 2014
 @author: mwojc
 """
 import numpy as np
+from fempy.fields.nfields import nVector
+from fempy.fields.gfields import gScalar, gVector, gTensor
 from fempy.elements import shape
 
 
@@ -32,77 +34,64 @@ class Domain(object):
     etype   -   string with element name or element class/module
     egroups -   element groups dictionary
     """
-    __etypes__ = []  # allowed etypes
 
     def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
                  boundary=None):
-        # coors, conec, nlist = renumber(coors, conec)
-        self.coors = coors
+        self.coors = coors  # nVector(self, coors)
         self.conec = conec
-        self.nlist = np.unique(conec)  # for 'global' conec recovery
+        if isinstance(etype, str):
+            etype = shape.etypes[etype]  # TODO move this dictionary here
+        self.etype = etype
+        self.etest()  # tests element and domain dimensions
         if egroups is None:
             egroups = {}
         if ngroups is None:
             ngroups = {}
         self.egroups = egroups
         self.ngroups = ngroups
-        self.eg2ng()  # get node groups from elems groups
-        self.estring = etype
-        if etype in self.__etypes__:
-            self.etype = shape.etypes[etype]
-        else:
-            raise TypeError("Wrong element type.")
-        assert self.conec.shape[1] == self.etype.nnode
+        self.eg2ng()  # create node groups from element groups
         self.boundary = boundary
-        # self.ndofs = ndofs
-        self.superdomain = self
-        if self.boundary:
-            self.boundary.superdomain = self
+        if self.boundary:  # TODO boundary should never be None (can be empty)
             self.ngroups.update(self.boundary.ngroups)
-
-#    def update(self):
-        
-
-#    def __setattr__(self, name, value):
-#        if name == 'ndofs':
-#            object.__setattr__(self, name, value)
-#            if self.boundary is not None:
-#                self.boundary.ndofs = value
-##        elif name == 'superdomain':
-##            object.__setattr__(self, name, value)
-##            npos = self.npos
-##            for key in self.ngroups.keys():
-##                ngroup = self.ngroups[key]
-##                self.ngroups[key] = npos[ngroup]
-#        else:
-#            object.__setattr__(self, name, value)
+        # Make coors a field
+        self.coors = nVector(self, coors)
 
     def __getitem__(self, name):
         groups = name.split('+')
         groups = [self.egroups[g.strip()] for g in groups]
         group = sum(groups, [])
+        group = np.unique(group)
         subdomain = self.__class__(self.coors, self.conec[group],
-                                   self.estring)
-        subdomain.superdomain = self.superdomain
+                                   self.etype)  # groups?
         return subdomain
+
+    def etest(self):
+        assert self.conec.shape[1] == self.etype.nnode, \
+            "Conec requires %s-node element but %s is defined on %s nodes." % (
+                self.conec.shape[1], self.etype.__name__, self.etype.nnode)
+        self.dimtest()
+
+    def dimtest(self):
+        assert self.ndime == self.edime, \
+            "Space and element dimensions are not the same (%s, %s)" % (
+                self.ndime, self.edime)
 
     def eg2ng(self):
         for egroup, enums in self.egroups.iteritems():
             nnums = np.unique(self.conec[enums])
             self.ngroups[egroup] = nnums.tolist()
 
-    #  Shape informations
     @property
     def ndime(self):
         return self.coors.shape[1]
 
     @property
-    def ncoors(self):
-        return len(self.coors)
+    def nnode(self):
+        return self.coors.shape[0]
 
     @property
-    def nnode(self):
-        return len(self.nlist)
+    def edime(self):
+        return self.etype.ndime
 
     @property
     def nelem(self):
@@ -112,77 +101,15 @@ class Domain(object):
     def ngauss(self):
         return self.nelem * self.etype.ngauss
 
-    # Solution informations
     @property
     def ndeg(self):
-        ndeg = np.bincount(self.lconec.ravel())
+        ndeg = np.bincount(self.conec.ravel())
         return ndeg
 
-    def size(self, sshape=()):
-        ndofs = self.ndofs(sshape)
-        return self.nnode * ndofs
-
-    def esize(self, sshape=()):
-        ndofs = self.ndofs(sshape)
-        return self.etype.nnode * ndofs
-
-    def ndofs(self, sshape=()):
-        return np.prod(sshape, dtype=int)
-
     @property
-    def lnpos(self):
-        nc = self.ncoors
-        nn = self.nnode
-        lpos = np.zeros(nc, dtype=int) - 1
-        lpos[self.nlist] = np.arange(nn)
-        return lpos
+    def nconec(self):
+        return np.unique(self.conec)
 
-    def lnipos(self, sshape=()):
-        nd = self.ndofs(sshape)
-        nc = self.ncoors
-        nn = self.nnode
-        lnipos = np.zeros((nc,)+sshape, dtype=int) - 1
-        lnipos[self.nlist] = np.arange(nn*nd).reshape((nn,)+sshape)
-        return lnipos
-
-    @property
-    def lconec(self):
-        return self.lnpos[self.conec]
-
-    @property
-    def npos(self):
-        return self.superdomain.lnpos
-
-    def nipos(self, sshape=()):
-        return self.superdomain.lnipos(sshape)
-
-    @property
-    def n(self):
-        return self.npos[self.nlist]
-
-    @property
-    def en(self):
-        return self.npos[self.conec]
-
-    def ni(self, sshape=()):
-        return self.nipos(sshape)[self.nlist]
-
-    def eni(self, sshape=()):
-        ei = self.nipos(sshape)[self.conec]  # not renumbered conec
-        ei = ei.reshape((self.nelem, self.esize(sshape)))
-        return ei
-
-    def eij(self, sshape=()):
-        as_strided = np.lib.stride_tricks.as_strided
-        eni = self.eni(sshape)
-#        eni = self.eni.reshape((self.nelem, self.esize))
-        m, n = eni.shape
-        sz = eni.itemsize
-        ei = as_strided(eni, shape=(m, n, n), strides=(n*sz, sz, 0))
-        ej = as_strided(eni, shape=(m, n, n), strides=(n*sz, 0, sz))
-        return ei, ej
-
-    # Element informations
     @property
     def ecoors(self):
         ecoors = self.coors[self.conec]
@@ -191,24 +118,24 @@ class Domain(object):
     @property
     def gcoors(self):
         gcoors = np.einsum('eni, gn -> egi', self.ecoors, self.etype.gshp)
-        return gcoors
+        return gVector(self, gcoors)
 
     @property
     def gjac(self):
         gjac = np.einsum('eni, gnj -> egij', self.ecoors, self.etype.gshpd)
-        return gjac
+        return gTensor(self, gjac)
 
     @property
     def gdet(self):
         detj = np.linalg.det(self.gjac)
         if np.any(detj <= 0.):
             raise ValueError("Determinant of jacobian <= 0")
-        return detj
+        return gScalar(self, detj)
 
     @property
     def gvol(self):
         gvol = np.einsum('eg, g -> eg', self.gdet, self.etype.gweights)
-        return gvol
+        return gScalar(self, gvol)
 
     @property
     def evol(self):
@@ -222,11 +149,11 @@ class Domain(object):
     @property
     def gijac(self):
         gijac = np.linalg.inv(self.gjac)
-        return gijac
+        return gTensor(self, gijac)
 
     @property
     def egn(self):
-        # TODO: use strides here? or np.tile at least
+        # TODO: use strides here
         e = np.ones(len(self.conec))
         gshp = np.einsum('e, gn -> egn', e, self.etype.gshp)
         return gshp
@@ -240,67 +167,71 @@ class Domain(object):
         gshpd = np.einsum('egik, gni -> egnk', gijac, self.etype.gshpd)
         return gshpd
 
-    @property
-    def egnij(self):
-        ij = np.eye(self.ndime)
-        phi = np.einsum('egn, ij -> egnij', self.egn, ij)
-        return phi
-
-    @property
-    def egnijk(self):
-        ij = np.eye(self.ndime)
-        phiprim = np.einsum('egnk, ij -> egnijk', self.egnk, ij)
-        return phiprim
-
-    @property
-    def egnikj(self):
-        return self.egnijk.transpose(0, 1, 2, 3, 5, 4)  # TODO: remove?
-
-    @property
-    def egnijpq(self):
-        nd = self.ndime
-        ijpq = np.eye(nd**2).reshape((nd,)*4)
-        return np.einsum('egn, ijpq -> egnijpq', self.egn, ijpq)
-
-    @property
-    def egnijpqk(self):
-        nd = self.ndime
-        ijpq = np.eye(nd**2).reshape((nd,)*4)
-        return np.einsum('egnk, ijpq -> egnijpqk', self.egnk, ijpq)
+#    def __setattr__(self, name, value):
+#        if name == 'etype':
+#            etype = None
+#            if hasattr(self, 'etype'):
+#                etype = self.etype
+#            object.__setattr__(self, name, value)
+#            try:
+#                self._etest()
+#            except Exception as e:
+#                object.__setattr__(self, name, etype)
+#                raise e
+#            return
+#        if name == 'coors':
+#            if hasattr(self, 'coors'):
+#                raise ValueError("Sorry you cannot replace coors. Create new "
+#                "domain instead.")
+#        if name == 'conec':
+#            if hasattr(self, 'conec'):
+#                raise ValueError("Sorry you cannot replace conec. Create new "
+#                "domain instead.")
 
 
 class Volume(Domain):
     """
     3D volume
     """
-    __etypes__ = ['tetr4', 'tetr10']
+    def dimtest(self):
+        assert self.ndime == 3
+        assert self.edime == 3
 
 
 class Surface(Domain):
     """
     2D surface
     """
-    __etypes__ = ['tria3', 'tria6']
+    def dimtest(self):
+        assert self.ndime == 2
+        assert self.edime == 2
 
 
 class Curve(Domain):
     """
     1D line
     """
-    __etypes__ = ['line2', 'line3']
+    def dimtest(self):
+        assert self.ndime == 1
+        assert self.edime == 1
 
 
 class Points(Domain):
     """
     0D points (dummy elements)
     """
-    __etypes__ = ['point']
+    def dimtest(self):
+        pass
 
 
 class Surface3D(Surface):
     """
     3D surface with tangents and normals
     """
+    def dimtest(self):
+        assert self.ndime == 3
+        assert self.edime == 2
+
     @property
     def tangent(self):
         t = np.einsum('eni, gnj -> egij', self.ecoors, self.etype.gshpd)
@@ -332,6 +263,10 @@ class Curve2D(Curve):
     """
     rot90 = np.array([[0., -1.], [1., 0.]])  # counterclockwise (inward normal)
 
+    def dimtest(self):
+        assert self.ndime == 2
+        assert self.edime == 1
+
     @property
     def tangent(self):
         t = np.einsum('eni, gnj -> egi', self.ecoors, self.etype.gshpd)
@@ -358,7 +293,14 @@ class Curve2D(Curve):
 
 
 class Curve3D(Curve):
+    """
+    3D curve with orientation tangent and normal
+    """
     orientation = np.random.rand(3)  # OK for circular cross sections
+
+    def dimtest(self):
+        assert self.ndime == 3
+        assert self.edime == 1
 
     @property
     def tangent(self):

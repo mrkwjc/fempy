@@ -22,7 +22,14 @@ ctypes = {'point': tvtk.Vertex().cell_type,
           'tria3': tvtk.Triangle().cell_type,
           'tria6': tvtk.QuadraticTriangle().cell_type,
           'tetr4': tvtk.Tetra().cell_type,
-          'tetr10': tvtk.QuadraticTetra().cell_type}
+          'tetr10': tvtk.QuadraticTetra().cell_type,
+          'Point': tvtk.Vertex().cell_type,
+          'Line21': tvtk.Line().cell_type,
+          'Line32': tvtk.QuadraticEdge().cell_type,
+          'Tria31': tvtk.Triangle().cell_type,
+          'Tria63': tvtk.QuadraticTriangle().cell_type,
+          'Tetr41': tvtk.Tetra().cell_type,
+          'Tetr104': tvtk.QuadraticTetra().cell_type}
 
 
 class FempyView(object):
@@ -32,7 +39,7 @@ class FempyView(object):
         d = domain
         points = d.coors
         cells = d.conec
-        ctype = ctypes[d.estring]
+        ctype = ctypes[d.etype.__name__]
         if points.shape[1] == 2:  # 2D
             # stack zeros to 2D array - tvtk always wants 3D data
             points = np.hstack((points, np.zeros((len(points), 1))))

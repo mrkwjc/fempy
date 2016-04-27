@@ -12,9 +12,10 @@ from fempy.fields.gfields import gScalar, gVector, gTensor4
 from fempy.fields.operators import dot, grad, nabla, operator, onboundary
 from fempy.fields.operators import qform, lform, dirichlet, onnodes
 from fempy.fields.algebra import transpose, tensordot
-from fempy.solution import solve
+from fempy.solvers.direct import LUSolver
 
-d = Rectangle(elsize=0.05).gmsh.domain(1)
+
+d = Rectangle(elsize=0.05).gmsh.domain(2)
 
 # Assemble stiffness matrix
 u = nVector(d)  # trial and test vector (on the same function space 'd')
@@ -34,7 +35,7 @@ p = gScalar(d.boundary)
 p['top'] = 10.
 n = d.boundary.normal
 f = dot(p, n)
-F += lform(f, operator(onboundary(u)))  # u.boundary.operator
+F += lform(f) #, operator(onboundary(u)))  # u.boundary.operator
 
 # Dirichlet BC's
 r = dirichlet(u)
@@ -43,7 +44,10 @@ r = dirichlet(u)
 r['bottom'] = True
 
 # Solve (linear)
-U, R = solve(K, F, u, r)
+#U, R = solve(K, F, u, r)
+U, R = LUSolver(K, r).solve(F, u, residuals=True)
+
+
 
 # Strains and stresses
 du = grad(u)
