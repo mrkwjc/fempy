@@ -61,7 +61,11 @@ class Field(np.ndarray):
             for skey in skeys:
                 if skey in self.groups.keys():
                     sk = self.groups[skey]
-                    k += list(sk)
+                    if isinstance(sk, slice):
+                        sk = range(sk.start, sk.stop, sk.step)
+                    if not isinstance(sk, list):
+                        sk = list(sk)
+                    k += sk
                 else:
                     raise ValueError("No such group: %s" % skey)
             key = (k,) + key[1:]
