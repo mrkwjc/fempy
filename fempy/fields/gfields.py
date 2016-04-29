@@ -75,7 +75,7 @@ class gField(Field):
     @property
     def egn(self):
         from operators import operator
-        return operator(self)
+        return operator(self.n)
 
     @property
     def egnk(self):
@@ -182,10 +182,6 @@ class gTensor4(gField):
             data = np.tile(data, (nd, nd, nd, nd))
         assert data.shape == (ne, ng, nd, nd, nd, nd) or data.shape == (nd,)*4
         return gField.__new__(cls, domain, data)
-
-
-class Operator(Field): # TODO, add domain attribute!
-    pass
 
 
 class Nabla(Field):

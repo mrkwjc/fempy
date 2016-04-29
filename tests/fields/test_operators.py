@@ -220,51 +220,51 @@ class Test_Operators_gField:
             f.egn.shape == f.shape + f.sshape
             f.egnk == f.shape + f.sshape + (nd,)
 
-    def test_lform(self):
-        nn, nd, ne, ng = self.get_dims()
-        s, v, l, t, m, t3, t4 = self.get_fields()
-
-        s[:] = 1.
-        assert np.allclose(lform(s).sum(), s.domain.vol)
-        v[:] = 1.
-        assert np.allclose(lform(v).sum(), v.domain.vol*nd)
-        t[:] = 1.
-        assert np.allclose(lform(t).sum(), t.domain.vol*nd**2)
-        l[:] = 1.
-        assert np.allclose(lform(l).sum(), l.domain.vol*5)
-        m[:] = 1.
-        assert np.allclose(lform(m).sum(), m.domain.vol*6)
-        assert type(lform(m)) == nMatrix
-        t3[:] = 1.
-        assert np.allclose(lform(t3).sum(), t3.domain.vol*nd**3)
-        t4[:] = 1.
-        assert np.allclose(lform(t4).sum(), t4.domain.vol*nd**4)
-
-        v[:] = np.random.rand(*v.shape)
-        V = lform(v)
-        r = V.sum(0)
-        for i in range(nd):
-            s[:] = v[..., i]
-            np.allclose(lform(s).sum(), r[i])
-
-    def test_qform(self):
-        nn, nd, ne, ng = self.get_dims()
-        s, v, l, t, m, t3, t4 = self.get_fields()
-
-        u = nabla(s)
-        A = t
-        K = qform(A, u)
-        assert K.shape == (nn,)*2
-
-        u = nabla(v)
-        A = t4
-        K = qform(A, u)
-        assert K.shape == (nn*nd,)*2
-
-        u = nabla(t)
-        A = gField(t.domain, np.random.rand(*(nd,)*6))  # sixth order
-        K = qform(A, u)
-        assert K.shape == (nn*nd*nd,)*2
+#    def test_lform(self):
+#        nn, nd, ne, ng = self.get_dims()
+#        s, v, l, t, m, t3, t4 = self.get_fields()
+#
+#        s[:] = 1.
+#        assert np.allclose(lform(s).sum(), s.domain.vol)
+#        v[:] = 1.
+#        assert np.allclose(lform(v).sum(), v.domain.vol*nd)
+#        t[:] = 1.
+#        assert np.allclose(lform(t).sum(), t.domain.vol*nd**2)
+#        l[:] = 1.
+#        assert np.allclose(lform(l).sum(), l.domain.vol*5)
+#        m[:] = 1.
+#        assert np.allclose(lform(m).sum(), m.domain.vol*6)
+#        assert type(lform(m)) == nMatrix
+#        t3[:] = 1.
+#        assert np.allclose(lform(t3).sum(), t3.domain.vol*nd**3)
+#        t4[:] = 1.
+#        assert np.allclose(lform(t4).sum(), t4.domain.vol*nd**4)
+#
+#        v[:] = np.random.rand(*v.shape)
+#        V = lform(v)
+#        r = V.sum(0)
+#        for i in range(nd):
+#            s[:] = v[..., i]
+#            np.allclose(lform(s).sum(), r[i])
+#
+#    def test_qform(self):
+#        nn, nd, ne, ng = self.get_dims()
+#        s, v, l, t, m, t3, t4 = self.get_fields()
+#
+#        u = nabla(s)
+#        A = t
+#        K = qform(A, u)
+#        assert K.shape == (nn,)*2
+#
+#        u = nabla(v)
+#        A = t4
+#        K = qform(A, u)
+#        assert K.shape == (nn*nd,)*2
+#
+#        u = nabla(t)
+#        A = gField(t.domain, np.random.rand(*(nd,)*6))  # sixth order
+#        K = qform(A, u)
+#        assert K.shape == (nn*nd*nd,)*2
 
 
 if __name__ == '__main__':

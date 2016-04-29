@@ -8,11 +8,73 @@ Created on Tue Nov 18 23:24:04 2014
 import numpy as np
 from scipy import sparse
 from algebra import dot, trace, tensordot, transpose
+from fields import Field
 from nfields import nField
-from gfields import gField, Operator, Nabla
+from gfields import gField, Nabla
 
 #############################################################################
 # Operators for gfields, nfields
+
+
+class BaseOperator(Field):
+    def __new__(cls, field, operator):
+        assert isinstance(field, nField), "nField must be provided"
+        f = field
+        d = f.domain
+        ne = d.nelem
+        ng = d.etype.ngauss
+        nn = d.etype.nnode
+        prefix = len(f.shape) + 2  # +2 for gn
+        assert operator.shape[:prefix] == (ne, ng, nn) + f.sshape
+        operator = Field.__new__(cls, operator, prefix=prefix)
+        operator.field = field
+        return operator
+
+    def __array_finalize__(self, op):
+        if op is None:
+            return
+        Field.__array_finalize__(self, op)
+        self.field = getattr(op, 'field', None)
+
+    @property
+    def groups(self):
+        return self.field.domain.egroups
+
+    @property
+    def values(self):
+        fs = 'abcdefgh'[:self.field.sufix]  # sshape of underlaying field
+        os = 'pqrstuvw'[:self.sufix]  # sshape of operator (and values)
+        vals = np.einsum('egn%s%s,en%s->eg%s' % (fs, os, fs, os),
+                         self, self.field)
+        return vals
+
+
+class Operator(BaseOperator):
+    def __new__(cls, field):
+        f = field
+        egn = f.domain.egn
+        if f.sufix > 0:
+            ss = f.sshape
+            pss = np.prod(ss, dtype=int)
+            op = np.zeros((pss, pss) + egn.shape)
+            op[range(pss), range(pss)] = egn
+            ax = range(len(op.shape))
+            op = op.transpose(ax[2:] + [0, 1])
+            op = op.reshape(op.shape[:-2] + ss*2)
+            egn = op
+            # ss = f.sshape
+            # eye = np.eye(np.prod(ss)).reshape(ss*2)
+            # egn = np.einsum('egn...,...->egn...', egn, eye)
+            # TODO: use numpy as_strided here for memory saving
+        egn = BaseOperator.__new__(cls, field, egn)
+        return egn
+operator = Operator
+
+
+### TO WORK ON NABLA, correct qform
+### Remove some attributes from gField
+### Finish using fields on Domain
+
 
 
 def onnodes(f, order=2, power=3):
@@ -74,23 +136,23 @@ def onboundary(f):
 #    return cls(d, field)
 
 
-def operator(f):
-    egn = f.domain.egn
-    prefix = len(egn.shape) + f.sufix
-    if f.sufix > 0:
-        ss = f.sshape
-        pss = np.prod(ss, dtype=int)
-        op = np.zeros((pss, pss) + egn.shape)
-        op[range(pss), range(pss)] = egn
-        ax = range(len(op.shape))
-        op = op.transpose(ax[2:] + [0, 1])
-        op = op.reshape(op.shape[:-2] + ss*2)
-        egn = op
-        # ss = f.sshape
-        # eye = np.eye(np.prod(ss)).reshape(ss*2)
-        # egn = np.einsum('egn...,...->egn...', egn, eye)
-        # TODO: use numpy as_strided here for memory saving
-    return Operator(egn, prefix)
+#def operator(f):
+#    egn = f.domain.egn
+#    prefix = len(egn.shape) + f.sufix
+#    if f.sufix > 0:
+#        ss = f.sshape
+#        pss = np.prod(ss, dtype=int)
+#        op = np.zeros((pss, pss) + egn.shape)
+#        op[range(pss), range(pss)] = egn
+#        ax = range(len(op.shape))
+#        op = op.transpose(ax[2:] + [0, 1])
+#        op = op.reshape(op.shape[:-2] + ss*2)
+#        egn = op
+#        # ss = f.sshape
+#        # eye = np.eye(np.prod(ss)).reshape(ss*2)
+#        # egn = np.einsum('egn...,...->egn...', egn, eye)
+#        # TODO: use numpy as_strided here for memory saving
+#    return Operator(egn, prefix)
 
 
 def nabla(f):
@@ -131,9 +193,9 @@ def integrate(f):
 
 def lform(f, v=None):
     d = f.domain
-    eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     if v is None:
-        v = operator(eg)
+        v = operator(f)
+    eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     # TODO: checks for A, u, v shapes
     # i = 'ijklmopq'[:v.sufix]
     j = 'rstuvwxy'[:eg.sufix]
