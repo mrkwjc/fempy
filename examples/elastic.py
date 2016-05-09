@@ -10,17 +10,18 @@ from fempy.physics import LinearElastic
 from fempy.fields.nfields import nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor4
 from fempy.fields.operators import dot, grad, nabla, operator, onboundary
-from fempy.fields.operators import qform, lform, dirichlet, onnodes
+from fempy.fields.operators import qform, lform, dirichlet, onnodes, small_strain
 from fempy.fields.algebra import transpose, tensordot
 from fempy.solvers.direct import LUSolver
 
 
-d = Rectangle(elsize=0.05).gmsh.domain(2)
+d = Rectangle(elsize=0.01).gmsh.domain(2)
 
 # Assemble stiffness matrix
 u = nVector(d)  # trial and test vector (on the same function space 'd')
-nu = nabla(u)
-bu = 0.5*(nu + transpose(nu))  # small strain operator
+#nu = nabla(u)
+#bu = 0.5*(nu + transpose(nu))  # small strain operator
+bu = small_strain(u)
 cijkl = gTensor4(d, LinearElastic(20000., 0.3).c(2))
 K = qform(cijkl, bu, bu)  # the same trial and test
 
@@ -35,7 +36,7 @@ p = gScalar(d.boundary)
 p['top'] = 10.
 n = d.boundary.normal
 f = dot(p, n)
-F += lform(f) #, operator(onboundary(u)))  # u.boundary.operator
+F += lform(f, operator(onboundary(u)))  # u.boundary.operator
 
 # Dirichlet BC's
 r = dirichlet(u)
@@ -50,8 +51,9 @@ U, R = LUSolver(K, r).solve(F, u, residuals=True)
 
 
 # Strains and stresses
-du = grad(u)
-eps = 0.5*(du + transpose(du))
+# du = grad(u)
+# eps = 0.5*(du + transpose(du))
+eps = bu.gfield
 sigma = tensordot(cijkl, eps)
 
 # View

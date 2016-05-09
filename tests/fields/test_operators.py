@@ -5,7 +5,7 @@ Created on Wed Nov 19 11:15:18 2014
 @author: mwojc
 """
 import numpy as np
-from fempy.fields.operators import nabla, lform, qform
+from fempy.fields.operators import nabla, lform, qform, onnodes
 from fempy.fields.nfields import nField, nScalar, nVector, nList
 from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
 from fempy.fields.gfields import gField, gScalar, gVector, gList
@@ -217,6 +217,7 @@ class Test_Operators_gField:
         s, v, l, t, m, t3, t4 = self.get_fields()
 
         for f in s, v, l, t, m, t3, t4:
+            f = onnodes(f)
             f.egn.shape == f.shape + f.sshape
             f.egnk == f.shape + f.sshape + (nd,)
 
