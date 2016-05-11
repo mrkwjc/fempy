@@ -52,35 +52,35 @@ class gField(Field):
     def groups(self):
         return self.domain.egroups
 
-    @property
-    def n(self):
-        from operators import onnodes
-        return onnodes(self)
-
-    @property
-    def en(self):
-        from operators import onelems
-        return onelems(self)
-
-    @property
-    def eg(self):
-        from operators import ongauss
-        return ongauss(self)
-
-    @property
-    def egk(self):
-        from operators import grad
-        return grad(self)
-
-    @property
-    def egn(self):
-        from operators import operator
-        return operator(self.n)
-
-    @property
-    def egnk(self):
-        from operators import nabla
-        return nabla(self)
+#    @property
+#    def n(self):
+#        from operators import onnodes
+#        return onnodes(self)
+#
+#    @property
+#    def en(self):
+#        from operators import onelems
+#        return onelems(self)
+#
+#    @property
+#    def eg(self):
+#        from operators import ongauss
+#        return ongauss(self)
+#
+#    @property
+#    def egk(self):
+#        from operators import grad
+#        return grad(self)
+#
+#    @property
+#    def egn(self):
+#        from operators import operator
+#        return operator(self.n)
+#
+#    @property
+#    def egnk(self):
+#        from operators import nabla
+#        return nabla(self)
 
     def factory(self, data):
         return gField(self.domain, data)
@@ -182,10 +182,6 @@ class gTensor4(gField):
             data = np.tile(data, (nd, nd, nd, nd))
         assert data.shape == (ne, ng, nd, nd, nd, nd) or data.shape == (nd,)*4
         return gField.__new__(cls, domain, data)
-
-
-class Nabla(Field):
-    pass
 
 
 if __name__ == '__main__':
