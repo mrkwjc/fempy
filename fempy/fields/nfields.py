@@ -8,6 +8,26 @@ import numpy as np
 from fields import Field
 
 
+class ngdict(dict):
+    def __init__(self, domain):
+        self.domain = domain
+        groups = dict(domain.ngroups)
+        if domain.boundary is not None:
+            groups.update(domain.boundary.ngroups)
+        dict.__init__(self, groups)
+
+    def __getitem__(self, key):
+        d = self.domain
+        value = dict.__getitem__(self, key)
+        return d.npos[value]
+
+    def __setitem__(self, key, value):
+        d = self.domain
+        value2 = d.nlist[value]
+        dict.__setitem__(self, key, value2)
+        d.ngroups[key] = value2
+
+
 class nField(Field):
     def __new__(cls, domain, data):
         # TODO: What if data is nField or gField?
@@ -76,7 +96,42 @@ class nField(Field):
 
     @property
     def groups(self):
-        return self.domain.ngroups
+        return ngdict(self.domain)
+
+    @property
+    def nlist(self):
+        return self.domain.nlist
+
+    def __add__(self, other):
+        if isinstance(other, nField):
+            sd = self.domain
+            od = other.domain
+            if sd.coors is od.coors:  # the same space
+                if sd.nnode == sd.npoints:  # self is on domain
+                    if sd.nnode > od.nnode:  # other is subdomain
+                        res = self.copy()
+                        res[od.nlist] += other
+                        return res
+                if od.nnode == od.npoints:  # other is domain
+                    if sd.nnode < od.nnode:  # self is subdomain
+                        res = self.copy()
+                        res[:] += other[sd.nlist]
+                        return res
+        return Field.__add__(self, other)
+
+    def __iadd__(self, other):
+        if isinstance(other, nField):
+            sd = self.domain
+            od = other.domain
+            if sd.coors is od.coors:  # the same space
+                if sd.nnode == sd.npoints:  # self is on domain
+                    if sd.nnode > od.nnode:  # other is subdomain
+                        self[od.nlist] += other
+                        return self
+                if od.nnode == od.npoints:  # other is domain
+                    if sd.nnode < od.nnode:  # self is subdomain
+                        return Field.__iadd__(self, other[sd.nlist])
+        return Field.__add__(self, other)
 
 #    @property
 #    def n(self):

@@ -51,10 +51,10 @@ class Domain(object):
         self.ngroups = ngroups
         self.eg2ng()  # create node groups from element groups
         self.boundary = boundary
-        if self.boundary:  # TODO boundary should never be None (can be empty)
-            self.ngroups.update(self.boundary.ngroups)
+        #if self.boundary:  # TODO boundary should never be None (can be empty)
+        #    self.ngroups.update(self.boundary.ngroups)
         # Make coors a field
-        self.coors = nVector(self, coors)
+        # self.coors = nVector(self, coors)
 
     def __getitem__(self, name):
         groups = name.split('+')
@@ -86,8 +86,18 @@ class Domain(object):
         return self.coors.shape[1]
 
     @property
-    def nnode(self):
+    def npoints(self):
         return self.coors.shape[0]
+
+    @property
+    def nnode(self):
+        return len(self.nlist)
+
+    @property
+    def npos(self):
+        npos = np.zeros(self.npoints, dtype=int) - 1
+        npos[self.nlist] = np.arange(self.nnode)
+        return npos
 
     @property
     def edime(self):
@@ -107,8 +117,16 @@ class Domain(object):
         return ndeg
 
     @property
-    def nconec(self):
+    def nlist(self):
         return np.unique(self.conec)
+
+    @property
+    def ncoors(self):
+        return nVector(self, self.coors[self.nlist])
+
+    @property
+    def nconec(self):
+        return self.npos[self.conec]
 
     @property
     def ecoors(self):
@@ -254,7 +272,7 @@ class Surface3D(Surface):
         gjac = np.zeros((self.nelem, self.etype.ngauss, 3, 3))
         gjac[..., :2] = t
         gjac[..., 2] = n
-        return gjac
+        return gTensor(self, gjac)
 
 
 class Curve2D(Curve):
@@ -280,7 +298,7 @@ class Curve2D(Curve):
         if np.any(nn <= np.spacing(nn).max()):
             raise ValueError("Tangent/Normal length = 0")
         nn.shape += (1,)
-        return n/nn
+        return gVector(self, n/nn)
 
     @property
     def gjac(self):
@@ -289,7 +307,7 @@ class Curve2D(Curve):
         gjac = np.zeros((self.nelem, self.etype.ngauss, 2, 2))
         gjac[..., 0] = t  # if t will be normalized it will be a rotation m.
         gjac[..., 1] = n
-        return gjac
+        return gTensor(self, gjac)
 
 
 class Curve3D(Curve):

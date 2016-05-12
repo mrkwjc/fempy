@@ -13,12 +13,16 @@ from fempy.testing import testdata
 class TestElements(object):
     def call_attributes(self, e):
         e.ndime
+        e.npoints
         e.nnode
         e.edime
         e.nelem
         e.ngauss
         e.ndeg
+        e.nlist
+        e.npos
         e.nconec
+        e.ncoors
         e.ecoors
         e.gcoors
         e.gjac
@@ -138,7 +142,7 @@ class TestCurve3D(TestElements):
         c.gjac
 
 
-class TestNumbering(object):
+class SimpleDomain2D(object):
     """
       6 __7__ 8
        |\ |\ |
@@ -159,13 +163,48 @@ class TestNumbering(object):
     boundary = Curve2D(coors, bconec, 'line2', ngroups={'right': [2, 5, 8]})
     domain = Surface(coors, conec, 'tria3', boundary=boundary)
 
+
+class TestNumbering(SimpleDomain2D):
+
     def test_ngroups_numbers(self):
         from fempy.fields.nfields import nScalar
         b = self.boundary
-        u = nScalar(b, np.arange(b.nnode))
-        np.allclose(u['right'], [2, 5, 8])
+        bu = nScalar(b, np.arange(b.nnode))
+        assert len(bu) == 8
+        assert np.allclose(bu['right'], bu.groups['right'])
 
+        d = self.domain
+        u = nScalar(d, np.arange(d.nnode))
+        assert len(u) == 9
+        assert np.allclose(u['right'], u.groups['right'])
 
+        bu[:] = u[bu.domain.nlist]
+        assert np.allclose(bu['right'], u['right'])
+
+        bu.groups['high'] = np.where(bu > 5)
+        assert np.allclose(u['high'], bu['high'])
+
+        bu[:] = 1
+        uu = u + bu
+        assert len(uu) == 9
+        assert uu[0] == 1
+        assert uu[4] == 4
+        assert uu[5] == 6
+
+        u[:] = 3
+        buu = bu + u
+        assert len(buu) == 8
+        assert np.allclose(buu, 4)
+
+        u += bu
+        assert len(u) == 9
+        assert u[0] == 4
+        assert u[4] == 3
+        assert u[5] == 4
+
+        bu += u
+        assert len(bu) == 8
+        assert np.allclose(bu, 5)
 
 
 if __name__ == '__main__':

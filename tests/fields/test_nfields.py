@@ -13,19 +13,23 @@ import pytest
 
 class Test_nField:
     class MockDomain:
+        npoints = 200
         nnode = 100
         ndime = 3
         ngroups = {'123': [1, 2, 3], 'test': [23, 42, 2, 52]}
+        nlist = np.arange(0, 200, 2, dtype=int)
+        npos = np.arange(npoints, dtype=int) - 1
+        npos[nlist] = np.arange(nnode)
+        boundary = None
     domain = MockDomain()
 
     def test_getitem(self):
         d = self.domain
         f = nTensor(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
-        assert d.ngroups == f.groups
         d.ngroups['test2'] = slice(10, 20, 2)
-        assert f.groups['test2'] == slice(10, 20, 2)
+        assert np.allclose(f.groups['test2'], range(5, 10, 1)) #slice(10, 20, 2)
         f.groups['test3'] = slice(40, 60)
-        assert d.ngroups['test3'] == slice(40, 60)
+        assert np.allclose(d.ngroups['test3'], range(80, 120, 2))
         f['test2']
 
         with pytest.raises(AttributeError):

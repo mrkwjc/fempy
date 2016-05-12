@@ -63,19 +63,18 @@ class Test_Operators_nField:
         ne = d.nelem
         return nn, nd, ne, ng
 
-#    def test_onboundary(self):
-#        d = SimpleDomain2D().domain
-#        u = nVector(d, 1.)
-#        ub = nVector(d.boundary, 1.)
-#        print ub[4]
-#        np.allclose(onboundary(u), ub)
+    def test_onboundary(self):
+        d = SimpleDomain2D().domain
+        u = nVector(d, 1.)
+        ub = nVector(d.boundary, 1.)
+        np.allclose(onboundary(u), ub)
 
     def test_onnodes(self):
         nn, nd, ne, ng = self.get_dims()
         fields = self.get_fields()
 
         for f in fields:
-            np.allclose(f, onnodes(f))
+            assert np.allclose(f, onnodes(f))
 
     def test_ongauss(self):
         nn, nd, ne, ng = self.get_dims()
@@ -154,7 +153,7 @@ class Test_Operators_nField:
             j = 'rstuvwxy'[:f.sufix]
             feg = np.einsum('egn%s%s,en%s->eg%s' % (i, j, j, i),
                             operator(f), onelems(f))
-            np.allclose(feg, ongauss(f))
+            assert np.allclose(feg, ongauss(f))
 
     def test_nabla(self):
         nn, nd, ne, ng = self.get_dims()
@@ -165,7 +164,7 @@ class Test_Operators_nField:
             j = 'rstuvwxy'[:f.sufix]
             fegk = np.einsum('egn%s%sd,en%s->eg%sd'
                              % (i, j, j, i), nabla(f), onelems(f))
-            np.allclose(fegk, grad(f))
+            assert np.allclose(fegk, grad(f))
 
     def test_lform(self):
         nn, nd, ne, ng = self.get_dims()
@@ -192,7 +191,7 @@ class Test_Operators_nField:
         r = V.sum(0)
         for i in range(nd):
             s[:] = v[..., i]
-            np.allclose(lform(s).sum(), r[i])
+            assert np.allclose(lform(s).sum(), r[i])
 
     def test_qform(self):
         nn, nd, ne, ng = self.get_dims()
@@ -244,7 +243,7 @@ class Test_Operators_gField:
         fields = self.get_fields()
 
         for f in fields:
-            np.allclose(f, ongauss(f))
+            assert np.allclose(f, ongauss(f))
 
     def test_onnodes(self):
         nn, nd, ne, ng = self.get_dims()

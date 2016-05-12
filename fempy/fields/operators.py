@@ -126,7 +126,7 @@ def onnodes(f, order=2, power=3):
     # Calculate nodal values using weights
     en = np.einsum('eg...,egn...->en...', f, egn)
     n = nField(d, np.zeros(f.sshape))
-    np.add.at(n, d.conec, en)  # assemble
+    np.add.at(n, d.nconec, en)  # assemble
     # And average them (not weighted here)
     n = dot(n, 1./d.ndeg)
     nres = n
@@ -136,7 +136,7 @@ def onnodes(f, order=2, power=3):
         df = np.einsum('eg...i,egni->egn...', egi, egni)
         df = np.einsum('egn...,egn...->en...', df, egn)
         dn = nField(d, np.zeros(f.sshape))
-        np.add.at(dn, d.conec, df)  # assemble
+        np.add.at(dn, d.nconec, df)  # assemble
         dn = dot(dn, 1./d.ndeg)
         nres = n + dn
     return nres
@@ -162,10 +162,9 @@ def ongauss(f):
 
 def onboundary(f):
     assert isinstance(f, nField), "nField must be provided"
-    fb = f.__class__(f.domain.boundary)
-    idx = f.domain.boundary.nconec
-    fb[idx] = f[idx]
-    return fb
+    domain = f.domain.boundary
+    data = f[f.domain.boundary.nlist]
+    return nField(domain, data)
 
 
 def grad(f):
@@ -179,7 +178,7 @@ def integrate(f):
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     en = np.einsum('eg...k,egn...k->en...', eg, d.egnk)
     F = nField(d, np.zeros(f.sshape[:-1]))
-    np.add.at(F, d.conec, en)  # assemble
+    np.add.at(F, d.nconec, en)  # assemble
     return F
 
 
@@ -193,7 +192,7 @@ def integrate(f):
 #    subscripts = 'eg%s...,egn...%s->en...' % (j, j)
 #    en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
 #    F = nField(d, np.zeros(en.shape[2:]))
-#    np.add.at(F, d.conec, en)  # assemble
+#    np.add.at(F, d.nconec, en)  # assemble
 #    return F
 
 
@@ -208,7 +207,7 @@ def lform(f, v=None):
     subscripts = 'eg%s,egn%s%s->en%s' % (j, i, j, i)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
     F = nField(d, np.zeros(f.sshape))
-    np.add.at(F, d.conec, en)  # assemble
+    np.add.at(F, d.nconec, en)  # assemble
     return F
 
 
