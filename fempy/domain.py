@@ -36,7 +36,7 @@ class Domain(object):
     """
 
     def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
-                 boundary=None):
+                 boundary=None, superdomain=None):
         self.coors = coors  # nVector(self, coors)
         self.conec = conec
         if isinstance(etype, str):
@@ -51,10 +51,19 @@ class Domain(object):
         self.ngroups = ngroups
         self.eg2ng()  # create node groups from element groups
         self.boundary = boundary
+        if superdomain is None:
+            superdomain = self
+        self.superdomain = superdomain
         #if self.boundary:  # TODO boundary should never be None (can be empty)
         #    self.ngroups.update(self.boundary.ngroups)
         # Make coors a field
         # self.coors = nVector(self, coors)
+
+    def __setattr__(self, name, value):
+        if name == 'superdomain':
+            if self.boundary is not None:
+                self.boundary.superdomain = value  # make some checks?
+        object.__setattr__(self, name, value)
 
     def __getitem__(self, name):
         groups = name.split('+')
@@ -62,7 +71,8 @@ class Domain(object):
         group = sum(groups, [])
         group = np.unique(group)
         subdomain = self.__class__(self.coors, self.conec[group],
-                                   self.etype)  # groups?
+                                   self.etype, superdomain=self.superdomain)
+                                   # TODO: boundary?, groups?
         return subdomain
 
     def etest(self):
@@ -127,6 +137,10 @@ class Domain(object):
     @property
     def nconec(self):
         return self.npos[self.conec]
+
+    @property
+    def superconec(self):
+        return self.superdomain.npos[self.conec]
 
     @property
     def ecoors(self):

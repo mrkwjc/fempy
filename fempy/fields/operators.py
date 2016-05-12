@@ -206,11 +206,9 @@ def lform(f, v=None):
     j = 'rstuvwxy'[:eg.sufix]
     subscripts = 'eg%s,egn%s%s->en%s' % (j, i, j, i)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
-    F = nField(d, np.zeros(f.sshape))
-    #F = nField(d, np.zeros(en.shape[2:]))
-    #F = np.zeros((d.npoints,) + en.shape[2:])
-    #F.nField(d.superdomain, np.zeros(f.sshape))
-    np.add.at(F, d.nconec, en)  # assemble
+    # F = nField(d.superdomain, np.zeros(f.sshape))
+    F = nField(d.superdomain, np.zeros(en.shape[2:]))
+    np.add.at(F, d.superconec, en)  # assemble
     return F
 
 

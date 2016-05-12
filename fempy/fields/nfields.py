@@ -82,12 +82,12 @@ class nField(Field):
 
     @property
     def nsize(self):
-        return self.domain.npoints * self.ndofs
+        return self.domain.superdomain.nnode * self.ndofs
 
     @property
     def nipos(self):
-        #idx = self.superdomain.npos[self.nlist]
-        return np.arange(self.nsize).reshape(-1, self.ndofs)[self.nlist]
+        idx = self.domain.superdomain.npos[self.domain.nlist]
+        return np.arange(self.nsize).reshape(-1, self.ndofs)[idx]
 
     @property
     def eipos(self):

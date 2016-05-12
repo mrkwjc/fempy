@@ -33,10 +33,13 @@ class SimpleDomain2D(object):
     bconec = np.array([[0, 1], [1, 2], [2, 5], [5, 8], [8, 7], [7, 6], [6, 3],
                        [3, 0]])
 
-    boundary = Curve2D(coors, bconec, 'line2', ngroups={'right': [2, 5, 8]})
-    domain = Surface(coors, conec, 'tria3', egroups={'top': [4,5,6,7]},
+    boundary = Curve2D(coors, bconec, 'line2', ngroups={'right': [2, 5, 8]},
+                                               egroups={'topn':[4, 5]})
+    domain = Surface(coors, conec, 'tria3', egroups={'tope': [4,5,6,7]},
                      boundary=boundary)
-    topdomain = domain['top']
+    topboundary = boundary['topn']
+    topdomain = domain['tope']
+    topdomain.boundary = topboundary
 
 
 class Test_Operators_nField:
@@ -293,10 +296,24 @@ class Test_Operators_gField:
         K2 = qform(cijklt, nabla(ut))
         ub = nVector(sd.boundary)
         cijklb = gTensor4(sd.boundary, 1.)
-        K3 = qform(cijklb, nabla(ub))        
-        K1 + K2 + K3
-        
-        
+        K3 = qform(cijklb, nabla(ub))
+        K = K1 + K2 + K3
+        assert K.shape == (18, 18)
+
+    def test_assemble_subdomain(self):
+        sd = SimpleDomain2D()
+        # CHANGE SUPERDOMAIN AGINST WHICH THINGS ARE ASSEMBLED
+        sd.topdomain.superdomain = sd.topdomain
+        ut = nVector(sd.topdomain)
+        cijklt = gTensor4(sd.topdomain, 1.)
+        K2 = qform(cijklt, nabla(ut))
+        ub = nVector(sd.topdomain.boundary)
+        cijklb = gTensor4(sd.topdomain.boundary, 1.)
+        K3 = qform(cijklb, nabla(ub))
+        K = K2 + K3
+        assert K.shape == (12, 12)
+
+
 
 
 #    def test_n(self):
