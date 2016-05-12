@@ -207,6 +207,9 @@ def lform(f, v=None):
     subscripts = 'eg%s,egn%s%s->en%s' % (j, i, j, i)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
     F = nField(d, np.zeros(f.sshape))
+    #F = nField(d, np.zeros(en.shape[2:]))
+    #F = np.zeros((d.npoints,) + en.shape[2:])
+    #F.nField(d.superdomain, np.zeros(f.sshape))
     np.add.at(F, d.nconec, en)  # assemble
     return F
 
@@ -225,7 +228,7 @@ def qform(A, u, v=None):
     A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
     k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
     i, j = u.nfield.eij
-    shape = (u.nfield.size, v.nfield.size)
+    shape = (u.nfield.nsize, v.nfield.nsize)
     k = k.ravel()
     i = i.ravel()
     j = j.ravel()

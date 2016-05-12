@@ -69,6 +69,10 @@ class nField(Field):
         self.domain = getattr(field, 'domain', None)
 
     @property
+    def nlist(self):
+        return self.domain.nlist
+
+    @property
     def ndofs(self):
         return np.prod(self.sshape, dtype=int)
 
@@ -77,30 +81,31 @@ class nField(Field):
         return self.domain.etype.nnode * self.ndofs
 
     @property
-    def npos(self):
-        return np.arange(self.size).reshape(-1, self.ndofs)
+    def nsize(self):
+        return self.domain.npoints * self.ndofs
 
     @property
-    def epos(self):
-        return self.npos[self.domain.conec].reshape(-1, self.edofs)
+    def nipos(self):
+        #idx = self.superdomain.npos[self.nlist]
+        return np.arange(self.nsize).reshape(-1, self.ndofs)[self.nlist]
+
+    @property
+    def eipos(self):
+        return self.nipos[self.domain.nconec].reshape(-1, self.edofs)
 
     @property
     def eij(self):
         as_strided = np.lib.stride_tricks.as_strided
-        epos = self.epos
-        m, n = epos.shape
-        sz = epos.itemsize
-        ei = as_strided(epos, shape=(m, n, n), strides=(n*sz, sz, 0))
-        ej = as_strided(epos, shape=(m, n, n), strides=(n*sz, 0, sz))
+        eipos = self.eipos
+        m, n = eipos.shape
+        sz = eipos.itemsize
+        ei = as_strided(eipos, shape=(m, n, n), strides=(n*sz, sz, 0))
+        ej = as_strided(eipos, shape=(m, n, n), strides=(n*sz, 0, sz))
         return ei, ej
 
     @property
     def groups(self):
         return ngdict(self.domain)
-
-    @property
-    def nlist(self):
-        return self.domain.nlist
 
     def __add__(self, other):
         if isinstance(other, nField):

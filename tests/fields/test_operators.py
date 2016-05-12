@@ -26,15 +26,17 @@ class SimpleDomain2D(object):
 
     """
     from fempy.domain import Curve2D, Surface
-    coors = np.array([[0, 0], [0, 1], [2, 2], [1, 0], [1, 1], [1, 2], [2, 0],
-                      [2, 1], [2, 2]], dtype=float)
-    conec = np.array([[0, 1, 3], [1, 4, 2], [1, 2, 4], [2, 5, 4], [3, 4, 6],
+    coors = np.array([[0., 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2],
+                      [1, 2], [2, 2]], dtype=float)
+    conec = np.array([[0, 1, 3], [1, 4, 3], [1, 2, 4], [2, 5, 4], [3, 4, 6],
                       [4, 7, 6], [4, 5, 7], [5, 8, 7]])
     bconec = np.array([[0, 1], [1, 2], [2, 5], [5, 8], [8, 7], [7, 6], [6, 3],
                        [3, 0]])
 
     boundary = Curve2D(coors, bconec, 'line2', ngroups={'right': [2, 5, 8]})
-    domain = Surface(coors, conec, 'tria3', boundary=boundary)
+    domain = Surface(coors, conec, 'tria3', egroups={'top': [4,5,6,7]},
+                     boundary=boundary)
+    topdomain = domain['top']
 
 
 class Test_Operators_nField:
@@ -180,7 +182,7 @@ class Test_Operators_nField:
         assert np.allclose(lform(l).sum(), l.domain.vol*5)
         m[:] = 1.
         assert np.allclose(lform(m).sum(), m.domain.vol*6)
-        assert type(lform(m)) == nMatrix
+        #assert type(lform(m)) == nMatrix
         t3[:] = 1.
         assert np.allclose(lform(t3).sum(), t3.domain.vol*nd**3)
         t4[:] = 1.
@@ -280,6 +282,21 @@ class Test_Operators_gField:
         assert type(t4) == nTensor3
 
         assert np.allclose(t4.sum(), 0)
+
+    def test_assemble(self):
+        sd = SimpleDomain2D()
+        u = nVector(sd.domain)
+        cijkl = gTensor4(sd.domain, 1.)
+        K1 = qform(cijkl, nabla(u))
+        ut = nVector(sd.topdomain)
+        cijklt = gTensor4(sd.topdomain, 1.)
+        K2 = qform(cijklt, nabla(ut))
+        ub = nVector(sd.boundary)
+        cijklb = gTensor4(sd.boundary, 1.)
+        K3 = qform(cijklb, nabla(ub))        
+        K1 + K2 + K3
+        
+        
 
 
 #    def test_n(self):
