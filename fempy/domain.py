@@ -7,6 +7,7 @@ Created on Tue Jun  3 12:35:53 2014
 import numpy as np
 from fempy.fields.nfields import nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor
+from fempy.fields.algebra import normalize
 from fempy.elements import shape
 
 
@@ -265,28 +266,38 @@ class Surface3D(Surface):
         assert self.edime == 2
 
     @property
-    def tangent(self):
+    def gjac(self):
         t = np.einsum('eni, gnj -> egij', self.ecoors, self.etype.gshpd)
-        return t
+        n = normalize(np.cross(t[..., 0], t[..., 1]))
+        gjac = gTensor(self)
+        gjac[..., :2] = t
+        gjac[..., 2] = n
+        return gjac
+
+    @property
+    def uvw(self):
+        return normalize(self.gjac)
+
+    @property
+    def ttn(self):
+        uvw = self.uvw
+        t1 = gVector(self, uvw[..., 0])
+        t2 = gVector(self, uvw[..., 1])
+        n = gVector(self, uvw[..., 2])
+        return t1, t2, n
+
+    @property
+    def tangent1(self):
+        return gVector(self, self.uvw[..., 0])
+    tangent = tangent1
+
+    @property
+    def tangent2(self):
+        return gVector(self, self.uvw[..., 1])
 
     @property
     def normal(self):
-        t = self.tangent
-        n = np.cross(t[..., 0], t[..., 1])
-        nn = np.linalg.norm(n, axis=2)  # multiplied by gweights gives gvol
-        if np.any(nn <= np.spacing(nn).max()):
-            raise ValueError("Normal length = 0")
-        nn.shape += (1,)
-        return n/nn
-
-    @property
-    def gjac(self):
-        t = self.tangent
-        n = self.normal  # WARNING: efficiency, tangent calculated twice!
-        gjac = np.zeros((self.nelem, self.etype.ngauss, 3, 3))
-        gjac[..., :2] = t
-        gjac[..., 2] = n
-        return gTensor(self, gjac)
+        return gVector(self, self.uvw[..., 2])
 
 
 class Curve2D(Curve):
@@ -300,28 +311,32 @@ class Curve2D(Curve):
         assert self.edime == 1
 
     @property
-    def tangent(self):
+    def gjac(self):
         t = np.einsum('eni, gnj -> egi', self.ecoors, self.etype.gshpd)
-        return t
+        n = normalize(np.einsum('egi, ki -> egk', t, self.rot90))
+        gjac = gTensor(self)
+        gjac[..., 0] = t  # if t will be normalized it will be a rotation m.
+        gjac[..., 1] = n
+        return gjac
+
+    @property
+    def uvw(self):
+        return normalize(self.gjac)
+
+    @property
+    def tn(self):
+        uvw = self.uvw
+        t = gVector(self, uvw[..., 0])
+        n = gVector(self, uvw[..., 1])
+        return t, n
+
+    @property
+    def tangent(self):
+        return gVector(self, self.uvw[..., 0])
 
     @property
     def normal(self):
-        t = self.tangent
-        n = np.einsum('egi, ki -> egk', t, self.rot90)
-        nn = np.linalg.norm(n, axis=2)
-        if np.any(nn <= np.spacing(nn).max()):
-            raise ValueError("Tangent/Normal length = 0")
-        nn.shape += (1,)
-        return gVector(self, n/nn)
-
-    @property
-    def gjac(self):
-        t = self.tangent
-        n = self.normal  # WARNING: efficiency, tangent calculated twice!
-        gjac = np.zeros((self.nelem, self.etype.ngauss, 2, 2))
-        gjac[..., 0] = t  # if t will be normalized it will be a rotation m.
-        gjac[..., 1] = n
-        return gTensor(self, gjac)
+        return gVector(self, self.uvw[..., 1])
 
 
 class Curve3D(Curve):
@@ -335,15 +350,11 @@ class Curve3D(Curve):
         assert self.edime == 1
 
     @property
-    def tangent(self):
+    def gjac(self):
         t = np.einsum('eni, gnj -> egi', self.ecoors, self.etype.gshpd)
-        return t
-
-    @property
-    def normal(self):
-        t = self.tangent
         # Deal with orientation a bit
         o = np.asarray(self.orientation, float)
+        o = normalize(o)
         if o.shape == (self.nelem, self.etype.ngauss, 3):
             pass
         elif o.shape == (self.etype.ngauss, 3):
@@ -352,33 +363,36 @@ class Curve3D(Curve):
             o = np.tile(o, (self.nelem, self.etype.ngauss, 1))
         else:
             raise ValueError("Wrong 'orientation' shape: %s" % o.shape)
-        n = np.cross(t, o)
-        nn = np.linalg.norm(n, axis=2)
-        if np.any(nn <= np.spacing(nn).max()):
-            raise ValueError("Normal length = 0")
-        nn.shape += (1,)
-        return n/nn
-
-    @property
-    def orient(self):
-        t = self.tangent
-        n = self.normal
-        o = np.cross(n, t)
-        on = np.linalg.norm(o, axis=2)
-        on.shape += (1,)
-        return o/on
-
-    @property
-    def gjac(self):
-        t = self.tangent
-        o = self.orient
-        n = self.normal  # WARNING: efficiency, tangent and normal calculated
-        #                #          couple of times
-        gjac = np.zeros((self.nelem, self.etype.ngauss, 3, 3))
+        n = normalize(np.cross(t, o))
+        gjac = gTensor(self)
         gjac[..., 0] = t
         gjac[..., 1] = o
         gjac[..., 2] = n
         return gjac
+
+    @property
+    def uvw(self):
+        return normalize(self.gjac)
+
+    @property
+    def ton(self):
+        uvw = self.uvw
+        t = gVector(self, uvw[..., 0])
+        o = gVector(self, uvw[..., 1])
+        n = gVector(self, uvw[..., 2])
+        return t, o, n
+
+    @property
+    def tangent(self):
+        return gVector(self, self.uvw[..., 0])
+
+    @property
+    def orient(self):
+        return gVector(self, self.uvw[..., 1])
+
+    @property
+    def normal(self):
+        return gVector(self, self.uvw[..., 2])
 
 
 if __name__ == '__main__':

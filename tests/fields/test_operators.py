@@ -15,10 +15,6 @@ from fempy.fields.gfields import gTensor, gMatrix, gTensor3, gTensor4
 from fempy.testing import testdata
 
 
-
-######  ORPHAN POINT IN COORS?
-
-
 class SimpleDomain2D(object):
     """
       6 __7__ 8
@@ -38,8 +34,8 @@ class SimpleDomain2D(object):
                        [3, 0]])
 
     boundary = Curve2D(coors, bconec, 'line2', ngroups={'right': [2, 5, 8]},
-                                               egroups={'topn':[4, 5]})
-    domain = Surface(coors, conec, 'tria3', egroups={'tope': [4,5,6,7]},
+                       egroups={'topn': [4, 5]})
+    domain = Surface(coors, conec, 'tria3', egroups={'tope': [4, 5, 6, 7]},
                      boundary=boundary)
     topboundary = boundary['topn']
     topdomain = domain['tope']
@@ -189,7 +185,7 @@ class Test_Operators_nField:
         assert np.allclose(lform(l).sum(), l.domain.vol*5)
         m[:] = 1.
         assert np.allclose(lform(m).sum(), m.domain.vol*6)
-        #assert type(lform(m)) == nMatrix
+        assert type(lform(m)) == nMatrix
         t3[:] = 1.
         assert np.allclose(lform(t3).sum(), t3.domain.vol*nd**3)
         t4[:] = 1.
