@@ -198,8 +198,12 @@ def integrate(f):
 
 def lform(f, v=None):
     d = f.domain
+    # use 'operator' by delault
     if v is None:
-        v = operator(f)
+        fn = f
+        if isinstance(f, gField):
+            fn = nField(f.domain, np.zeros(f.sshape))
+        v = operator(fn)
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     # TODO: checks for A, u, v shapes
     i = 'ijklmopq'[:v.sufix]
@@ -212,11 +216,17 @@ def lform(f, v=None):
     return F
 
 
-def qform(A, u, v=None):
+def qform(A, u=None, v=None):
     d = A.domain
-    A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
+    # use 'nabla' by default
+    if u is None:
+        An = A
+        if isinstance(A, gField):
+            An = nField(A.domain, np.zeros(A.sshape[A.sufix/2+1:]))
+        u = nabla(An)
     if v is None:
         v = u
+    A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
     # TODO: checks for A, u, v shapes
     sfx = u.sufix
     i = 'abcd'[:sfx-1]

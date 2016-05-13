@@ -15,6 +15,10 @@ from fempy.fields.gfields import gTensor, gMatrix, gTensor3, gTensor4
 from fempy.testing import testdata
 
 
+
+######  ORPHAN POINT IN COORS?
+
+
 class SimpleDomain2D(object):
     """
       6 __7__ 8
@@ -286,6 +290,49 @@ class Test_Operators_gField:
 
         assert np.allclose(t4.sum(), 0)
 
+    def test_lform_default(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4 = self.get_fields()
+
+        s[:] = 1.
+        assert np.allclose(lform(s).sum(), s.domain.vol)
+        v[:] = 1.
+        assert np.allclose(lform(v).sum(), v.domain.vol*nd)
+        t[:] = 1.
+        assert np.allclose(lform(t).sum(), t.domain.vol*nd**2)
+        l[:] = 1.
+        assert np.allclose(lform(l).sum(), l.domain.vol*5)
+        m[:] = 1.
+        assert np.allclose(lform(m).sum(), m.domain.vol*6)
+        assert type(lform(m)) == nMatrix
+        t3[:] = 1.
+        assert np.allclose(lform(t3).sum(), t3.domain.vol*nd**3)
+        t4[:] = 1.
+        assert np.allclose(lform(t4).sum(), t4.domain.vol*nd**4)
+
+        v[:] = np.random.rand(*v.shape)
+        V = lform(v)
+        r = V.sum(0)
+        for i in range(nd):
+            s[:] = v[..., i]
+            np.allclose(lform(s).sum(), r[i])
+
+    def test_qform_default(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4 = self.get_fields()
+
+        A = t
+        K = qform(A)
+        assert K.shape == (nn,)*2
+
+        A = t4
+        K = qform(A)
+        assert K.shape == (nn*nd,)*2
+
+        A = gField(t.domain, np.random.rand(*(nd,)*6))  # sixth order
+        K = qform(A)
+        assert K.shape == (nn*nd*nd,)*2
+
     def test_assemble(self):
         sd = SimpleDomain2D()
         u = nVector(sd.domain)
@@ -313,108 +360,16 @@ class Test_Operators_gField:
         K = K2 + K3
         assert K.shape == (12, 12)
 
+    def test_assemble_orphaned_point(self):
+        sd = SimpleDomain2D()
+        sd.coors = np.concatenate((sd.domain.coors, [[3, 3]]))  # add point
+        u = nVector(sd.domain)
+        cijkl = gTensor4(sd.domain, 1.)
+        K1 = qform(cijkl, nabla(u))
+        assert K1.shape == (18, 18)
 
-
-
-#    def test_n(self):
-#        nn, nd, ne, ng = self.get_dims()
-#        s, v, l, t, m, t3, t4 = self.get_fields()
-#
-#        assert type(s.n) == nScalar
-#        assert type(l.n) == nList
-#        assert np.allclose(l.n[0], [1, 2, 3, 4, 5.])
-#
-#    def test_eg_egk(self):
-#        nn, nd, ne, ng = self.get_dims()
-#        s, v, l, t, m, t3, t4 = self.get_fields()
-#
-#        assert s.eg.shape == (ne, ng)
-#        assert v.eg.shape == (ne, ng, nd)
-#        assert l.eg.shape == (ne, ng, 5)
-#        assert t.eg.shape == (ne, ng, nd, nd)
-#        assert m.eg.shape == (ne, ng, 2, 3)
-#        assert t3.eg.shape == (ne, ng, nd, nd, nd)
-#        assert t4.eg.shape == (ne, ng, nd, nd, nd, nd)
-#        assert type(s.eg) == gScalar
-#        assert type(v.eg) == gVector
-#        assert type(l.eg) == gList
-#        assert type(t.eg) == gTensor
-#        assert type(m.eg) == gMatrix
-#        assert type(t3.eg) == gTensor3
-#        assert type(t4.eg) == gTensor4
-#
-#        assert s.egk.shape == (ne, ng, nd)
-#        assert v.egk.shape == (ne, ng, nd, nd)
-#        assert l.egk.shape == (ne, ng, 5, nd)
-#        assert t.egk.shape == (ne, ng, nd, nd, nd)
-#        assert m.egk.shape == (ne, ng, 2, 3, nd)
-#        assert t3.egk.shape == (ne, ng, nd, nd, nd, nd)
-#        assert t4.egk.shape == (ne, ng, nd, nd, nd, nd, nd)
-#        assert type(s.egk) == gVector
-#        assert type(v.egk) == gTensor
-#        assert type(l.egk) == gMatrix
-#        assert type(t.egk) == gTensor3
-#        assert type(m.egk) == gField
-#        assert type(t3.egk) == gTensor4
-#        assert type(t4.egk) == gField
-#
-#        assert np.allclose(t4.eg, 1.)
-#        assert np.allclose(t4.egk, 0.)
-
-#    def test_egn_egnk(self):
-#        nn, nd, ne, ng = self.get_dims()
-#        s, v, l, t, m, t3, t4 = self.get_fields()
-#
-#        for f in s, v, l, t, m, t3, t4:
-#            f = onnodes(f)
-#            f.egn.shape == f.shape + f.sshape
-#            f.egnk == f.shape + f.sshape + (nd,)
-
-#    def test_lform(self):
-#        nn, nd, ne, ng = self.get_dims()
-#        s, v, l, t, m, t3, t4 = self.get_fields()
-#
-#        s[:] = 1.
-#        assert np.allclose(lform(s).sum(), s.domain.vol)
-#        v[:] = 1.
-#        assert np.allclose(lform(v).sum(), v.domain.vol*nd)
-#        t[:] = 1.
-#        assert np.allclose(lform(t).sum(), t.domain.vol*nd**2)
-#        l[:] = 1.
-#        assert np.allclose(lform(l).sum(), l.domain.vol*5)
-#        m[:] = 1.
-#        assert np.allclose(lform(m).sum(), m.domain.vol*6)
-#        assert type(lform(m)) == nMatrix
-#        t3[:] = 1.
-#        assert np.allclose(lform(t3).sum(), t3.domain.vol*nd**3)
-#        t4[:] = 1.
-#        assert np.allclose(lform(t4).sum(), t4.domain.vol*nd**4)
-#
-#        v[:] = np.random.rand(*v.shape)
-#        V = lform(v)
-#        r = V.sum(0)
-#        for i in range(nd):
-#            s[:] = v[..., i]
-#            np.allclose(lform(s).sum(), r[i])
-#
-#    def test_qform(self):
-#        nn, nd, ne, ng = self.get_dims()
-#        s, v, l, t, m, t3, t4 = self.get_fields()
-#
-#        u = nabla(s)
-#        A = t
-#        K = qform(A, u)
-#        assert K.shape == (nn,)*2
-#
-#        u = nabla(v)
-#        A = t4
-#        K = qform(A, u)
-#        assert K.shape == (nn*nd,)*2
-#
-#        u = nabla(t)
-#        A = gField(t.domain, np.random.rand(*(nd,)*6))  # sixth order
-#        K = qform(A, u)
-#        assert K.shape == (nn*nd*nd,)*2
+        L1 = lform(u)
+        assert L1.shape == (9, 2)
 
 
 if __name__ == '__main__':

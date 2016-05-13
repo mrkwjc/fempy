@@ -72,6 +72,7 @@ class LinearElasticModel(Model):
         # on boundary integration points
         self.p = gScalar(b)           # normal pressures on boundary
         self.t = gScalar(b)           # tangential pressures on boundary
+        self.q = gVector(b)           # surface pressures on global coordinates
 
     @property
     def lhs(self):
@@ -90,7 +91,9 @@ class LinearElasticModel(Model):
         # Assemble tangential boundary pressures
         tpress = dot(self.t, b.tangent)
         ft = lform(tpress, operator(onboundary(u)))
-        return self.f + fw + fn + ft
+        # Assemble surface pressures defined directly on Cartesian coordinates
+        fq = lform(self.q, operator(onboundary(u)))
+        return self.f + fw + fn + ft + fq
 
     @property
     def jac(self):
@@ -119,7 +122,9 @@ if __name__ == "__main__":
 
     m.rho[:] = 2.
     m.gravity[:] = [0., -9.81]
-    m.p['left, right'] = 10.
+    #m.p['left, right'] = 10.
+    #m.t['top'] = 10.
+    m.q['top'] = [0, 10]
 
     m.u['top', 1] = -0.0005
     m.bcs['top', 1] = True
@@ -130,7 +135,7 @@ if __name__ == "__main__":
 
     # View
     from fempy.view import FempyView
-    # d.coors += u*500  # add displacements to mesh
+    d.coors += u*500  # add displacements to mesh
     view = FempyView(d, mesh_visible=True)
     view.cell_scalars(sigma[:, 0, 1, 1], name='Syy', legend=True)
     # view.point_scalars(onnodes(sigma)[:, 1, 1], name='Syy')

@@ -108,65 +108,32 @@ class nField(Field):
         return ngdict(self.domain)
 
     def __add__(self, other):
+        sd = self.domain
+        od = other.domain
         if isinstance(other, nField):
-            sd = self.domain
-            od = other.domain
             if sd.coors is od.coors:  # the same space
-                if sd.nnode == sd.npoints:  # self is on domain
-                    if sd.nnode > od.nnode:  # other is subdomain
-                        res = self.copy()
-                        res[od.nlist] += other
-                        return res
-                if od.nnode == od.npoints:  # other is domain
-                    if sd.nnode < od.nnode:  # self is subdomain
-                        res = self.copy()
-                        res[:] += other[sd.nlist]
-                        return res
+                nlist = np.intersect1d(sd.nlist, od.nlist, assume_unique=True)
+                sidx = sd.npos[nlist]
+                oidx = od.npos[nlist]
+                res = self.copy()
+                res[sidx] += other[oidx]
+                return res
+            raise ValueError("Fields are defined of different point spaces")
         return Field.__add__(self, other)
 
     def __iadd__(self, other):
+        sd = self.domain
+        od = other.domain
         if isinstance(other, nField):
-            sd = self.domain
-            od = other.domain
             if sd.coors is od.coors:  # the same space
-                if sd.nnode == sd.npoints:  # self is on domain
-                    if sd.nnode > od.nnode:  # other is subdomain
-                        self[od.nlist] += other
-                        return self
-                if od.nnode == od.npoints:  # other is domain
-                    if sd.nnode < od.nnode:  # self is subdomain
-                        return Field.__iadd__(self, other[sd.nlist])
+                nlist = np.intersect1d(sd.nlist, od.nlist, assume_unique=True)
+                sidx = sd.npos[nlist]
+                oidx = od.npos[nlist]
+                res = self
+                res[sidx] += other[oidx]
+                return res
+            raise ValueError("Fields are defined of different point spaces")
         return Field.__add__(self, other)
-
-#    @property
-#    def n(self):
-#        from operators import onnodes
-#        return onnodes(self)
-#
-#    @property
-#    def en(self):
-#        from operators import onelems
-#        return onelems(self)
-#
-#    @property
-#    def eg(self):
-#        from operators import ongauss
-#        return ongauss(self)
-#
-#    @property
-#    def egk(self):
-#        from operators import grad
-#        return grad(self)
-#
-#    @property
-#    def egn(self):
-#        from operators import operator
-#        return operator(self)
-#
-#    @property
-#    def egnk(self):
-#        from operators import nabla
-#        return nabla(self)
 
     def factory(self, data=None, superdomain=False):
         if data is None:
