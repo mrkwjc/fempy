@@ -77,6 +77,22 @@ def dot(a, b):
     return tensordot(a, b, np.array([[-1], [-2]]))
 
 
+def norm(a, ord=None, axis=None, keepdims=False):
+    if not isinstance(a, Field):
+        return np.linalg.norm(a, ord=ord, axis=axis, keepdims=keepdims)
+    ax = a.saxes
+    if axis is not None:
+        ax = np.asarray(ax)[axis]
+        if not isinstance(ax, int):
+            ax = tuple(ax)
+    norm = np.linalg.norm(a, ord=ord, axis=ax, keepdims=keepdims)
+    return a.factory(norm)
+
+
+def normalize(a, ord=2, axis=-1):
+    return a/norm(a, ord=ord, axis=axis, keepdims=True)
+
+
 def flatten(a):
     return a.reshape(a.pshape + (np.prod(a.sshape, dtype=int),))
 
