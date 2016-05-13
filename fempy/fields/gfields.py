@@ -52,36 +52,6 @@ class gField(Field):
     def groups(self):
         return self.domain.egroups
 
-#    @property
-#    def n(self):
-#        from operators import onnodes
-#        return onnodes(self)
-#
-#    @property
-#    def en(self):
-#        from operators import onelems
-#        return onelems(self)
-#
-#    @property
-#    def eg(self):
-#        from operators import ongauss
-#        return ongauss(self)
-#
-#    @property
-#    def egk(self):
-#        from operators import grad
-#        return grad(self)
-#
-#    @property
-#    def egn(self):
-#        from operators import operator
-#        return operator(self.n)
-#
-#    @property
-#    def egnk(self):
-#        from operators import nabla
-#        return nabla(self)
-
     def factory(self, data):
         return gField(self.domain, data)
 

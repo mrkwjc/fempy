@@ -69,10 +69,6 @@ class nField(Field):
         self.domain = getattr(field, 'domain', None)
 
     @property
-    def nlist(self):
-        return self.domain.nlist
-
-    @property
     def ndofs(self):
         return np.prod(self.sshape, dtype=int)
 
@@ -234,7 +230,7 @@ class nTensor4(nField):
         return nField.__new__(cls, domain, data)
 
 
-#class nTensor6(nField):
+# class nTensor6(nField):
 #    def __new__(cls, domain, data=None):
 #        nn = domain.nnode
 #        nd = domain.ndime
@@ -251,11 +247,3 @@ if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
 
-
-#    coors = np.loadtxt('../tests/data/paraboloid6n.coors')
-#    conec = np.loadtxt('../tests/data/paraboloid6n.conec', dtype=int)
-#    from fempy.domain import Surface3D
-#    d = Surface3D(coors, conec, 'tria6')
-#
-#    r = np.random.rand(2000, 3, 3)
-#    fn = nVector(d, 2.)
