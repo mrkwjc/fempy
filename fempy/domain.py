@@ -165,10 +165,13 @@ class Domain(object):
             raise ValueError("Determinant of jacobian <= 0")
         return gScalar(self, detj)
 
-    @property
-    def gvol(self):
+    def _gvol(self):
         gvol = np.einsum('eg, g -> eg', self.gdet, self.etype.gweights)
         return gScalar(self, gvol)
+
+    @property
+    def gvol(self):
+        return self._gvol()
 
     @property
     def evol(self):
@@ -235,6 +238,21 @@ class Surface(Domain):
     """
     2D surface
     """
+    def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
+                 boundary=None, superdomain=None, thickness=1.0):
+        Domain.__init__(self, coors, conec, etype,
+                        egroups=egroups, ngroups=ngroups,
+                        boundary=boundary, superdomain=superdomain)
+        self.thickness = gScalar(self, thickness)
+
+    @property
+    def area(self):
+        return self._gvol()
+
+    @property
+    def gvol(self):
+        return self.area * self.thickness
+
     def dimtest(self):
         assert self.ndime == 2
         assert self.edime == 2
@@ -244,6 +262,21 @@ class Curve(Domain):
     """
     1D line
     """
+    def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
+                 boundary=None, superdomain=None, cross=1.0):
+        Domain.__init__(self, coors, conec, etype,
+                        egroups=egroups, ngroups=ngroups,
+                        boundary=boundary, superdomain=superdomain)
+        self.cross = gScalar(self, cross)
+
+    @property
+    def length(self):
+        return self._gvol()
+
+    @property
+    def gvol(self):
+        return self.length * self.cross
+
     def dimtest(self):
         assert self.ndime == 1
         assert self.edime == 1
