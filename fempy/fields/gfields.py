@@ -5,11 +5,19 @@ Created on Sun Nov 16 13:49:09 2014
 @author: mwojc
 """
 import numpy as np
-from fields import Field
+from fempy.fields.fields import Field
+from fempy.fields.nfields import nField
 
 
 class gField(Field):
     def __new__(cls, domain, data):
+        if isinstance(data, gField):
+            if domain is data.domain:
+                return data
+        if isinstance(data, nField):
+            if domain is data.domain:
+                from fempy.fields.operators import ongauss
+                return ongauss(data)
         ne = domain.nelem
         ng = domain.etype.ngauss
         nd = domain.ndime

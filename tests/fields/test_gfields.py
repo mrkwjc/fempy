@@ -323,6 +323,23 @@ class Test_gField:
         f = gField(d, r)
         assert type(f) == gTensor
 
+    def test_nfield_creation(self):
+        from fempy.testing import testdata
+        coors = np.loadtxt(testdata + 'paraboloid6n.coors')
+        conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+        from fempy.domain import Surface3D
+        d = Surface3D(coors, conec, 'tria6')
+        ne = d.nelem
+        ng = d.etype.ngauss
+        nd = d.ndime
+
+        from fempy.fields.nfields import nVector
+        v = nVector(d)
+        f = gField(d, v)
+
+        assert type(f) == gVector
+        assert f.shape == (ne, ng, nd)
+
     def test_tensordot_dot(self):
         d = self.domain
         t4 = gTensor4(d, 1.)

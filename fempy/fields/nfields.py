@@ -30,7 +30,9 @@ class ngdict(dict):
 
 class nField(Field):
     def __new__(cls, domain, data):
-        # TODO: What if data is nField or gField?
+        if isinstance(data, nField):
+            if domain is data.domain:
+                return data
         nn = domain.nnode
         nd = domain.ndime
         data = np.asarray(data)

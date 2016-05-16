@@ -143,10 +143,7 @@ def onnodes(f, order=2, power=3):
 
 
 def onelems(f):
-    n = onnodes(f)
-    conec = f.domain.conec
-    en = n[conec]
-    return en
+    return onnodes(f)[f.domain.nconec]
 
 
 def ongauss(f):

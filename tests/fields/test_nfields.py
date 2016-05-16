@@ -27,7 +27,7 @@ class Test_nField:
         d = self.domain
         f = nTensor(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
         d.ngroups['test2'] = slice(10, 20, 2)
-        assert np.allclose(f.groups['test2'], range(5, 10, 1)) #slice(10, 20, 2)
+        assert np.allclose(f.groups['test2'], range(5, 10, 1))
         f.groups['test3'] = slice(40, 60)
         assert np.allclose(d.ngroups['test3'], range(80, 120, 2))
         f['test2']
