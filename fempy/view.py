@@ -43,8 +43,11 @@ class FempyView(object):
         if points.shape[1] == 2:  # 2D
             # stack zeros to 2D array - tvtk always wants 3D data
             points = np.hstack((points, np.zeros((len(points), 1))))
+        if points.shape[1] == 1:  # 2D
+            points = np.hstack((points, np.zeros((len(points), 2))))
         mesh = tvtk.UnstructuredGrid(points=points)
         mesh.set_cells(ctype, cells)
+
         source = VTKDataSource(data=mesh)
 
         # Create mayavi engine, scene and viewer
@@ -89,9 +92,16 @@ class FempyView(object):
         self.outline = outline
 
     def add_lines(self, points, lines):  # To be rethinked!
+        if points.shape[1] == 2:  # 2D
+            # stack zeros to 2D array - tvtk always wants 3D data
+            points = np.hstack((points, np.zeros((len(points), 1))))
+        if points.shape[1] == 1:  # 2D
+            # stack zeros to 2D array - tvtk always wants 3D data
+            points = np.hstack((points, np.zeros((len(points), 2))))
         lines = tvtk.PolyData(points=points, lines=lines)
         source = VTKDataSource(data=lines)
         self.engine.add_source(source)
+        return lines
 
     def point_scalars(self, scalars, name='scalars', legend=True):
         """

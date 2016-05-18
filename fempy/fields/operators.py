@@ -226,8 +226,8 @@ def qform(A, u=None, v=None):
     A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
     # TODO: checks for A, u, v shapes
     sfx = u.sufix
-    i = 'abcd'[:sfx-1]
-    j = 'fhyz'[:sfx-1]
+    i = 'abcd'[:sfx-1] if sfx > 0 else ''
+    j = 'fhyz'[:sfx-1] if sfx > 0 else ''
     pq = 'ijklopq'[:sfx]
     rs = 'rstuvwx'[:sfx]
     A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
