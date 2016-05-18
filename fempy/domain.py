@@ -159,6 +159,10 @@ class Domain(object):
         return gTensor(self, gjac)
 
     @property
+    def uvw(self):
+        return normalize(self.gjac)
+
+    @property
     def gdet(self):
         detj = np.linalg.det(self.gjac)
         if np.any(detj <= 0.):
@@ -308,10 +312,6 @@ class Surface3D(Surface):
         return gjac
 
     @property
-    def uvw(self):
-        return normalize(self.gjac)
-
-    @property
     def ttn(self):
         uvw = self.uvw
         t1 = gVector(self, uvw[..., 0])
@@ -351,10 +351,6 @@ class Curve2D(Curve):
         gjac[..., 0] = t  # if t will be normalized it will be a rotation m.
         gjac[..., 1] = n
         return gjac
-
-    @property
-    def uvw(self):
-        return normalize(self.gjac)
 
     @property
     def tn(self):
@@ -402,10 +398,6 @@ class Curve3D(Curve):
         gjac[..., 1] = o
         gjac[..., 2] = n
         return gjac
-
-    @property
-    def uvw(self):
-        return normalize(self.gjac)
 
     @property
     def ton(self):
