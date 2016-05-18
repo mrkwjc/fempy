@@ -127,12 +127,45 @@ class Line32(Shape):
         return dshp2
 
     # Coordinates of nodes
-    ncoors = np.array([[-1.], [0.], [1.]])
+    ncoors = np.array([[-1.], [1.], [0.]])
     # Coordinates and weights of Gauss points
     gcoors = np.array([[-0.577350269189626], [0.577350269189626]])
     gweights = np.array([1., 1.])
     # Evaluate at Gauss points (this line *must* sit here)
     gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors, shpd2)
+    # Calculate nodal weights for recovery fields from Gauss points to nodes
+    nweights = neval(ncoors, gcoors)
+
+
+class Line32a(Shape):
+    """
+    3-noded line with 2 Gauss points
+    """
+    # Shape functions...
+    def shp(xloc):
+        xi, = xloc
+        shp = np.zeros(3)
+        shp[0] = 0.5*(1.0-xi)
+        shp[1] = 0.5*(1.0+xi)
+        shp[2] = 0.
+        return shp
+
+    # ...and their derivatives
+    def shpd(xloc):
+        xi, = xloc
+        dshp = np.zeros((3, 1))
+        dshp[0, 0] = -0.5
+        dshp[1, 0] = 0.5
+        dshp[2, 0] = 0.
+        return dshp
+
+    # Coordinates of nodes
+    ncoors = np.array([[-1.], [1.], [0]])
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[0.000000000000000]])
+    gweights = np.array([1.])
+    # Evaluate at Gauss points (this line *must* sit here)
+    gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors)
     # Calculate nodal weights for recovery fields from Gauss points to nodes
     nweights = neval(ncoors, gcoors)
 
