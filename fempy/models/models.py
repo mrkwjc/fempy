@@ -132,16 +132,12 @@ class Model(object):
         self._update(u)
         bcsr = self.bcs.ravel()
         res = self.residual().ravel()[~bcsr]
-        if self.solver.lagrange is not None:
-            #self.solver.lagrange = self.lagrange
-            self.solve()
-            lmbd = self.solver.lmbd
-            res += np.dot(self.solver.B0T, lmbd).ravel()
-            print lmbd, u[100], res[100]
-
-#        print u[100], res[100]
-        # lhs = self.lhs.ravel()
-        # res -= (self.solver.bcs_cols * lhs[bcsr])[~bcsr]
+#        if self.solver.lagrange is not None:
+#            #self.solver.lagrange = self.lagrange
+#            self.solve()
+#            lmbd = self.solver.lmbd
+#            res += np.dot(self.solver.B0T, lmbd).ravel()
+#            print lmbd, u[100], res[100]
         return res
 
     def _callback(self, u=None, f=None):
@@ -159,6 +155,40 @@ class Model(object):
         xout = newton_krylov(F, xin, method=method, callback=cb, **kwargs)
 
         self.lhs[~self.bcs] = xout
+        return self.lhs.copy()
+
+    def _callback_lagrange(self, u=None, f=None):
+        self.solve()
+
+    def _residual_lagrange(self, ulmbd):
+        n = len(self.lhs[~self.bcs])
+        u, lmbd = ulmbd[:n], ulmbd[n:]
+        res = self._residual(u)
+        B, c = self.lagrange
+        B0 = B[:, ~self.bcs.ravel()]  # dense matrix k x n
+        B0T = B0.T
+        #self.solver.lagrange = self.lagrange
+        # self.solve()
+        # print lmbd
+        res += np.dot(B0T, lmbd).ravel()
+        reslmbd = np.dot(B0, u) - c   
+        return np.append(res, reslmbd)
+
+    def nsolve_lagrange(self, **kwargs):
+        self._callback()
+
+        F = self._residual_lagrange
+        xin = self.lhs[~self.bcs].ravel()
+        xin = np.append(xin, np.zeros_like(self.lmbd))
+        method = self.solver.nsolve
+        cb = self._callback_lagrange
+
+        n = len(self.lhs[~self.bcs])
+        xout = newton_krylov(F, xin, method=method, callback=cb, **kwargs)
+
+        n = len(self.lhs[~self.bcs])
+        self.lhs[~self.bcs] = xout[:n]
+        self.lmbd = xout[n:]
         return self.lhs.copy()
 
 
@@ -251,9 +281,10 @@ if __name__ == "__main__":
 
     #s = LUSolver(m)
 
-    #u, res = m.solve()
+    #for i in range(5):
+    #    u, res = m.solve()
     #u1, res = m.solve()
-    u = m.nsolve(verbose=True)
+    u = m.nsolve_lagrange(verbose=True, maxiter=100)
     eps, sigma = m.epsigma
 
     # View

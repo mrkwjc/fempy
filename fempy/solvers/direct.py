@@ -24,6 +24,7 @@ class Solver(object):
         A0 = A0[:, ~bcsr]
         self.bcs = bcs
         self.n = A.shape[0]
+        self.n0 = A0.shape[0]
         self.nbcs = self.n - A0.shape[0]
         self.bcs_rows = A[bcsr]  # keep this for solve and residual recovery
         self.bcs_cols = A[:, bcsr]
@@ -34,10 +35,17 @@ class Solver(object):
         if self.lagrange is None:
             x = self._solve(b, x0, **kwargs)
         else:
+            n0 = self.n0
+            B, c = self.lagrange
+            self.lagrange = B, b[n0:]
+            b = b[:n0]
+            #b = b0 - np.dot(self.B0T, b[self.n0:])
             if x0 is None:
                 x0 = np.zeros_like(b)
             x = self._solve_lagrange(b, x0, self.lagrange, **kwargs)
-        print A(x)[100]
+            x = np.append(x, self.lmbd)
+            print self.lmbd
+        #print A(x)[100]
         return x, 0
 
     def solve(self, b=None, x=None, residuals=False,
