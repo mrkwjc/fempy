@@ -6,7 +6,7 @@ Created on Tue Jun  3 12:35:53 2014
 """
 import numpy as np
 from fempy.fields.nfields import nVector
-from fempy.fields.gfields import gScalar, gVector, gTensor
+from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 from fempy.fields.algebra import normalize
 from fempy.elements import shape
 
@@ -320,9 +320,19 @@ class Surface3D(Surface):
         return t1, t2, n
 
     @property
+    def tn(self):
+        uvw = self.uvw
+        t = gMatrix(self, uvw[..., 0:2])
+        n = gVector(self, uvw[..., 2])
+        return t, n
+
+    @property
+    def tangent(self):
+        return gMatrix(self, self.uvw[..., 0:2])
+
+    @property
     def tangent1(self):
         return gVector(self, self.uvw[..., 0])
-    tangent = tangent1
 
     @property
     def tangent2(self):
