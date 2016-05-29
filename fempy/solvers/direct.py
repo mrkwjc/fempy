@@ -9,10 +9,10 @@ from scipy.sparse import linalg as splinalg
 
 
 class Solver(object):
-    def __init__(self, A, bcs=None, **kwargs):
-        self.setup(A, bcs, **kwargs)
+    def __init__(self, A, bcs=None, lagrange=None, **kwargs):
+        self.setup(A, bcs, lagrange, **kwargs)
 
-    def setup(self, A, bcs=None, **kwargs):
+    def setup(self, A, bcs=None, lagrange=None, **kwargs):
         if bcs is None:
             bcs = np.ones(A.shape[0], dtype=np.bool)
         if hasattr(bcs, 'domain'):  # this is field
@@ -27,9 +27,20 @@ class Solver(object):
         self.nbcs = self.n - A0.shape[0]
         self.bcs_rows = A[bcsr]  # keep this for solve and residual recovery
         self.bcs_cols = A[:, bcsr]
+        self.lagrange = lagrange
         self._solver_setup(A0, **kwargs)
 
-    def solve(self, b=None, x=None, lagrange=None, residuals=False,
+    def nsolve(self, A, b, x0=None, **kwargs):
+        if self.lagrange is None:
+            x = self._solve(b, x0, **kwargs)
+        else:
+            if x0 is None:
+                x0 = np.zeros_like(b)
+            x = self._solve_lagrange(b, x0, self.lagrange, **kwargs)
+        print A(x)[100]
+        return x, 0
+
+    def solve(self, b=None, x=None, residuals=False,
               raw_output=False, **kwargs):
         assert b is not None or x is not None, "b and/or x have to be given"
         if b is not None:
@@ -79,10 +90,10 @@ class Solver(object):
             b0 = b0.reshape(self.n-self.nbcs, -1)
             x0 = x0.reshape(self.n-self.nbcs, -1)
         # here we call used defined solver
-        if lagrange is None:
+        if self.lagrange is None:
             x0 = self._solve(b0, x0, **kwargs)
         else:
-            x0 = self._solve_lagrange(b0, x0, lagrange, **kwargs)
+            x0 = self._solve_lagrange(b0, x0, self.lagrange, **kwargs)
         ###
         xx[~bcsr] = x0.ravel()
         # Get residuals
@@ -92,7 +103,7 @@ class Solver(object):
             if xx.ndim == 2:
                 bbbcs = bbbcs.reshape(self.nbcs, -1)
             rr[bcsr] = (self.bcs_rows * xx - bbbcs).ravel()
-            if lagrange is not None:
+            if self.lagrange is not None:
                 rr[~bcsr] -= np.dot(self.B0T, self.lmbd).ravel()
         # Return if raw output requested
         if raw_output:
@@ -174,13 +185,15 @@ class LgmresSolver(Solver):
         spilu = splinalg.spilu(A0, **kwargs)
         self.M0 = splinalg.LinearOperator(A0.shape, matvec=spilu.solve)
 
-    def _solve(self, b0, x0, tol=1e-8, **kwargs):
+    def _solve(self, b0, x0, **kwargs):
         if len(b0) == 0:
             return x0
         A0 = self.A0
         M0 = self.M0
+        if 'M' in kwargs:
+            del kwargs['M']
         if b0.ndim == 1:
-            x, info = splinalg.lgmres(A0, b0, x0, M=M0, tol=tol, **kwargs)
+            x, info = splinalg.lgmres(A0, b0, x0, M=M0, **kwargs)
             self.info = info
             return x
         else:
@@ -191,7 +204,7 @@ class LgmresSolver(Solver):
             else:
                 zipped = zip(b0.T, x0.T)
             for bi, xi in zipped:
-                x, info = splinalg.lgmres(A0, bi, xi, M=M0, tol=tol, **kwargs)
+                x, info = splinalg.lgmres(A0, bi, xi, M=M0, **kwargs)
                 xres += [x]
                 ires += [info]
             self.info = ires

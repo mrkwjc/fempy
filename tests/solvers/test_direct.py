@@ -159,16 +159,16 @@ class Test_LUSolver:
         B[:, bcs.ravel()] = 0
 
         # Single b
-        lu = direct.LUSolver(A, bcs)
-        x, r = lu.solve(b, lagrange=(B, c), residuals=True)
+        lu = direct.LUSolver(A, bcs, lagrange=(B, c))
+        x, r = lu.solve(b, residuals=True)
         assert np.allclose(r.ravel(),
                            A*x.ravel() - b.ravel())
         x0 = x
         lmbd0 = lu.lmbd
 
         # Multiple b
-        lu = direct.LUSolver(A, bcs)
-        x, r = lu.solve([b, b*2], lagrange=(B, c), residuals=True)
+        lu = direct.LUSolver(A, bcs, lagrange=(B, c))
+        x, r = lu.solve([b, b*2], residuals=True)
         x = x[0]
         r = r[0]
         lmbd = lu.lmbd.T[0]
