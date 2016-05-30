@@ -28,25 +28,15 @@ class Solver(object):
         self.nbcs = self.n - A0.shape[0]
         self.bcs_rows = A[bcsr]  # keep this for solve and residual recovery
         self.bcs_cols = A[:, bcsr]
+        if lagrange is not None:
+#            B, c = lagrange
+#            self.B0 = B[:, ~self.bcs.ravel()]  # dense matrix k x n
+#            self.B0T = self.B0.T
+#            self.c = c
+            self.nlmbd = len(lagrange[1])
+            self.lmbd = np.zeros(self.nlmbd)
         self.lagrange = lagrange
         self._solver_setup(A0, **kwargs)
-
-    def nsolve(self, A, b, x0=None, **kwargs):
-        if self.lagrange is None:
-            x = self._solve(b, x0, **kwargs)
-        else:
-            n0 = self.n0
-            B, c = self.lagrange
-            self.lagrange = B, b[n0:]
-            b = b[:n0]
-            #b = b0 - np.dot(self.B0T, b[self.n0:])
-            if x0 is None:
-                x0 = np.zeros_like(b)
-            x = self._solve_lagrange(b, x0, self.lagrange, **kwargs)
-            x = np.append(x, self.lmbd)
-            print self.lmbd
-        #print A(x)[100]
-        return x, 0
 
     def solve(self, b=None, x=None, residuals=False,
               raw_output=False, **kwargs):
@@ -101,7 +91,7 @@ class Solver(object):
         if self.lagrange is None:
             x0 = self._solve(b0, x0, **kwargs)
         else:
-            x0 = self._solve_lagrange(b0, x0, self.lagrange, **kwargs)
+            x0 = self._solve_lagrange(b0, x0, **kwargs)
         ###
         xx[~bcsr] = x0.ravel()
         # Get residuals
@@ -145,18 +135,18 @@ class Solver(object):
         else:
             return xres
 
-    def _solve_lagrange(self, b0, x0, lagrange, **kwargs):
-        B, c = lagrange
+    def _solve_lagrange(self, b0, x0, **kwargs):
+        B, c = self.lagrange
         B0 = B[:, ~self.bcs.ravel()]  # dense matrix k x n
         B0T = B0.T
-        xb = self._solve(B0T, x0 if x0.ndim==1 else x0[:, 0])  # x0 hacked
+        xb = self._solve(B0T, x0 if x0.ndim==1 else x0[:, 0], **kwargs)  # x0 hacked
                                                               # for iterative s
-        xf = self._solve(b0, x0)
+        xf = self._solve(b0, x0, **kwargs)
         A_lmbd = np.dot(B0, xb)
         b_lmbd = (np.dot(B0, xf).T - c).T
         lmbd = np.linalg.solve(A_lmbd, b_lmbd)
         b1 = b0 - np.dot(B0T, lmbd)
-        x0 = self._solve(b1, x0)
+        x0 = self._solve(b1, x0, **kwargs)
         self.B0 = B0
         self.B0T = B0T
         self.A_lmbd = A_lmbd
