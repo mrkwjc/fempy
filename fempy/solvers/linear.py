@@ -71,7 +71,7 @@ class LinearSolver(object):
         A0 = splinalg.LinearOperator((n0, n0), matvec=self._A0)
 
         # Solve
-        #self.lmbd = lmbd
+        # self.lmbd = lmbd
         x0 = self.solve(A0, b0, x0, M0, B0, c, **kwargs)
         x[~r] = x0
         if nl:
@@ -81,9 +81,9 @@ class LinearSolver(object):
         return xall, 0
 
     def _A0(self, x0):
-        # return self.model.nsolver.preconditioner.J0*x0
+#        return self.model.nsolver.preconditioner.J0*x0
         A = self.model.R
-        x = self.model.x.copy()
+        x = self.model.x.factory(self._x.reshape(self.model.x.shape))
         r = self._r.reshape(x.shape)
         x[~r] = x0
         res = A(x)
@@ -112,6 +112,36 @@ class LinearSolver(object):
 class LGMRESSolver(LinearSolver):
     def linsolve(self, A0, b0, x0=None, M0=None, **kwargs):
         x0, info = splinalg.lgmres(A0, b0, x0=x0, M=M0, **kwargs)
+        return x0
+
+
+#class GMRESSolver(LinearSolver):
+#    def linsolve(self, A0, b0, x0=None, M0=None, **kwargs):
+#        x0, info = splinalg.gmres(A0, b0, x0=x0, M=M0, **kwargs)
+#        return x0
+
+
+class CGSolver(LinearSolver):
+    def linsolve(self, A0, b0, x0=None, M0=None, **kwargs):
+        x0, info = splinalg.cg(A0, b0, x0=x0, M=M0, **kwargs)
+        return x0
+
+
+#class CGSSolver(LinearSolver):
+#    def linsolve(self, A0, b0, x0=None, M0=None, **kwargs):
+#        x0, info = splinalg.cgs(A0, b0, x0=x0, M=M0, **kwargs)
+#        return x0
+
+
+#class BICGSolver(LinearSolver):
+#    def linsolve(self, A0, b0, x0=None, M0=None, **kwargs):
+#        x0, info = splinalg.bicg(A0, b0, x0=x0, M=M0, **kwargs)
+#        return x0
+
+
+class BICGSTABSolver(LinearSolver):
+    def linsolve(self, A0, b0, x0=None, M0=None, **kwargs):
+        x0, info = splinalg.bicgstab(A0, b0, x0=x0, M=M0, **kwargs)
         return x0
 
 

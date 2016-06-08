@@ -12,9 +12,10 @@ from fempy.fields.operators import dot, grad, nabla, operator, onboundary
 from fempy.fields.operators import qform, lform, integrate
 from fempy.fields.algebra import transpose, tensordot
 # from scipy.sparse import linalg as splinalg
-from fempy.solvers.linear import LGMRESSolver, DirectSolver
+from fempy.solvers.linear import * #LGMRESSolver, DirectSolver, GMRESSolver
 from scipy.optimize import newton_krylov
 from scipy.sparse import linalg as splinalg
+from scipy import sparse
 import numpy as np
 
 
@@ -51,8 +52,13 @@ class Preconditioner(object):
     @property
     def M0(self):
         if self.solver is not None:
-            n0 = self.n0
-            return splinalg.LinearOperator((n0, n0), matvec=self.solver.solve)
+            if isinstance(self.solver, (splinalg.LinearOperator,
+                                        sparse.spmatrix)):
+                return self.solver
+            else:
+                n0 = self.n0
+                return splinalg.LinearOperator((n0, n0),
+                                               matvec=self.solver.solve)
         else:
             return None
 
@@ -67,11 +73,18 @@ class ILUPreconditioner(Preconditioner):
         self.solver = splinalg.spilu(J0, **self.opts)
 
 
+class DiagPreconditioner(Preconditioner):
+    def solver_setup(self, J0):
+        M0 = J0.__class__(J0.shape, dtype=np.float)
+        M0.setdiag(1./J0.diagonal())
+        self.solver = M0
+
+
 class NonLinearSolver(object):
     def __init__(self, model, lsolver=None, preconditioner=None, **opts):
         self.model = model
         if lsolver is None:
-            lsolver = LGMRESSolver()
+            lsolver = BICGSTABSolver()
         if preconditioner is None:
             preconditioner = LUPreconditioner(model)
         self.lsolver = lsolver
@@ -328,8 +341,8 @@ if __name__ == "__main__":
     #m.t['top'] = 10.
     #m.q['top'] = [0, 10]
 
-    #m.u['top', 1] = -0.005
-    #m.bcs['top', 1] = True
+#    m.u['top', 1] = -0.005
+#    m.bcs['top', 1] = True
     m.bcs['bottom'] = True
 
     #s = LUSolver(m)
@@ -342,12 +355,12 @@ if __name__ == "__main__":
     #u = s.solve(verbose=True)
     #s = NonLinearSolver(m)
     #u = s.solve()
-    m.nsolver.solve()    
+    u = m.nsolver.solve()    
     eps, sigma = m.epsigma
 
     # View
     from fempy.view import FempyView
-    #d.coors += u #*500  # add displacements to mesh
+    d.coors += u*50  # add displacements to mesh
     view = FempyView(d, mesh_visible=True)
     view.cell_scalars(sigma[:, 0, 1, 1], name='Syy', legend=True)
     # view.point_scalars(onnodes(sigma)[:, 1, 1], name='Syy')
