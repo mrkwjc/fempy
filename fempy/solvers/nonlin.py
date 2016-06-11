@@ -13,67 +13,14 @@ class NonLinearSolver(object):
         self.model = model
         self.options = opts
 
-    @property
-    def xall(self):
-        m = self.model
-        nl = m.nlmbd
-        if nl:
-            if not m.lmbd:
-                m.lmbd = np.zeros(nl)
-        xall = self.joinx(m.x, m.lmbd)
-        return xall
-
-    @xall.setter
-    def xall(self, xall):
-        m = self.model
-        x, lmbd = self.splitx(xall)
-        m.x[:] = x.reshape(m.x.shape)
-        if lmbd:
-            if not m.lmbd:
-                m.lmbd = lmbd
-            else:
-                m.lmbd[:] = lmbd
-
-    def splitx(self, xall, field=True):
-        m = self.model
-        nl = m.nlmbd
-        if nl:
-            x = xall[:-nl]
-            lmbd = xall[-nl:]
-        else:
-            x = xall
-            lmbd = None
-        if field:
-            x = m.x.factory(x.reshape(m.x.shape))
-        return x, lmbd
-
-    def joinx(self, x, lmbd):
-        if lmbd is not None:
-            xall = np.append(x.ravel(), lmbd)
-        else:
-            xall = x.ravel()
-        return xall
-
-    def resall(self, xall):
-        m = self.model
-        x, lmbd = self.splitx(xall)
-        res1 = m._resx(x)
-        if lmbd is None:
-            return res1
-        B, c = m._lagrange(x)
-        res2 = m._resxl(x, lmbd, B, c)
-        res3 = m._resl(x, B, c)
-        resall = self.joinx(res1+res2, res3)
-        return resall
-
     def solve(self, **opts):
         raise NotImplementedError
 
 
 class NewtonKrylov(NonLinearSolver):
     def solve(self, **opts):
-        F = self.resall
-        xin = self.xall
+        F = self.model.resall
+        xin = self.model.xall
         method = self.model.lsolver.solvem
         M = self.model.preconditioner
         M.update(xin)
@@ -82,8 +29,8 @@ class NewtonKrylov(NonLinearSolver):
 
         xall = newton_krylov(F, xin, method=method, inner_M=M, **options)
 
-        self.xall = xall
-        return self.model.x.copy()
+        self.model.xall = xall
+        return self.model.lhs.copy()
 
 
 #class SimpleIteration(NonLinearSolver):

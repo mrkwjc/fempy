@@ -51,8 +51,8 @@ class Model(object):
     def lop(self):
         J = self.jac
         if J is not None:
-            lhs = self.lhs
-            return J*lhs.ravel()
+            x = self.lhs.ravel()
+            return J*x
         else:
             raise NotImplementedError
 
@@ -63,6 +63,18 @@ class Model(object):
     @property
     def rhslm(self):
         return None
+
+    @property
+    def loplm(self):
+        B = self.jaclm
+        if B is not None:
+            c = self.rhslm
+            lmbd = self.lmbd
+            x = self.lhs.ravel()
+            rx = np.dot(B.T, lmbd)
+            rlmbd = np.dot(B, x) - c  # residuals
+            return rx, rlmbd
+        return None, None
 
     @property
     def lmbd(self):
@@ -91,47 +103,42 @@ class Model(object):
         else:
             return len(lmbd)
 
-    def _lagrange(self, lhs, B=None, c=None):
-        if B is None:
-            B = self.jaclm
-        if c is None:
-            c = self.rhslm
-        return B, c
+    @property
+    def nlhs(self):
+        return self.lhs.size
 
-    def _resx(self, lhs):
-        res = self.lop.ravel() - self.rhs.ravel()
-        res[self.bcs.ravel()] = 0.
-        return res
+    ######################################################
+#    @def lop0(self):
+#        self.lhs.
 
-    def _resl(self, lhs, B=None, c=None):
-        B, c = self._lagrange(lhs, B, c)
-        if B is not None:
-            return np.dot(B, lhs.ravel()) - c
+    ######################################################
+    @property
+    def xall(self):
+        x = self.lhs.ravel()
+        lmbd = self.lmbd
+        if lmbd is not None:
+            xall = np.append(x, lmbd)
         else:
-            return None
+            xall = x
+        return xall
 
-    def _resxl(self, lhs, lmbd, B=None, c=None):
-        B, c = self._lagrange(lhs, B, c)
-        if B is not None:
-            return np.dot(B.T, lmbd)
-        else:
-            return None
+    @xall.setter
+    def xall(self, xall):
+        n = self.nlhs
+        x = xall[:n]
+        lmbd = xall[n:]
+        self.lhs[:] = x.reshape(self.lhs.shape)
+        if len(lmbd) > 0:
+            self.lmbd[:] = lmbd
 
-    @property
-    def rxx(self):
-        return self._resx(self.lhs)
-
-    @property
-    def rxlmbd(self):
-        return self._resxl(self.lhs, self.lmbd)
-
-    @property
-    def rx(self):
-        return self.rxx + self.rxlmbd
-
-    @property
-    def rlmbd(self):
-        return self._resl(self.lhs)
+    def resall(self, xall):
+        m.xall = xall  # update variables
+        r = self.lop.ravel() - self.rhs.ravel()
+        r[self.bcs.ravel()] = 0.  # clear reactions
+        rx, rlmbd = self.loplm
+        if rx is None:
+            return r
+        return np.append(r + rx, rlmbd)
 
     def nsolve(self, **opts):
         return self.nsolver.solve(**opts)

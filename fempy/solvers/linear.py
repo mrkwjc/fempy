@@ -51,23 +51,23 @@ class LinearSolver(object):
         if xall is None:
             xall = np.zeros_like(ball)
 
-        r = M.r
+        bcs = M.bcs
         nl = M.nl
         if nl:
             b, c = ball[:-nl], ball[-nl:]
-            x = xall[:-nl]
+            lhs = xall[:-nl]
         else:
             b = ball
-            x = xall
+            lhs = xall
             c = None
-        b0 = b[~r]
-        x0 = x[~r]
+        b0 = b[~bcs]
+        x0 = lhs[~bcs]
         M0 = M.M0
         B0 = M.B0
 
         self._A = A
-        self._r = r
-        self._x = x
+        self._bcs = bcs
+        self._lhs = lhs
         self.model = M.model
         n0 = M.n0
         A0 = splinalg.LinearOperator((n0, n0), matvec=self._A0)
@@ -75,9 +75,9 @@ class LinearSolver(object):
         # Solve
         # self.lmbd = lmbd
         x0 = self.solve(A0, b0, x0, M0, B0, c, **kwargs)
-        x[~r] = x0
+        lhs[~bcs] = x0
         if nl:
-            xall[:-nl] = x
+            xall[:-nl] = lhs
             xall[-nl:] = self.lmbd
 
         info = 0
@@ -89,12 +89,13 @@ class LinearSolver(object):
 #        J0 = self.model.preconditioner.J0
 #        if J0 is not None:
 #            return J0*x0
-        A = self.model.R
-        x = self.model.x.factory(self._x.reshape(self.model.x.shape))
-        r = self._r.reshape(x.shape)
-        x[~r] = x0
-        res = A(x)
-        res0 = res.ravel()[~r.ravel()]
+#        self.model.lhs[self.]
+        lhs = self.model.lhs.factory(self._lhs.reshape(self.model.lhs.shape))
+        bcs = self._bcs.reshape(lhs.shape)
+        lhs[~bcs] = x0
+        self.model.update(lhs)
+        res = self.model.lop
+        res0 = res.ravel()[~bcs.ravel()]
         return res0
 
 

@@ -19,25 +19,26 @@ class Preconditioner(object):
 
     def update(self, xall, f=None):
         m = self.model
-        x, lmbd = self.model.nsolver.splitx(xall)
-        J = m.J(x)
-        B = m.B(x)
-        r = m.r(x).ravel()
+        m.xall = xall
+        # x, lmbd = self.model.nsolver.splitx(xall)
+        J = m.jac
+        B = m.jaclm
+        bcs = m.bcs.ravel()
         if J is not None:
-            J0 = J[~r]
-            J0 = J0[:, ~r]
+            J0 = J[~bcs]
+            J0 = J0[:, ~bcs]
             self.J0 = J0
             self.solver_setup(J0)
         else:
             self.J0 = None
             self.solver = None
         if B is not None:
-            B0 = B[:, ~r]
+            B0 = B[:, ~bcs]
             self.B0 = B0
         else:
             self.B0 = None
-        self.r = r
-        self.n0 = len(r) - r.sum()
+        self.bcs = bcs
+        self.n0 = len(bcs) - bcs.sum()
         self.nl = m.nlmbd
 
     @property
