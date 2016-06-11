@@ -39,6 +39,7 @@ class Preconditioner(object):
             self.J0 = J0
             self.solver_setup(J0)
         else:
+            self.J0 = None
             self.solver = None
         if B is not None:
             B0 = B[:, ~r]
@@ -63,6 +64,24 @@ class Preconditioner(object):
             return None
 
 
+class NonePreconditioner(Preconditioner):
+    def update(self, xall, f=None):
+        m = self.model
+        x, lmbd = self.model.nsolver.splitx(xall)
+        B = m.B(x)
+        r = m.r(x).ravel()
+        self.J0 = None
+        self.solver = None
+        if B is not None:
+            B0 = B[:, ~r]
+            self.B0 = B0
+        else:
+            self.B0 = None
+        self.r = r
+        self.n0 = len(r) - r.sum()
+        self.nl = m.nlmbd
+
+
 class LUPreconditioner(Preconditioner):
     def solver_setup(self, J0):
         self.solver = splinalg.splu(J0, **self.opts)
@@ -84,7 +103,7 @@ class NonLinearSolver(object):
     def __init__(self, model, lsolver=None, preconditioner=None, **opts):
         self.model = model
         if lsolver is None:
-            lsolver = BICGSTABSolver()
+            lsolver = DirectSolver()
         if preconditioner is None:
             preconditioner = LUPreconditioner(model)
         self.lsolver = lsolver
@@ -169,7 +188,6 @@ class Model(object):
         if nsolver is None:
             nsolver = NewtonKrylov(self)
         self.nsolver = nsolver
-        self.lmbd = None
         self.init(**kwargs)
 
     def init(self, **kwargs):
@@ -184,6 +202,8 @@ class Model(object):
         c = self.c(self.x)
         if c is not None:
             nl = len(c)
+            if not hasattr(self, 'lmbd'):
+                self.lmbd = np.zeros(nl)                
             if self.lmbd is None:
                 self.lmbd = np.zeros(nl)
             if len(self.lmbd) != nl:
@@ -242,6 +262,12 @@ class Model(object):
             return None
 
     @property
+    def reac(self, x, res=None):
+        if res is None:
+            res = self._resx()
+        np.zeros_like(res)
+
+    @property
     def rxx(self):
         return self._resx(self.x)
 
@@ -256,6 +282,9 @@ class Model(object):
     @property
     def rlmbd(self):
         return self._resl(self.x)
+
+    def solve(self):
+        return self.nsolver.solve()
 
 
 class LinearElasticModel(Model):
@@ -355,7 +384,7 @@ if __name__ == "__main__":
     #u = s.solve(verbose=True)
     #s = NonLinearSolver(m)
     #u = s.solve()
-    u = m.nsolver.solve()    
+    u = m.solve()    
     eps, sigma = m.epsigma
 
     # View

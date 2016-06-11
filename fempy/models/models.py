@@ -11,176 +11,112 @@ from fempy.fields.gfields import gScalar, gVector, gTensor4, gField
 from fempy.fields.operators import dot, grad, nabla, operator, onboundary
 from fempy.fields.operators import qform, lform, integrate
 from fempy.fields.algebra import transpose, tensordot
-# from scipy.sparse import linalg as splinalg
-from fempy.solvers.direct import LgmresSolver as LUSolver
-from scipy.optimize import newton_krylov
-from scipy.sparse import linalg as splinalg
+from fempy.solvers.precon import LUPreconditioner
+from fempy.solvers.linear import LGMRESSolver
+from fempy.solvers.nonlin import NewtonKrylov
 import numpy as np
 
 
+class Model(object):
+    def __init__(self, domain, **kwargs):
+        self.domain = domain
+        self.preconditioner = LUPreconditioner(self)
+        self.lsolver = LGMRESSolver()
+        self.nsolver = NewtonKrylov(self)
+        self.init(**kwargs)
 
+    def init(self, **kwargs):
+        pass
 
+    @property
+    def x(self):
+        raise NotImplementedError
 
-class NonLinearSolver(object):
-    def __init__(self, model, lsolver=None, **kwargs):
-        self.model = model
-        self.lsolver = LUSolver(model.jac, model.bcs, model.lagrange, **kwargs)
-        # self.options = options
-
-    def lsetup(self):
-        m = self.model
-        l = self.lsolver
-        m.update()
-        l.setup(m.jac, m.bcs, m.lagrange)
-
-    def lsolve(self):
-        m = self.model
-        l = self.lsolver
-        x = m.lhs.copy()
-        b = m.rhs
-        x = l.solve(b, x)
-        m.lhs[:] = x
-        if l.lagrange is not None:
-            m.lmbd = l.lmbd
-        return x
-
-    def _residual(self, x):
-        m = self.model
-        l = self.lsolver
-        if l.lagrange is None:
-            m.lhs[~m.bcs] = x
-            res = m.residual().ravel()[~m.bcs.ravel()]
+    @property
+    def nlmbd(self):
+        c = self.c(self.x)
+        if c is not None:
+            nl = len(c)
+            if not hasattr(self, 'lmbd'):
+                self.lmbd = np.zeros(nl)
+            if self.lmbd is None:
+                self.lmbd = np.zeros(nl)
+            if len(self.lmbd) != nl:
+                self.lmbd = np.zeros(nl)
         else:
-            x, lmbd = x[:l.n0], x[l.n0:]
-            m.lhs[~m.bcs] = x
-            res = m.residual().ravel()[~m.bcs.ravel()]
-            # Get LM originated residuals
-            # x related
-            B, c = m.lagrange
-            B0 = B[:, ~m.bcs.ravel()]  # dense matrix k x n
-            B0T = B0.T
-            res += np.dot(B0T, lmbd).ravel()
-            # lmbd related
-            cres = np.dot(B0, x) - c
-            #  Final residual
-            res = np.append(res, cres)
+            nl = 0
+            self.lmbd = None
+        return nl
+
+    def r(self, x):
+        return np.zeros_like(x, dtype=np.bool)
+
+    def J(self, x):
+        return None
+
+    def R(self, x):
+        J = self.J(x)
+        if J is not None:
+            return J*x.ravel()
+        else:
+            raise NotImplementedError
+
+    def b(self, x):
+        return np.zeros_like(x)
+
+    def B(self, x):
+        return None
+
+    def c(self, x):
+        return None
+
+    def _lagrange(self, x, B=None, c=None):
+        if B is None:
+            B = self.B(x)
+        if c is None:
+            c = self.c(x)
+        return B, c
+
+    def _resx(self, x):
+        res = self.R(x).ravel() - self.b(x).ravel()
+        res[self.r(x).ravel()] = 0.
         return res
 
-    def _lsolve(self, A, b0, x0=None, **kwargs):
-        l = self.lsolver
-        if l.lagrange is None:
-            x = l._solve(b0, x0, **kwargs)
+    def _resl(self, x, B=None, c=None):
+        B, c = self._lagrange(x, B, c)
+        if B is not None:
+            return np.dot(B, x.ravel()) - c
         else:
-            b0, cres = b0[:l.n0], b0[l.n0:]
-            B, c = l.lagrange
-            l.lagrange = B, cres
-            if x0 is None:
-                x0 = np.zeros_like(b0)
-            x = l._solve_lagrange(b0, x0, **kwargs)
-            x = np.append(x, l.lmbd)
-        return x, 0
+            return None
 
-    def _update(self, x, f):
-        m = self.model
-        l = self.lsolver
-
-        if l.lagrange is None:
-            m.lhs[~m.bcs] = x
+    def _resxl(self, x, lmbd, B=None, c=None):
+        B, c = self._lagrange(x, B, c)
+        if B is not None:
+            return np.dot(B.T, lmbd)
         else:
-            x, lmbd = x[:l.n0], x[l.n0:]
-            m.lhs[~m.bcs] = x
-            m.lmbd = lmbd
-        self.lsetup()
-
-    def solve(self, **kwargs):
-        self.lsetup()
-        m = self.model
-        l = self.lsolver
-
-        F = self._residual
-        method = self._lsolve
-        update = self._update
-
-        xin = m.lhs[~m.bcs].copy()
-        if l.lagrange is not None:
-            xin = np.append(xin, l.lmbd)  # TODO: lmbd starting point?
-
-        xout = newton_krylov(F, xin, method=method, callback=update, **kwargs)
-
-        if l.lagrange is None:
-            m.lhs[~m.bcs] = xout
-        else:
-            xout, lmbd = xout[:l.n0], xout[l.n0:]
-            m.lhs[~m.bcs] = xout
-            m.lmbd = lmbd
-        return m.lhs.copy()
-
-    def ssolve(self, xtol=1e-5, maxiter=100, **kwargs):
-        m = self.model
-        self.lsetup()
-        x0 = self.lsolve()
-        for i in range(maxiter):
-            self.lsetup()
-            x = self.lsolve()
-            xdiff = np.abs(x - x0)[~m.bcs]
-            xref = x[~m.bcs]
-            xdiv = xdiff/xref
-            print '%s:   xtol: %10.5e' % (i, xdiv.max())
-            if np.all(xdiv < xtol):
-                return x
-            x0 = x.copy()
-        raise ValueError("No convergence in %s iterations" % maxiter)
-
-
-class Model(object):
-    def __init__(self, domain, *args, **kwargs):
-        self.domain = domain
-        self.init(*args, **kwargs)
-
-    def init(self, *args, **kwargs):
-        """ Define all necessary data fields and opertators here
-        """
-        pass
-
-    def setup(self, *args, **kwargs):
-        """ Prepare here data fields for calculation.
-        """
-        pass
-
-    def update(self):
-        """ Update solution and (possibly) fields and operators.
-        """
-        pass
+            return None
 
     @property
-    def lhs(self):
-        raise NotImplementedError
+    def rxx(self):
+        return self._resx(self.x)
 
     @property
-    def rhs(self):
-        raise NotImplementedError
+    def rxlmbd(self):
+        return self._resxl(self.x, self.lmbd)
 
     @property
-    def jac(self):
-        return None
+    def rx(self):
+        return self.rxx + self.rxlmbd
 
     @property
-    def ijac(self):
-        return None
+    def rlmbd(self):
+        return self._resl(self.x)
 
-    @property
-    def lagrange(self):
-        return None
+    def nsolve(self, **opts):
+        return self.nsolver.solve(**opts)
 
-    def A(self, lhs):
-        return self.jac * lhs.ravel()
-        
-#    def operator(self, lhs):
-#        return self.jac * lhs.ravel()
-
-    def residual(self):
-        raise NotImplementedError
-        # return self.jac * self.lhs.ravel() - self.rhs.ravel()
+    def solve(self, **opts):
+        return self.nsolve(**opts)
 
 
 class LinearElasticModel(Model):
@@ -204,24 +140,23 @@ class LinearElasticModel(Model):
                 self.t = gField(b, [0, 0.])
             self.q = gVector(b)           # pressures on global coordinates
 
-    @property
-    def lagrange(self):
-        #B = np.random.rand(3, self.u.size)  # Three additional equations
-        #c = np.random.rand(3)  # right hand side for them
-        B = np.ones((1, self.u.size)) + 100000*self.lhs.ravel()**2  # Three additional equations
-        #B = np.ones((1, self.u.size)) + 100*self.lhs.ravel()  # Three additional equations
-        c = np.ones(1)  # right hand side for them
+    def B(self, x):
+        B = np.ones((1, self.u.size)) + 100000*x.ravel()**2
         B[:, self.bcs.ravel()] = 0
-        B[:, self.bcs.ravel()] = 0
-        return B, c
+        return B
+
+    def c(self, x):
+        return np.ones(1)
 
     @property
-    def lhs(self):
+    def x(self):
         return self.u
 
-    @property
-    def rhs(self):
-        u = self.u
+    def r(self, x):
+        return self.bcs
+
+    def b(self, x):
+        u = x
         b = self.domain.boundary
         # Assemble body forces - weight
         weight = dot(self.rho, self.gravity)
@@ -236,23 +171,22 @@ class LinearElasticModel(Model):
         fq = lform(self.q, operator(onboundary(u)))
         return self.f + fw + fn + ft + fq
 
-    @property
-    def jac(self):
+    def J(self, x):
         # Assemble stiffness matrix
-        nu = nabla(self.u)
+        u = x
+        nu = nabla(u)
         bu = 0.5*(nu + transpose(nu))     # small strain operator
         return qform(self.cijkl, bu, bu)  # the same trial and test
 
-    @property
-    def epsigma(self):
-        du = grad(self.lhs)
+    def epsigma(self, u):
+        du = grad(u)
         eps = 0.5*(du + transpose(du))
         sigma = tensordot(self.cijkl, eps)
         return eps, sigma
 
-    def residual(self):
-        eps, sigma = self.epsigma
-        return integrate(sigma) - self.rhs
+    def R(self, x):
+        eps, sigma = self.epsigma(x)
+        return integrate(sigma)
 
 
 if __name__ == "__main__":
@@ -267,25 +201,26 @@ if __name__ == "__main__":
     #m.t['top'] = 10.
     #m.q['top'] = [0, 10]
 
-    #m.u['top', 1] = -0.005
-    #m.bcs['top', 1] = True
+#    m.u['top', 1] = -0.005
+#    m.bcs['top', 1] = True
     m.bcs['bottom'] = True
 
     #s = LUSolver(m)
-
+    
     # for i in range(21):
     #    u, res = m.solve()
     #u1, res = m.solve()
     #u = m.nsolve_lagrange(verbose=True, maxiter=100)
     #s = ModelSolverLU(m)
     #u = s.solve(verbose=True)
-    s = NonLinearSolver(m)
-    u = s.solve(verbose=True)
-    eps, sigma = m.epsigma
+    #s = NonLinearSolver(m)
+    #u = s.solve()
+    u = m.solve(verbose = True)    
+    eps, sigma = m.epsigma(u)
 
     # View
     from fempy.view import FempyView
-    #d.coors += u #*500  # add displacements to mesh
+    d.coors += u*50  # add displacements to mesh
     view = FempyView(d, mesh_visible=True)
     view.cell_scalars(sigma[:, 0, 1, 1], name='Syy', legend=True)
     # view.point_scalars(onnodes(sigma)[:, 1, 1], name='Syy')
