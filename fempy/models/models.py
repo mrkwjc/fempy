@@ -28,8 +28,8 @@ class Model(object):
     def init(self, domain, **kwargs):
         pass
 
-    def update(self, lhs):
-        self.lhs[:] = lhs.reshape(self.lhs.shape)
+    def update(self):
+        pass
 
     @property
     def lhs(self):
@@ -107,9 +107,9 @@ class Model(object):
     def nlhs(self):
         return self.lhs.size
 
-    ######################################################
-#    @def lop0(self):
-#        self.lhs.
+    @property
+    def nbcs(self):
+        return self.bcs.sum()
 
     ######################################################
     @property
@@ -130,9 +130,10 @@ class Model(object):
         self.lhs[:] = x.reshape(self.lhs.shape)
         if len(lmbd) > 0:
             self.lmbd[:] = lmbd
+        self.update()
 
     def resall(self, xall):
-        m.xall = xall  # update variables
+        self.xall = xall  # update variables
         r = self.lop.ravel() - self.rhs.ravel()
         r[self.bcs.ravel()] = 0.  # clear reactions
         rx, rlmbd = self.loplm

@@ -5,7 +5,7 @@ Created on Fri Jun 10 19:09:58 2016
 @author: mwojc
 """
 from scipy.optimize import newton_krylov
-import numpy as np
+# import numpy as np
 
 
 class NonLinearSolver(object):

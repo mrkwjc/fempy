@@ -47,56 +47,36 @@ class LinearSolver(object):
 
     def solvem(self, A, ball, xall=None, M=None, **kwargs):
         if M is None:
-            return self.solve(A, ball, xall, **kwargs)
+            raise ValueError('Preconditioner M must be not None')
         if xall is None:
             xall = np.zeros_like(ball)
 
-        bcs = M.bcs
-        nl = M.nl
-        if nl:
-            b, c = ball[:-nl], ball[-nl:]
-            lhs = xall[:-nl]
-        else:
-            b = ball
-            lhs = xall
-            c = None
-        b0 = b[~bcs]
-        x0 = lhs[~bcs]
-        M0 = M.M0
+        A0 = M.A0
         B0 = M.B0
-
-        self._A = A
-        self._bcs = bcs
-        self._lhs = lhs
-        self.model = M.model
-        n0 = M.n0
-        A0 = splinalg.LinearOperator((n0, n0), matvec=self._A0)
+        M0 = M.M0
+        b = ball[:M.n]
+        b0 = b[~M.bcsr]
+        x = xall[:M.n]
+        x0 = x[~M.bcsr]
+        c = None
+        if B0 is not None:  # Lagrange multipiers
+            c = ball[M.n:]
+            # lmbd = xall[M.n:]
 
         # Solve
-        # self.lmbd = lmbd
         x0 = self.solve(A0, b0, x0, M0, B0, c, **kwargs)
-        lhs[~bcs] = x0
-        if nl:
-            xall[:-nl] = lhs
-            xall[-nl:] = self.lmbd
+
+        x[~M.bcsr] = x0
+        if B0 is not None:
+            xall[:M.n] = x
+            xall[M.n:] = self.lmbd
+        else:
+            xall = x
 
         info = 0
         if hasattr(self, 'info'):
             info = self.info
         return xall, info
-
-    def _A0(self, x0):
-#        J0 = self.model.preconditioner.J0
-#        if J0 is not None:
-#            return J0*x0
-#        self.model.lhs[self.]
-        lhs = self.model.lhs.factory(self._lhs.reshape(self.model.lhs.shape))
-        bcs = self._bcs.reshape(lhs.shape)
-        lhs[~bcs] = x0
-        self.model.update(lhs)
-        res = self.model.lop
-        res0 = res.ravel()[~bcs.ravel()]
-        return res0
 
 
 class LGMRESSolver(LinearSolver):

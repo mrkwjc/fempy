@@ -17,29 +17,43 @@ class Preconditioner(object):
     def solver_setup(self, J0):
         self.solver = None
 
-    def update(self, xall, f=None):
+    def update(self, xall=None, rall=None):
         m = self.model
-        m.xall = xall
-        # x, lmbd = self.model.nsolver.splitx(xall)
+        if xall is not None:
+            m.xall = xall
         J = m.jac
         B = m.jaclm
-        bcs = m.bcs.ravel()
+        bcs = m.bcs
+        bcsr = bcs.ravel()
         if J is not None:
-            J0 = J[~bcs]
-            J0 = J0[:, ~bcs]
+            J0 = J[~bcsr]
+            J0 = J0[:, ~bcsr]
             self.J0 = J0
             self.solver_setup(J0)
         else:
             self.J0 = None
             self.solver = None
         if B is not None:
-            B0 = B[:, ~bcs]
+            B0 = B[:, ~bcsr]
             self.B0 = B0
         else:
             self.B0 = None
         self.bcs = bcs
-        self.n0 = len(bcs) - bcs.sum()
-        self.nl = m.nlmbd
+        self.bcsr = bcsr
+        self.n0 = len(bcsr) - bcsr.sum()
+        self.n = m.nlhs
+
+    def _lop0(self, x0):
+        m = self.model
+        bcs = self.bcs
+        m.lhs[~bcs] = x0
+        m.update()
+        return m.lop.ravel()[~self.bcsr]
+
+    @property
+    def A0(self):
+        n0 = self.n0
+        return splinalg.LinearOperator((n0, n0), matvec=self._lop0)
 
     @property
     def M0(self):
