@@ -9,12 +9,16 @@ from fempy.physics import LinearElastic
 from fempy.fields.nfields import nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor4, gField
 from fempy.fields.operators import dot, grad, nabla, operator, onboundary
-from fempy.fields.operators import qform, lform
+from fempy.fields.operators import qform, lform, integrate
 from fempy.fields.algebra import transpose, tensordot
 # from scipy.sparse import linalg as splinalg
-from fempy.solvers.direct import LUSolver
+from fempy.solvers.direct import LgmresSolver as LUSolver
 from scipy.optimize import newton_krylov
+from scipy.sparse import linalg as splinalg
 import numpy as np
+
+
+
 
 
 class NonLinearSolver(object):
@@ -168,8 +172,15 @@ class Model(object):
     def lagrange(self):
         return None
 
+    def A(self, lhs):
+        return self.jac * lhs.ravel()
+        
+#    def operator(self, lhs):
+#        return self.jac * lhs.ravel()
+
     def residual(self):
-        return self.jac * self.lhs.ravel() - self.rhs.ravel()
+        raise NotImplementedError
+        # return self.jac * self.lhs.ravel() - self.rhs.ravel()
 
 
 class LinearElasticModel(Model):
@@ -197,7 +208,7 @@ class LinearElasticModel(Model):
     def lagrange(self):
         #B = np.random.rand(3, self.u.size)  # Three additional equations
         #c = np.random.rand(3)  # right hand side for them
-        B = np.ones((1, self.u.size)) + 10000*self.lhs.ravel()**2  # Three additional equations
+        B = np.ones((1, self.u.size)) + 100000*self.lhs.ravel()**2  # Three additional equations
         #B = np.ones((1, self.u.size)) + 100*self.lhs.ravel()  # Three additional equations
         c = np.ones(1)  # right hand side for them
         B[:, self.bcs.ravel()] = 0
@@ -239,14 +250,14 @@ class LinearElasticModel(Model):
         sigma = tensordot(self.cijkl, eps)
         return eps, sigma
 
-#    def residual(self, u):
-#        nu = nabla(self.u)
-#        bu = 0.5*(nu + transpose(nu))  # small strain operator
-#        return lform(self.sigma, bu)
+    def residual(self):
+        eps, sigma = self.epsigma
+        return integrate(sigma) - self.rhs
+
 
 if __name__ == "__main__":
     from fempy.geometry.shapes import Rectangle
-    d = Rectangle(elsize_factor=0.2).gmsh.domain(1)
+    d = Rectangle(elsize_factor=0.5).gmsh.domain(1)
     m = LinearElasticModel(d)
     m.cijkl[:] = LinearElastic(20000., 0.3).c(2)
 
@@ -256,8 +267,8 @@ if __name__ == "__main__":
     #m.t['top'] = 10.
     #m.q['top'] = [0, 10]
 
-    m.u['top', 1] = -0.005
-    m.bcs['top', 1] = True
+    #m.u['top', 1] = -0.005
+    #m.bcs['top', 1] = True
     m.bcs['bottom'] = True
 
     #s = LUSolver(m)
