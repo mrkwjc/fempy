@@ -23,74 +23,95 @@ class Model(object):
         self.preconditioner = LUPreconditioner(self)
         self.lsolver = LGMRESSolver()
         self.nsolver = NewtonKrylov(self)
-        self.init(**kwargs)
+        self.init(domain, **kwargs)
 
-    def init(self, **kwargs):
+    def init(self, domain, **kwargs):
         pass
 
+    def update(self, lhs):
+        self.lhs[:] = lhs.reshape(self.lhs.shape)
+
     @property
-    def x(self):
+    def lhs(self):
         raise NotImplementedError
 
     @property
-    def nlmbd(self):
-        c = self.c(self.x)
-        if c is not None:
-            nl = len(c)
-            if not hasattr(self, 'lmbd'):
-                self.lmbd = np.zeros(nl)
-            if self.lmbd is None:
-                self.lmbd = np.zeros(nl)
-            if len(self.lmbd) != nl:
-                self.lmbd = np.zeros(nl)
-        else:
-            nl = 0
-            self.lmbd = None
-        return nl
+    def rhs(self):
+        raise NotImplementedError
 
-    def r(self, x):
-        return np.zeros_like(x, dtype=np.bool)
+    @property
+    def bcs(self):
+        raise NotImplementedError
 
-    def J(self, x):
+    @property
+    def jac(self):
         return None
 
-    def R(self, x):
-        J = self.J(x)
+    @property
+    def lop(self):
+        J = self.jac
         if J is not None:
-            return J*x.ravel()
+            lhs = self.lhs
+            return J*lhs.ravel()
         else:
             raise NotImplementedError
 
-    def b(self, x):
-        return np.zeros_like(x)
-
-    def B(self, x):
+    @property
+    def jaclm(self):
         return None
 
-    def c(self, x):
+    @property
+    def rhslm(self):
         return None
 
-    def _lagrange(self, x, B=None, c=None):
+    @property
+    def lmbd(self):
+        c = self.rhslm
+        if c is not None:
+            nl = len(c)
+            if not hasattr(self, '_lmbd'):
+                self._lmbd = np.zeros(nl)
+            if self._lmbd is None:
+                self._lmbd = np.zeros(nl)
+            if len(self._lmbd) != nl:
+                self._lmbd = np.zeros(nl)
+        else:
+            self._lmbd = None
+        return self._lmbd
+
+    @lmbd.setter
+    def lmbd(self, lmbd):
+        self._lmbd = lmbd
+
+    @property
+    def nlmbd(self):
+        lmbd = self.lmbd
+        if lmbd is None:
+            return 0
+        else:
+            return len(lmbd)
+
+    def _lagrange(self, lhs, B=None, c=None):
         if B is None:
-            B = self.B(x)
+            B = self.jaclm
         if c is None:
-            c = self.c(x)
+            c = self.rhslm
         return B, c
 
-    def _resx(self, x):
-        res = self.R(x).ravel() - self.b(x).ravel()
-        res[self.r(x).ravel()] = 0.
+    def _resx(self, lhs):
+        res = self.lop.ravel() - self.rhs.ravel()
+        res[self.bcs.ravel()] = 0.
         return res
 
-    def _resl(self, x, B=None, c=None):
-        B, c = self._lagrange(x, B, c)
+    def _resl(self, lhs, B=None, c=None):
+        B, c = self._lagrange(lhs, B, c)
         if B is not None:
-            return np.dot(B, x.ravel()) - c
+            return np.dot(B, lhs.ravel()) - c
         else:
             return None
 
-    def _resxl(self, x, lmbd, B=None, c=None):
-        B, c = self._lagrange(x, B, c)
+    def _resxl(self, lhs, lmbd, B=None, c=None):
+        B, c = self._lagrange(lhs, B, c)
         if B is not None:
             return np.dot(B.T, lmbd)
         else:
@@ -98,11 +119,11 @@ class Model(object):
 
     @property
     def rxx(self):
-        return self._resx(self.x)
+        return self._resx(self.lhs)
 
     @property
     def rxlmbd(self):
-        return self._resxl(self.x, self.lmbd)
+        return self._resxl(self.lhs, self.lmbd)
 
     @property
     def rx(self):
@@ -110,7 +131,7 @@ class Model(object):
 
     @property
     def rlmbd(self):
-        return self._resl(self.x)
+        return self._resl(self.lhs)
 
     def nsolve(self, **opts):
         return self.nsolver.solve(**opts)
@@ -120,14 +141,15 @@ class Model(object):
 
 
 class LinearElasticModel(Model):
-    def init(self):
+    def init(self, domain, **kwargs):
+        self.domain = domain
         d = self.domain
         b = self.domain.boundary
         # on domain nodes
         self.u = nVector(d)           # unknown displacements
         self.f = nVector(d)           # right hand side forces
         self.res = nVector(d)         # residuals
-        self.bcs = nVector(d, False)  # Dirichlet boundary conditions
+        self.bc = nVector(d, False)  # Dirichlet boundary conditions
         # on domain integration points
         self.cijkl = gTensor4(d)      # material tensor
         self.rho = gScalar(d)         # material density
@@ -140,23 +162,27 @@ class LinearElasticModel(Model):
                 self.t = gField(b, [0, 0.])
             self.q = gVector(b)           # pressures on global coordinates
 
-    def B(self, x):
-        B = np.ones((1, self.u.size)) + 100000*x.ravel()**2
+    @property
+    def jaclm(self):
+        B = np.ones((1, self.u.size)) + 100000*self.u.ravel()**2
         B[:, self.bcs.ravel()] = 0
         return B
 
-    def c(self, x):
+    @property
+    def rhslm(self):
         return np.ones(1)
 
     @property
-    def x(self):
+    def lhs(self):
         return self.u
 
-    def r(self, x):
-        return self.bcs
+    @property
+    def bcs(self):
+        return self.bc
 
-    def b(self, x):
-        u = x
+    @property
+    def rhs(self):
+        u = self.u
         b = self.domain.boundary
         # Assemble body forces - weight
         weight = dot(self.rho, self.gravity)
@@ -171,9 +197,10 @@ class LinearElasticModel(Model):
         fq = lform(self.q, operator(onboundary(u)))
         return self.f + fw + fn + ft + fq
 
-    def J(self, x):
+    @property
+    def jac(self):
         # Assemble stiffness matrix
-        u = x
+        u = self.lhs
         nu = nabla(u)
         bu = 0.5*(nu + transpose(nu))     # small strain operator
         return qform(self.cijkl, bu, bu)  # the same trial and test
@@ -184,8 +211,9 @@ class LinearElasticModel(Model):
         sigma = tensordot(self.cijkl, eps)
         return eps, sigma
 
-    def R(self, x):
-        eps, sigma = self.epsigma(x)
+    @property
+    def lop(self):
+        eps, sigma = self.epsigma(self.lhs)
         return integrate(sigma)
 
 
