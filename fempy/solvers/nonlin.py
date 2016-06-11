@@ -86,6 +86,24 @@ class NewtonKrylov(NonLinearSolver):
         return self.model.x.copy()
 
 
+#class SimpleIteration(NonLinearSolver):
+#    def solve(self, xtol=1e-5, maxiter=100):
+#        m = self.model
+#        self.lsetup()
+#        x0 = self.lsolve()
+#        for i in range(maxiter):
+#            self.lsetup()
+#            x = self.lsolve()
+#            xdiff = np.abs(x - x0)[~m.bcs]
+#            xref = x[~m.bcs]
+#            xdiv = xdiff/xref
+#            print '%s:   xtol: %10.5e' % (i, xdiv.max())
+#            if np.all(xdiv < xtol):
+#                return x
+#            x0 = x.copy()
+#        raise ValueError("No convergence in %s iterations" % maxiter)
+
+
 # if __name__ == '__main__':
 #    from fempy.testing import testmodule
 #    testmodule(__file__, '-v')
