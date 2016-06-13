@@ -47,7 +47,7 @@ class Preconditioner(object):
         m = self.model
         bcs = self.bcs
         m.lhs[~bcs] = x0
-        m.update()
+        # m.update()  # UPDATE
         return m.lop.ravel()[~self.bcsr]
 
     @property
@@ -67,24 +67,6 @@ class Preconditioner(object):
                                                matvec=self.solver.solve)
         else:
             return None
-
-
-class NonePreconditioner(Preconditioner):
-    def update(self, xall, f=None):
-        m = self.model
-        x, lmbd = self.model.nsolver.splitx(xall)
-        B = m.B(x)
-        r = m.r(x).ravel()
-        self.J0 = None
-        self.solver = None
-        if B is not None:
-            B0 = B[:, ~r]
-            self.B0 = B0
-        else:
-            self.B0 = None
-        self.r = r
-        self.n0 = len(r) - r.sum()
-        self.nl = m.nlmbd
 
 
 class LUPreconditioner(Preconditioner):

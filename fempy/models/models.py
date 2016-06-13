@@ -28,8 +28,8 @@ class Model(object):
     def init(self, domain, **kwargs):
         pass
 
-    def update(self):
-        pass
+#    def update(self):
+#        pass
 
     @property
     def lhs(self):
@@ -130,7 +130,7 @@ class Model(object):
         self.lhs[:] = x.reshape(self.lhs.shape)
         if len(lmbd) > 0:
             self.lmbd[:] = lmbd
-        self.update()
+        # self.update()  # UPDATE
 
     def resall(self, xall):
         self.xall = xall  # update variables
@@ -141,8 +141,26 @@ class Model(object):
             return r
         return np.append(r + rx, rlmbd)
 
+    def lsolve(self, **opts):
+        self.preconditioner.update()
+        p = self.preconditioner
+        x0 = self.lhs[~self.bcs]
+        b0 = self.rhs[~self.bcs]
+        c = self.rhslm
+        A0 = p.A0
+        M0 = p.M0
+        B0 = p.B0
+        # Solve
+        x0 = self.lsolver.solve(A0, b0, x0, M0, B0, c, **opts)
+        self.lhs[~self.bcs] = x0
+        self.lmbd = self.lsolver.lmbd
+        # self.update()  # UPDATE (lhs changed)
+        return self.lhs.copy()
+
     def nsolve(self, **opts):
-        return self.nsolver.solve(**opts)
+        xall = self.nsolver.solve(**opts)
+        self.xall = xall
+        return self.lhs.copy()
 
     def solve(self, **opts):
         return self.nsolve(**opts)
@@ -251,7 +269,11 @@ if __name__ == "__main__":
     #u = s.solve(verbose=True)
     #s = NonLinearSolver(m)
     #u = s.solve()
-    u = m.solve(verbose = True)    
+    from fempy.solvers.nonlin import SimpleIteration
+    from fempy.solvers.linear import DirectSolver
+    # m.nsolver = SimpleIteration(m)
+    # m.lsolver = DirectSolver()
+    u = m.solve(verbose = True)
     eps, sigma = m.epsigma(u)
 
     # View

@@ -5,7 +5,7 @@ Created on Fri Jun 10 19:09:58 2016
 @author: mwojc
 """
 from scipy.optimize import newton_krylov
-# import numpy as np
+import numpy as np
 
 
 class NonLinearSolver(object):
@@ -19,36 +19,37 @@ class NonLinearSolver(object):
 
 class NewtonKrylov(NonLinearSolver):
     def solve(self, **opts):
-        F = self.model.resall
-        xin = self.model.xall
-        method = self.model.lsolver.solvem
-        M = self.model.preconditioner
+        m = self.model
+        F = m.resall
+        xin = m.xall
+        method = m.lsolver.solvem
+        M = m.preconditioner
         M.update(xin)
         options = self.options.copy()
         options.update(opts)
 
         xall = newton_krylov(F, xin, method=method, inner_M=M, **options)
 
-        self.model.xall = xall
-        return self.model.lhs.copy()
+        return xall
 
 
-#class SimpleIteration(NonLinearSolver):
-#    def solve(self, xtol=1e-5, maxiter=100):
-#        m = self.model
-#        self.lsetup()
-#        x0 = self.lsolve()
-#        for i in range(maxiter):
-#            self.lsetup()
-#            x = self.lsolve()
-#            xdiff = np.abs(x - x0)[~m.bcs]
-#            xref = x[~m.bcs]
-#            xdiv = xdiff/xref
-#            print '%s:   xtol: %10.5e' % (i, xdiv.max())
-#            if np.all(xdiv < xtol):
-#                return x
-#            x0 = x.copy()
-#        raise ValueError("No convergence in %s iterations" % maxiter)
+class SimpleIteration(NonLinearSolver):
+    def solve(self, xtol=1e-5, maxiter=100, verbose=False, **inner_opts):
+        m = self.model
+        x0 = m.lsolve(**inner_opts)
+        for i in range(maxiter):
+            x = m.lsolve(**inner_opts)
+            xdiff = np.abs(x - x0)[~m.bcs]
+            xref = x[~m.bcs]
+            xdiv = xdiff/xref
+            if verbose:
+                print '%s:   xtol: %10.5e' % (i, xdiv.max())
+            if np.all(xdiv < xtol):
+                if m.lsolver.lmbd is not None:
+                    return np.append(x.ravel(), m.lsolver.lmbd)
+                return x.ravel()
+            x0 = x.copy()
+        raise ValueError("No convergence in %s iterations" % maxiter)
 
 
 # if __name__ == '__main__':

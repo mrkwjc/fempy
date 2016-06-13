@@ -11,6 +11,7 @@ from scipy.sparse import linalg as splinalg
 class LinearSolver(object):
     def __init__(self, **opts):
         self.opts = opts
+        self.lmbd = None
 
     def linsolve(self, A0, b0, x0=None, M0=None, **opts):
         raise NotImplementedError
