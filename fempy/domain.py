@@ -160,7 +160,7 @@ class Domain(object):
 
     @property
     def uvw(self):
-        return normalize(self.gjac)
+        return normalize(self.gjac, axis=-2)
 
     @property
     def gdet(self):
@@ -433,7 +433,3 @@ class Curve3D(Curve):
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
-
-#    from fempy.geometry import *
-#    r = Rectangle()
-#    d = r.gmsh.domain()
