@@ -9,7 +9,7 @@ Created on Tue Nov 18 23:24:04 2014
 
 import numpy as np
 import tools
-from fields import Field
+from fempy.fields.fields import Field
 
 
 def transpose(a, *axes):
