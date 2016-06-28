@@ -52,6 +52,6 @@ class SimpleIteration(NonLinearSolver):
         raise ValueError("No convergence in %s iterations" % maxiter)
 
 
-# if __name__ == '__main__':
-#    from fempy.testing import testmodule
-#    testmodule(__file__, '-v')
+if __name__ == '__main__':
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')

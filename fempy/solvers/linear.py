@@ -108,6 +108,6 @@ class DirectSolver(LinearSolver):
         return M0*b0
 
 
-# if __name__ == '__main__':
-#    from fempy.testing import testmodule
-#    testmodule(__file__, '-v')
+if __name__ == '__main__':
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')

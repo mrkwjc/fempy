@@ -28,6 +28,8 @@ class Preconditioner(object):
         if J is not None:
             J0 = J[~bcsr]
             J0 = J0[:, ~bcsr]
+            Jbcs = J[:, bcsr]
+            self.Jbcs = Jbcs
             self.J0 = J0
             self.solver_setup(J0)
         else:
@@ -53,7 +55,12 @@ class Preconditioner(object):
     @property
     def A0(self):
         n0 = self.n0
-        return splinalg.LinearOperator((n0, n0), matvec=self._lop0)
+        return splinalg.LinearOperator((n0, n0), dtype=self.dtype,
+                                       matvec=self._lop0)
+
+    @property
+    def dtype(self):
+        return self.model.lhs.dtype
 
     @property
     def M0(self):
@@ -63,10 +70,29 @@ class Preconditioner(object):
                 return self.solver
             else:
                 n0 = self.n0
-                return splinalg.LinearOperator((n0, n0),
+                return splinalg.LinearOperator((n0, n0), dtype=self.dtype,
                                                matvec=self.solver.solve)
         else:
             return None
+
+
+class NonePreconditioner(Preconditioner):
+    def update(self, xall=None, rall=None):
+        m = self.model
+        self.J0 = None
+        self.solver = None
+        B = m.jaclm
+        bcs = m.bcs
+        bcsr = bcs.ravel()
+        if B is not None:
+            B0 = B[:, ~bcsr]
+            self.B0 = B0
+        else:
+            self.B0 = None
+        self.bcs = bcs
+        self.bcsr = bcsr
+        self.n0 = len(bcsr) - bcsr.sum()
+        self.n = m.nlhs
 
 
 class LUPreconditioner(Preconditioner):
@@ -103,6 +129,6 @@ class DiagPreconditioner(Preconditioner):
 #                    'options': {}}
 
 
-# if __name__ == '__main__':
-#    from fempy.testing import testmodule
-#    testmodule(__file__, '-v')
+if __name__ == '__main__':
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')

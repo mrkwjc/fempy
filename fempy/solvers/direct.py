@@ -213,11 +213,6 @@ def lusolve(A, b=None, x=None, bcs=None, residuals=False, **kwargs):
     lu = LUSolver(A, bcs, **kwargs)
     return lu.solve(b, x, residuals)
 
-#
-## default direct solver
-#Direct = LUSolver
-#dsolve = lusolve
-
 
 if __name__ == '__main__':
     from fempy.testing import testmodule
