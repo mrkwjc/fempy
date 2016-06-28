@@ -12,8 +12,12 @@ class ngdict(dict):
     def __init__(self, domain):
         self.domain = domain
         groups = dict(domain.ngroups)
-        if domain.boundary is not None:
-            groups.update(domain.boundary.ngroups)
+        for i in range(5):
+            if domain.boundary is not None:
+                groups.update(domain.boundary.ngroups)
+                domain = domain.boundary
+            else:
+                break
         dict.__init__(self, groups)
 
     def __getitem__(self, key):
