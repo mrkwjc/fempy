@@ -25,7 +25,7 @@ class Test_Algebra:
     ft4 = Field(np.random.rand(20, 10, 3, 3, 3, 3), 2)
     fa = Field(np.random.rand(20, 2, 3), 1)
 
-    def test_tanspose(self):
+    def test_transpose(self):
         tr = transpose
         nptr = np.transpose
         assert np.allclose(tr(self.t4), nptr(self.t4))
