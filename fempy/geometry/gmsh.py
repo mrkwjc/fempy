@@ -298,6 +298,7 @@ class Gmsh(object):
 
     def __curves(self, points, curves):
         string = ''
+        periodic = ''
         for i, curve in enumerate(curves):
             cname = curve.__class__.__name__
             if cname == 'Line':
@@ -326,7 +327,12 @@ class Gmsh(object):
                           % (i+1, spts)
             else:
                 raise TypeError('Unknown curve type')
-        return string
+            # Handle periodic slaves
+            if curve.slaves is not None:
+                for slave, sign in curve.slaves.iteritems():
+                    n = (curves.index(slave)+1) * np.sign(sign)
+                    periodic += 'Periodic Line {%i} = {%i};\n' % (n, i+1)
+        return string + periodic
 
     def __physical_curves(self, curves):
         groups = []

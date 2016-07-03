@@ -282,6 +282,7 @@ class Point(Geometry, Primitive):
 
 class Curve(Geometry, Primitive):
     orientation = 1  # physical orientation - manipulated in PlaneSurface
+    slaves = None
 
     def eq(self, other):
         if type(self) == type(other):
@@ -301,6 +302,12 @@ class Curve(Geometry, Primitive):
             if False not in check:
                 return True
         return False
+
+    def periodic(self, curve, sign=1):
+        if self.slaves is None:
+            self.slaves = {curve: sign}
+        else:
+            self.slaves[curve] = sign
 
 
 class Line(Curve):
@@ -1398,7 +1405,18 @@ class TestPlaneSurface(TestPrimitivies):
         s1.add_hole(s2)
         s1.gmsh.msh
         # s1.gmsh.preview()
-    
+
+    def test_periodic_lines(self):
+        ef = self.A.elsize_factor
+        self.A.elsize_factor=0.05
+        self.AB.periodic(self.BC, -1)
+        s1 = PlaneSurface([self.AB, self.BC, self.CA], groups='ABC')
+        s1.gmsh.msh
+        # s1.gmsh.preview()
+        self.A.elsize_factor = ef
+        self.AB.slaves = None        
+
+
     ### TODO: tests for adding holes
 
 
