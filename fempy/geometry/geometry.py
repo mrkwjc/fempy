@@ -303,7 +303,7 @@ class Curve(Geometry, Primitive):
                 return True
         return False
 
-    def periodic(self, curve, sign=1):
+    def periodic(self, curve, sign=-1):
         if self.slaves is None:
             self.slaves = {curve: sign}
         else:

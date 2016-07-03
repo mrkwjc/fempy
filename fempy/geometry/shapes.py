@@ -18,7 +18,7 @@ def _group_prefix(group):
     return group, prefix
 
 
-def Rectangle(a=1., b=1., lb=None, group='', **kwargs):
+def Rectangle(a=1., b=1., lb=None, group='', periodic=False, **kwargs):
     if lb is None:
         lb = -a/2., -b/2.
     group, prefix = _group_prefix(group)
@@ -36,6 +36,10 @@ def Rectangle(a=1., b=1., lb=None, group='', **kwargs):
     BC = g.Line(B, C, [prefix + 'right', prefix + 'boundary'])
     CD = g.Line(C, D, [prefix + 'top', prefix + 'boundary'])
     DA = g.Line(D, A, [prefix + 'left', prefix + 'boundary'])
+
+    if periodic:
+        AB.periodic(CD)
+        DA.periodic(BC)
 
     ABCD = g.PlaneSurface([AB, BC, CD, DA], group, **kwargs)
     if 'elsize' not in kwargs:
@@ -260,6 +264,13 @@ class TestShapes:
         R = Rectangle()
         R.gmsh.msh
         R.gmsh.options.Mesh.CharacteristicLengthFactor = 0.5
+#        R.gmsh.preview()
+
+    def test_rectangle_periodic(self):
+        R = Rectangle(periodic=True)
+        R.points[0].elsize_factor=0.25
+        R.gmsh.msh
+#        R.gmsh.options.Mesh.CharacteristicLengthFactor = 0.5
 #        R.gmsh.preview()
 
     def test_rectangles(self):
