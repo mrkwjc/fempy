@@ -97,10 +97,10 @@ class LinearElastic(Model):
         weight = dot(self.rho, self.gravity)
         fw = lform(weight, operator(u))
         # Assemble normal boundary pressures
-        npress = dot(self.p, b.normal)
+        npress = dot(b.normal, self.p)
         fn = lform(npress, operator(onboundary(u)))
         # Assemble tangential boundary pressures
-        tpress = dot(self.t, b.tangent)
+        tpress = dot(b.tangent, self.t)
         ft = lform(tpress, operator(onboundary(u)))
         # Assemble surface pressures defined directly on Cartesian coordinates
         fq = lform(self.q, operator(onboundary(u)))
