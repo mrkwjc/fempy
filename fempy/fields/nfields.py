@@ -11,16 +11,25 @@ from fields import Field
 class ngdict(dict):
     def __init__(self, domain):
         self.domain = domain
-        groups = dict(domain.ngroups)
-        for i in range(5):
-            if domain.boundary is not None:
-                groups.update(domain.boundary.ngroups)
-                domain = domain.boundary
-            else:
-                break
-        dict.__init__(self, groups)
+        dict.__init__(self)
+        self.update_groups()
+
+    def update_groups(self):
+        dict.clear(self)
+        domain = self.domain
+        groups = dict()
+#        for i in range(5):
+#            if domain.boundary is not None:
+#                groups.update(domain.boundary.ngroups)
+#                domain = domain.boundary
+#            else:
+#                break
+        groups.update(domain.ngroups)
+        dict.update(self, groups)
+        # dict.__init__(self, groups)
 
     def __getitem__(self, key):
+        self.update_groups()  # make sure we are up to date
         d = self.domain
         value = dict.__getitem__(self, key)
         return d.npos[value]

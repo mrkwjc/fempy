@@ -135,8 +135,9 @@ class Model(object):
             return r
         return np.append(r + rx, rlmbd)
 
-    def lsolve(self, **opts):
-        self.preconditioner.update()
+    def lsolve(self, precon=True, **opts):
+        if precon:
+            self.preconditioner.update()
         p = self.preconditioner
         x0 = self.lhs[~self.bcs]
         b0 = self.rhs[~self.bcs]

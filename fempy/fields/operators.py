@@ -203,9 +203,13 @@ def lform(f, v=None):
         v = operator(fn)
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     # TODO: checks for A, u, v shapes
-    i = 'ijklmopq'[:v.sufix]
+    #i = 'ijklmopq'[:v.sufix]
+    #j = 'rstuvwxy'[:eg.sufix]
+    #subscripts = 'eg%s,egn%s%s->en%s' % (j, i, j, i)
+    #subscripts = 'eg%s,egn%s%s->en%s' % (j, j, i, i)
+
     j = 'rstuvwxy'[:eg.sufix]
-    subscripts = 'eg%s,egn%s%s->en%s' % (j, i, j, i)
+    subscripts = 'eg%s...,egn%s...->en...' % (j, j)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
     # F = nField(d.superdomain, np.zeros(f.sshape))
     F = nField(d.superdomain, np.zeros(en.shape[2:]))

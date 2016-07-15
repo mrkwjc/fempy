@@ -98,10 +98,10 @@ def Circle(r=1., center=(0, 0), group='', **kwargs):
     xc, yc = center
     group, prefix = _group_prefix(group)  # default group is 'domain'
     O = g.Point(center)
-    A = g.Point((xc+r, yc))
-    B = g.Point((xc, yc+r))
-    C = g.Point((xc-r, yc))
-    D = g.Point((xc, yc-r))
+    A = g.Point((xc+r, yc), groups=[prefix+'A'])
+    B = g.Point((xc, yc+r), groups=[prefix+'B'])
+    C = g.Point((xc-r, yc), groups=[prefix+'C'])
+    D = g.Point((xc, yc-r), groups=[prefix+'D'])
     AOB = g.CircularArc(A, O, B, [prefix+'q1', prefix+'boundary'])
     BOC = g.CircularArc(B, O, C, [prefix+'q2', prefix+'boundary'])
     COD = g.CircularArc(C, O, D, [prefix+'q3', prefix+'boundary'])

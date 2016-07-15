@@ -887,14 +887,17 @@ class PlaneSurface(Surface):
         maxi = poly[poly.argmax(axis=0)]
         return mini, maxi
 
-    def add_hole(self, hole, validate=False, res=50):
+    def add_hole(self, hole, validate=False, m=1.0, res=50):
         ss = self
         os = hole
         add_hole = True
         if validate:
-            if ss.contains(os):
+            ost = os.copy()
+            ost.resize(m)
+            if ss.contains(ost):
                 for ssh in ss.holes:
-                    if not os.disjoint(ssh, res) or not ssh.disjoint(os, res):
+                    if not ost.disjoint(ssh, res) or \
+                       not ssh.disjoint(ost, res):
                         add_hole = False
                         break
             else:

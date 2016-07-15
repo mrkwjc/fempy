@@ -33,11 +33,11 @@ class LinearSolver(object):
         xf = self.solve_multi(A0, b0, x0, M0, **kwargs)
         A_lmbd = np.dot(B0, xb)
         b_lmbd = (np.dot(B0, xf).T - c).T
+        self.A_lmbd = A_lmbd
+        self.b_lmbd = b_lmbd
         lmbd = np.linalg.solve(A_lmbd, b_lmbd)
         b1 = b0 - np.dot(B0T, lmbd)
         x0 = self.solve_multi(A0, b1, x0, M0, **kwargs)
-        self.A_lmbd = A_lmbd
-        self.b_lmbd = b_lmbd
         self.lmbd = lmbd
         return x0
 
@@ -107,6 +107,12 @@ class DirectSolver(LinearSolver):
             raise ValueError("Sorry, inverse of Jacobian is None...")
         return M0*b0
 
+    #def solve_multi(self, A0, b0, x0=None, M0=None, **kwargs):
+        #if b0.ndim == 1:  # just in case...
+    #    return self.linsolve(A0, b0, x0, M0, **kwargs)
+#        zipped = [(bi, x0) for bi in b0.T]
+#        xres = [self.linsolve(A0, bi, xi, M0, **kwargs) for bi, xi in zipped]
+#        return np.asarray(xres).T
 
 if __name__ == '__main__':
     from fempy.testing import testmodule
