@@ -38,13 +38,12 @@ class Gmsh(object):
         self.verbose = verbose
         self.options = GmshOptions()
 
-    def domain(self, order=None, verbose=False):
+    def domain(self, order=None):
         if order:
             if order in [1, 2]:
                 self.geometry.gmsh.options.Mesh.ElementOrder = order
             else:
                 raise ValueError('Not supported order: %s' % order)
-        self.verbose = verbose
 
         coors, elinfo = self.__parse_msh()
 
@@ -135,8 +134,7 @@ class Gmsh(object):
             if dim == 3 and ndim == 3:
                 Domain = domain.Volume
 
-            dom = Domain(coors, conec, etype, egroups=groups,
-                         boundary=dom, geometry=self.geometry)
+            dom = Domain(coors, conec, etype, egroups=groups, boundary=dom)
         return dom
 
     @property
