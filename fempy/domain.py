@@ -37,7 +37,7 @@ class Domain(object):
     """
 
     def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
-                 boundary=None, superdomain=None):
+                 boundary=None, superdomain=None, geometry=None):
         self.coors = coors  # nVector(self, coors)
         self.conec = conec
         if isinstance(etype, str):
@@ -55,10 +55,9 @@ class Domain(object):
         if superdomain is None:
             superdomain = self
         self.superdomain = superdomain
-        #if self.boundary:  # TODO boundary should never be None (can be empty)
-        #    self.ngroups.update(self.boundary.ngroups)
-        # Make coors a field
-        # self.coors = nVector(self, coors)
+        if self.boundary:  # TODO boundary should never be None (can be empty)
+            self.ngroups.update(self.boundary.ngroups)
+        self.geometry = geometry
 
     def __setattr__(self, name, value):
         if name == 'superdomain':
@@ -243,10 +242,12 @@ class Surface(Domain):
     2D surface
     """
     def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
-                 boundary=None, superdomain=None, thickness=1.0):
+                 boundary=None, superdomain=None, geometry=None,
+                 thickness=1.0):
         Domain.__init__(self, coors, conec, etype,
                         egroups=egroups, ngroups=ngroups,
-                        boundary=boundary, superdomain=superdomain)
+                        boundary=boundary, superdomain=superdomain,
+                        geometry=geometry)
         self.thickness = gScalar(self, thickness)
 
     @property
@@ -267,10 +268,12 @@ class Curve(Domain):
     1D line
     """
     def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
-                 boundary=None, superdomain=None, cross=1.0):
+                 boundary=None, superdomain=None, geometry=None,
+                 cross=1.0):
         Domain.__init__(self, coors, conec, etype,
                         egroups=egroups, ngroups=ngroups,
-                        boundary=boundary, superdomain=superdomain)
+                        boundary=boundary, superdomain=superdomain,
+                        geometry=geometry)
         self.cross = gScalar(self, cross)
 
     @property
