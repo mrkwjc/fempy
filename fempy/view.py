@@ -36,9 +36,10 @@ class FempyView(object):
     def __init__(self, domain,
                  outline_visible=False,
                  mesh_visible=True):
+        self.domain = domain
         d = domain
-        points = d.coors
-        cells = d.conec
+        points = d.ncoors
+        cells = d.nconec
         ctype = ctypes[d.etype.__name__]
         if points.shape[1] == 2:  # 2D
             # stack zeros to 2D array - tvtk always wants 3D data

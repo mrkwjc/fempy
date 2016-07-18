@@ -5,7 +5,7 @@ Created on Tue Jun  3 12:35:53 2014
 @author: mwojc
 """
 import numpy as np
-from fempy.fields.nfields import nVector
+from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 from fempy.fields.algebra import normalize
 from fempy.elements import shape
@@ -123,8 +123,10 @@ class Domain(object):
 
     @property
     def ndeg(self):
-        ndeg = np.bincount(self.conec.ravel())
-        return ndeg
+        # ndeg = np.bincount(self.conec.ravel())
+        # return nScalar(self, ndeg[self.nlist])
+        ndeg = np.bincount(self.nconec.ravel())
+        return nScalar(self, ndeg)
 
     @property
     def nlist(self):

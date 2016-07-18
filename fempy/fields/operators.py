@@ -159,9 +159,12 @@ def ongauss(f):
 
 def onboundary(f):
     assert isinstance(f, nField), "nField must be provided"
-    domain = f.domain.boundary
-    data = f[f.domain.boundary.nlist]
-    return nField(domain, data)
+    d = f.domain
+    b = f.domain.boundary
+    bidx = d.npos[b.nlist]
+    #domain = f.domain.boundary
+    #data = f[f.domain.boundary.nlist]
+    return nField(b, f[bidx])
 
 
 def grad(f):
