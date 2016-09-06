@@ -10,6 +10,10 @@ import subprocess
 import tempfile
 import os
 
+gext = ['.brep', '.brp',
+        '.iges', '.igs',
+        '.step', '.stp']
+
 
 class Gmsh(object):
     __eltypes = {1: (1, 'line2'),
@@ -32,11 +36,22 @@ class Gmsh(object):
 
     def __init__(self, geometry=None, verbose=True):
         self.__groups = {}
+        if geometry is None:  # create temporary geo file
+            geometry = self.__write_tempfile('', suffix='.geo')
         if isinstance(geometry, str):
             geometry = os.path.realpath(geometry)
+            name, ext = os.path.splitext(geometry)
+            if ext in ['.geo', '.msh']:
+                pass
+            elif ext in gext:  # create temporary geo file
+                txt = 'Merge "%s";' %geometry
+                geometry = self.__write_tempfile(txt, suffix='.geo')
+            else:
+                raise ValueError("Unknown geometry type: %s" % ext)
         self.geometry = geometry
         self.verbose = verbose
         self.options = GmshOptions()
+        self.options_append = True
 
     def domain(self, order=None, verbose=False):
         if order:
@@ -146,23 +161,24 @@ class Gmsh(object):
         if isinstance(g, str):  # possibly .geo file
             name, ext = os.path.splitext(g)
             if ext == '.geo':
-                return open(g, 'r').read()
-            else:
+                string = open(g, 'r').read()
+            else:  # msh file
                 return ''
         elif isinstance(g, (tuple, list)):  # .geo and .msh file
-            return open(g[0], 'r').read()
+            string = open(g[0], 'r').read()
         else:
-            pass # Geometry object is assumed
+            # Geometry object is assumed
+            string = ''
+            string += self.__points(g.points)
+            string += self.__curves(g.points, g.curves)
+            string += self.__surfaces(g.curves, g.surfaces)
+            string += self.__physical_points(g.points)
+            string += self.__physical_curves(g.curves)
+            string += self.__physical_surfaces(g.surfaces)
 
-        string = ''
-        string += self.__points(g.points)
-        string += self.__curves(g.points, g.curves)
-        string += self.__surfaces(g.curves, g.surfaces)
-        string += self.__physical_points(g.points)
-        string += self.__physical_curves(g.curves)
-        string += self.__physical_surfaces(g.surfaces)
+        if self.options_append:
+            string += self.options.options
 
-        string += self.options.options
         return string
 
     @property
@@ -236,8 +252,8 @@ class Gmsh(object):
             out = None
         return out
 
-    def __write_tempfile(self, txt):
-        f = tempfile.NamedTemporaryFile(delete=False)
+    def __write_tempfile(self, txt, suffix=''):
+        f = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
         f.write(txt)
         name = f.name
         f.close()
@@ -594,7 +610,7 @@ class GmshOptions(object):
         # Field format for Nastran BDF files (0=free, 1=small, 2=large)
         Binary = 0
         # Write mesh files in binary format (if possible)
-        Bunin = 0
+        # Bunin = 0
         # Apply Bunin optimization on quad meshes (the parameter is the
         # maximal size of a cavity that may be remeshed)
         Lloyd = 0
@@ -733,7 +749,7 @@ class GmshOptions(object):
         MshFilePartitioned = 0
         # Split MSH file by mesh partition (0: no, 1: yes,
         # 2: create physicals by partition)
-        MultiplePassesMeshes = 0
+        # MultiplePassesMeshes = 0
         # Do a first simple mesh and use it for complex background
         # meshes (curvatures...)
         PartitionHexWeight = 1
@@ -833,7 +849,7 @@ class GmshOptions(object):
         # 5=convex_plane, 6=harmonic square, 7=conformal_fe
         RefineSteps = 10
         # Number of refinement steps in the MeshAdapt-based 2D algorithms
-        Remove4Triangles = 0
+        # Remove4Triangles = 0
         # Try to remove nodes surrounded by 4 triangles in 2D triangular meshes
         ReverseAllNormals = 0
         # Reverse all the mesh normals (for display)
