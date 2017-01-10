@@ -7,7 +7,8 @@ Created on Wed Nov 19 11:15:18 2014
 import numpy as np
 from fempy.fields.operators import onnodes, onelems, ongauss, onboundary
 from fempy.fields.operators import grad, integrate, lform, qform
-from fempy.fields.operators import operator, nabla
+from fempy.fields.operators import operator, nabla, small_strain, small_rotation
+from fempy.fields.algebra import transpose
 from fempy.fields.nfields import nField, nScalar, nVector, nList
 from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
 from fempy.fields.gfields import gField, gScalar, gVector, gList
@@ -170,6 +171,34 @@ class Test_Operators_nField:
             fegk = np.einsum('egn%s%sd,en%s->eg%sd'
                              % (i, j, j, i), nabla(f), onelems(f))
             assert np.allclose(fegk, grad(f))
+
+    def test_small_strain(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4, gf = self.get_fields()
+
+        g = grad(v)
+        ss1 = 0.5*(g + transpose(g))
+        ss2 = small_strain(v).gfield
+        assert np.allclose(ss1, ss2)
+
+        import pytest
+        for f in s, l, t, m, t3, t4:
+            with pytest.raises(AssertionError):
+                 small_strain(f)
+
+    def test_small_rotation(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4, gf = self.get_fields()
+
+        g = grad(v)
+        ss1 = 0.5*(g - transpose(g))
+        ss2 = small_rotation(v).gfield
+        assert np.allclose(ss1, ss2)
+
+        import pytest
+        for f in s, l, t, m, t3, t4:
+            with pytest.raises(AssertionError):
+                 small_rotation(f)
 
     def test_lform(self):
         nn, nd, ne, ng = self.get_dims()

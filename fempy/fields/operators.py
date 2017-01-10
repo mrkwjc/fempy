@@ -9,7 +9,7 @@ import numpy as np
 from scipy import sparse
 from fempy.fields.algebra import dot, trace, tensordot, transpose
 from fempy.fields.fields import Field
-from fempy.fields.nfields import nField
+from fempy.fields.nfields import nField, nVector
 from fempy.fields.gfields import gField
 
 #############################################################################
@@ -102,12 +102,24 @@ nabla = Nabla
 
 class SmallStrain(BaseOperator):
     def __new__(cls, field):
+        assert isinstance(field, nVector), "SmallStrain can only be applied to nVector"
         nbl = Nabla(field)
         sstr = 0.5*(nbl + transpose(nbl))
         sstr = sstr.view(cls)
         # egnk = BaseOperator.__new__(cls, field, egnk)
         return sstr
 small_strain = SmallStrain
+
+
+class SmallRotation(BaseOperator):
+    def __new__(cls, field):
+        assert isinstance(field, nVector), "SmallRotation can only be applied to nVector"
+        nbl = Nabla(field)
+        sstr = 0.5*(nbl - transpose(nbl))
+        sstr = sstr.view(cls)
+        # egnk = BaseOperator.__new__(cls, field, egnk)
+        return sstr
+small_rotation = SmallRotation
 
 
 def onnodes(f, order=2, power=3):
