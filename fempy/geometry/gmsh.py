@@ -851,7 +851,7 @@ class GmshOptions(object):
         # Number of refinement steps in the MeshAdapt-based 2D algorithms
         # Remove4Triangles = 0
         # Try to remove nodes surrounded by 4 triangles in 2D triangular meshes
-        ReverseAllNormals = 0
+        # ReverseAllNormals = 0
         # Reverse all the mesh normals (for display)
         SaveAll = 0
         # Ignore Physical definitions and save all elements
