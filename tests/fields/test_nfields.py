@@ -22,6 +22,7 @@ class Test_nField:
         npos[nlist] = np.arange(nnode)
         boundary = None
     domain = MockDomain()
+    domain.superdomain = domain
 
     def test_getitem(self):
         d = self.domain

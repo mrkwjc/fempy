@@ -4,41 +4,50 @@ Created on Sun Nov 16 13:49:09 2014
 
 @author: mwojc
 """
+import collections
 import numpy as np
 from fields import Field
 
 
-class ngdict(dict):
-    def __init__(self, domain):
-        self.domain = domain
-        dict.__init__(self)
-        self.update_groups()
+class NDict(collections.MutableMapping):
+    """A dictionary for storing node groups"""
 
-    def update_groups(self):
-        dict.clear(self)
-        domain = self.domain
-        groups = dict()
-#        for i in range(5):
-#            if domain.boundary is not None:
-#                groups.update(domain.boundary.ngroups)
-#                domain = domain.boundary
-#            else:
-#                break
-        groups.update(domain.ngroups)
-        dict.update(self, groups)
-        # dict.__init__(self, groups)
+    def __init__(self, domain, *args, **kwargs):
+        self.domain = domain
+        d = self.domain
+        sd = d.superdomain
+        sd.ngroups.update(dict(*args, **kwargs))
 
     def __getitem__(self, key):
-        self.update_groups()  # make sure we are up to date
         d = self.domain
-        value = dict.__getitem__(self, key)
-        return d.npos[value]
+        sd = d.superdomain
+        svalue = dict.__getitem__(sd.ngroups, key)
+        value = d.npos[svalue]
+        value = value[value >= 0].tolist()
+        return value
 
     def __setitem__(self, key, value):
         d = self.domain
-        value2 = d.nlist[value]
-        dict.__setitem__(self, key, value2)
-        d.ngroups[key] = value2
+        sd = d.superdomain
+        svalue = d.nlist[value]
+        svalue.sort()
+        svalue = svalue.tolist()
+        dict.__setitem__(sd.ngroups, key, svalue)
+
+    def __delitem__(self, key):
+        d = self.domain
+        sd = d.superdomain
+        dict.__delitem__(sd.ngroups, key)
+
+    def __iter__(self):
+        d = self.domain
+        sd = d.superdomain
+        return dict.__iter__(sd.ngroups)
+
+    def __len__(self):
+        d = self.domain
+        sd = d.superdomain
+        return dict.__len__(sd.ngroups)
 
 
 class nField(Field):
@@ -75,6 +84,7 @@ class nField(Field):
         #
         f = Field.__new__(cls, data, prefix=prefix)
         f.domain = domain
+        f.__groups = NDict(domain)
         return f
 
     def __array_finalize__(self, field):
@@ -82,6 +92,7 @@ class nField(Field):
             return
         Field.__array_finalize__(self, field)
         self.domain = getattr(field, 'domain', None)
+        self.__groups = getattr(field, '__groups', None)
 
     @property
     def ndofs(self):
@@ -116,7 +127,7 @@ class nField(Field):
 
     @property
     def groups(self):
-        return ngdict(self.domain)
+        return self.__groups
 
     def __add__(self, other):
         sd = self.domain
