@@ -48,11 +48,15 @@ class Point10(Shape):
         shp[0] = 1.
         return shp
 
-    #...and their derivatives
+    # ...and their derivatives
     def shpd(xloc):
         dshp = np.array(()).reshape((1, 0))
         return dshp
 
+    # Face ordering
+    faces = None  # np.array((), dtype=np.int).reshape((1, 0))
+    # Face element type
+    btype = None
     # Coordinates of nodes
     ncoors = np.array([[0.]])
     # Coordinates and weights of Gauss points
@@ -76,7 +80,7 @@ class Line21(Shape):
         shp[1] = 0.5*(1.0+xi)
         return shp
 
-    #...and their derivatives
+    # ...and their derivatives
     def shpd(xloc):
         xi, = xloc
         dshp = np.zeros((2, 1))
@@ -84,6 +88,10 @@ class Line21(Shape):
         dshp[1, 0] = 0.5
         return dshp
 
+    # Face ordering
+    faces = np.array([[0], [1]])
+    # Face element type
+    btype = Point10
     # Coordinates of nodes
     ncoors = np.array([[-1.], [1.]])
     # Coordinates and weights of Gauss points
@@ -108,7 +116,7 @@ class Line32(Shape):
         shp[2] = 1.0 - xi*xi
         return shp
 
-    #...and their derivatives
+    # ...and their derivatives
     def shpd(xloc):
         xi, = xloc
         dshp = np.zeros((3, 1))
@@ -117,7 +125,7 @@ class Line32(Shape):
         dshp[2, 0] = -2.0*xi
         return dshp
 
-    #...and their second derivatives
+    # ...and their second derivatives
     def shpd2(xloc):
         xi, = xloc
         dshp2 = np.zeros((3, 1, 1))
@@ -126,6 +134,10 @@ class Line32(Shape):
         dshp2[2, 0, 0] = -2.
         return dshp2
 
+    # Face ordering
+    faces = np.array([[0], [1]])
+    # Face element type
+    btype = Point10
     # Coordinates of nodes
     ncoors = np.array([[-1.], [1.], [0.]])
     # Coordinates and weights of Gauss points
@@ -133,39 +145,6 @@ class Line32(Shape):
     gweights = np.array([1., 1.])
     # Evaluate at Gauss points (this line *must* sit here)
     gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors, shpd2)
-    # Calculate nodal weights for recovery fields from Gauss points to nodes
-    nweights = neval(ncoors, gcoors)
-
-
-class Line32a(Shape):
-    """
-    3-noded line with 2 Gauss points
-    """
-    # Shape functions...
-    def shp(xloc):
-        xi, = xloc
-        shp = np.zeros(3)
-        shp[0] = 0.5*(1.0-xi)
-        shp[1] = 0.5*(1.0+xi)
-        shp[2] = 0.
-        return shp
-
-    # ...and their derivatives
-    def shpd(xloc):
-        xi, = xloc
-        dshp = np.zeros((3, 1))
-        dshp[0, 0] = -0.5
-        dshp[1, 0] = 0.5
-        dshp[2, 0] = 0.
-        return dshp
-
-    # Coordinates of nodes
-    ncoors = np.array([[-1.], [1.], [0]])
-    # Coordinates and weights of Gauss points
-    gcoors = np.array([[0.000000000000000]])
-    gweights = np.array([1.])
-    # Evaluate at Gauss points (this line *must* sit here)
-    gshp, gshpd, gshpd2, ngauss, nnode, ndime = geval(shp, shpd, gcoors)
     # Calculate nodal weights for recovery fields from Gauss points to nodes
     nweights = neval(ncoors, gcoors)
 
@@ -183,7 +162,7 @@ class Tria31(Shape):
         shp[2] = et
         return shp
 
-    #...and their derivatives
+    # ...and their derivatives
     def shpd(xloc):
         xi, et = xloc
         dshp = np.zeros((3, 2))
@@ -195,6 +174,10 @@ class Tria31(Shape):
         dshp[2, 1] = 1.
         return dshp
 
+    # Face ordering
+    faces = np.array([[0, 1], [1, 2], [2, 0]])
+    # Face element type
+    btype = Line21
     # Coordinates of nodes
     ncoors = np.array([[0., 0.], [1., 0.], [0., 1.]])
     # Coordinates and weights of Gauss points
@@ -225,7 +208,7 @@ class Tria63(Shape):
         shp[5] = 4.*et*(1.-xi-et)
         return shp
 
-    #...and their derivatives
+    # ...and their derivatives
     def shpd(xloc):
         xi, et = xloc
         dshp = np.zeros((6, 2))
@@ -243,7 +226,7 @@ class Tria63(Shape):
         dshp[5, 1] = 4.*(1.-xi-2.*et)
         return dshp
 
-    #...and their second derivatives
+    # ...and their second derivatives
     def shpd2(xloc):
         xi, et = xloc
         dshp2 = np.zeros((6, 2, 2))
@@ -273,6 +256,10 @@ class Tria63(Shape):
         dshp2[5, 1, 1] = -8.
         return dshp2
 
+    # Face ordering
+    faces = np.array([[0, 1, 3], [1, 2, 4], [2, 0, 5]])
+    # Face element type
+    btype = Line32
     # Coordinates of nodes
     ncoors = np.array([[0., 0.], [1., 0.], [0., 1.],
                        [.5, 0.], [.5, .5], [0., .5]])
@@ -305,7 +292,7 @@ class Tetr41(Shape):
         shp[3] = ze
         return shp
 
-    #...and their derivatives
+    # ...and their derivatives
     def shpd(xloc):
         xi, et, ze = xloc
         dshp = np.zeros((4, 3))
@@ -323,6 +310,10 @@ class Tetr41(Shape):
         dshp[3, 2] = 1.
         return dshp
 
+    # Face ordering
+    faces = np.array([[0, 1, 3], [1, 2, 3], [2, 0, 3], [0, 2, 1]])
+    # Face element type
+    btype = Tria31
     # Coordinates of nodes
     ncoors = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
     # Coordinates and weights of Gauss points
@@ -359,7 +350,7 @@ class Tetr104(Shape):
         shp[9] = 4.*et*ze
         return shp
 
-    #...and their derivatives
+    # ...and their derivatives
     def shpd(xloc):
         xi, et, ze = xloc
         dshp = np.zeros((10, 3))
@@ -395,7 +386,7 @@ class Tetr104(Shape):
         dshp[9, 2] = 4.*et
         return dshp
 
-    #...and their second derivatives
+    # ...and their second derivatives
     def shpd2(xloc):
         xi, et, ze = xloc
         dshp2 = np.zeros((10, 3, 3))
@@ -490,6 +481,11 @@ class Tetr104(Shape):
         dshp2[8, 2, 2] = 0.
         dshp2[9, 2, 2] = 0.
 
+    # Face ordering
+    faces = np.array([[0, 1, 3, 4, 8, 7], [1, 2, 3, 5, 9, 8],
+                      [2, 0, 3, 6, 7, 9], [0, 2, 1, 6, 5, 4]])
+    # Face element type
+    btype = Tria63
     # Coordinates of nodes
     ncoors = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.],
                        [.5, 0., 0.], [.5, .5, 0.], [0., .5, 0.],
@@ -519,3 +515,12 @@ etypes = {'point': Point10,
           'tria6': Tria63,
           'tetr4': Tetr41,
           'tetr10': Tetr104}
+
+edims = {(0, 1):  Point10,
+         (1, 2):  Line21,
+         (1, 3):  Line32,
+         (2, 3):  Tria31,
+         (2, 6):  Tria63,
+         (3, 4):  Tetr41,
+         (3, 10): Tetr104
+}
