@@ -24,7 +24,122 @@ def renumber(coors, conec):
     return coors, conec, nlist
 
 
-class Domain(object):
+def bfaces(conec, etype):
+    """
+    Find conec for boundary faces
+
+    faces - all faces for all elements in domain conec
+    """
+    faces = conec[:, etype.faces]
+    faces = faces.reshape(-1, faces.shape[-1])  # reshape to 2D
+    sfaces = np.sort(faces)  # sort node numbers in faces
+    idx = np.lexsort(sfaces.T)  # find indices which sort along last axis
+    ssfaces = sfaces[idx]  # get sorted version of sfaces
+    # mask is False if previous entry in ssfaces is the same
+    mask = np.append([True, ], np.any(np.diff(ssfaces, axis=0), axis=1))
+    # if mask is False make also previous entry False
+    mask[np.nonzero(~mask)[0] - 1] = False
+    # only faces which appear once are now marked True in mask
+    unique = idx[mask]
+    return faces[unique]
+
+
+def guess_etype(coors, conec, etype=None):
+    enode = conec.shape[1]
+    if isinstance(etype, shape.Shape):
+        return etype
+    try:
+        if issubclass(etype, shape.Shape):
+            return etype
+    except TypeError:
+        pass
+    if isinstance(etype, str) and etype in shape.etypes:
+        return shape.etypes[etype]
+    if isinstance(etype, int):  # etype is treated as edime
+        try:
+            return shape.edims[(etype, enode)]
+        except KeyError:
+            raise ValueError("%iD element with %i nodes not found!"
+                             % (etype, enode))
+    if etype is None:
+        if enode == 1:  # point
+            etype = shape.Point10
+        elif enode == 2:  # line2
+            etype = shape.Line21
+        elif enode == 3:
+            if len(np.intersect1d(conec[:, :2], conec[:, 2])) == 0:  # line3
+                etype = shape.Line32
+            else:
+                etype = shape.Tria31
+        elif enode == 4:
+            etype = shape.Tetr41  # tetr4
+        elif enode == 6:  # tria6
+            etype = shape.Tria63
+        elif enode == 10:  # tetr10
+            etype = shape.Tetr104
+        else:
+            raise ValueError("Element type is not recognized!")
+        return etype
+    raise ValueError("Unknown element type: %s" % etype)
+
+
+def guess_dtype(ndime, edime):
+    # Choose proper domain class and class for boundary
+    if ndime == 3:
+        if edime == 3:
+            cls = Volume
+        elif edime == 2:
+            cls = Surface3D
+        elif edime == 1:
+            cls = Curve3D
+        elif edime == 0:
+            cls = Points
+        else:
+            raise ValueError("Cannot create %iD domain with %iD elements"
+                             % (ndime, edime))
+    elif ndime == 2:
+        if edime == 2:
+            cls = Surface
+        elif edime == 1:
+            cls = Curve2D
+        elif edime == 0:
+            cls = Points
+        else:
+            raise ValueError("Cannot create %iD domain with %iD elements"
+                             % (ndime, edime))
+    elif ndime == 1:
+        if edime == 1:
+            cls = Curve
+        elif edime == 0:
+            cls = Points
+        else:
+            raise ValueError("Cannot create %iD domain with %iD elements"
+                             % (ndime, edime))
+    else:
+        raise ValueError("Sorry, %iD domains are not supported" % ndime)
+    return cls
+
+
+def guess_btype(ndime, edime):
+    if edime == 0:
+        return None
+
+
+def Domain(coors, conec, etype=None, egroups=None, ngroups=None,
+           boundary=None, superdomain=None, geometry=None):
+    """
+    Factory function creating domains of the discovered type
+    """
+    ndime = coors.shape[1]
+    etype = guess_etype(coors, conec, etype)
+    dtype = guess_dtype(ndime, etype.ndime)
+    btype = guess_btype(ndime, etype.ndime)
+    dtype.btype = btype  # should be in class definition!
+    return dtype(coors, conec, etype, egroups, ngroups,
+                 boundary, superdomain, geometry)
+
+
+class BaseDomain(object):
     """
     Elements of the same type.
 
@@ -35,15 +150,13 @@ class Domain(object):
     etype   -   string with element name or element class/module
     egroups -   element groups dictionary
     """
-
-    def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
+    def __init__(self, coors, conec, etype=None, egroups=None, ngroups=None,
                  boundary=None, superdomain=None, geometry=None):
         self.coors = coors  # nVector(self, coors)
         self.conec = conec
         if isinstance(etype, str):
             etype = shape.etypes[etype]  # TODO move this dictionary here
         self.etype = etype
-        self.etest()  # tests element and domain dimensions
         if egroups is None:
             egroups = {}
         if ngroups is None:
@@ -51,6 +164,8 @@ class Domain(object):
         self.egroups = egroups
         self.ngroups = ngroups
         self.eg2ng()  # create node groups from element groups
+        #if boundary is None:
+        #    boundary = Domain(coors)
         self.boundary = boundary
         if superdomain is None:
             superdomain = self
@@ -74,17 +189,6 @@ class Domain(object):
                                    self.etype, superdomain=self.superdomain)
                                    # TODO: boundary?, groups?
         return subdomain
-
-    def etest(self):
-        assert self.conec.shape[1] == self.etype.nnode, \
-            "Conec requires %s-node element but %s is defined on %s nodes." % (
-                self.conec.shape[1], self.etype.__name__, self.etype.nnode)
-        self.dimtest()
-
-    def dimtest(self):
-        assert self.ndime == self.edime, \
-            "Space and element dimensions are not the same (%s, %s)" % (
-                self.ndime, self.edime)
 
     def eg2ng(self):
         for egroup, enums in self.egroups.iteritems():
@@ -143,6 +247,10 @@ class Domain(object):
     @property
     def superconec(self):
         return self.superdomain.npos[self.conec]
+
+    @property
+    def faces(self):
+        return self.conec[:, self.etype.faces]
 
     @property
     def ecoors(self):
@@ -230,23 +338,20 @@ class Domain(object):
 #                "domain instead.")
 
 
-class Volume(Domain):
+class Volume(BaseDomain):
     """
     3D volume
     """
-    def dimtest(self):
-        assert self.ndime == 3
-        assert self.edime == 3
 
 
-class Surface(Domain):
+class Surface(BaseDomain):
     """
     2D surface
     """
     def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
                  boundary=None, superdomain=None, geometry=None,
                  thickness=1.0):
-        Domain.__init__(self, coors, conec, etype,
+        BaseDomain.__init__(self, coors, conec, etype,
                         egroups=egroups, ngroups=ngroups,
                         boundary=boundary, superdomain=superdomain,
                         geometry=geometry)
@@ -260,19 +365,15 @@ class Surface(Domain):
     def gvol(self):
         return self.area * self.thickness
 
-    def dimtest(self):
-        assert self.ndime == 2
-        assert self.edime == 2
 
-
-class Curve(Domain):
+class Curve(BaseDomain):
     """
     1D line
     """
     def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
                  boundary=None, superdomain=None, geometry=None,
                  cross=1.0):
-        Domain.__init__(self, coors, conec, etype,
+        BaseDomain.__init__(self, coors, conec, etype,
                         egroups=egroups, ngroups=ngroups,
                         boundary=boundary, superdomain=superdomain,
                         geometry=geometry)
@@ -286,27 +387,17 @@ class Curve(Domain):
     def gvol(self):
         return self.length * self.cross
 
-    def dimtest(self):
-        assert self.ndime == 1
-        assert self.edime == 1
 
-
-class Points(Domain):
+class Points(BaseDomain):
     """
     0D points (dummy elements)
     """
-    def dimtest(self):
-        pass
 
 
 class Surface3D(Surface):
     """
     3D surface with tangents and normals
     """
-    def dimtest(self):
-        assert self.ndime == 3
-        assert self.edime == 2
-
     @property
     def gjac(self):
         t = np.einsum('eni, gnj -> egij', self.ecoors, self.etype.gshpd)
@@ -354,10 +445,6 @@ class Curve2D(Curve):
     """
     rot90 = np.array([[0., -1.], [1., 0.]])  # counterclockwise (inward normal)
 
-    def dimtest(self):
-        assert self.ndime == 2
-        assert self.edime == 1
-
     @property
     def gjac(self):
         t = np.einsum('eni, gnj -> egi', self.ecoors, self.etype.gshpd)
@@ -388,10 +475,6 @@ class Curve3D(Curve):
     3D curve with orientation tangent and normal
     """
     orientation = np.random.rand(3)  # OK for circular cross sections
-
-    def dimtest(self):
-        assert self.ndime == 3
-        assert self.edime == 1
 
     @property
     def gjac(self):

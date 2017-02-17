@@ -6,6 +6,7 @@ Created on Sat Nov 22 22:47:46 2014
 """
 
 import numpy as np
+from fempy.domain import Domain
 from fempy.domain import Volume, Surface, Curve, Curve2D, Surface3D, Curve3D
 from fempy.testing import testdata
 
@@ -41,12 +42,18 @@ class TestVolume(TestElements):
         conec = np.loadtxt(testdata + 'cylinder4n.conec', dtype=int)
         c = Volume(coors, conec, 'tetr4')
         self.call_attributes(c)
+        d = Domain(coors, conec)
+        assert isinstance(d, Volume)
+        self.call_attributes(d)
 
     def test_tetr10(self):
         coors = np.loadtxt(testdata + 'cylinder10n.coors')
         conec = np.loadtxt(testdata + 'cylinder10n.conec', dtype=int)
         c = Volume(coors, conec, 'tetr10')
         self.call_attributes(c)
+        d = Domain(coors, conec)
+        assert isinstance(d, Volume)
+        self.call_attributes(d)
 
 
 class TestSurface(TestElements):
@@ -55,12 +62,18 @@ class TestSurface(TestElements):
         conec = np.loadtxt(testdata + 'circle3n.conec', dtype=int)
         c = Surface(coors, conec, 'tria3')
         self.call_attributes(c)
+        d = Domain(coors, conec)
+        assert isinstance(d, Surface)
+        self.call_attributes(d)
 
     def test_tria6(self):
         coors = np.loadtxt(testdata + 'circle6n.coors')
         conec = np.loadtxt(testdata + 'circle6n.conec', dtype=int)
         c = Surface(coors, conec, 'tria6')
         self.call_attributes(c)
+        d = Domain(coors, conec)
+        assert isinstance(d, Surface)
+        self.call_attributes(d)
 
 
 class TestCurve(TestElements):
@@ -70,6 +83,9 @@ class TestCurve(TestElements):
         conec = np.loadtxt(testdata + 'line2n.conec', dtype=int)
         c = Curve(coors, conec, 'line2')
         self.call_attributes(c)
+        d = Domain(coors, conec)
+        assert isinstance(d, Curve)
+        self.call_attributes(d)
 
     def test_line3(self):
         coors = np.loadtxt(testdata + 'line3n.coors')
@@ -77,6 +93,9 @@ class TestCurve(TestElements):
         conec = np.loadtxt(testdata + 'line3n.conec', dtype=int)
         c = Curve(coors, conec, 'line3')
         self.call_attributes(c)
+        d = Domain(coors, conec)
+        assert isinstance(d, Curve)
+        self.call_attributes(d)
 
 
 class TestCurve2D(TestElements):
@@ -89,6 +108,9 @@ class TestCurve2D(TestElements):
         c.tangent
         c.normal
         c.gjac
+        d = Domain(coors, conec)
+        assert isinstance(d, Curve2D)
+        self.call_attributes(d)
 
     def test_line3(self):
         coors = np.loadtxt(testdata + 'circum3n.coors')
@@ -98,6 +120,9 @@ class TestCurve2D(TestElements):
         c.tangent
         c.normal
         c.gjac
+        d = Domain(coors, conec)
+        assert isinstance(d, Curve2D)
+        self.call_attributes(d)
 
 
 class TestSurface3D(TestElements):
@@ -109,6 +134,9 @@ class TestSurface3D(TestElements):
         c.tangent
         c.normal
         c.gjac
+        d = Domain(coors, conec)
+        assert isinstance(d, Surface3D)
+        self.call_attributes(d)
 
     def test_tria6(self):
         coors = np.loadtxt(testdata + 'paraboloid6n.coors')
@@ -118,6 +146,9 @@ class TestSurface3D(TestElements):
         c.tangent
         c.normal
         c.gjac
+        d = Domain(coors, conec)
+        assert isinstance(d, Surface3D)
+        self.call_attributes(d)
 
 
 class TestCurve3D(TestElements):
@@ -130,6 +161,9 @@ class TestCurve3D(TestElements):
         c.normal
         c.orient
         c.gjac
+        d = Domain(coors, conec)
+        assert isinstance(d, Curve3D)
+        self.call_attributes(d)
 
     def test_line3(self):
         coors = np.loadtxt(testdata + 'spiral3n.coors')
@@ -140,6 +174,9 @@ class TestCurve3D(TestElements):
         c.normal
         c.orient
         c.gjac
+        d = Domain(coors, conec)
+        assert isinstance(d, Curve3D)
+        self.call_attributes(d)
 
 
 class SimpleDomain2D(object):
@@ -153,7 +190,7 @@ class SimpleDomain2D(object):
 
     """
 
-    coors = np.array([[0., 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2],
+    coors = np.array([[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2],
                       [1, 2], [2, 2]], dtype=float)
     conec = np.array([[0, 1, 3], [1, 4, 3], [1, 2, 4], [2, 5, 4], [3, 4, 6],
                       [4, 7, 6], [4, 5, 7], [5, 8, 7]])
