@@ -84,7 +84,7 @@ class nField(Field):
         #
         f = Field.__new__(cls, data, prefix=prefix)
         f.domain = domain
-        f.__groups = NDict(domain)
+        f._groups = NDict(domain)
         return f
 
     def __array_finalize__(self, field):
@@ -92,7 +92,7 @@ class nField(Field):
             return
         Field.__array_finalize__(self, field)
         self.domain = getattr(field, 'domain', None)
-        self.__groups = getattr(field, '__groups', None)
+        self._groups = getattr(field, '_groups', None)
 
     @property
     def ndofs(self):
@@ -127,7 +127,7 @@ class nField(Field):
 
     @property
     def groups(self):
-        return self.__groups
+        return self._groups
 
     def __add__(self, other):
         sd = self.domain

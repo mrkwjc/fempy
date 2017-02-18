@@ -47,9 +47,15 @@ def bfaces(conec, etype):
 def guess_etype(coors, conec, etype=None):
     enode = conec.shape[1]
     if isinstance(etype, shape.Shape):
+        assert enode == etype.nnode, \
+            "Conec requires %s-node element but %s is defined on %s" \
+            "nodes." % (enode, etype.__name__, etype.nnode)
         return etype
     try:
         if issubclass(etype, shape.Shape):
+            assert enode == etype.nnode, \
+                "Conec requires %s-node element but %s is defined on %s" \
+                "nodes." % (enode, etype.__name__, etype.nnode)
             return etype
     except TypeError:
         pass
