@@ -58,15 +58,15 @@ class Field(np.ndarray):
         return np.ndarray.__getslice__(self, i, j).view(np.ndarray)
 
     def __getitem__(self, key):
-        key = self.__get_key(key)
+        key = self._get_key(key)
         return np.ndarray.__getitem__(self, key).view(np.ndarray)
         # TODO: get subdomain here?
 
     def __setitem__(self, key, value):
-        key = self.__get_key(key)
+        key = self._get_key(key)
         return np.ndarray.__setitem__(self, key, value)
 
-    def __get_key(self, key):
+    def _get_key(self, key):
         if isinstance(key, str):
             key = (key,)
         if isinstance(key, tuple) and isinstance(key[0], str):

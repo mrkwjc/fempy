@@ -9,6 +9,7 @@ from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 from fempy.fields.algebra import normalize
 from fempy.elements import shape
+from fempy.index import EIndex
 
 
 def renumber(coors, conec):
@@ -24,14 +25,39 @@ def renumber(coors, conec):
     return coors, conec, nlist
 
 
-def bfaces(conec, etype):
+def unique_rows(a, sort=False):
     """
-    Find conec for boundary faces
+    Compute indices of unique rows in 2D integer array
+    """
+    if len(a) == 0:
+        return np.array([], dtype=np.bool)
+    if sort:
+        a = np.sort(a)      # sort rows
+    idx = np.lexsort(a.T)   # find indices which sort along last axis
+    sa = a[idx]             # get lexically sorted version of a
+    # mask is False if previous entry in sa is the same
+    mask = np.append([True, ], np.any(np.diff(sa, axis=0), axis=1))
+    # if mask is False make also previous entry False
+    mask[np.nonzero(~mask)[0] - 1] = False
+    # only elems which appear once are now marked True in mask
+    # get and sort indices
+    idx = np.sort(idx[mask])
+    # create boolean mask for indexing
+    umask = np.zeros(len(a), dtype=np.bool)
+    umask[idx] = True
+    return umask
+
+
+def bconec(faces):
+    """
+    Find indices of boundary faces
 
     faces - all faces for all elements in domain conec
     """
-    faces = conec[:, etype.faces]
-    faces = faces.reshape(-1, faces.shape[-1])  # reshape to 2D
+    # faces = conec[:, etype.faces]
+    # faces = faces.reshape(-1, faces.shape[-1])  # reshape to 2D
+    if len(faces) == 0:
+        return faces
     sfaces = np.sort(faces)  # sort node numbers in faces
     idx = np.lexsort(sfaces.T)  # find indices which sort along last axis
     ssfaces = sfaces[idx]  # get sorted version of sfaces
@@ -41,7 +67,7 @@ def bfaces(conec, etype):
     mask[np.nonzero(~mask)[0] - 1] = False
     # only faces which appear once are now marked True in mask
     unique = idx[mask]
-    return faces[unique]
+    return unique  # faces[unique]
 
 
 def guess_etype(coors, conec, etype=None):
@@ -49,13 +75,13 @@ def guess_etype(coors, conec, etype=None):
     if isinstance(etype, shape.Shape):
         assert enode == etype.nnode, \
             "Conec requires %s-node element but %s is defined on %s" \
-            "nodes." % (enode, etype.__name__, etype.nnode)
+            " nodes." % (enode, etype.__name__, etype.nnode)
         return etype
     try:
         if issubclass(etype, shape.Shape):
             assert enode == etype.nnode, \
                 "Conec requires %s-node element but %s is defined on %s" \
-                "nodes." % (enode, etype.__name__, etype.nnode)
+                " nodes." % (enode, etype.__name__, etype.nnode)
             return etype
     except TypeError:
         pass
@@ -126,23 +152,105 @@ def guess_dtype(ndime, edime):
     return cls
 
 
-def guess_btype(ndime, edime):
-    if edime == 0:
-        return None
+def rearrange_conec(domain):
+    d = domain
+    n = d.faces.normal[:, 0]  # normal, only first Gauss point
+    p = d.coors[d.faces.conec[:, 0]]   # any point from face definition
+    # face opposite point
+    v = d.coors[d.conec[:, d.etype.fopp]]
+    v = v.reshape(-1, v.shape[-1])
+    s = np.sign(np.einsum('ij,ij->i', n, v-p))
+    return s
 
 
-def Domain(coors, conec, etype=None, egroups=None, ngroups=None,
-           boundary=None, superdomain=None, geometry=None):
+def analyze_conec(coors, conec, etype=None):
+    etype = guess_etype(coors, conec[0], etype)
+    if etype.btype is None:
+        return
+    dtype = guess_dtype(coors.shape[1], etype.ndime)
+    # We create temporaty domain for testing
+    d = dtype(coors, conec[0], etype)
+    d.faces
+
+
+def create_faces(domain):
+    d = domain
+    if d.etype.btype is None:
+        return
+    # Create faces domain
+    fconec0 = d.eidx.conec_g[:, d.etype.faces]
+    fconec = fconec0.reshape(-1, fconec0.shape[-1])  # reshape to 2D
+    fidx = EIndex(fconec, nidx=d.eidx.nidx)
+    faces = d.btype(fidx, d.etype.btype)
+    if d.etype.ndime >= 2:
+        # Check normals
+        n = faces.normal[:, 0]           # normal, only first Gauss point
+        p = d.coors[faces.conec[:, 0]]   # any (first) face point
+        # v = d.coors[d.conec[:, d.etype.fopp]]  # face opposite point
+        # v = v.reshape(-1, v.shape[-1])
+        v = d.ecoors_mean.repeat(len(d.etype.faces), axis=0)  # element center
+        s = np.sign(np.einsum('ij,ij->i', n, v-p))  # +1 out, -1 in
+        # Inverse faces conec when 's' is negative, i.e. make normals outward
+        fconec[s < 0] = fconec[s < 0][:, d.etype.btype.iconec]
+    # Be sure fconec is unique
+    edges = None
+    if d.etype.ndime == 3:  # Check with edges only for 3D
+        edges = d.etype.btype.faces
+    fconec = fconec[unique_faces(fconec, edges)]
+    # Ok, now we can identify boundary elements (with outward normals!)
+    bconec = fconec[unique_rows(fconec, sort=True)]
+    # For completness we add also inversed boundary elements fo faces
+    ibconec = bconec[:, d.etype.btype.iconec]
+    # Create final index of face elements
+    fconec = np.concatenate([fconec, ibconec])
+    fidx = EIndex(fconec, nidx=d.eidx.nidx, edges=edges)
+    # Populate index with available masks
+    fidx.g['BOUNDARY'] = bconec
+    for k, v in d.eidx.iteritems():
+        fidx[k] = fconec0[v].reshape(-1, d.etype.faces.shape[1])
+    faces = d.btype(fidx, d.etype.btype)
+    return faces
+
+
+def unique_faces(faces, edges=None):
     """
-    Factory function creating domains of the discovered type
+    Search for unique faces - return boolean mask
     """
-    ndime = coors.shape[1]
-    etype = guess_etype(coors, conec, etype)
-    dtype = guess_dtype(ndime, etype.ndime)
-    btype = guess_btype(ndime, etype.ndime)
-    dtype.btype = btype  # should be in class definition!
-    return dtype(coors, conec, etype, egroups, ngroups,
-                 boundary, superdomain, geometry)
+    n = len(faces)
+    uni = unique_rows
+    if edges is None:
+        return uni(faces)
+    fedges = faces[:, edges].reshape(-1, edges.shape[1])
+    return uni(fedges).reshape(n, -1).all(1)
+
+
+def find_faces(fconec1, fconec2, edges=None):
+    """
+    Finds positions of faces2 in faces1 as boolean array
+    """
+    n = len(fconec1)
+    uni = unique_rows
+    join = np.concatenate
+    if edges is None:
+        return ~uni(join([fconec1, fconec2]))[:n]
+    e1 = fconec1[:, edges].reshape(-1, edges.shape[1])
+    e2 = fconec2[:, edges].reshape(-1, edges.shape[1])
+    return ~uni(join([e1, e2]))[:len(e1)].reshape(n, -1).all(1)
+
+
+def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
+    if not isinstance(conec, EIndex):
+        # conec can be np.array or GlobalEIndex
+        # coors can be np.array, GlobalNIndex or NIndex
+        eidx = EIndex(conec, nidx=coors)
+    else:
+        # coors are ignored
+        eidx = conec
+    eidx.nidx.g.update(ngroups)
+    eidx.g.update(egroups)
+    etype = guess_etype(eidx.nidx.g.coors, eidx.g.conec, etype)
+    dtype = guess_dtype(eidx.nidx.g.coors.shape[1], etype.ndime)
+    return dtype(eidx, etype)
 
 
 class BaseDomain(object):
@@ -156,112 +264,74 @@ class BaseDomain(object):
     etype   -   string with element name or element class/module
     egroups -   element groups dictionary
     """
-    def __init__(self, coors, conec, etype=None, egroups=None, ngroups=None,
-                 boundary=None, superdomain=None, geometry=None):
-        self.coors = coors  # nVector(self, coors)
-        self.conec = conec
-        if isinstance(etype, str):
-            etype = shape.etypes[etype]  # TODO move this dictionary here
-        self.etype = etype
-        if egroups is None:
-            egroups = {}
-        if ngroups is None:
-            ngroups = {}
-        self.egroups = egroups
-        self.ngroups = ngroups
-        self.eg2ng()  # create node groups from element groups
-        #if boundary is None:
-        #    boundary = Domain(coors)
-        self.boundary = boundary
-        if superdomain is None:
-            superdomain = self
-        self.superdomain = superdomain
-        if self.boundary:  # TODO boundary should never be None (can be empty)
-            self.ngroups.update(self.boundary.ngroups)
-        self.geometry = geometry
+    def __init__(self, eidx, etype):
+        if not isinstance(eidx, EIndex):  # assume eidx is coors and conec
+            eidx = EIndex(eidx[1], nidx=eidx[0])
+        self.eidx = eidx
+        self.etype = guess_etype(eidx.nidx.g.coors, eidx.g.conec, etype)
+        if self.btype is not None:  # compute faces
+            fconec = self.eidx.conec_g[:, self.etype.faces]
+            fconec = fconec.reshape(-1, fconec.shape[-1])  # reshape to 2D
+            # fconec = fconec[unique_rows(fconec)]           # uniqify faces
+            fidx = EIndex(fconec, nidx=self.eidx.nidx)
+            self.faces = self.btype(fidx, self.etype.btype)
+            # TODO: here should be a check for normal directions (in or out?)
+            blst = unique_rows(fconec, sort=True)
+            self.boundary = self.faces[blst]
 
-    def __setattr__(self, name, value):
-        if name == 'superdomain':
-            if self.boundary is not None:
-                self.boundary.superdomain = value  # make some checks?
-        object.__setattr__(self, name, value)
-
-    def __getitem__(self, name):
-        groups = name.split('+')
-        groups = [self.egroups[g.strip()] for g in groups]
-        group = sum(groups, [])
-        group = np.unique(group)
-        subdomain = self.__class__(self.coors, self.conec[group],
-                                   self.etype, superdomain=self.superdomain)
-                                   # TODO: boundary?, groups?
-        return subdomain
-
-    def eg2ng(self):
-        for egroup, enums in self.egroups.iteritems():
-            nnums = np.unique(self.conec[enums])
-            self.ngroups[egroup] = nnums.tolist()
+    def __getitem__(self, key):
+        subeidx = self.eidx.subindex(key)
+        return self.__class__(subeidx, self.etype)
 
     @property
     def ndime(self):
-        return self.coors.shape[1]
-
-    @property
-    def npoints(self):
-        return self.coors.shape[0]
+        return self.eidx.nidx.g.coors.shape[1]
 
     @property
     def nnode(self):
-        return len(self.nlist)
+        return self.eidx.nidx.n
 
     @property
-    def npos(self):
-        npos = np.zeros(self.npoints, dtype=int) - 1
-        npos[self.nlist] = np.arange(self.nnode)
-        return npos
-
-    @property
-    def edime(self):
+    def nedim(self):
         return self.etype.ndime
 
     @property
-    def nelem(self):
-        return len(self.conec)
+    def nenod(self):
+        return self.etype.nnode
 
     @property
-    def ngauss(self):
-        return self.nelem * self.etype.ngauss
+    def nelem(self):
+        return self.eidx.n
+
+    @property
+    def ngaus(self):
+        return self.etype.ngauss
+
+    @property
+    def coors(self):
+        coors = self.eidx.nidx.g.coors
+        idx = self.eidx.nidx.msk
+        return nVector(self, coors[idx])
+
+    @property
+    def conec(self):
+        return self.eidx.nidx.pos[self.eidx.conec_g]
 
     @property
     def ndeg(self):
-        # ndeg = np.bincount(self.conec.ravel())
-        # return nScalar(self, ndeg[self.nlist])
-        ndeg = np.bincount(self.nconec.ravel())
+        ndeg = np.bincount(self.conec.ravel())
         return nScalar(self, ndeg)
 
     @property
-    def nlist(self):
-        return np.unique(self.conec)
-
-    @property
-    def ncoors(self):
-        return nVector(self, self.coors[self.nlist])
-
-    @property
-    def nconec(self):
-        return self.npos[self.conec]
-
-    @property
-    def superconec(self):
-        return self.superdomain.npos[self.conec]
-
-    @property
-    def faces(self):
-        return self.conec[:, self.etype.faces]
-
-    @property
     def ecoors(self):
-        ecoors = self.coors[self.conec]
-        return ecoors
+        coors = self.eidx.nidx.g.coors
+        conec = self.eidx.conec_g
+        return coors[conec]
+
+    @property
+    def ecoors_mean(self):
+        ecoors = self.ecoors
+        return np.mean(ecoors, axis=1)
 
     @property
     def gcoors(self):
@@ -284,13 +354,10 @@ class BaseDomain(object):
             raise ValueError("Determinant of jacobian <= 0")
         return gScalar(self, detj)
 
-    def _gvol(self):
-        gvol = np.einsum('eg, g -> eg', self.gdet, self.etype.gweights)
-        return gScalar(self, gvol)
-
     @property
     def gvol(self):
-        return self._gvol()
+        gvol = np.einsum('eg, g -> eg', self.gdet, self.etype.gweights)
+        return gScalar(self, gvol)
 
     @property
     def evol(self):
@@ -322,27 +389,6 @@ class BaseDomain(object):
         gshpd = np.einsum('egik, gni -> egnk', gijac, self.etype.gshpd)
         return gshpd
 
-#    def __setattr__(self, name, value):
-#        if name == 'etype':
-#            etype = None
-#            if hasattr(self, 'etype'):
-#                etype = self.etype
-#            object.__setattr__(self, name, value)
-#            try:
-#                self._etest()
-#            except Exception as e:
-#                object.__setattr__(self, name, etype)
-#                raise e
-#            return
-#        if name == 'coors':
-#            if hasattr(self, 'coors'):
-#                raise ValueError("Sorry you cannot replace coors. Create new "
-#                "domain instead.")
-#        if name == 'conec':
-#            if hasattr(self, 'conec'):
-#                raise ValueError("Sorry you cannot replace conec. Create new "
-#                "domain instead.")
-
 
 class Volume(BaseDomain):
     """
@@ -354,44 +400,26 @@ class Surface(BaseDomain):
     """
     2D surface
     """
-    def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
-                 boundary=None, superdomain=None, geometry=None,
-                 thickness=1.0):
-        BaseDomain.__init__(self, coors, conec, etype,
-                        egroups=egroups, ngroups=ngroups,
-                        boundary=boundary, superdomain=superdomain,
-                        geometry=geometry)
-        self.thickness = gScalar(self, thickness)
+    @property
+    def garea(self):
+        return self.gvol
 
     @property
     def area(self):
-        return self._gvol()
-
-    @property
-    def gvol(self):
-        return self.area * self.thickness
+        return self.vol
 
 
 class Curve(BaseDomain):
     """
     1D line
     """
-    def __init__(self, coors, conec, etype, egroups=None, ngroups=None,
-                 boundary=None, superdomain=None, geometry=None,
-                 cross=1.0):
-        BaseDomain.__init__(self, coors, conec, etype,
-                        egroups=egroups, ngroups=ngroups,
-                        boundary=boundary, superdomain=superdomain,
-                        geometry=geometry)
-        self.cross = gScalar(self, cross)
+    @property
+    def glength(self):
+        return self.gvol
 
     @property
     def length(self):
-        return self._gvol()
-
-    @property
-    def gvol(self):
-        return self.length * self.cross
+        return self.vol
 
 
 class Points(BaseDomain):
@@ -522,6 +550,16 @@ class Curve3D(Curve):
     @property
     def normal(self):
         return gVector(self, self.uvw[..., 2])
+
+
+# Set faces types
+Volume.btype = Surface3D
+Surface3D.btype = Curve3D
+Curve3D.btype = Points
+Surface.btype = Curve2D
+Curve2D.btype = Points
+Curve.btype = Points
+Points.btype = None
 
 
 if __name__ == '__main__':

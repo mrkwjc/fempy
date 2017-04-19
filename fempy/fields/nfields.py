@@ -84,7 +84,7 @@ class nField(Field):
         #
         f = Field.__new__(cls, data, prefix=prefix)
         f.domain = domain
-        f._groups = NDict(domain)
+        f._groups = domain.eidx.nidx  # NDict(domain)
         return f
 
     def __array_finalize__(self, field):
@@ -93,6 +93,26 @@ class nField(Field):
         Field.__array_finalize__(self, field)
         self.domain = getattr(field, 'domain', None)
         self._groups = getattr(field, '_groups', None)
+
+#    def __getitem__(self, key):
+#        key = self._get_key(key)
+#        subdomain = self.domain[key[0]]
+#        subvalues = np.ndarray.__getitem__(self, key)
+#        return nField(subdomain, subvalues)
+
+#        value = np.ndarray.__getitem__(self, key)
+#        if len(key) > 1:
+#            value = value.view(np.ndarray)
+#        return value
+
+    def _get_key(self, key):
+        if isinstance(key, str):
+            key = (key,)
+        if isinstance(key, tuple) and isinstance(key[0], str):
+            # d = self.domain
+            # i = self._groups # domain.index
+            key = (self.groups[key[0]], ) + key[1:]
+        return key
 
     @property
     def ndofs(self):

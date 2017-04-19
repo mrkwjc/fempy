@@ -8,43 +8,69 @@ import numpy as np
 from fempy.fields.nfields import nField, nScalar, nVector, nList
 from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
 from fempy.fields.algebra import dot, tensordot
+from fempy.index import NIndex
+from common import Simple3D
 import pytest
 
 
-class Test_nField:
-    class MockDomain:
-        npoints = 200
-        nnode = 100
-        ndime = 3
-        ngroups = {'123': [1, 2, 3], 'test': [23, 42, 2, 52]}
-        nlist = np.arange(0, 200, 2, dtype=int)
-        npos = np.arange(npoints, dtype=int) - 1
-        npos[nlist] = np.arange(nnode)
-        boundary = None
-    domain = MockDomain()
-    domain.superdomain = domain
+class Test_nField(Simple3D):
+    @property
+    def domain(self):
+        return self.domain3D
+
+    @property
+    def field(self):
+        return nTensor(self.domain, np.random.rand(len(self.coors), 3, 3))
+
+#    class MockDomain:   # should be replaced with Simple3D
+#        coors = np.random.rand(200, 3)
+#        npoints = 200
+#        nnode = 50
+#        ndime = 3
+#        _groups = {'a123': [1, 2, 4], 'test': [23, 42, 2, 52]}
+#        _lst = np.arange(0, 200, 4, dtype=int)
+#        gnidx = GlobalIn
+#        eidx = NIndex(coors, lst=_lst)
+#        eidx.nidx = eidx
+#        eidx.update(_groups)
+#        # nlist = np.arange(0, 200, 2)
+##        npos = np.arange(npoints, dtype=int) - 1
+##        npos[nlist] = np.arange(nnode)
+##        nmask = npos >= 0
+#        boundary = None
+#    domain = MockDomain()
+#    field = nTensor(domain, np.random.rand(50, 3, 3))
 
     def test_getitem(self):
         d = self.domain
-        f = nTensor(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
-        d.ngroups['test2'] = slice(10, 20, 2)
-        assert np.allclose(f.groups['test2'], range(5, 10, 1))
-        f.groups['test3'] = slice(40, 60)
-        assert np.allclose(d.ngroups['test3'], range(80, 120, 2))
-        f['test2']
+        f = self.field
+        assert np.allclose(f['tope'], f[d.eidx.nidx['tope']])
 
-        with pytest.raises(AttributeError):
-            f.groups = {}
-        ng = d.ngroups.copy()
-        d.ngroups = {}
-        assert f.groups == {}
-        d.ngroups = ng
+#    def test_add_group(self):
+#        self.field.add_group('every_third', np.arange(0, 50, 3))
+
+#    def test_getitem(self):
+#        d = self.domain
+#        f = nTensor(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
+#        d.index['test2'] = slice(10, 20, 2)
+#        assert np.allclose(f.groups['test2'], range(5, 10, 1))
+#        f.groups['test3'] = slice(40, 60)
+#        assert np.allclose(d.index['test3'], range(80, 120, 2))
+#        f['test2']
+#
+#        with pytest.raises(AttributeError):
+#            f.groups = {}
+#        ng = d.ngroups.copy()
+#        d.ngroups = {}
+#        assert f.groups == {}
+#        d.ngroups = ng
 
     def test_setitem(self):
         d = self.domain
         f = nTensor(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
-        f['123'] = 5.
-        assert np.allclose(f['123', 0, 0], [5., 5., 5.])
+        f['tope'] = 5.
+        assert np.allclose(f[7, 0], [5., 5., 5.])
+        assert np.allclose(f[0, 0], [1., 1., 0.])
 
     def test_scalar_field_creation(self):
         d = self.domain

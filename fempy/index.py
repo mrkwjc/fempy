@@ -58,6 +58,8 @@ class Index(collections.MutableMapping):
         mask = np.zeros(self.n, dtype=bool)
         if not isinstance(value, slice):
             value = np.asarray(value)
+            if value.dtype != np.bool and value.dtype != np.int:
+                value = value.view(dtype=np.int)
         mask[value] = True
         return mask
 
@@ -105,6 +107,12 @@ class Index(collections.MutableMapping):
         if len(value) == len(self.msk):  # TODO: only in global index
             value = value * self.msk
         return value
+
+    def update(self, *E, **F):
+        if len(E) and E[0] is None:
+            return
+        else:
+            super(Index, self).update(*E, **F)
 
 
 class GlobalNIndex(Index):
@@ -191,7 +199,7 @@ class NIndex(Index):
 
 
 class GlobalEIndex(GlobalNIndex):
-    def __init__(self, conec, nidx, lst=None):
+    def __init__(self, conec, nidx, lst=None, edges=None):
         self.conec = conec
         lst, pos, msk = masked_index(len(conec), lst)
         # but something can be shadowed by nidx
@@ -208,6 +216,7 @@ class GlobalEIndex(GlobalNIndex):
         self.nm = len(conec)
         self.nd = len(lst)
         self.n = self.nm
+        self.edges = edges
 
     def __setitem__(self, key, value):
         super(GlobalEIndex, self).__setitem__(key, value)
@@ -234,12 +243,32 @@ class GlobalEIndex(GlobalNIndex):
     def __len__(self):
         return len(set(self._masks.keys() + self.nidx.keys()))
 
+    def _bool(self, value):
+        v = value
+        if not isinstance(value, slice):
+            v = np.asarray(value)
+            if v.ndim == 2 and v.shape[1] == self.conec.shape[1]:
+                # value is conec array, identify indices
+                from fempy.domain import find_faces
+                v = find_faces(self.conec, v, edges=self.edges)
+                # vtmp = unique_rows(np.concatenate([self.conec, v]))
+                # v = ~vtmp[:self.n]
+        return Index._bool(self, v)
+
     def _get_value_from_masks(self, key):
         if key in self._masks:
             return super(GlobalEIndex, self)._get_value_from_masks(key)
         else:
             if key in self.nidx.g._masks:
                 return self.nidx.g[key][self.conec].all(1) * self.msk
+
+    @property
+    def nelem(self):
+        return self.n
+
+    @property
+    def nenod(self):
+        return self.conec.shape[1]
 
 
 class EIndex(NIndex):
@@ -250,14 +279,14 @@ class EIndex(NIndex):
     nidx    - global or local node index, used only when 'g' is given as
               conec array (must be not None then)
     """
-    def __init__(self, g, lst=None, nidx=None):  # lst global!
+    def __init__(self, g, lst=None, nidx=None, edges=None):  # lst global!
         if isinstance(g, EIndex):
-            raise ValueError("Sorry, you must use 'subindex' method "
+            raise ValueError("Sorry, use 'subindex' method "
                              "for creating EIndex from another one.")
         if isinstance(g, np.ndarray):
             if nidx is None:
                 raise ValueError("'nidx' cannot be None if 'g' is a conec")
-            g = GlobalEIndex(g, nidx, lst)
+            g = GlobalEIndex(g, nidx, lst, edges)
         self.g = g
         if lst is None:
             lst = self.g.lst
@@ -296,6 +325,54 @@ class EIndex(NIndex):
             if key in self.nidx.g._masks:
                 # return self.nidx.g[key][self.g.conec].all(1) * self.msk
                 return self.nidx.g[key][self.g.conec[self.msk]].all(1)
+
+    def _bool(self, value):
+        v = value
+        if not isinstance(value, slice):
+            v = np.asarray(value)
+            if v.ndim == 2 and v.shape[1] == self.nenod:
+                # value is conec array, identify indices
+                from fempy.domain import find_faces
+                v = find_faces(self.conec, v, edges=self.edges)
+                # vtmp = unique_rows(np.concatenate([self.conec, v]))
+                # v = ~vtmp[:self.n]
+        return Index._bool(self, v)
+
+    @property
+    def edges(self):
+        return self.g.edges
+
+    @property
+    def conec_g(self):
+        return self.g.conec[self.msk]
+
+    @property
+    def conec_a(self):
+        return self.g.nidx.pos[self.conec_g]
+
+    @property
+    def conec(self):
+        return self.nidx.pos[self.conec_g]
+
+    @property
+    def coors_g(self):
+        return self.nidx.g.coors
+
+    @property
+    def coors_a(self):
+        return self.nidx.g.coors[self.nidx.g.lst]
+
+    @property
+    def coors(self):
+        return self.nidx.g.coors[self.nidx.lst]
+
+    @property
+    def nelem(self):
+        return self.g.nelem
+
+    @property
+    def nenod(self):
+        return self.g.nenod
 
 
 if __name__ == '__main__':

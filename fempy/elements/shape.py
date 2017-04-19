@@ -53,8 +53,12 @@ class Point10(Shape):
         dshp = np.array(()).reshape((1, 0))
         return dshp
 
+    # Conec list
+    conec = np.array([0])
+    # Inversed conec list
+    iconec = np.array([0])
     # Face ordering
-    faces = None  # np.array((), dtype=np.int).reshape((1, 0))
+    faces = None
     # Face element type
     btype = None
     # Coordinates of nodes
@@ -88,6 +92,10 @@ class Line21(Shape):
         dshp[1, 0] = 0.5
         return dshp
 
+    # Conec list
+    conec = np.array([0, 1])
+    # Inversed conec list
+    iconec = np.array([1, 0])
     # Face ordering
     faces = np.array([[0], [1]])
     # Face element type
@@ -134,6 +142,10 @@ class Line32(Shape):
         dshp2[2, 0, 0] = -2.
         return dshp2
 
+    # Conec list
+    conec = np.array([0, 1, 2])
+    # Inversed conec list
+    iconec = np.array([1, 0, 2])
     # Face ordering
     faces = np.array([[0], [1]])
     # Face element type
@@ -174,6 +186,10 @@ class Tria31(Shape):
         dshp[2, 1] = 1.
         return dshp
 
+    # Conec list
+    conec = np.array([0, 1, 2])
+    # Inversed conec list
+    iconec = np.array([2, 1, 0])
     # Face ordering
     faces = np.array([[0, 1], [1, 2], [2, 0]])
     # Face element type
@@ -256,6 +272,10 @@ class Tria63(Shape):
         dshp2[5, 1, 1] = -8.
         return dshp2
 
+    # Conec list
+    conec = np.array([0, 1, 2, 3, 4, 5])
+    # Inversed conec list
+    iconec = np.array([2, 1, 0, 4, 3, 5])
     # Face ordering
     faces = np.array([[0, 1, 3], [1, 2, 4], [2, 0, 5]])
     # Face element type
@@ -310,6 +330,10 @@ class Tetr41(Shape):
         dshp[3, 2] = 1.
         return dshp
 
+    # Conec list
+    conec = np.array([0, 1, 2, 3])
+    # Inversed conec list
+    iconec = np.array([2, 1, 0, 3])
     # Face ordering
     faces = np.array([[0, 1, 3], [1, 2, 3], [2, 0, 3], [0, 2, 1]])
     # Face element type
@@ -481,6 +505,10 @@ class Tetr104(Shape):
         dshp2[8, 2, 2] = 0.
         dshp2[9, 2, 2] = 0.
 
+    # Conec list
+    conec = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+    # Inversed conec list
+    iconec = np.array([2, 1, 0, 3, 5, 4, 6, 9, 8, 7])
     # Face ordering
     faces = np.array([[0, 1, 3, 4, 8, 7], [1, 2, 3, 5, 9, 8],
                       [2, 0, 3, 6, 7, 9], [0, 2, 1, 6, 5, 4]])
