@@ -194,15 +194,7 @@ class TestSimpleDomain2D(Simple2D):
         assert allc(d['q2'].eidx.nidx.lst, [1, 2, 4, 5])
         assert d.eidx.nidx.g is d['q2'].eidx.nidx.g
         assert d.eidx.g is d['q2'].eidx.g
-        from fempy.domain import create_faces  # rearrange_conec, get_faces
-        faces = create_faces(d)
-        faces['BOUNDARY']
-        #s, f = get_faces(d)
-        #print s
-        #print f.conec
-        #print a
 
-                
 #        assert np.allclose(np.nonzero(d.index['bl*bottom']), [0, 1])
 #        assert np.allclose(d['bl'].conec, [[0, 1, 3], [1, 4, 3]])
 #        assert np.allclose(d['bl*bottom'].conec.shape, (0, 3))
@@ -257,51 +249,51 @@ class TestSimpleDomain2D(Simple2D):
 #        assert np.allclose(d.boundary.faces['top*right'].nlist, [8])
 
 
-#class TestNumbering(Simple2D):
-#
-#    def test_ngroups_numbers(self):
-#        from fempy.fields.nfields import nScalar
-#        d = self.domain2D
-#        u = nScalar(d, np.arange(d.nnode))
-#        assert len(u) == 9
-#
-#        b = d.boundary
-#        bu = nScalar(b, np.arange(b.nnode))
-#        assert len(bu) == 8
-#
-##        bu[:] = u[bu.domain.nlist]
-##        bu['right'] = u['right']
-##        assert np.allclose(bu['right'], u['right'])
-##        print bu['bt_interface']
-##        bu['bt_interface'] = u['bt_interface']
-##        assert np.allclose(bu['bt_interface'], u['bt_interface'])
-#
-##        bu.groups['high'] = np.where(bu > 4)
-##        print bu.groups['high'], bu, u
-##        #print a
-##        assert np.allclose(u['high'], bu['high'])
-#
-#        bu[:] = 1
-#        uu = u + bu
-#        assert len(uu) == 9
-#        assert uu[0] == 1
-#        assert uu[4] == 4
-#        assert uu[5] == 6
-#
-#        u[:] = 3
-#        buu = bu + u
-#        assert len(buu) == 8
-#        assert np.allclose(buu, 4)
-#
-#        u += bu
-#        assert len(u) == 9
-#        assert u[0] == 4
-#        assert u[4] == 3
-#        assert u[5] == 4
-#
-#        bu += u
-#        assert len(bu) == 8
-#        assert np.allclose(bu, 5)
+class TestNumbering(Simple2D):
+
+    def test_ngroups_numbers(self):
+        from fempy.fields.nfields import nScalar
+        d = self.domain2D
+        u = nScalar(d, np.arange(d.nnode))
+        assert len(u) == 9
+
+        b = d.boundary
+        bu = nScalar(b, np.arange(b.nnode))
+        assert len(bu) == 8
+
+#        bu[:] = u[bu.domain.nlist]
+#        bu['r'] = u['r']
+#        assert np.allclose(bu['r'], u['r'])
+#        print bu['bt_interface']
+#        bu['bt_interface'] = u['bt_interface']
+#        assert np.allclose(bu['bt_interface'], u['bt_interface'])
+
+#        bu.groups['high'] = np.where(bu > 4)
+#        print bu.groups['high'], bu, u
+#        #print a
+#        assert np.allclose(u['high'], bu['high'])
+
+        bu[:] = 1
+        uu = u + bu
+        assert len(uu) == 9
+        assert uu[0] == 1
+        assert uu[4] == 4
+        assert uu[5] == 6
+
+        u[:] = 3
+        buu = bu + u
+        assert len(buu) == 8
+        assert np.allclose(buu, 4)
+
+        u += bu
+        assert len(u) == 9
+        assert u[0] == 4
+        assert u[4] == 3
+        assert u[5] == 4
+
+        bu += u
+        assert len(bu) == 8
+        assert np.allclose(bu, 5)
 
 
 if __name__ == '__main__':

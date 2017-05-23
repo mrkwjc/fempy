@@ -5,10 +5,12 @@ Created on Wed Nov 19 21:32:10 2014
 @author: mwojc
 """
 import os
+import sys
 
 filedir = os.path.dirname(__file__)
 testdir = os.path.realpath(filedir + '/../tests') + '/'
 testdata = os.path.realpath(filedir + '/../tests/data') + '/'
+sys.path.append(testdir)
 
 
 def gettestfile(module):

@@ -9,7 +9,7 @@ from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 from fempy.fields.algebra import normalize
 from fempy.elements import shape
-from fempy.index import EIndex
+from fempy.index import EIndex, EGroups, NGroups
 
 
 def renumber(coors, conec):
@@ -46,6 +46,22 @@ def unique_rows(a, sort=False):
     umask = np.zeros(len(a), dtype=np.bool)
     umask[idx] = True
     return umask
+
+
+def dups(a, sort=False):
+    if len(a) == 0:
+        return np.array([], dtype=np.bool)
+    if sort:
+        a = np.sort(a)      # sort rows
+    idx = np.lexsort(a.T)   # find indices which sort along last axis
+    sa = a[idx]             # get lexically sorted version of a
+    # mask is False if previous entry in sa is the same
+    mask = np.append([True, ], np.any(np.diff(sa, axis=0), axis=1))
+    # mark duplicates with subsequent integers
+    dups = np.cumsum(mask)
+    d = np.zeros_like(dups)
+    d[idx] = dups
+    return d
 
 
 def bconec(faces):
@@ -163,79 +179,72 @@ def rearrange_conec(domain):
     return s
 
 
-def analyze_conec(coors, conec, etype=None):
-    etype = guess_etype(coors, conec[0], etype)
-    if etype.btype is None:
-        return
+def reorient_conec(conec, coors, etype=None):
+    # First create domain from conec and coors
+    etype = guess_etype(coors, conec, etype)
     dtype = guess_dtype(coors.shape[1], etype.ndime)
-    # We create temporaty domain for testing
-    d = dtype(coors, conec[0], etype)
-    d.faces
+    # Do nothing if there are no boundary elements to be reoriented
+    if etype.btype is None or etype.ndime < 2:
+        return conec
+    # Else create domian, test it and reorient if necessary
+    eidx = EIndex(conec, nidx=coors)
+    d = dtype(eidx, etype)
+    # First create trial faces domain for testing normals direction
+    # It is enough to test normals for only one face
+    fconec = d.eidx.conec_g[:, d.etype.faces[0]]  # global face conec
+    fidx = EIndex(fconec, nidx=d.eidx.nidx)
+    faces = d.btype(fidx, d.etype.btype)
+    n = faces.normal[:, 0]           # normal, only first Gauss point
+    p = d.coors[faces.conec[:, 0]]   # any (first) face point
+    v = d.ecoors_mean                # element center point
+    s = np.sign(np.einsum('ij,ij->i', n, v-p))  # +1 out, -1 in
+    # Inverse element conec when 's' if necessary,
+    # i.e. make face normals outward or inward
+    conec = d.eidx.g.conec   # global conec (original array)
+    idx = d.eidx.lst[s < 0]  # indices to be reoriented
+    conec[idx] = conec[idx][:, d.etype.iconec]  # inverse and assign on place
+    return conec
 
 
 def create_faces(domain):
     d = domain
+    # Do nothing if there are no boundary elements
     if d.etype.btype is None:
         return
-    # Create faces domain
-    fconec0 = d.eidx.conec_g[:, d.etype.faces]
-    fconec = fconec0.reshape(-1, fconec0.shape[-1])  # reshape to 2D
-    fidx = EIndex(fconec, nidx=d.eidx.nidx)
-    faces = d.btype(fidx, d.etype.btype)
-    if d.etype.ndime >= 2:
-        # Check normals
-        n = faces.normal[:, 0]           # normal, only first Gauss point
-        p = d.coors[faces.conec[:, 0]]   # any (first) face point
-        # v = d.coors[d.conec[:, d.etype.fopp]]  # face opposite point
-        # v = v.reshape(-1, v.shape[-1])
-        v = d.ecoors_mean.repeat(len(d.etype.faces), axis=0)  # element center
-        s = np.sign(np.einsum('ij,ij->i', n, v-p))  # +1 out, -1 in
-        # Inverse faces conec when 's' is negative, i.e. make normals outward
-        fconec[s < 0] = fconec[s < 0][:, d.etype.btype.iconec]
-    # Be sure fconec is unique
-    edges = None
-    if d.etype.ndime == 3:  # Check with edges only for 3D
-        edges = d.etype.btype.faces
-    fconec = fconec[unique_faces(fconec, edges)]
-    # Ok, now we can identify boundary elements (with outward normals!)
-    bconec = fconec[unique_rows(fconec, sort=True)]
-    # For completness we add also inversed boundary elements fo faces
-    ibconec = bconec[:, d.etype.btype.iconec]
-    # Create final index of face elements
-    fconec = np.concatenate([fconec, ibconec])
-    fidx = EIndex(fconec, nidx=d.eidx.nidx, edges=edges)
-    # Populate index with available masks
-    fidx.g['BOUNDARY'] = bconec
+    # Create all faces conec
+    fconec0 = d.eidx.conec_g[:, d.etype.faces]         # global fconec
+    fconec = fconec0.reshape(-1, fconec0.shape[-1])    # reshape to 2D
+    # Create faces index
+    fidx = EIndex(fconec, nidx=d.eidx.nidx)  # should fconec be unique?
+    # Add the groups to the index
     for k, v in d.eidx.iteritems():
-        fidx[k] = fconec0[v].reshape(-1, d.etype.faces.shape[1])
+        vcon = fconec0[v].reshape(-1, fconec0.shape[-1])  #
+        vbool = find_faces(fconec, vcon, sort=True)
+        fidx[k] = vbool
+    # Now handle boundary
+    bbool = unique_rows(fconec, sort=True)
+    if 'BOUNDARY' not in fidx.g:  # add global boundary...
+        fidx['BOUNDARY'] = bbool
+    fidx.set_local_mask('boundary', bbool)
+    # Create faces
     faces = d.btype(fidx, d.etype.btype)
     return faces
 
 
-def unique_faces(faces, edges=None):
-    """
-    Search for unique faces - return boolean mask
-    """
-    n = len(faces)
-    uni = unique_rows
-    if edges is None:
-        return uni(faces)
-    fedges = faces[:, edges].reshape(-1, edges.shape[1])
-    return uni(fedges).reshape(n, -1).all(1)
-
-
-def find_faces(fconec1, fconec2, edges=None):
+def find_faces(fconec1, fconec2, edges=None, sort=False):
     """
     Finds positions of faces2 in faces1 as boolean array
+    If sort is given then orientation is also unified
     """
     n = len(fconec1)
-    uni = unique_rows
     join = np.concatenate
-    if edges is None:
-        return ~uni(join([fconec1, fconec2]))[:n]
+    if edges is None or sort is True:
+        dp = dups(join([fconec1, fconec2]), sort=sort)
+        return np.in1d(dp[:n], dp[n:])
     e1 = fconec1[:, edges].reshape(-1, edges.shape[1])
     e2 = fconec2[:, edges].reshape(-1, edges.shape[1])
-    return ~uni(join([e1, e2]))[:len(e1)].reshape(n, -1).all(1)
+    dp = dups(join([e1, e2]))
+    return np.in1d(dp[:n], dp[n:]).reshape(n, -1).all(1)
 
 
 def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
@@ -244,13 +253,24 @@ def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
         # coors can be np.array, GlobalNIndex or NIndex
         eidx = EIndex(conec, nidx=coors)
     else:
-        # coors are ignored
+        # coors are ignored because they are in eidx.nidx.g
         eidx = conec
-    eidx.nidx.g.update(ngroups)
+    # Update groups
     eidx.g.update(egroups)
+    eidx.nidx.g.update(ngroups)
     etype = guess_etype(eidx.nidx.g.coors, eidx.g.conec, etype)
     dtype = guess_dtype(eidx.nidx.g.coors.shape[1], etype.ndime)
-    return dtype(eidx, etype)
+    # assure proper conec orientation
+    eidx.g.conec = reorient_conec(eidx.g.conec, coors, etype)
+    # Create domain
+    d = dtype(eidx, etype)  # creates also faces and boundary
+    # Update groups
+    # d.egroups.update_global(egroups)  # updates both egroups and ngroups
+    # d.ngroups.update_global(ngroups)
+    # Add special global BOUNDARY group
+    #if d.boundary is not None:
+    #    d.faces.egroups.update_global(BOUNDARY=d.boundary.eidx.lst)
+    return d #dtype(eidx, etype)
 
 
 class BaseDomain(object):
@@ -264,24 +284,39 @@ class BaseDomain(object):
     etype   -   string with element name or element class/module
     egroups -   element groups dictionary
     """
-    def __init__(self, eidx, etype):
+    def __init__(self, eidx, etype, faces=None):
         if not isinstance(eidx, EIndex):  # assume eidx is coors and conec
             eidx = EIndex(eidx[1], nidx=eidx[0])
         self.eidx = eidx
         self.etype = guess_etype(eidx.nidx.g.coors, eidx.g.conec, etype)
-        if self.btype is not None:  # compute faces
-            fconec = self.eidx.conec_g[:, self.etype.faces]
-            fconec = fconec.reshape(-1, fconec.shape[-1])  # reshape to 2D
-            # fconec = fconec[unique_rows(fconec)]           # uniqify faces
-            fidx = EIndex(fconec, nidx=self.eidx.nidx)
-            self.faces = self.btype(fidx, self.etype.btype)
-            # TODO: here should be a check for normal directions (in or out?)
-            blst = unique_rows(fconec, sort=True)
-            self.boundary = self.faces[blst]
+        self.egroups = EGroups(self)
+        self.ngroups = NGroups(self)
+        self._faces = faces
+        self._boundary = None
+
+    @property
+    def faces(self):
+        if self._faces is None:
+            self._faces = create_faces(self)
+        return self._faces
+
+    @property
+    def boundary(self):
+        if self._boundary is None:
+            f = self.faces
+            if f is not None:
+                bidx = f.eidx.subindex(unique_rows(f.conec, sort=True))
+                self._boundary = self.btype(bidx, self.etype.btype)
+        return self._boundary
 
     def __getitem__(self, key):
         subeidx = self.eidx.subindex(key)
-        return self.__class__(subeidx, self.etype)
+        faces = self.faces[key] if self.faces is not None else None
+        return self.__class__(subeidx, self.etype, faces)
+
+    @property
+    def nlist(self):
+        return self.eidx.nidx.g.pos[self.eidx.nidx.lst]
 
     @property
     def ndime(self):

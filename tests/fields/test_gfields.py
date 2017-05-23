@@ -328,7 +328,7 @@ class Test_gField:
         coors = np.loadtxt(testdata + 'paraboloid6n.coors')
         conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
         from fempy.domain import Surface3D
-        d = Surface3D(coors, conec, 'tria6')
+        d = Surface3D((coors, conec), 'tria6')
         ne = d.nelem
         ng = d.etype.ngauss
         nd = d.ndime

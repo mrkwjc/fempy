@@ -138,7 +138,7 @@ def onnodes(f, order=2, power=3):
     # Calculate nodal values using weights
     en = np.einsum('eg...,egn...->en...', f, egn)
     n = nField(d, np.zeros(f.sshape))
-    np.add.at(n, d.nconec, en)  # assemble
+    np.add.at(n, d.conec, en)  # assemble
     # And average them (not weighted here)
     n = dot(n, 1./d.ndeg)
     nres = n
@@ -148,14 +148,14 @@ def onnodes(f, order=2, power=3):
         df = np.einsum('eg...i,egni->egn...', egi, egni)
         df = np.einsum('egn...,egn...->en...', df, egn)
         dn = nField(d, np.zeros(f.sshape))
-        np.add.at(dn, d.nconec, df)  # assemble
+        np.add.at(dn, d.conec, df)  # assemble
         dn = dot(dn, 1./d.ndeg)
         nres = n + dn
     return nres
 
 
 def onelems(f):
-    return onnodes(f)[f.domain.nconec]
+    return onnodes(f)[f.domain.conec]
 
 
 def ongauss(f):
@@ -171,12 +171,13 @@ def ongauss(f):
 
 def onboundary(f):
     assert isinstance(f, nField), "nField must be provided"
-    d = f.domain
+    # d = f.domain
     b = f.domain.boundary
-    bidx = d.npos[b.nlist]
+    return nField(b, f['boundary'])
+    #bidx = d.npos[b.nlist]
     #domain = f.domain.boundary
     #data = f[f.domain.boundary.nlist]
-    return nField(b, f[bidx])
+    #return nField(b, f[bidx])
 
 
 def grad(f):
@@ -190,7 +191,7 @@ def integrate(f):
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     en = np.einsum('eg...k,egn...k->en...', eg, d.egnk)
     F = nField(d, np.zeros(f.sshape[:-1]))
-    np.add.at(F, d.nconec, en)  # assemble
+    np.add.at(F, d.conec, en)  # assemble
     return F
 
 
@@ -226,9 +227,11 @@ def lform(f, v=None):
     j = 'rstuvwxy'[:eg.sufix]
     subscripts = 'eg%s...,egn%s...->en...' % (j, j)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
-    # F = nField(d.superdomain, np.zeros(f.sshape))
-    F = nField(d.superdomain, np.zeros(en.shape[2:]))
-    np.add.at(F, d.superconec, en)  # assemble
+    ### F = nField(d.superdomain, np.zeros(f.sshape))
+    # F = nField(d.superdomain, np.zeros(en.shape[2:]))
+    # np.add.at(F, d.superconec, en)  # assemble
+    F = np.zeros((d.eidx.nidx.g.na,) + en.shape[2:])
+    np.add.at(F, d.eidx.conec_a, en)  # assemble
     return F
 
 

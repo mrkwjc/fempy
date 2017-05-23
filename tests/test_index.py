@@ -262,6 +262,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(gi[:]), np.arange(8))
         assert allc(gi.pos, [0, 1, 2, 3, 4, 5, 6, 7])
         assert allc(nnz(gi['q2']), [2, 3])
+        assert allc(nnz(gi.nidx['q2']), [1, 2, 4, 5])
         assert allc(nnz(gi['q1+q2']), [0, 1, 2, 3])
         assert allc(nnz(gi['q3+q4']), [4, 5, 6, 7])
         assert allc(nnz(gi['~(q1+q2)']), [4, 5, 6, 7])
@@ -439,6 +440,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(ei[:]), np.arange(7))
         assert allc(ei.pos, [0, 1, 2, -1, 3, 4, 5, 6])
         assert allc(nnz(ei['q2']), [2])
+        # assert allc(nnz(ei.nidx['q2']), [1, 2, 4])   ##???
         assert allc(nnz(ei['q1+q2']), [0, 1, 2])
         assert allc(nnz(ei['q3+q4']), [3, 4, 5, 6])
         assert allc(nnz(ei['~(q1+q2)']), [3, 4, 5, 6])
@@ -557,14 +559,22 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(~ei.g[[]]), np.arange(ei.g.n))
         assert allc(nnz(~ei.nidx.g[[]]), np.arange(ei.nidx.g.n))
 
-    def test_eindex_2D_conec_key(self):
-        nnz = np.nonzero
-        allc = np.allclose
-        ei = EIndex(self.conec2D, nidx=self.coors)
-        assert allc(nnz(ei.g[[[1, 4, 3], [1, 2, 4]]]), [1, 2])
-        assert allc(nnz(ei[[[1, 4, 3], [1, 2, 4]]]), [1, 2])
-        ei2 = ei.subindex([2, 3, 4])
-        assert allc(nnz(ei2[[[0, 3, 2], [0, 1, 3]]]), [0])  # local
+    def test_global_nidx_assign(self):
+        i = GlobalNIndex(self.coors, self.conec2D)
+        i['aaa'] = [0, 1]
+        i['bbb'] = np.ones(i.n, dtype=np.bool)
+        print i['aaa']
+        print i['bbb']
+
+
+#    def test_eindex_2D_conec_key(self):
+#        nnz = np.nonzero
+#        allc = np.allclose
+#        ei = EIndex(self.conec2D, nidx=self.coors)
+#        assert allc(nnz(ei.g[[[1, 4, 3], [1, 2, 4]]]), [1, 2])
+#        assert allc(nnz(ei[[[1, 4, 3], [1, 2, 4]]]), [1, 2])
+#        ei2 = ei.subindex([2, 3, 4])
+#        assert allc(nnz(ei2[[[0, 3, 2], [0, 1, 3]]]), [0])  # local
 
 
 if __name__ == '__main__':

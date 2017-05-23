@@ -9,45 +9,45 @@ import numpy as np
 from fields import Field
 
 
-class NDict(collections.MutableMapping):
-    """A dictionary for storing node groups"""
-
-    def __init__(self, domain, *args, **kwargs):
-        self.domain = domain
-        d = self.domain
-        sd = d.superdomain
-        sd.ngroups.update(dict(*args, **kwargs))
-
-    def __getitem__(self, key):
-        d = self.domain
-        sd = d.superdomain
-        svalue = dict.__getitem__(sd.ngroups, key)
-        value = d.npos[svalue]
-        value = value[value >= 0].tolist()
-        return value
-
-    def __setitem__(self, key, value):
-        d = self.domain
-        sd = d.superdomain
-        svalue = d.nlist[value]
-        svalue.sort()
-        svalue = svalue.tolist()
-        dict.__setitem__(sd.ngroups, key, svalue)
-
-    def __delitem__(self, key):
-        d = self.domain
-        sd = d.superdomain
-        dict.__delitem__(sd.ngroups, key)
-
-    def __iter__(self):
-        d = self.domain
-        sd = d.superdomain
-        return dict.__iter__(sd.ngroups)
-
-    def __len__(self):
-        d = self.domain
-        sd = d.superdomain
-        return dict.__len__(sd.ngroups)
+#class NDict(collections.MutableMapping):
+#    """A dictionary for storing node groups"""
+#
+#    def __init__(self, domain, *args, **kwargs):
+#        self.domain = domain
+#        d = self.domain
+#        sd = d.superdomain
+#        sd.ngroups.update(dict(*args, **kwargs))
+#
+#    def __getitem__(self, key):
+#        d = self.domain
+#        sd = d.superdomain
+#        svalue = dict.__getitem__(sd.ngroups, key)
+#        value = d.npos[svalue]
+#        value = value[value >= 0].tolist()
+#        return value
+#
+#    def __setitem__(self, key, value):
+#        d = self.domain
+#        sd = d.superdomain
+#        svalue = d.nlist[value]
+#        svalue.sort()
+#        svalue = svalue.tolist()
+#        dict.__setitem__(sd.ngroups, key, svalue)
+#
+#    def __delitem__(self, key):
+#        d = self.domain
+#        sd = d.superdomain
+#        dict.__delitem__(sd.ngroups, key)
+#
+#    def __iter__(self):
+#        d = self.domain
+#        sd = d.superdomain
+#        return dict.__iter__(sd.ngroups)
+#
+#    def __len__(self):
+#        d = self.domain
+#        sd = d.superdomain
+#        return dict.__len__(sd.ngroups)
 
 
 class nField(Field):
@@ -84,7 +84,6 @@ class nField(Field):
         #
         f = Field.__new__(cls, data, prefix=prefix)
         f.domain = domain
-        f._groups = domain.eidx.nidx  # NDict(domain)
         return f
 
     def __array_finalize__(self, field):
@@ -92,25 +91,11 @@ class nField(Field):
             return
         Field.__array_finalize__(self, field)
         self.domain = getattr(field, 'domain', None)
-        self._groups = getattr(field, '_groups', None)
-
-#    def __getitem__(self, key):
-#        key = self._get_key(key)
-#        subdomain = self.domain[key[0]]
-#        subvalues = np.ndarray.__getitem__(self, key)
-#        return nField(subdomain, subvalues)
-
-#        value = np.ndarray.__getitem__(self, key)
-#        if len(key) > 1:
-#            value = value.view(np.ndarray)
-#        return value
 
     def _get_key(self, key):
         if isinstance(key, str):
             key = (key,)
         if isinstance(key, tuple) and isinstance(key[0], str):
-            # d = self.domain
-            # i = self._groups # domain.index
             key = (self.groups[key[0]], ) + key[1:]
         return key
 
@@ -124,16 +109,16 @@ class nField(Field):
 
     @property
     def nsize(self):
-        return self.domain.superdomain.nnode * self.ndofs
+         return self.domain.eidx.nidx.g.na * self.ndofs
 
     @property
     def nipos(self):
-        idx = self.domain.superdomain.npos[self.domain.nlist]
+        idx = self.domain.nlist        
         return np.arange(self.nsize).reshape(-1, self.ndofs)[idx]
 
     @property
     def eipos(self):
-        return self.nipos[self.domain.nconec].reshape(-1, self.edofs)
+        return self.nipos[self.domain.conec].reshape(-1, self.edofs)
 
     @property
     def eij(self):
@@ -147,16 +132,17 @@ class nField(Field):
 
     @property
     def groups(self):
-        return self._groups
+        return self.domain.ngroups
 
     def __add__(self, other):
         sd = self.domain
         od = other.domain
         if isinstance(other, nField):
-            if sd.coors is od.coors:  # the same space
-                nlist = np.intersect1d(sd.nlist, od.nlist, assume_unique=True)
-                sidx = sd.npos[nlist]
-                oidx = od.npos[nlist]
+            if sd.eidx.nidx.g is od.eidx.nidx.g:  # the same space
+                nlist = np.intersect1d(sd.eidx.nidx.lst,
+                                       od.eidx.nidx.lst, assume_unique=True)
+                sidx = sd.eidx.nidx.pos[nlist]
+                oidx = od.eidx.nidx.pos[nlist]
                 res = self.copy()
                 res[sidx] += other[oidx]
                 return res
@@ -167,10 +153,11 @@ class nField(Field):
         sd = self.domain
         od = other.domain
         if isinstance(other, nField):
-            if sd.coors is od.coors:  # the same space
-                nlist = np.intersect1d(sd.nlist, od.nlist, assume_unique=True)
-                sidx = sd.npos[nlist]
-                oidx = od.npos[nlist]
+            if sd.eidx.nidx.g is od.eidx.nidx.g:  # the same space
+                nlist = np.intersect1d(sd.eidx.nidx.lst,
+                                       od.eidx.nidx.lst, assume_unique=True)
+                sidx = sd.eidx.nidx.pos[nlist]
+                oidx = od.eidx.nidx.pos[nlist]
                 res = self
                 res[sidx] += other[oidx]
                 return res

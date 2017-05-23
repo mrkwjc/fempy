@@ -333,9 +333,10 @@ class Tetr41(Shape):
     # Conec list
     conec = np.array([0, 1, 2, 3])
     # Inversed conec list
-    iconec = np.array([2, 1, 0, 3])
+    iconec = np.array([1, 0, 3, 2])
     # Face ordering
     faces = np.array([[0, 1, 3], [1, 2, 3], [2, 0, 3], [0, 2, 1]])
+    #ifaces = np.array([[1, 2, 3], [0, 1, 3], [2, 0, 3], [0, 2, 1]])
     # Face element type
     btype = Tria31
     # Coordinates of nodes
@@ -508,7 +509,9 @@ class Tetr104(Shape):
     # Conec list
     conec = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
     # Inversed conec list
-    iconec = np.array([2, 1, 0, 3, 5, 4, 6, 9, 8, 7])
+    # iconec = np.array([2, 1, 0, 3, 5, 4, 6, 9, 8, 7])
+    #aconec = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+    iconec = np.array([1, 0, 3, 2, 4, 7, 8, 5, 6, 9])
     # Face ordering
     faces = np.array([[0, 1, 3, 4, 8, 7], [1, 2, 3, 5, 9, 8],
                       [2, 0, 3, 6, 7, 9], [0, 2, 1, 6, 5, 4]])
@@ -551,4 +554,4 @@ edims = {(0, 1):  Point10,
          (2, 6):  Tria63,
          (3, 4):  Tetr41,
          (3, 10): Tetr104
-}
+         }

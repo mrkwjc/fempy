@@ -9,6 +9,7 @@ from fempy.fields.nfields import nField, nScalar, nVector, nList
 from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
 from fempy.fields.algebra import dot, tensordot
 from fempy.index import NIndex
+from fempy.testing import testdir
 from common import Simple3D
 import pytest
 
@@ -44,6 +45,9 @@ class Test_nField(Simple3D):
     def test_getitem(self):
         d = self.domain
         f = self.field
+        #print f.groups.keys()
+        # print f['boundary']
+        #print g
         assert np.allclose(f['tope'], f[d.eidx.nidx['tope']])
 
 #    def test_add_group(self):

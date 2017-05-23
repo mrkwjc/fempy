@@ -10,7 +10,7 @@ import ast
 
 
 def is_valid_variable_name(name):
-    if '.' in name or name.startswith('__'):  # or name in banned_keys:
+    if '.' in name:  # or name.startswith('__'):  # or name in banned_keys:
         return False
     try:
         ast.parse('{} = None'.format(name))
@@ -59,7 +59,7 @@ class Index(collections.MutableMapping):
         if not isinstance(value, slice):
             value = np.asarray(value)
             if value.dtype != np.bool and value.dtype != np.int:
-                value = value.view(dtype=np.int)
+                value = value.astype(np.int)
         mask[value] = True
         return mask
 
@@ -123,9 +123,9 @@ class GlobalNIndex(Index):
         self._vars = {}
         for i in range(coors.shape[1]):
             self._vars['xyz'[i]] = coors[:, i]
-        self.nm = len(coors)
-        self.nd = len(self.lst)
-        self.n = self.nm
+        self.ng = len(coors)
+        self.na = len(self.lst)
+        self.n = self.ng
 
     def __setitem__(self, key, value):
         if not is_valid_variable_name(key):
@@ -158,9 +158,10 @@ class NIndex(Index):
         if lst is None:
             lst = self.g.lst
         lst = np.nonzero(self.g[lst])[0]  # ensures global msk is applied
-        self.lst, self.pos, self.msk = masked_index(self.g.nm, lst)
-        self.nd = len(self.lst)
-        self.n = self.nd
+        self.lst, self.pos, self.msk = masked_index(self.g.ng, lst)
+        self.n = len(self.lst)
+        # self.n = self.nd
+        self._masks = {}
         self._vars = {}
 
     def __setitem__(self, key, value):
@@ -176,8 +177,11 @@ class NIndex(Index):
         return len(self.g._masks)
 
     def _get_value_from_masks(self, key):
-        if key in self.g._masks:
-            return self.g[key][self.msk]
+        if key in self._masks:
+            return self._masks[key]
+        else:
+            if key in self.g._masks:
+                return self.g[key][self.msk]
         # return self.g._get_value_from_masks(key)[self.msk]
 
     def _get_value_from_vars(self, key):
@@ -186,6 +190,9 @@ class NIndex(Index):
         else:
             if key in self.g._vars:
                 return self.g._vars[key][self.msk]
+
+    def set_local_mask(self, key, value):
+        self._masks[key] = self._bool(value)
 
     def subindex(self, key=None, gkey=None):
         if key is None:  # if key is None returns a copy
@@ -199,7 +206,7 @@ class NIndex(Index):
 
 
 class GlobalEIndex(GlobalNIndex):
-    def __init__(self, conec, nidx, lst=None, edges=None):
+    def __init__(self, conec, nidx, lst=None):
         self.conec = conec
         lst, pos, msk = masked_index(len(conec), lst)
         # but something can be shadowed by nidx
@@ -213,10 +220,9 @@ class GlobalEIndex(GlobalNIndex):
         self.nidx = nidx.subindex(gkey=conec[self.lst])
         self._masks = {}
         self._vars = {}
-        self.nm = len(conec)
-        self.nd = len(lst)
-        self.n = self.nm
-        self.edges = edges
+        self.ng = len(conec)
+        self.na = len(lst)
+        self.n = self.ng
 
     def __setitem__(self, key, value):
         super(GlobalEIndex, self).__setitem__(key, value)
@@ -235,25 +241,16 @@ class GlobalEIndex(GlobalNIndex):
 
     def __delitem__(self, key):
         del self._masks[key]
-        del self.nidx[key]
+        try:
+            del self.nidx[key]
+        except KeyError:
+            pass
 
     def __iter__(self):
         return iter(set(self._masks.keys() + self.nidx.keys()))
 
     def __len__(self):
         return len(set(self._masks.keys() + self.nidx.keys()))
-
-    def _bool(self, value):
-        v = value
-        if not isinstance(value, slice):
-            v = np.asarray(value)
-            if v.ndim == 2 and v.shape[1] == self.conec.shape[1]:
-                # value is conec array, identify indices
-                from fempy.domain import find_faces
-                v = find_faces(self.conec, v, edges=self.edges)
-                # vtmp = unique_rows(np.concatenate([self.conec, v]))
-                # v = ~vtmp[:self.n]
-        return Index._bool(self, v)
 
     def _get_value_from_masks(self, key):
         if key in self._masks:
@@ -279,22 +276,24 @@ class EIndex(NIndex):
     nidx    - global or local node index, used only when 'g' is given as
               conec array (must be not None then)
     """
-    def __init__(self, g, lst=None, nidx=None, edges=None):  # lst global!
+    def __init__(self, g, lst=None, nidx=None):
+        # lst global!
         if isinstance(g, EIndex):
             raise ValueError("Sorry, use 'subindex' method "
                              "for creating EIndex from another one.")
         if isinstance(g, np.ndarray):
             if nidx is None:
                 raise ValueError("'nidx' cannot be None if 'g' is a conec")
-            g = GlobalEIndex(g, nidx, lst, edges)
+            g = GlobalEIndex(g, nidx, lst)
         self.g = g
         if lst is None:
             lst = self.g.lst
         lst = np.nonzero(self.g[lst])[0]  # ensures global msk is applied
-        self.lst, self.pos, self.msk = masked_index(self.g.nm, lst)
+        self.lst, self.pos, self.msk = masked_index(self.g.ng, lst)
         self.nidx = self.g.nidx.subindex(gkey=g.conec[self.lst])
-        self.nd = len(self.lst)
-        self.n = self.nd
+        self.n = len(self.lst)
+        #self.n = self.nd
+        self._masks = {}
         self._vars = {}
 
     def __getitem__(self, key):
@@ -310,7 +309,10 @@ class EIndex(NIndex):
 
     def __delitem__(self, key):
         del self.g._masks[key]
-        del self.nidx[key]
+        try:
+            del self.nidx[key]
+        except KeyError:
+            pass
 
     def __iter__(self):
         return iter(set(self.g._masks.keys() + self.nidx.keys()))
@@ -319,28 +321,15 @@ class EIndex(NIndex):
         return len(set(self.g._masks.keys() + self.nidx.keys()))
 
     def _get_value_from_masks(self, key):
-        if key in self.g._masks:
+        if (key in self.g._masks) or (key in self._masks):
             return super(EIndex, self)._get_value_from_masks(key)
         else:
-            if key in self.nidx.g._masks:
-                # return self.nidx.g[key][self.g.conec].all(1) * self.msk
-                return self.nidx.g[key][self.g.conec[self.msk]].all(1)
+            if (key in self.nidx.g._masks) or (key in self.nidx._masks):
+                return self.nidx[key][self.conec].all(1)
 
-    def _bool(self, value):
-        v = value
-        if not isinstance(value, slice):
-            v = np.asarray(value)
-            if v.ndim == 2 and v.shape[1] == self.nenod:
-                # value is conec array, identify indices
-                from fempy.domain import find_faces
-                v = find_faces(self.conec, v, edges=self.edges)
-                # vtmp = unique_rows(np.concatenate([self.conec, v]))
-                # v = ~vtmp[:self.n]
-        return Index._bool(self, v)
-
-    @property
-    def edges(self):
-        return self.g.edges
+    def set_local_mask(self, key, value):
+        self._masks[key] = self._bool(value)
+        self.nidx[key] = self.conec[self._masks[key] * self.msk]
 
     @property
     def conec_g(self):
@@ -373,6 +362,85 @@ class EIndex(NIndex):
     @property
     def nenod(self):
         return self.g.nenod
+
+
+class EGroups(collections.MutableMapping):
+    def __init__(self, domain):
+        self.domain = domain
+
+    def __getitem__(self, key):
+        if 'boundary' in key:
+            self.domain.boundary  # creates boundary if possible and necessary
+        group = self.domain.eidx[key]
+        return group
+
+    def __setitem__(self, key, value):
+        d = self.domain
+        d.eidx[key] = value
+        f = d._faces
+        if f is not None:
+            v = d.eidx[key]
+            ef = d.etype.faces
+            fconec1 = f.conec
+            fconec2 = d.conec[v][:, ef].reshape(-1, ef.shape[1])
+            from fempy.domain import find_faces
+            fvalue = find_faces(fconec1, fconec2, sort=True)
+            f.egroups[key] = fvalue  # recurrence
+
+    def __delitem__(self, key):
+        d = self.domain
+        del d.eidx[key]
+        f = d._faces
+        if f is not None:
+            del f.egroups[key]  # recurrence
+
+    def __iter__(self):
+        return iter(self.domain.eidx)
+
+    def __len__(self):
+        return len(self.domain.eidx)
+
+    def update_global(self, *E, **F):
+        if len(E) and E[0] is None:
+            return
+        EF = {}
+        EF.update(*E, **F)
+        for k, v in EF.iteritems():
+            self.domain.eidx.g[k] = v  # set global eindex
+            v = self.domain.egroups[k]     # get local
+            self[k] = v  # set again, but face groups are also set now
+
+
+class NGroups(collections.MutableMapping):
+    def __init__(self, domain):
+        self.domain = domain
+
+    def __getitem__(self, key):
+        if 'boundary' in key:
+            self.domain.boundary  # creates boundary if possible and necessary
+        return self.domain.eidx.nidx[key]
+
+    def __setitem__(self, key, value):
+        self.domain.eidx.nidx[key] = value
+
+    def __delitem__(self, key):
+        del self.domain.eidx.nidx[key]
+
+    def __iter__(self):
+        return iter(self.domain.eidx.nidx)
+
+    def __len__(self):
+        return len(self.domain.eidx.nidx)
+
+    def update_global(self, *E, **F):
+        if len(E) and E[0] is None:
+            return
+        EF = {}
+        EF.update(*E, **F)
+        for k, v in EF.iteritems():
+            self.domain.eidx.nidx.g[k] = v  # set global eindex
+            # v = self.domain.egroups[k]     # get local
+            # self[k] = v  # set again, but face groups are also set now
 
 
 if __name__ == '__main__':
