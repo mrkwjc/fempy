@@ -410,6 +410,18 @@ class EGroups(collections.MutableMapping):
             v = self.domain.egroups[k]     # get local
             self[k] = v  # set again, but face groups are also set now
 
+    def set_group_by_conec(self, key, conec, glob=False):
+        from fempy.domain import find_faces
+        d = self.domain
+        if glob is False:
+            dconec = d.eidx.conec
+            vbool = find_faces(dconec, conec, sort=True)
+            self[key] = vbool
+        else:
+            dconec = d.eidx.g.conec
+            vbool = find_faces(dconec, conec, sort=True)
+            self.update_global({key: vbool})
+
 
 class NGroups(collections.MutableMapping):
     def __init__(self, domain):

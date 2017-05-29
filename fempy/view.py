@@ -33,13 +33,15 @@ ctypes = {'point': tvtk.Vertex().cell_type,
 
 
 class FempyView(object):
-    def __init__(self, domain,
+    def __init__(self, domain, displacements=None,
                  outline_visible=False,
                  mesh_visible=True):
         self.domain = domain
         d = domain
-        points = d.ncoors
-        cells = d.nconec
+        points = d.coors
+        if displacements is not None:
+            points += displacements
+        cells = d.conec
         ctype = ctypes[d.etype.__name__]
         if points.shape[1] == 2:  # 2D
             # stack zeros to 2D array - tvtk always wants 3D data

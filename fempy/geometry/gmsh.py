@@ -121,38 +121,55 @@ class Gmsh(object):
                 egroups[dim][entity] = [pi]
 
         # Domain
-        from fempy import domain
-        ndim = coors.shape[1]
-        dims = sorted(conecs.keys())
-        dom = None
-        for dim in dims:
-            etype = list(set(etypes[dim]))
-            if len(etype) > 1:
-                raise TypeError("Mixed element types not supported: %s"
-                                % etype)
-            else:
-                etype = etype[0]
-            conec = np.asarray(conecs[dim], dtype=int)
-            groups = egroups[dim]
-
-            if dim == 0:
-                Domain = domain.Points
-            if dim == 1 and ndim == 1:
-                Domain = domain.Curve
-            if dim == 1 and ndim == 2:
-                Domain = domain.Curve2D
-            if dim == 1 and ndim == 3:
-                Domain = domain.Curve3D
-            if dim == 2 and ndim == 2:
-                Domain = domain.Surface
-            if dim == 2 and ndim == 3:
-                Domain = domain.Surface3D
-            if dim == 3 and ndim == 3:
-                Domain = domain.Volume
-
-            dom = Domain(coors, conec, etype, egroups=groups,
-                         boundary=dom, geometry=self.geometry)
+        from fempy.domain import Domain
+        dim = max(conecs.keys())
+        conec = np.asarray(conecs[dim], dtype=int)
+        etype = list(set(etypes[dim]))
+        if len(etype) > 1:
+            raise TypeError("Mixed element types not supported: %s" % etype)
+        else:
+            etype = etype[0]
+        dom = Domain(coors, conec, etype, egroups[dim])
+        faces = dom.faces
+        for i in range(dim-1, -1, -1):
+            for key, gpos in egroups[i].iteritems():
+                fconec = np.asarray(conecs[i], dtype=np.int)[gpos]
+                faces.egroups.set_group_by_conec(key, fconec, glob=True)
+            faces = faces.faces
         return dom
+
+#        from fempy import domain
+#        ndim = coors.shape[1]
+#        dims = sorted(conecs.keys())
+#        doms = None
+#        for dim in dims:
+#            etype = list(set(etypes[dim]))
+#            if len(etype) > 1:
+#                raise TypeError("Mixed element types not supported: %s"
+#                                % etype)
+#            else:
+#                etype = etype[0]
+#            conec = np.asarray(conecs[dim], dtype=int)
+#            groups = egroups[dim]
+#
+#            if dim == 0:
+#                Domain = domain.Points
+#            if dim == 1 and ndim == 1:
+#                Domain = domain.Curve
+#            if dim == 1 and ndim == 2:
+#                Domain = domain.Curve2D
+#            if dim == 1 and ndim == 3:
+#                Domain = domain.Curve3D
+#            if dim == 2 and ndim == 2:
+#                Domain = domain.Surface
+#            if dim == 2 and ndim == 3:
+#                Domain = domain.Surface3D
+#            if dim == 3 and ndim == 3:
+#                Domain = domain.Volume
+#
+#            dom = Domain(coors, conec, etype, egroups=groups,
+#                         boundary=dom, geometry=self.geometry)
+#        return dom
 
     @property
     def geo(self):

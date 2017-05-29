@@ -58,8 +58,8 @@ sigma = tensordot(cijkl, eps)
 
 # View
 from fempy.view import FempyView
-d.coors += u*500  # add displacements to mesh
-view = FempyView(d, mesh_visible=True)
+#d.eidx.nidx.g.coors += u*500  # add displacements to mesh
+view = FempyView(d, u*500, mesh_visible=True)
 view.cell_scalars(sigma[..., 0, 1, 1], name='Syy', legend=True)
 # view.point_scalars(onnodes(sigma)[:, 1, 1], name='Syy')
 # view.point_scalars(onboundary(onnodes(sigma))[:, 1, 1], name='Syy')
