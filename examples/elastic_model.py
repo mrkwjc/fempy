@@ -31,8 +31,8 @@ sigma = m.sigma
 
 # View
 from fempy.view import FempyView
-d.coors += m.u*500  # add displacements to mesh
-view = FempyView(d, mesh_visible=True)
-#view.cell_scalars(sigma[..., 0, 1, 1], name='Syy', legend=True)
-from fempy.fields.operators import onnodes
-view.point_scalars(onnodes(sigma)[..., 1, 1], name='Syy', legend=True)
+#d.coors += m.u*500  # add displacements to mesh
+view = FempyView(d, m.u*500, mesh_visible=True)
+view.cell_scalars(sigma[..., 0, 1, 1], name='Syy', legend=True)
+#from fempy.fields.operators import onnodes
+#view.point_scalars(onnodes(sigma)[..., 1, 1], name='Syy', legend=True)

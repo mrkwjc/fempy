@@ -104,6 +104,7 @@ class LinearElastic(Model):
         ft = lform(tpress, operator(onboundary(u)))
         # Assemble surface pressures defined directly on Cartesian coordinates
         fq = lform(self.q, operator(onboundary(u)))
+        print fw.shape, fn.shape, ft.shape, fq.shape
         return self.f + fw + fn + ft + fq
 
     @property

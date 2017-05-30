@@ -136,6 +136,7 @@ class Gmsh(object):
                 fconec = np.asarray(conecs[i], dtype=np.int)[gpos]
                 faces.egroups.set_group_by_conec(key, fconec, glob=True)
             faces = faces.faces
+        dom.geometry = self.geometry
         return dom
 
 #        from fempy import domain
@@ -365,8 +366,9 @@ class Gmsh(object):
             # Handle periodic slaves
             if curve.slaves is not None:
                 for slave, sign in curve.slaves.iteritems():
-                    n = (curves.index(slave)+1) * np.sign(sign)
-                    periodic += 'Periodic Line {%i} = {%i};\n' % (n, i+1)
+                    n = (curves.index(slave)+1) # * np.sign(sign)
+                    ni = (i+1) * np.sign(sign)
+                    periodic += 'Periodic Line {%i} = {%i};\n' % (n, ni)
         return string + periodic
 
     def __physical_curves(self, curves):

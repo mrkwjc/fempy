@@ -70,20 +70,27 @@ class Field(np.ndarray):
         if isinstance(key, str):
             key = (key,)
         if isinstance(key, tuple) and isinstance(key[0], str):
-            skeys = [k.strip() for k in key[0].split(',')]
-            k = []
-            for skey in skeys:
-                if skey in self.groups.keys():
-                    sk = self.groups[skey]
-                    if isinstance(sk, slice):
-                        sk = range(sk.start, sk.stop, sk.step)
-                    if not isinstance(sk, list):
-                        sk = list(sk)
-                    k += sk
-                else:
-                    raise ValueError("No such group: %s" % skey)
-            key = (k,) + key[1:]
+            key = (self.groups[key[0]], ) + key[1:]
         return key
+
+#    def _get_key(self, key):
+#        if isinstance(key, str):
+#            key = (key,)
+#        if isinstance(key, tuple) and isinstance(key[0], str):
+#            skeys = [k.strip() for k in key[0].split(',')]
+#            k = []
+#            for skey in skeys:
+#                if skey in self.groups.keys():
+#                    sk = self.groups[skey]
+#                    if isinstance(sk, slice):
+#                        sk = range(sk.start, sk.stop, sk.step)
+#                    if not isinstance(sk, list):
+#                        sk = list(sk)
+#                    k += sk
+#                else:
+#                    raise ValueError("No such group: %s" % skey)
+#            key = (k,) + key[1:]
+#        return key
 
     @property
     def sufix(self):

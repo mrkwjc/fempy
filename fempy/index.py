@@ -378,7 +378,7 @@ class EGroups(collections.MutableMapping):
         d = self.domain
         d.eidx[key] = value
         f = d._faces
-        if f is not None:
+        if f is not None:  # and d.etype.ndime >= 2:
             v = d.eidx[key]
             ef = d.etype.faces
             fconec1 = f.conec
@@ -386,6 +386,7 @@ class EGroups(collections.MutableMapping):
             from fempy.domain import find_faces
             fvalue = find_faces(fconec1, fconec2, sort=True)
             f.egroups[key] = fvalue  # recurrence
+        d.eidx[key] = value     # TODO: recovers ngroups overwritten in faces
 
     def __delitem__(self, key):
         d = self.domain

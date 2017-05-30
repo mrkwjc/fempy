@@ -92,13 +92,6 @@ class nField(Field):
         Field.__array_finalize__(self, field)
         self.domain = getattr(field, 'domain', None)
 
-    def _get_key(self, key):
-        if isinstance(key, str):
-            key = (key,)
-        if isinstance(key, tuple) and isinstance(key[0], str):
-            key = (self.groups[key[0]], ) + key[1:]
-        return key
-
     @property
     def ndofs(self):
         return np.prod(self.sshape, dtype=int)
@@ -109,11 +102,11 @@ class nField(Field):
 
     @property
     def nsize(self):
-         return self.domain.eidx.nidx.g.na * self.ndofs
+        return self.domain.eidx.nidx.g.na * self.ndofs
 
     @property
     def nipos(self):
-        idx = self.domain.nlist        
+        idx = self.domain.nlist
         return np.arange(self.nsize).reshape(-1, self.ndofs)[idx]
 
     @property
@@ -135,9 +128,9 @@ class nField(Field):
         return self.domain.ngroups
 
     def __add__(self, other):
-        sd = self.domain
-        od = other.domain
         if isinstance(other, nField):
+            sd = self.domain
+            od = other.domain
             if sd.eidx.nidx.g is od.eidx.nidx.g:  # the same space
                 nlist = np.intersect1d(sd.eidx.nidx.lst,
                                        od.eidx.nidx.lst, assume_unique=True)
@@ -150,9 +143,9 @@ class nField(Field):
         return Field.__add__(self, other)
 
     def __iadd__(self, other):
-        sd = self.domain
-        od = other.domain
         if isinstance(other, nField):
+            sd = self.domain
+            od = other.domain
             if sd.eidx.nidx.g is od.eidx.nidx.g:  # the same space
                 nlist = np.intersect1d(sd.eidx.nidx.lst,
                                        od.eidx.nidx.lst, assume_unique=True)

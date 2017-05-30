@@ -170,12 +170,13 @@ def guess_dtype(ndime, edime):
 
 def rearrange_conec(domain):
     d = domain
-    n = d.faces.normal[:, 0]  # normal, only first Gauss point
-    p = d.coors[d.faces.conec[:, 0]]   # any point from face definition
-    # face opposite point
-    v = d.coors[d.conec[:, d.etype.fopp]]
-    v = v.reshape(-1, v.shape[-1])
-    s = np.sign(np.einsum('ij,ij->i', n, v-p))
+    fconec = d.eidx.conec_g[:, d.etype.faces[0]]  # global face conec
+    fidx = EIndex(fconec, nidx=d.eidx.nidx)
+    faces = d.btype(fidx, d.etype.btype)
+    n = faces.normal[:, 0]           # normal, only first Gauss point
+    p = d.coors[faces.conec[:, 0]]   # any (first) face point
+    v = d.ecoors_mean                # element center point
+    s = np.sign(np.einsum('ij,ij->i', n, v-p))  # +1 out, -1 in
     return s
 
 
@@ -197,7 +198,7 @@ def reorient_conec(conec, coors, etype=None):
     n = faces.normal[:, 0]           # normal, only first Gauss point
     p = d.coors[faces.conec[:, 0]]   # any (first) face point
     v = d.ecoors_mean                # element center point
-    s = np.sign(np.einsum('ij,ij->i', n, v-p))  # +1 out, -1 in
+    s = np.sign(np.einsum('ij,ij->i', n, v-p)).astype(int)  # +1 out, -1 in
     # Inverse element conec when 's' if necessary,
     # i.e. make face normals outward or inward
     conec = d.eidx.g.conec   # global conec (original array)
@@ -221,6 +222,7 @@ def create_faces(domain):
         vcon = fconec0[v].reshape(-1, fconec0.shape[-1])  #
         vbool = find_faces(fconec, vcon, sort=True)
         fidx[k] = vbool
+        d.eidx[k] = v  # TODO: recovers ngroups overwritten in faces
     # Now handle boundary
     bbool = unique_rows(fconec, sort=True)
     if 'BOUNDARY' not in fidx.g:  # add global boundary...
@@ -261,16 +263,9 @@ def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
     etype = guess_etype(eidx.nidx.g.coors, eidx.g.conec, etype)
     dtype = guess_dtype(eidx.nidx.g.coors.shape[1], etype.ndime)
     # assure proper conec orientation
-    eidx.g.conec = reorient_conec(eidx.g.conec, coors, etype)
-    # Create domain
-    d = dtype(eidx, etype)  # creates also faces and boundary
-    # Update groups
-    # d.egroups.update_global(egroups)  # updates both egroups and ngroups
-    # d.ngroups.update_global(ngroups)
-    # Add special global BOUNDARY group
-    #if d.boundary is not None:
-    #    d.faces.egroups.update_global(BOUNDARY=d.boundary.eidx.lst)
-    return d #dtype(eidx, etype)
+    # eidx.g.conec = reorient_conec(eidx.g.conec, coors, etype)
+    # Create and return domain
+    return dtype(eidx, etype)
 
 
 class BaseDomain(object):
@@ -293,6 +288,7 @@ class BaseDomain(object):
         self.ngroups = NGroups(self)
         self._faces = faces
         self._boundary = None
+        self.geometry = None
 
     @property
     def faces(self):

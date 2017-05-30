@@ -47,6 +47,64 @@ def Rectangle(a=1., b=1., lb=None, group='', periodic=False, **kwargs):
     return ABCD
 
 
+class Shape(object):
+    pass
+
+
+class Rectangle2(Shape):
+    """
+    D               C
+    +---------------+
+    |               |
+    |               |
+    |       +       |
+    |     (0,0)     |
+    |               |
+    +---------------+
+    A               B
+    """
+    def __init__(self, a=1., b=1., lb=None, elsize=None, periodic=False):
+        if lb is None:
+            lb = -a/2., -b/2.
+        x0, y0 = lb
+        A = g.Point([x0, y0], groups=['A', 'bottom_left', 'corners'])
+        B = g.Point([x0+a, y0], groups=['B', 'bottom_right', 'corners'])
+        C = g.Point([x0+a, y0+b], groups=['C', 'top_right', 'corners'])
+        D = g.Point([x0, y0+b], groups=['D', 'top_left', 'corners'])
+
+        AB = g.Line(A, B, ['AB', 'bottom'])
+        BC = g.Line(B, C, ['BC', 'right'])
+        CD = g.Line(C, D, ['CD', 'top'])
+        DA = g.Line(D, A, ['DA', 'left'])
+
+        if elsize is None:
+            elsize = min([a, b])/8.
+
+        if periodic:
+            AB.periodic(CD)
+            DA.periodic(BC)
+
+        ABCD = g.PlaneSurface([AB, BC, CD, DA], elsize=elsize)
+
+        self.A = A
+        self.B = B
+        self.C = C
+        self.D = D
+        self.AB = AB
+        self.BC = BC
+        self.CD = CD
+        self.DA = DA
+        self.ABCD = ABCD
+
+    def domain(self, order=1, verbose=False):
+        d = self.ABCD.gmsh.domain(order, verbose)
+        d.geometry = self
+        return d
+
+    def preview(self, default='geomsh'):
+        self.ABCD.gmsh.preview(default)
+
+
 def Rectangles(a=[1., 0.5], b=[1., 0.5], lb=None, hole=False, **kwargs):
     assert len(a) == len(b)     # a and b have to be of the same length
     assert a == sorted(a, reverse=True)  # a have to be in descending order

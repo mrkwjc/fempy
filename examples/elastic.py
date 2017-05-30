@@ -15,7 +15,7 @@ from fempy.fields.algebra import transpose, tensordot
 from fempy.solvers.direct import LUSolver
 
 
-d = Rectangle(elsize=0.05).gmsh.domain(1)
+d = Rectangle(elsize=0.05).gmsh.domain(2)
 
 # Assemble stiffness matrix
 u = nVector(d)  # trial and test vector (on the same function space 'd')

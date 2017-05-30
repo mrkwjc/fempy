@@ -275,7 +275,7 @@ class Tria63(Shape):
     # Conec list
     conec = np.array([0, 1, 2, 3, 4, 5])
     # Inversed conec list
-    iconec = np.array([2, 1, 0, 4, 3, 5])
+    iconec = np.array([1, 0, 2, 3, 5, 4])
     # Face ordering
     faces = np.array([[0, 1, 3], [1, 2, 4], [2, 0, 5]])
     # Face element type
