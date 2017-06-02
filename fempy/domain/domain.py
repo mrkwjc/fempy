@@ -9,7 +9,7 @@ from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 from fempy.fields.algebra import normalize
 from fempy.elements import shape
-from fempy.index import EIndex, EGroups, NGroups
+from index import EIndex, EGroups, NGroups
 
 
 def renumber(coors, conec):

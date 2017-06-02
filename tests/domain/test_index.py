@@ -7,7 +7,7 @@ Created on Sat Nov 22 22:47:46 2014
 
 import numpy as np
 from common import Simple2D
-from fempy.index import GlobalNIndex, NIndex, GlobalEIndex, EIndex
+from fempy.domain.index import GlobalNIndex, NIndex, GlobalEIndex, EIndex
 import pytest
 
 

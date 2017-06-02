@@ -384,7 +384,7 @@ class EGroups(collections.MutableMapping):
             ef = d.etype.faces
             fconec1 = f.conec
             fconec2 = d.conec[v][:, ef].reshape(-1, ef.shape[1])
-            from fempy.domain import find_faces
+            from domain import find_faces
             fvalue = find_faces(fconec1, fconec2, sort=True)
             f.egroups[key] = fvalue  # recurrence
         d.eidx[key] = value     # TODO: recovers ngroups overwritten in faces
@@ -413,7 +413,7 @@ class EGroups(collections.MutableMapping):
             self[k] = v  # set again, but face groups are also set now
 
     def set_group_by_conec(self, key, conec, glob=False):
-        from fempy.domain import find_faces
+        from domain import find_faces
         d = self.domain
         if glob is False:
             dconec = d.eidx.conec
