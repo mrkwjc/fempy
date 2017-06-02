@@ -227,7 +227,10 @@ def create_faces(domain):
     bbool = unique_rows(fconec, sort=True)
     if 'BOUNDARY' not in fidx.g:  # add global boundary...
         fidx['BOUNDARY'] = bbool
+    # add locally to faces domain
     fidx.set_local_mask('boundary', bbool)
+    # add locally to domain nidx
+    d.eidx.nidx.set_local_mask('boundary', fidx.conec[bbool])
     # Create faces
     faces = d.btype(fidx, d.etype.btype)
     return faces
@@ -308,6 +311,13 @@ class BaseDomain(object):
     def __getitem__(self, key):
         subeidx = self.eidx.subindex(key)
         faces = self.faces[key] if self.faces is not None else None
+        # inherit local groups
+#        for k, v in self.eidx._masks.iteritems():
+#            v = v[self.eidx.pos[subeidx.msk]]
+#            subeidx._masks[k] = v
+#        for k, v in self.eidx.nidx._masks.iteritems():
+#            v = v[self.eidx.nidx.pos[subeidx.nidx.msk]]
+#            subeidx.nidx._masks[k] = v
         return self.__class__(subeidx, self.etype, faces)
 
     @property
@@ -432,12 +442,22 @@ class Surface(BaseDomain):
     2D surface
     """
     @property
-    def garea(self):
-        return self.gvol
+    def thickness(self):
+        if not hasattr(self, '_thickness'):
+            self._thickness = gScalar(self, 1.)
+        return self._thickness
 
     @property
-    def area(self):
-        return self.vol
+    def gvol(self):
+        return super(Surface, self).gvol * self.thickness
+
+#    @property
+#    def garea(self):
+#        return self.gvol
+
+#    @property
+#    def area(self):
+#        return self.vol
 
 
 class Curve(BaseDomain):
@@ -445,12 +465,22 @@ class Curve(BaseDomain):
     1D line
     """
     @property
-    def glength(self):
-        return self.gvol
+    def cross(self):
+        if not hasattr(self, '_cross'):
+            self._cross = gScalar(self, 1.)
+        return self._cross
 
     @property
-    def length(self):
-        return self.vol
+    def gvol(self):
+        return super(Curve, self).gvol * self.cross
+
+#    @property
+#    def glength(self):
+#        return self.gvol
+#
+#    @property
+#    def length(self):
+#        return self.vol
 
 
 class Points(BaseDomain):

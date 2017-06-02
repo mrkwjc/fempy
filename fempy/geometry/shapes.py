@@ -152,6 +152,54 @@ def Polygon(coors, group='', close=True, surface=True, **kwargs):
         return geo
 
 
+def Layers2D(H=[1.], L=[1.], firstL=True, elsize=None):
+    # H = [0.] + list(H)
+    # L = [0.] + list(L)
+    points = []
+    lines = []
+    left = []
+    right = []
+    layers = []
+    # htot = 0.
+    for i, h in enumerate(H):
+        if i > 0 and firstL and len(L) > 2:
+            L = [L[0], L[-1]]
+        # htot += h
+        pts = []
+        for j, l in enumerate(L):
+            pts.append(g.Point([l, h], groups='p%s%s' % (i, j)))
+        lin = [g.Line(p0, p1) for p0, p1 in zip(pts[:-1], pts[1:])]
+        for k, l in enumerate(lin):
+            l.add_to_groups(['line%s%s' % (i, k), 'line%s' % i])
+            if i == 0:
+                l.add_to_groups('top')
+            if i == len(H)-1:
+                l.add_to_groups('bottom')
+        # lin = g.Line(*pts)
+        if i > 0:
+            pts0 = points[i-1]
+            lin0 = lines[i-1]
+            llin = g.Line(pts0[0], pts[0], groups='left')
+            rlin = g.Line(pts0[-1], pts[-1], groups='right')
+            layer = g.PlaneSurface(lin + [rlin] + lin0 + [llin],
+                                   groups='layer%s' % str(i-1))
+            left.append(llin)
+            right.append(rlin)
+            layers.append(layer)
+        points.append(pts)
+        lines.append(lin)
+    if elsize is None:
+        H = np.array(H)
+        H = np.abs(H)
+        H = H[H > 1e-15]
+        elsize = min(min(H[1:])/3., sum(H)/20.)
+    geo = g.Geometry(layers, elsize=elsize)
+    geo.layers = layers
+    geo.lines = lines
+    geo.right = right
+    return geo
+
+
 def Circle(r=1., center=(0, 0), group='', **kwargs):
     xc, yc = center
     group, prefix = _group_prefix(group)  # default group is 'domain'

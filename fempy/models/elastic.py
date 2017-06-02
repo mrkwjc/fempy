@@ -104,7 +104,6 @@ class LinearElastic(Model):
         ft = lform(tpress, operator(onboundary(u)))
         # Assemble surface pressures defined directly on Cartesian coordinates
         fq = lform(self.q, operator(onboundary(u)))
-        print fw.shape, fn.shape, ft.shape, fq.shape
         return self.f + fw + fn + ft + fq
 
     @property
@@ -203,17 +202,18 @@ class Axisymmetry(PlaneStrain):
     def init(self, domain, **kwargs):
         PlaneStrain.init(self, domain, **kwargs)
         # Set axis of symmetry as minimum x coordinate
-        self.axis = self.domain.ncoors[..., 0].min()
+        self.axis = self.domain.coors[..., 0].min()
         # Set domain thickness for integration integration
         self.domain.thickness[:] = 2 * np.pi * self.radius  # This can evolve?
         # Fix axis of symmetry horizontally if necessary
-        dx = self.domain.ncoors[..., 0] - self.axis
+        dx = self.domain.coors[..., 0] - self.axis
         tol = np.spacing(dx)*2
+        self.domain.ngroups['axis'] = dx < tol
         self.bcs[dx < tol, 0] = True
         # Prepare boundary
-        if domain.boundary is not None:
-            radiusb = self.domain.boundary.gcoors[..., 0] - self.axis
-            self.domain.boundary.cross[:] = 2 * np.pi * radiusb
+        # if domain.boundary is not None:
+        radiusb = self.domain.boundary.gcoors[..., 0] - self.axis
+        self.domain.boundary.cross[:] = 2 * np.pi * radiusb
         self.radiusn = nScalar(self.domain, dx)
 
     @property
@@ -296,6 +296,12 @@ class Axisymmetry(PlaneStrain):
         from scipy import sparse
         K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsc()
         return K
+
+#    @property
+#    def rhs(self):
+#        rhs = super(Axisymmetry, self).rhs
+#        rhs['axis'] = rhs['axis']/2.
+#        return rhs
 
 
 if __name__ == '__main__':

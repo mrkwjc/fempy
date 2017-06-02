@@ -7,7 +7,7 @@ Created on Fri Jun 27 21:30:46 2014
 from fempy.geometry.shapes import Rectangle
 from fempy.models.elastic import PlaneStrain
 
-d = Rectangle(elsize=0.05).gmsh.domain(order=2)
+d = Rectangle(elsize=0.05).gmsh.domain(order=1)
 m = PlaneStrain(d)
 # material
 m.ev(20000, 0.3)

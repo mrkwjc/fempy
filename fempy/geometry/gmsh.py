@@ -132,9 +132,10 @@ class Gmsh(object):
         dom = Domain(coors, conec, etype, egroups[dim])
         faces = dom.faces
         for i in range(dim-1, -1, -1):
-            for key, gpos in egroups[i].iteritems():
-                fconec = np.asarray(conecs[i], dtype=np.int)[gpos]
-                faces.egroups.set_group_by_conec(key, fconec, glob=True)
+            if i in egroups:
+                for key, gpos in egroups[i].iteritems():
+                    fconec = np.asarray(conecs[i], dtype=np.int)[gpos]
+                    faces.egroups.set_group_by_conec(key, fconec, glob=True)
             faces = faces.faces
         dom.geometry = self.geometry
         return dom

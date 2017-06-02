@@ -329,7 +329,8 @@ class EIndex(NIndex):
 
     def set_local_mask(self, key, value):
         self._masks[key] = self._bool(value)
-        self.nidx[key] = self.conec[self._masks[key] * self.msk]
+        # self.nidx[key] = self.conec[self._masks[key] * self.msk]
+        self.nidx.set_local_mask(key, self.conec[self._masks[key] * self.msk])
 
     @property
     def conec_g(self):
