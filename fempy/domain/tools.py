@@ -1,0 +1,123 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Jun  5 15:03:58 2017
+
+@author: mwojc
+"""
+import numpy as np
+
+
+def renumber(coors, conec):
+    maxn = conec.max()
+    if maxn > len(coors) - 1:
+        raise ValueError("No such node: %i" % maxn)
+    nlist = np.unique(conec)
+    if len(nlist) < len(coors):
+        cnlist = np.zeros(len(coors), dtype=int) - 1
+        cnlist[nlist] = np.arange(len(nlist), dtype=int)
+        coors = coors[nlist]
+        conec = cnlist[conec]
+    return coors, conec, nlist
+
+
+def unique_rows(a, sort=False):
+    """
+    Compute indices of unique rows in 2D integer array
+    """
+    if len(a) == 0:
+        return np.array([], dtype=np.bool)
+    if sort:
+        a = np.sort(a)      # sort rows
+    idx = np.lexsort(a.T)   # find indices which sort along last axis
+    sa = a[idx]             # get lexically sorted version of a
+    # mask is False if previous entry in sa is the same
+    mask = np.append([True, ], np.any(np.diff(sa, axis=0), axis=1))
+    # if mask is False make also previous entry False
+    mask[np.nonzero(~mask)[0] - 1] = False
+    # only elems which appear once are now marked True in mask
+    # get and sort indices
+    idx = np.sort(idx[mask])
+    # create boolean mask for indexing
+    umask = np.zeros(len(a), dtype=np.bool)
+    umask[idx] = True
+    return umask
+
+
+def dups(a, sort=False):
+    if len(a) == 0:
+        return np.array([], dtype=np.bool)
+    if sort:
+        a = np.sort(a)      # sort rows
+    idx = np.lexsort(a.T)   # find indices which sort along last axis
+    sa = a[idx]             # get lexically sorted version of a
+    # mask is False if previous entry in sa is the same
+    mask = np.append([True, ], np.any(np.diff(sa, axis=0), axis=1))
+    # mark duplicates with subsequent integers
+    dups = np.cumsum(mask)
+    d = np.zeros_like(dups)
+    d[idx] = dups
+    return d
+
+
+def find_faces(fconec1, fconec2, edges=None, sort=False):
+    """
+    Finds positions of faces2 in faces1 as boolean array
+    If sort is given then orientation is also unified
+    """
+    n = len(fconec1)
+    join = np.concatenate
+    if edges is None or sort is True:
+        dp = dups(join([fconec1, fconec2]), sort=sort)
+        return np.in1d(dp[:n], dp[n:])
+    e1 = fconec1[:, edges].reshape(-1, edges.shape[1])
+    e2 = fconec2[:, edges].reshape(-1, edges.shape[1])
+    dp = dups(join([e1, e2]))
+    return np.in1d(dp[:n], dp[n:]).reshape(n, -1).all(1)
+
+
+def normal_sign(domain):
+    """
+    +1 out, -1 in
+    """
+    d = domain
+    if d.etype.btype is None or d.etype.ndime < 2:
+        return
+    from index import EIndex
+    fconec = d.eidx.conec_g[:, d.etype.faces[0]]  # global face conec
+    fidx = EIndex(fconec, nidx=d.eidx.nidx.g)
+    faces = d.btype(fidx, d.etype.btype)
+    n = faces.normal[:, 0]           # normal, only first Gauss point
+    p = faces.ecoors[:, 0]           # any (first) face point
+    v = d.ecoors_mean                # element center point
+    s = np.sign(np.einsum('ij,ij->i', n, v-p)).astype(int)  # +1 out, -1 in
+    return s
+
+
+def create_faces(domain):
+    d = domain
+    # Do nothing if there are no boundary elements
+    if d.etype.btype is None:
+        return
+    # Create all faces conec
+    fconec0 = d.eidx.conec_g[:, d.etype.faces]         # global fconec
+    fconec = fconec0.reshape(-1, fconec0.shape[-1])    # reshape to 2D
+    # Create faces index
+    from index import EIndex
+    fidx = EIndex(fconec, nidx=d.eidx.nidx)  # should fconec be unique?
+    # Add the groups to the index
+    for k, v in d.eidx.iteritems():
+        vcon = fconec0[v].reshape(-1, fconec0.shape[-1])  #
+        vbool = find_faces(fconec, vcon, sort=True)
+        fidx[k] = vbool
+        d.eidx[k] = v  # TODO: recovers ngroups overwritten in faces
+    # Now handle boundary
+    bbool = unique_rows(fconec, sort=True)
+    if 'BOUNDARY' not in fidx.g:  # add global boundary...
+        fidx['BOUNDARY'] = bbool
+    # add locally to faces domain
+    fidx.set_local_mask('boundary', bbool)
+    # add locally to domain nidx
+    d.eidx.nidx.set_local_mask('boundary', fidx.conec[bbool])
+    # Create faces
+    faces = d.btype(fidx, d.etype.btype)
+    return faces

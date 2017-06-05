@@ -8,254 +8,9 @@ import numpy as np
 from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 from fempy.fields.algebra import normalize
-from fempy.elements import shape
+from fempy.elements.shape import guess_etype
 from index import EIndex, EGroups, NGroups
-
-
-def renumber(coors, conec):
-    maxn = conec.max()
-    if maxn > len(coors) - 1:
-        raise ValueError("No such node: %i" % maxn)
-    nlist = np.unique(conec)
-    if len(nlist) < len(coors):
-        cnlist = np.zeros(len(coors), dtype=int) - 1
-        cnlist[nlist] = np.arange(len(nlist), dtype=int)
-        coors = coors[nlist]
-        conec = cnlist[conec]
-    return coors, conec, nlist
-
-
-def unique_rows(a, sort=False):
-    """
-    Compute indices of unique rows in 2D integer array
-    """
-    if len(a) == 0:
-        return np.array([], dtype=np.bool)
-    if sort:
-        a = np.sort(a)      # sort rows
-    idx = np.lexsort(a.T)   # find indices which sort along last axis
-    sa = a[idx]             # get lexically sorted version of a
-    # mask is False if previous entry in sa is the same
-    mask = np.append([True, ], np.any(np.diff(sa, axis=0), axis=1))
-    # if mask is False make also previous entry False
-    mask[np.nonzero(~mask)[0] - 1] = False
-    # only elems which appear once are now marked True in mask
-    # get and sort indices
-    idx = np.sort(idx[mask])
-    # create boolean mask for indexing
-    umask = np.zeros(len(a), dtype=np.bool)
-    umask[idx] = True
-    return umask
-
-
-def dups(a, sort=False):
-    if len(a) == 0:
-        return np.array([], dtype=np.bool)
-    if sort:
-        a = np.sort(a)      # sort rows
-    idx = np.lexsort(a.T)   # find indices which sort along last axis
-    sa = a[idx]             # get lexically sorted version of a
-    # mask is False if previous entry in sa is the same
-    mask = np.append([True, ], np.any(np.diff(sa, axis=0), axis=1))
-    # mark duplicates with subsequent integers
-    dups = np.cumsum(mask)
-    d = np.zeros_like(dups)
-    d[idx] = dups
-    return d
-
-
-def bconec(faces):
-    """
-    Find indices of boundary faces
-
-    faces - all faces for all elements in domain conec
-    """
-    # faces = conec[:, etype.faces]
-    # faces = faces.reshape(-1, faces.shape[-1])  # reshape to 2D
-    if len(faces) == 0:
-        return faces
-    sfaces = np.sort(faces)  # sort node numbers in faces
-    idx = np.lexsort(sfaces.T)  # find indices which sort along last axis
-    ssfaces = sfaces[idx]  # get sorted version of sfaces
-    # mask is False if previous entry in ssfaces is the same
-    mask = np.append([True, ], np.any(np.diff(ssfaces, axis=0), axis=1))
-    # if mask is False make also previous entry False
-    mask[np.nonzero(~mask)[0] - 1] = False
-    # only faces which appear once are now marked True in mask
-    unique = idx[mask]
-    return unique  # faces[unique]
-
-
-def guess_etype(coors, conec, etype=None):
-    enode = conec.shape[1]
-    if isinstance(etype, shape.Shape):
-        assert enode == etype.nnode, \
-            "Conec requires %s-node element but %s is defined on %s" \
-            " nodes." % (enode, etype.__name__, etype.nnode)
-        return etype
-    try:
-        if issubclass(etype, shape.Shape):
-            assert enode == etype.nnode, \
-                "Conec requires %s-node element but %s is defined on %s" \
-                " nodes." % (enode, etype.__name__, etype.nnode)
-            return etype
-    except TypeError:
-        pass
-    if isinstance(etype, str) and etype in shape.etypes:
-        return shape.etypes[etype]
-    if isinstance(etype, int):  # etype is treated as edime
-        try:
-            return shape.edims[(etype, enode)]
-        except KeyError:
-            raise ValueError("%iD element with %i nodes not found!"
-                             % (etype, enode))
-    if etype is None:
-        if enode == 1:  # point
-            etype = shape.Point10
-        elif enode == 2:  # line2
-            etype = shape.Line21
-        elif enode == 3:
-            if len(np.intersect1d(conec[:, :2], conec[:, 2])) == 0:  # line3
-                # TODO: doesn't work for single element...
-                etype = shape.Line32
-            else:
-                etype = shape.Tria31
-        elif enode == 4:
-            etype = shape.Tetr41  # tetr4
-        elif enode == 6:  # tria6
-            etype = shape.Tria63
-        elif enode == 10:  # tetr10
-            etype = shape.Tetr104
-        else:
-            raise ValueError("Element type is not recognized!")
-        return etype
-    raise ValueError("Unknown element type: %s" % etype)
-
-
-def guess_dtype(ndime, edime):
-    # Choose proper domain class and class for boundary
-    if ndime == 3:
-        if edime == 3:
-            cls = Volume
-        elif edime == 2:
-            cls = Surface3D
-        elif edime == 1:
-            cls = Curve3D
-        elif edime == 0:
-            cls = Points
-        else:
-            raise ValueError("Cannot create %iD domain with %iD elements"
-                             % (ndime, edime))
-    elif ndime == 2:
-        if edime == 2:
-            cls = Surface
-        elif edime == 1:
-            cls = Curve2D
-        elif edime == 0:
-            cls = Points
-        else:
-            raise ValueError("Cannot create %iD domain with %iD elements"
-                             % (ndime, edime))
-    elif ndime == 1:
-        if edime == 1:
-            cls = Curve
-        elif edime == 0:
-            cls = Points
-        else:
-            raise ValueError("Cannot create %iD domain with %iD elements"
-                             % (ndime, edime))
-    else:
-        raise ValueError("Sorry, %iD domains are not supported" % ndime)
-    return cls
-
-
-def normal_sign(domain):
-    """
-    +1 out, -1 in
-    """
-    d = domain
-    if d.etype.btype is None or d.etype.ndime < 2:
-        return
-    fconec = d.eidx.conec_g[:, d.etype.faces[0]]  # global face conec
-    fidx = EIndex(fconec, nidx=d.eidx.nidx.g)
-    faces = d.btype(fidx, d.etype.btype)
-    n = faces.normal[:, 0]           # normal, only first Gauss point
-    p = faces.ecoors[:, 0]           # any (first) face point
-    v = d.ecoors_mean                # element center point
-    s = np.sign(np.einsum('ij,ij->i', n, v-p)).astype(int)  # +1 out, -1 in
-    return s
-
-
-def reorient_conec(conec, coors, etype=None):
-    # First create domain from conec and coors
-    etype = guess_etype(coors, conec, etype)
-    dtype = guess_dtype(coors.shape[1], etype.ndime)
-    # Do nothing if there are no boundary elements to be reoriented
-    if etype.btype is None or etype.ndime < 2:
-        return conec
-    # Else create domian, test it and reorient if necessary
-    eidx = EIndex(conec, nidx=coors)
-    d = dtype(eidx, etype)
-    # First create trial faces domain for testing normals direction
-    # It is enough to test normals for only one face
-    fconec = d.eidx.conec_g[:, d.etype.faces[0]]  # global face conec
-    fidx = EIndex(fconec, nidx=d.eidx.nidx)
-    faces = d.btype(fidx, d.etype.btype)
-    n = faces.normal[:, 0]           # normal, only first Gauss point
-    p = faces.ecoors[:, 0]           # any (first) face point
-    v = d.ecoors_mean                # element center point
-    s = np.sign(np.einsum('ij,ij->i', n, v-p)).astype(int)  # +1 out, -1 in
-    # Inverse element conec when 's' if necessary,
-    # i.e. make face normals outward or inward
-    conec = d.eidx.g.conec   # global conec (original array)
-    idx = d.eidx.lst[s < 0]  # indices to be reoriented
-    conec[idx] = conec[idx][:, d.etype.iconec]  # inverse and assign on place
-    return conec
-
-
-def create_faces(domain):
-    d = domain
-    # Do nothing if there are no boundary elements
-    if d.etype.btype is None:
-        return
-    # Create all faces conec
-    fconec0 = d.eidx.conec_g[:, d.etype.faces]         # global fconec
-    fconec = fconec0.reshape(-1, fconec0.shape[-1])    # reshape to 2D
-    # Create faces index
-    fidx = EIndex(fconec, nidx=d.eidx.nidx)  # should fconec be unique?
-    # Add the groups to the index
-    for k, v in d.eidx.iteritems():
-        vcon = fconec0[v].reshape(-1, fconec0.shape[-1])  #
-        vbool = find_faces(fconec, vcon, sort=True)
-        fidx[k] = vbool
-        d.eidx[k] = v  # TODO: recovers ngroups overwritten in faces
-    # Now handle boundary
-    bbool = unique_rows(fconec, sort=True)
-    if 'BOUNDARY' not in fidx.g:  # add global boundary...
-        fidx['BOUNDARY'] = bbool
-    # add locally to faces domain
-    fidx.set_local_mask('boundary', bbool)
-    # add locally to domain nidx
-    d.eidx.nidx.set_local_mask('boundary', fidx.conec[bbool])
-    # Create faces
-    faces = d.btype(fidx, d.etype.btype)
-    return faces
-
-
-def find_faces(fconec1, fconec2, edges=None, sort=False):
-    """
-    Finds positions of faces2 in faces1 as boolean array
-    If sort is given then orientation is also unified
-    """
-    n = len(fconec1)
-    join = np.concatenate
-    if edges is None or sort is True:
-        dp = dups(join([fconec1, fconec2]), sort=sort)
-        return np.in1d(dp[:n], dp[n:])
-    e1 = fconec1[:, edges].reshape(-1, edges.shape[1])
-    e2 = fconec2[:, edges].reshape(-1, edges.shape[1])
-    dp = dups(join([e1, e2]))
-    return np.in1d(dp[:n], dp[n:]).reshape(n, -1).all(1)
+from tools import unique_rows, normal_sign, create_faces
 
 
 def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
@@ -304,7 +59,8 @@ class BaseDomain(object):
         if self._faces is None:
             s = normal_sign(self)
             if s is not None:
-                np.testing.assert_almost_equal(s, -1.)
+                assert (s == -1).all()
+                # np.testing.assert_almost_equal(s, -1.)
             self._faces = create_faces(self)
         return self._faces
 
@@ -313,20 +69,29 @@ class BaseDomain(object):
         if self._boundary is None:
             f = self.faces
             if f is not None:
-                bidx = f.eidx.subindex(unique_rows(f.conec, sort=True))
-                self._boundary = self.btype(bidx, self.etype.btype)
+                self._boundary = self.faces['boundary']
+                # bidx = f.eidx.subindex(unique_rows(f.conec, sort=True))
+                # self._boundary = self.btype(bidx, self.etype.btype)
         return self._boundary
 
     def __getitem__(self, key):
         subeidx = self.eidx.subindex(key)
         faces = self.faces[key] if self.faces is not None else None
-        # inherit local groups
-#        for k, v in self.eidx._masks.iteritems():
-#            v = v[self.eidx.pos[subeidx.msk]]
-#            subeidx._masks[k] = v
-#        for k, v in self.eidx.nidx._masks.iteritems():
-#            v = v[self.eidx.nidx.pos[subeidx.nidx.msk]]
-#            subeidx.nidx._masks[k] = v
+        if faces is not None:
+            # inherit local groups
+            for k, v in self.eidx._masks.iteritems():
+                v = v[self.eidx.pos[subeidx.msk]]
+                subeidx._masks[k] = v
+            for k, v in self.eidx.nidx._masks.iteritems():
+                v = v[self.eidx.nidx.pos[subeidx.nidx.msk]]
+                subeidx.nidx._masks[k] = v
+            # and 'boundary' have to be recomputed and replaced
+            bbool = unique_rows(faces.conec, sort=True)
+            # add locally to faces domain
+            faces.eidx.set_local_mask('boundary', bbool)
+            # add locally to subdomain nidx
+            bcon = subeidx.nidx.pos[faces.eidx.conec_g[bbool]]
+            subeidx.nidx.set_local_mask('boundary', bcon)
         return self.__class__(subeidx, self.etype, faces)
 
     @property
@@ -631,6 +396,44 @@ Surface.btype = Curve2D
 Curve2D.btype = Points
 Curve.btype = Points
 Points.btype = None
+
+
+# Domain type guessing
+def guess_dtype(ndime, edime):
+    # Choose proper domain class and class for boundary
+    if ndime == 3:
+        if edime == 3:
+            cls = Volume
+        elif edime == 2:
+            cls = Surface3D
+        elif edime == 1:
+            cls = Curve3D
+        elif edime == 0:
+            cls = Points
+        else:
+            raise ValueError("Cannot create %iD domain with %iD elements"
+                             % (ndime, edime))
+    elif ndime == 2:
+        if edime == 2:
+            cls = Surface
+        elif edime == 1:
+            cls = Curve2D
+        elif edime == 0:
+            cls = Points
+        else:
+            raise ValueError("Cannot create %iD domain with %iD elements"
+                             % (ndime, edime))
+    elif ndime == 1:
+        if edime == 1:
+            cls = Curve
+        elif edime == 0:
+            cls = Points
+        else:
+            raise ValueError("Cannot create %iD domain with %iD elements"
+                             % (ndime, edime))
+    else:
+        raise ValueError("Sorry, %iD domains are not supported" % ndime)
+    return cls
 
 
 if __name__ == '__main__':

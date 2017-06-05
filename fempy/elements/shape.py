@@ -553,6 +553,53 @@ edims = {(0, 1):  Point10,
          (3, 10): Tetr104
          }
 
+
+def guess_etype(coors, conec, etype=None):
+    enode = conec.shape[1]
+    if isinstance(etype, Shape):
+        assert enode == etype.nnode, \
+            "Conec requires %s-node element but %s is defined on %s" \
+            " nodes." % (enode, etype.__name__, etype.nnode)
+        return etype
+    try:
+        if issubclass(etype, Shape):
+            assert enode == etype.nnode, \
+                "Conec requires %s-node element but %s is defined on %s" \
+                " nodes." % (enode, etype.__name__, etype.nnode)
+            return etype
+    except TypeError:
+        pass
+    if isinstance(etype, str) and etype in etypes:
+        return etypes[etype]
+    if isinstance(etype, int):  # etype is treated as edime
+        try:
+            return edims[(etype, enode)]
+        except KeyError:
+            raise ValueError("%iD element with %i nodes not found!"
+                             % (etype, enode))
+    if etype is None:
+        if enode == 1:  # point
+            etype = Point10
+        elif enode == 2:  # line2
+            etype = Line21
+        elif enode == 3:
+            if len(np.intersect1d(conec[:, :2], conec[:, 2])) == 0:  # line3
+                # TODO: doesn't work for single element...
+                etype = Line32
+            else:
+                etype = Tria31
+        elif enode == 4:
+            etype = Tetr41  # tetr4
+        elif enode == 6:  # tria6
+            etype = Tria63
+        elif enode == 10:  # tetr10
+            etype = Tetr104
+        else:
+            raise ValueError("Element type is not recognized!")
+        return etype
+    raise ValueError("Unknown element type: %s" % etype)
+
+
 if __name__ == '__main__':
     from fempy import Domain
     from fempy.elements.shape import *
