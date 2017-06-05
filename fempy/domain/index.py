@@ -23,7 +23,7 @@ def get_names_from_expression(expr):
     symbols = ['+', '-', '*', '/',
                '**',
                '~',
-               '==', '!=', '<' '<=', '>', '>=',
+               '==', '!=', '<', '<=', '>', '>=',
                '(', ')']
     for s in symbols:
         expr = expr.replace(s, ' ')

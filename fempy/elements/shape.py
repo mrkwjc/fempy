@@ -336,7 +336,6 @@ class Tetr41(Shape):
     iconec = np.array([1, 0, 3, 2])
     # Face ordering
     faces = np.array([[0, 1, 3], [1, 2, 3], [2, 0, 3], [0, 2, 1]])
-    #ifaces = np.array([[1, 2, 3], [0, 1, 3], [2, 0, 3], [0, 2, 1]])
     # Face element type
     btype = Tria31
     # Coordinates of nodes
@@ -509,8 +508,6 @@ class Tetr104(Shape):
     # Conec list
     conec = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
     # Inversed conec list
-    # iconec = np.array([2, 1, 0, 3, 5, 4, 6, 9, 8, 7])
-    #aconec = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
     iconec = np.array([1, 0, 3, 2, 4, 7, 8, 5, 6, 9])
     # Face ordering
     faces = np.array([[0, 1, 3, 4, 8, 7], [1, 2, 3, 5, 9, 8],
@@ -555,3 +552,27 @@ edims = {(0, 1):  Point10,
          (3, 4):  Tetr41,
          (3, 10): Tetr104
          }
+
+if __name__ == '__main__':
+    from fempy import Domain
+    from fempy.elements.shape import *
+#    coors = np.array([[0., 0.], [1., 0.], [0., 1.],
+#                      [.5, 0.], [.5, .5], [0., .5]])
+#    # conec = np.array([[0, 1, 3], [1, 2, 4], [2, 0, 5]])
+#    conec = np.array([[0, 1, 2, 3, 4, 5]])
+#    d = Domain(coors, conec)
+#    np.allclose(d.vol, 0.5)
+#    iconec = np.array([[1, 0, 2, 3, 5, 4]])
+#    di = Domain(coors, iconec)
+#    np.allclose(di.vol, 0.5)
+
+    coors = np.array([[0., 0.], [1., 0.], [0., 1.]])
+    conec = np.array([[0, 1, 2]])
+    d = Domain(coors, conec, etype=Tria31())
+    np.allclose(d.vol, 0.5)
+    iconec = np.array([[0, 2, 1]])
+    el = Tria31()
+    el.gshpd = el.gshpd.copy()
+    el.gshpd[:] = d.etype.gshpd[:, iconec]
+    di = Domain(coors, iconec, etype=el)
+    np.allclose(di.vol, 0.5)

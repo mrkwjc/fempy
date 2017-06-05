@@ -116,6 +116,7 @@ def guess_etype(coors, conec, etype=None):
             etype = shape.Line21
         elif enode == 3:
             if len(np.intersect1d(conec[:, :2], conec[:, 2])) == 0:  # line3
+                # TODO: doesn't work for single element...
                 etype = shape.Line32
             else:
                 etype = shape.Tria31
@@ -168,15 +169,20 @@ def guess_dtype(ndime, edime):
     return cls
 
 
-def rearrange_conec(domain):
+def normal_sign(domain):
+    """
+    +1 out, -1 in
+    """
     d = domain
+    if d.etype.btype is None or d.etype.ndime < 2:
+        return
     fconec = d.eidx.conec_g[:, d.etype.faces[0]]  # global face conec
-    fidx = EIndex(fconec, nidx=d.eidx.nidx)
+    fidx = EIndex(fconec, nidx=d.eidx.nidx.g)
     faces = d.btype(fidx, d.etype.btype)
     n = faces.normal[:, 0]           # normal, only first Gauss point
-    p = d.coors[faces.conec[:, 0]]   # any (first) face point
+    p = faces.ecoors[:, 0]           # any (first) face point
     v = d.ecoors_mean                # element center point
-    s = np.sign(np.einsum('ij,ij->i', n, v-p))  # +1 out, -1 in
+    s = np.sign(np.einsum('ij,ij->i', n, v-p)).astype(int)  # +1 out, -1 in
     return s
 
 
@@ -196,7 +202,7 @@ def reorient_conec(conec, coors, etype=None):
     fidx = EIndex(fconec, nidx=d.eidx.nidx)
     faces = d.btype(fidx, d.etype.btype)
     n = faces.normal[:, 0]           # normal, only first Gauss point
-    p = d.coors[faces.conec[:, 0]]   # any (first) face point
+    p = faces.ecoors[:, 0]           # any (first) face point
     v = d.ecoors_mean                # element center point
     s = np.sign(np.einsum('ij,ij->i', n, v-p)).astype(int)  # +1 out, -1 in
     # Inverse element conec when 's' if necessary,
@@ -296,6 +302,9 @@ class BaseDomain(object):
     @property
     def faces(self):
         if self._faces is None:
+            s = normal_sign(self)
+            if s is not None:
+                np.testing.assert_almost_equal(s, -1.)
             self._faces = create_faces(self)
         return self._faces
 
@@ -539,6 +548,7 @@ class Curve2D(Curve):
     2D curve with tangent and normal
     """
     rot90 = np.array([[0., -1.], [1., 0.]])  # counterclockwise (inward normal)
+    # rot90 = np.array([[0., 1.], [-1., 0.]])  # clockwise (outward normal)
 
     @property
     def gjac(self):
@@ -554,7 +564,7 @@ class Curve2D(Curve):
         uvw = self.uvw
         t = gVector(self, uvw[..., 0])
         n = gVector(self, uvw[..., 1])
-        return t, n
+        return t, -n  # "-" for outward normal
 
     @property
     def tangent(self):
@@ -562,7 +572,7 @@ class Curve2D(Curve):
 
     @property
     def normal(self):
-        return gVector(self, self.uvw[..., 1])
+        return -gVector(self, self.uvw[..., 1])  # "-" for outward normal
 
 
 class Curve3D(Curve):
