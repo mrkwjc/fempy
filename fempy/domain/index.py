@@ -371,7 +371,7 @@ class EGroups(collections.MutableMapping):
         self.domain = domain
 
     def __getitem__(self, key):
-        if 'boundary' in key:
+        if 'boundary' in key or 'BOUNDARY' in key or 'CUT' in key:
             self.domain.boundary  # creates boundary if possible and necessary
         group = self.domain.eidx[key]
         return group
@@ -431,7 +431,7 @@ class NGroups(collections.MutableMapping):
         self.domain = domain
 
     def __getitem__(self, key):
-        if 'boundary' in key or 'BOUNDARY' in key:
+        if 'boundary' in key or 'BOUNDARY' in key or 'CUT' in key:
             self.domain.boundary  # creates boundary if possible and necessary
         return self.domain.eidx.nidx[key]
 
