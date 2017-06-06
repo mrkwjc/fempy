@@ -331,7 +331,7 @@ class EIndex(NIndex):
         self._masks[key] = self._bool(value)
         # self.nidx[key] = self.conec[self._masks[key] * self.msk]
         self.nidx.set_local_mask(key, self.conec[self[key]])
-        #.conec[self._masks[key] * self.msk])
+        # .conec[self._masks[key] * self.msk])
 
     @property
     def conec_g(self):
@@ -431,7 +431,7 @@ class NGroups(collections.MutableMapping):
         self.domain = domain
 
     def __getitem__(self, key):
-        if 'boundary' in key:
+        if 'boundary' in key or 'BOUNDARY' in key:
             self.domain.boundary  # creates boundary if possible and necessary
         return self.domain.eidx.nidx[key]
 

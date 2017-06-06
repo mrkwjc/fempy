@@ -194,8 +194,7 @@ class TestSimpleDomain2D(Simple2D):
         assert allc(d['q2'].eidx.nidx.lst, [1, 2, 4, 5])
         assert d.eidx.nidx.g is d['q2'].eidx.nidx.g
         assert d.eidx.g is d['q2'].eidx.g
-
-#        assert np.allclose(np.nonzero(d.index['bl*bottom']), [0, 1])
+#        assert np.allclose(np.nonzero(d.eidx['bl*bottom']), [0, 1])
 #        assert np.allclose(d['bl'].conec, [[0, 1, 3], [1, 4, 3]])
 #        assert np.allclose(d['bl*bottom'].conec.shape, (0, 3))
 ##        assert np.allclose(d.boundary['bl*bottom'].conec, [[0, 1]])
@@ -213,6 +212,18 @@ class TestSimpleDomain2D(Simple2D):
 #        assert np.allclose(d.boundary.faces['bt_interface'].nlist, [3, 5])
 #        assert np.allclose(d.boundary.faces['top*right'].nlist, [8])
 
+    def test_subdomain(self):
+        allc = np.allclose
+        nnz = np.nonzero
+        d = self.domain2D
+        d.faces.egroups['left'] = [1, 3, 4]
+        q4 = d['q4']
+        assert d.faces.eidx.g is q4.faces.eidx.g
+        assert allc(nnz(q4.eidx.msk), [6, 7])
+        assert allc(nnz(q4.eidx.nidx.msk), [4, 5, 7, 8])
+        assert allc(q4.eidx.lst[q4.egroups['boundary']], [6, 7])
+        assert allc(q4.eidx.lst[q4.egroups['BOUNDARY']], [7])
+        assert allc(q4.eidx.lst[q4.egroups['CUT']], [6])
 
 #class TestSimpleDomain3D(SimpleDomain3D):
 #    def test_boundary(self):

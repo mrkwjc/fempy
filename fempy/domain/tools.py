@@ -116,8 +116,10 @@ def create_faces(domain):
         fidx['BOUNDARY'] = bbool
     # add locally to faces domain
     fidx.set_local_mask('boundary', bbool)
+    fidx.set_local_mask('CUT', fidx['boundary-BOUNDARY'])
     # add locally to domain nidx
     d.eidx.nidx.set_local_mask('boundary', fidx.conec[bbool])
+    d.eidx.nidx.set_local_mask('CUT', fidx.conec[fidx['CUT']])
     # Create faces
     faces = d.btype(fidx, d.etype.btype)
     return faces

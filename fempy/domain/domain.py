@@ -43,14 +43,14 @@ class BaseDomain(object):
     etype   -   string with element name or element class/module
     egroups -   element groups dictionary
     """
-    def __init__(self, eidx, etype, faces=None):
+    def __init__(self, eidx, etype=None):
         if not isinstance(eidx, EIndex):  # assume eidx is coors and conec
             eidx = EIndex(eidx[1], nidx=eidx[0])
         self.eidx = eidx
         self.etype = guess_etype(eidx.nidx.g.coors, eidx.g.conec, etype)
         self.egroups = EGroups(self)
         self.ngroups = NGroups(self)
-        self._faces = faces
+        self._faces = None
         self._boundary = None
         self.geometry = None
 
@@ -60,7 +60,6 @@ class BaseDomain(object):
             s = normal_sign(self)
             if s is not None:
                 assert (s == -1).all()
-                # np.testing.assert_almost_equal(s, -1.)
             self._faces = create_faces(self)
         return self._faces
 
@@ -70,29 +69,28 @@ class BaseDomain(object):
             f = self.faces
             if f is not None:
                 self._boundary = self.faces['boundary']
-                # bidx = f.eidx.subindex(unique_rows(f.conec, sort=True))
-                # self._boundary = self.btype(bidx, self.etype.btype)
         return self._boundary
 
     def __getitem__(self, key):
+        self.boundary  # creates boundary if possible and necessary
         subeidx = self.eidx.subindex(key)
-        faces = self.faces[key] if self.faces is not None else None
-        if faces is not None:
-            # inherit local groups
-            for k, v in self.eidx._masks.iteritems():
-                v = v[self.eidx.pos[subeidx.msk]]
-                subeidx._masks[k] = v
-            for k, v in self.eidx.nidx._masks.iteritems():
-                v = v[self.eidx.nidx.pos[subeidx.nidx.msk]]
-                subeidx.nidx._masks[k] = v
-            # and 'boundary' have to be recomputed and replaced
-            bbool = unique_rows(faces.conec, sort=True)
-            # add locally to faces domain
-            faces.eidx.set_local_mask('boundary', bbool)
-            # add locally to subdomain nidx
-            bcon = subeidx.nidx.pos[faces.eidx.conec_g[bbool]]
-            subeidx.nidx.set_local_mask('boundary', bcon)
-        return self.__class__(subeidx, self.etype, faces)
+        subdomain = self.__class__(subeidx, self.etype)
+        # Handle faces
+        if self.etype.btype is not None:
+            fconec = subdomain.eidx.conec_g[:, self.etype.faces]
+            fconec = fconec.reshape(-1, fconec.shape[-1])
+            from tools import find_faces
+            fbool = find_faces(self.faces.eidx.conec_g, fconec)  # , sort=True)
+            subfidx = self.faces.eidx.subindex(fbool)
+            bbool = unique_rows(subfidx.conec, sort=True)
+            # local boundary masks
+            subfidx.set_local_mask('boundary', bbool)
+            subfidx.set_local_mask('CUT', subfidx['boundary-BOUNDARY'])
+            subeidx.nidx.set_local_mask('boundary', subfidx.conec[bbool])
+            subeidx.nidx.set_local_mask('CUT', subfidx.conec[subfidx['CUT']])
+            subfaces = self.btype(subfidx, self.etype.btype)
+            subdomain._faces = subfaces
+        return subdomain  # self.__class__(subeidx, self.etype)
 
     @property
     def nlist(self):
