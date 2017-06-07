@@ -57,9 +57,9 @@ class BaseDomain(object):
     @property
     def faces(self):
         if self._faces is None:
-            s = normal_sign(self)
-            if s is not None:
-                assert (s == -1).all()
+            # s = normal_sign(self)
+            # if s is not None:
+            #     assert (s == -1).all()
             self._faces = create_faces(self)
         return self._faces
 

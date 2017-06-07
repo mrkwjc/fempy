@@ -16,7 +16,7 @@ m.rho[:] = 2.
 m.gravity[:] = [0., -9.81]
 # pressures
 m.q['right'] = [-10, 0.]
-m.p['left'] = 10.
+m.p['left'] = -10.
 # dirichlet bcs
 m.u['top', 1] = -0.0005
 m.bcs['top', 1] = True

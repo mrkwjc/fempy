@@ -123,4 +123,4 @@ class Test_Field:
 
 if __name__ == '__main__':
     import pytest
-    pytest.main(str(__file__) + ' -v')  # Run tests from current file
+    pytest.main([str(__file__), '-v'])  # Run tests from current file

@@ -7,7 +7,8 @@ Created on Wed Nov 19 11:15:18 2014
 import numpy as np
 from fempy.fields.operators import onnodes, onelems, ongauss, onboundary
 from fempy.fields.operators import grad, integrate, lform, qform
-from fempy.fields.operators import operator, nabla, small_strain, small_rotation
+from fempy.fields.operators import operator, nabla
+from fempy.fields.operators import small_strain, small_rotation
 from fempy.fields.algebra import transpose
 from fempy.fields.nfields import nField, nScalar, nVector, nList
 from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
@@ -166,7 +167,7 @@ class Test_Operators_nField:
         import pytest
         for f in s, l, t, m, t3, t4:
             with pytest.raises(AssertionError):
-                 small_strain(f)
+                small_strain(f)
 
     def test_small_rotation(self):
         nn, nd, ne, ng = self.get_dims()
@@ -180,7 +181,7 @@ class Test_Operators_nField:
         import pytest
         for f in s, l, t, m, t3, t4:
             with pytest.raises(AssertionError):
-                 small_rotation(f)
+                small_rotation(f)
 
     def test_lform(self):
         nn, nd, ne, ng = self.get_dims()
@@ -373,19 +374,25 @@ class Test_Operators_gField:
         K3 = qform(cijklb, nabla(ub))
         K = K2 + K3
         assert K.shape == (12, 12)
-#
-#    def test_assemble_orphaned_point(self):
-#        sd = Simple2D().domain2D
-#        sd.coors = np.concatenate((sd.domain.coors, [[3, 3]]))  # add point
-#        u = nVector(sd.domain)
-#        cijkl = gTensor4(sd.domain, 1.)
-#        K1 = qform(cijkl, nabla(u))
-#        assert K1.shape == (18, 18)
-#
-#        L1 = lform(u)
-#        assert L1.shape == (9, 2)
+
+    def test_assemble_orphaned_point(self):
+        s = Simple2D()
+        from fempy.domain.index import NIndex, EIndex
+        from fempy.domain import Surface
+        nidx = NIndex(s.coors)
+        eidx = EIndex(s.conec2D, nidx=nidx)
+        sd = Surface(eidx)
+        # sd = Simple2D().domain2D
+        # sd.coors = np.concatenate((sd.domain.coors, [[3, 3]]))  # add point
+        u = nVector(sd)
+        cijkl = gTensor4(sd, 1.)
+        K1 = qform(cijkl, nabla(u))
+        assert K1.shape == (20, 20)
+
+        L1 = lform(u)
+        assert L1.shape == (10, 2)
 
 
 if __name__ == '__main__':
     import pytest
-    pytest.main(str(__file__) + ' -v')  # Run tests from current file
+    pytest.main([str(__file__), '-v'])  # Run tests from current file

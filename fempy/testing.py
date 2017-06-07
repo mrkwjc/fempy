@@ -6,6 +6,7 @@ Created on Wed Nov 19 21:32:10 2014
 """
 import os
 import sys
+import pytest
 
 filedir = os.path.dirname(__file__)
 testdir = os.path.realpath(filedir + '/../tests') + '/'
@@ -29,8 +30,12 @@ def testmodule(module, opts=''):
         d, f = os.path.split(testfile)
         curdir = os.getcwd()
         os.chdir(d)
-        import pytest
-        pytest.main(str(f) + ' ' + opts)
+        opts = opts if isinstance(opts, list) else opts.split()
+        pytest.main([str(f)] + opts)
         os.chdir(curdir)
     except IOError:
         pass  # Skip testing silently if no testing file
+
+
+if __name__ == '__main__':
+    pytest.main([testdir, '-v'])  # Run all tests from testdir

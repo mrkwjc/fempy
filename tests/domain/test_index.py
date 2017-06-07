@@ -6,7 +6,6 @@ Created on Sat Nov 22 22:47:46 2014
 """
 
 import numpy as np
-from fempy.testing import testdata
 from fempy.domain.index import GlobalNIndex, NIndex, GlobalEIndex, EIndex
 from common import Simple2D
 import pytest
@@ -568,16 +567,6 @@ class TestSimple2DIndex(Simple2D):
         print i['bbb']
 
 
-#    def test_eindex_2D_conec_key(self):
-#        nnz = np.nonzero
-#        allc = np.allclose
-#        ei = EIndex(self.conec2D, nidx=self.coors)
-#        assert allc(nnz(ei.g[[[1, 4, 3], [1, 2, 4]]]), [1, 2])
-#        assert allc(nnz(ei[[[1, 4, 3], [1, 2, 4]]]), [1, 2])
-#        ei2 = ei.subindex([2, 3, 4])
-#        assert allc(nnz(ei2[[[0, 3, 2], [0, 1, 3]]]), [0])  # local
-
-
 if __name__ == '__main__':
     # import pytest
-    pytest.main(str(__file__) + ' -v')  # Run tests from current file
+    pytest.main([str(__file__), '-v'])  # Run tests from current file

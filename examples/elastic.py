@@ -37,7 +37,7 @@ F += lform(q)  # operator(onboundary(u)))
 
 # Assemble boundary pressures (given scalar normal pressure)
 p = gScalar(d.boundary)
-p['left'] = 10.
+p['left'] = -10.
 n = d.boundary.normal
 f = dot(p, n)
 F += lform(f)  # operator(onboundary(u)))

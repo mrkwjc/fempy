@@ -80,33 +80,6 @@ class Simple2D(object):
                       ngroups=self.ngroups)
 
 
-#class SimpleDomain2D(object):
-#    """
-#      6 __7__ 8
-#       |\ |\ |
-#      3|_\4_\|5
-#       |\ |\ |
-#       |_\|_\|
-#      0   1   2
-#
-#    """
-#    coors = np.array([[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2],
-#                      [1, 2], [2, 2]], dtype=float)
-#    conec = np.array([[0, 1, 3], [1, 4, 3], [1, 2, 4], [2, 5, 4], [3, 4, 6],
-#                      [4, 7, 6], [4, 5, 7], [5, 8, 7]])
-#    bconec = np.array([[0, 1], [1, 2], [2, 5], [5, 8], [8, 7], [7, 6], [6, 3],
-#                       [3, 0]])
-#    egroups = {'bl': [0, 1], 'br': [2, 3], 'tl': [4, 5], 'tr': [6, 7]}
-#    ngroups = {'right': [[2, 5], [5, 8]], 'left': [[6, 3], [3, 0]],
-#               'bottom': [[0, 1], [1, 2]], 'top': [[8, 7], [7, 7]],
-#               'bt_interface': [3, 4, 5]}
-#    index = Index(len(coors), conec)
-#    index.update(ngroups)
-#    index.update(egroups, conec)
-#    boundary = Curve2D(coors, bconec, index=index)
-#    domain = Domain(coors, conec, 'tria3', egroups=egroups, ngroups=ngroups)
-#
-#
 class Simple3D(object):
     """
     Simple 3D domain

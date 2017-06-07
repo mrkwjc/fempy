@@ -8,34 +8,27 @@ import numpy as np
 from fempy.fields.gfields import gField, gScalar, gVector, gList
 from fempy.fields.gfields import gTensor, gMatrix, gTensor3, gTensor4
 from fempy.fields.algebra import dot, tensordot
+from fempy.testing import testdata
+from common import Simple3D
 import pytest
 
 
-class Test_gField:
-    class MockDomain:
-        nelem = 100
-
-        class Etype:
-            ngauss = 3
-
-        etype = Etype()
-        ndime = 3
-        egroups = {'123': [1, 2, 3], 'test': [23, 42, 2, 52]}
-    domain = MockDomain()
+class Test_gField(Simple3D):
+    @property
+    def domain(self):
+        return self.domain3D
 
     def test_getitem(self):
         d = self.domain
         f = gTensor(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
-        assert d.egroups == f.groups
-        d.egroups['test2'] = slice(10, 20, 2)
-        assert f.groups['test2'] == slice(10, 20, 2)
-        f.groups['test3'] = slice(40, 60)
-        assert d.egroups['test3'] == slice(40, 60)
-        f['test2']
+        for k, v in d.egroups.iteritems():
+            assert (v == f.groups[k]).all()
+        d.egroups['test2'] = slice(1, 6, 2)
+        assert (f['test2'] == f[1:6:2]).all()
 
         with pytest.raises(AttributeError):
             f.groups = {}
-        eg = d.egroups.copy()
+        eg = d.egroups
         d.egroups = {}
         assert f.groups == {}
         d.egroups = eg
@@ -43,8 +36,8 @@ class Test_gField:
     def test_setitem(self):
         d = self.domain
         f = gTensor(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
-        f['123'] = 5.
-        assert np.allclose(f['123', 0, 0], [[5., 5., 5.]]*3)
+        f['bottome'] = 5.
+        assert np.allclose(f['bottome', 0, 0], [[5., 5., 5.]]*4)
 
     def test_scalar_field_creation(self):
         d = self.domain
@@ -324,7 +317,6 @@ class Test_gField:
         assert type(f) == gTensor
 
     def test_nfield_creation(self):
-        from fempy.testing import testdata
         coors = np.loadtxt(testdata + 'paraboloid6n.coors')
         conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
         from fempy.domain import Surface3D
@@ -354,4 +346,4 @@ class Test_gField:
 
 
 if __name__ == '__main__':
-    pytest.main(str(__file__) + ' -v')  # Run tests from current file
+    pytest.main([str(__file__), '-v'])  # Run tests from current file

@@ -78,4 +78,4 @@ class Test_Algebra:
 
 
 if __name__ == '__main__':
-    pytest.main(str(__file__) + ' -v')  # Run tests from current file
+    pytest.main([str(__file__), '-v'])  # Run tests from current file

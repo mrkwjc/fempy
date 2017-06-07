@@ -9,7 +9,7 @@ import numpy as np
 from fempy.domain import Domain
 from fempy.domain import Volume, Surface, Curve, Curve2D, Surface3D, Curve3D
 from fempy.testing import testdata
-from common import Simple2D
+from common import Simple2D, Simple3D
 
 
 class TestElements(object):
@@ -179,9 +179,11 @@ class TestCurve3D(TestElements):
 
 class TestSimpleDomain2D(Simple2D):
     def test_boundary(self):
-        b1 = np.lexsort(self.conec1D[:-1].T)  # without last element
-        b2 = np.lexsort(self.domain2D.boundary.conec.T)
-        np.allclose(b1, b2)
+        c1 = self.conec1D[:-1]  # without last element
+        c2 = self.domain2D.boundary.eidx.conec_g
+        b1 = np.lexsort(c1.T)
+        b2 = np.lexsort(c2.T)
+        assert np.allclose(c1[b1], c2[b2])
 
     def test_indexing(self):
         allc = np.allclose
@@ -194,23 +196,6 @@ class TestSimpleDomain2D(Simple2D):
         assert allc(d['q2'].eidx.nidx.lst, [1, 2, 4, 5])
         assert d.eidx.nidx.g is d['q2'].eidx.nidx.g
         assert d.eidx.g is d['q2'].eidx.g
-#        assert np.allclose(np.nonzero(d.eidx['bl*bottom']), [0, 1])
-#        assert np.allclose(d['bl'].conec, [[0, 1, 3], [1, 4, 3]])
-#        assert np.allclose(d['bl*bottom'].conec.shape, (0, 3))
-##        assert np.allclose(d.boundary['bl*bottom'].conec, [[0, 1]])
-##        assert np.allclose(b['bl*bottom'].conec, [[0, 1]])
-#        assert np.allclose(d['x>1'].conec.shape, (0, 3))
-#        assert np.allclose(d['x>0.5'].conec, d['br+tr'].conec)
-#        assert np.allclose(d.faces['bl*br'].conec, [[1, 4], [4, 1]])
-#        assert np.allclose(d['bl'].faces['br'].conec, [[1, 4]])
-#        assert np.allclose(d['br'].faces['bl'].conec, [[4, 1]])
-
-#        assert np.allclose(d['bl'].boundary['br'].conec, [[1, 4]])
-#        assert np.allclose(d['br'].boundary['bl'].conec, [[4, 1]])
-#        assert np.allclose(d.faces['bt_interface'].nlist, [3, 4, 5])
-#        assert np.allclose(d.boundary['bt_interface'].nlist.shape, ())
-#        assert np.allclose(d.boundary.faces['bt_interface'].nlist, [3, 5])
-#        assert np.allclose(d.boundary.faces['top*right'].nlist, [8])
 
     def test_subdomain(self):
         allc = np.allclose
@@ -225,43 +210,6 @@ class TestSimpleDomain2D(Simple2D):
         assert allc(q4.eidx.lst[q4.egroups['BOUNDARY']], [7])
         assert allc(q4.eidx.lst[q4.egroups['CUT']], [6])
 
-#class TestSimpleDomain3D(SimpleDomain3D):
-#    def test_boundary(self):
-#        b1 = np.lexsort(self.boundary.conec.T)
-#        b2 = np.lexsort(self.domain.boundary.conec.T)
-#        np.allclose(b1, b2)
-#
-#    def test_indexing(self):
-#        d = self.domain
-#        b = self.boundary
-#        d.name = 'aaa'
-#        assert np.allclose(np.nonzero(d.index['center']),
-#                           [8, 9, 10, 11, 12, 13])
-#        assert np.allclose(np.nonzero(d.index['center*bottom']), [8])
-#        assert np.allclose(d['center'].conec, self.conec[:4])
-#        assert np.allclose(d['center*bottom'].conec.shape, (0, 4))
-#        assert np.allclose(d.boundary['center*bottom'].conec.shape, (0, 3))
-#        assert np.allclose(b['center*bottom'].conec.shape, (0, 3))
-#        assert np.allclose(d['x>1'].conec.shape, (0, 4))
-#        assert np.allclose(d['x>=0.49'].conec.shape, (10, 4))
-#        assert np.allclose(d['(x>=0.49)*(y>=0.49)'].conec.shape, (4, 4))
-#        assert np.allclose(d['(x>0.49)*(y>0.49)*(z>0.49)'].conec.shape, (1, 4))
-#        assert np.allclose(d.faces['center'].nlist, [8, 9, 10, 11, 12, 13])
-#        assert np.allclose(d.boundary.boundary.conec, (0, 2))
-#        assert np.allclose(d['~center'].conec.shape, [[1, 4]])
-
-#        assert np.allclose(d['~center'].conec, [[1, 4]])
-#        assert np.allclose(d['br'].faces['bl'].conec, [[4, 1]])
-#        assert np.allclose(d['bl'].boundary['br'].conec, [[1, 4]])
-#        assert np.allclose(d['br'].boundary['bl'].conec, [[4, 1]])
-#        assert np.allclose(d.faces['bt_interface'].nlist, [3, 4, 5])
-#        assert np.allclose(d.boundary['bt_interface'].nlist.shape, ())
-#        assert np.allclose(d.boundary.faces['bt_interface'].nlist, [3, 5])
-#        assert np.allclose(d.boundary.faces['top*right'].nlist, [8])
-
-
-class TestNumbering(Simple2D):
-
     def test_ngroups_numbers(self):
         from fempy.fields.nfields import nScalar
         d = self.domain2D
@@ -271,18 +219,6 @@ class TestNumbering(Simple2D):
         b = d.boundary
         bu = nScalar(b, np.arange(b.nnode))
         assert len(bu) == 8
-
-#        bu[:] = u[bu.domain.nlist]
-#        bu['r'] = u['r']
-#        assert np.allclose(bu['r'], u['r'])
-#        print bu['bt_interface']
-#        bu['bt_interface'] = u['bt_interface']
-#        assert np.allclose(bu['bt_interface'], u['bt_interface'])
-
-#        bu.groups['high'] = np.where(bu > 4)
-#        print bu.groups['high'], bu, u
-#        #print a
-#        assert np.allclose(u['high'], bu['high'])
 
         bu[:] = 1
         uu = u + bu
@@ -307,6 +243,20 @@ class TestNumbering(Simple2D):
         assert np.allclose(bu, 5)
 
 
+class TestSimple3D(Simple3D):
+    def test_boundary(self):
+        idx = []
+        for k in ['left', 'right', 'bottom', 'top', 'front', 'back']:
+            idx += self.egroups2D[k]
+        c1 = self.conec2D[idx]
+        c2 = self.domain3D.boundary.eidx.conec_g
+        c1.sort(1)
+        c2.sort(1)
+        b1 = np.lexsort(c1.T)
+        b2 = np.lexsort(c2.T)
+        assert np.allclose(c1[b1], c2[b2])
+
+
 if __name__ == '__main__':
     import pytest
-    pytest.main(str(__file__) + ' -v')  # Run tests from current file
+    pytest.main([str(__file__), '-v'])  # Run tests from current file
