@@ -4,50 +4,8 @@ Created on Sun Nov 16 13:49:09 2014
 
 @author: mwojc
 """
-import collections
 import numpy as np
 from fields import Field
-
-
-#class NDict(collections.MutableMapping):
-#    """A dictionary for storing node groups"""
-#
-#    def __init__(self, domain, *args, **kwargs):
-#        self.domain = domain
-#        d = self.domain
-#        sd = d.superdomain
-#        sd.ngroups.update(dict(*args, **kwargs))
-#
-#    def __getitem__(self, key):
-#        d = self.domain
-#        sd = d.superdomain
-#        svalue = dict.__getitem__(sd.ngroups, key)
-#        value = d.npos[svalue]
-#        value = value[value >= 0].tolist()
-#        return value
-#
-#    def __setitem__(self, key, value):
-#        d = self.domain
-#        sd = d.superdomain
-#        svalue = d.nlist[value]
-#        svalue.sort()
-#        svalue = svalue.tolist()
-#        dict.__setitem__(sd.ngroups, key, svalue)
-#
-#    def __delitem__(self, key):
-#        d = self.domain
-#        sd = d.superdomain
-#        dict.__delitem__(sd.ngroups, key)
-#
-#    def __iter__(self):
-#        d = self.domain
-#        sd = d.superdomain
-#        return dict.__iter__(sd.ngroups)
-#
-#    def __len__(self):
-#        d = self.domain
-#        sd = d.superdomain
-#        return dict.__len__(sd.ngroups)
 
 
 class nField(Field):
@@ -81,7 +39,6 @@ class nField(Field):
             cls = nTensor4
         else:
             pass
-        #
         f = Field.__new__(cls, data, prefix=prefix)
         f.domain = domain
         return f
@@ -256,20 +213,6 @@ class nTensor4(nField):
         return nField.__new__(cls, domain, data)
 
 
-# class nTensor6(nField):
-#    def __new__(cls, domain, data=None):
-#        nn = domain.nnode
-#        nd = domain.ndime
-#        if data is None:
-#            data = np.zeros((nn,) + (nd,)*6)
-#        data = np.asarray(data)
-#        if data.shape == ():
-#            data = np.tile(data, (nd,)*6)
-#        assert data.shape == (nn,) + (nd,)*6 or data.shape == (nd,)*6
-#        return nField.__new__(cls, domain, data)
-
-
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
-

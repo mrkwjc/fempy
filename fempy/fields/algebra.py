@@ -4,9 +4,6 @@ Created on Tue Nov 18 23:24:04 2014
 
 @author: mwojc
 """
-#############################################################################
-# Algebra of fields
-
 import numpy as np
 import tools
 from fempy.fields.fields import Field
@@ -114,6 +111,53 @@ def identity_like(a):  # Valid for 2D fields
 def eye_like(a, k=0):  # Valid for 2D fields
     i = np.eye(*a.sshape, k=k, dtype=a.dtype)
     return np.zeros_like(a) + i
+
+
+def polar(F):
+    W, S, V = np.linalg.svd(F)
+    R = dot(W, V)
+    VS = np.einsum('...ij, ...i->...ij', V, S)  # S is diagonal
+    U = dot(V.T, VS)
+    return F.factory(R), F.factory(U)
+
+
+def principal(S):  # for tensors
+    evals, evecs = np.linalg.eig(S)
+    return S.factory(evals), S.factory(evecs)
+
+
+def meandev(S):  # for tensors
+    n = S.sshape[-1]
+    mean = trace(S)/n
+    dev = S.copy()
+    for i in range(n):
+        dev[..., i, i] -= mean
+    return mean, dev
+
+
+def inv1(S):
+    return trace(S)
+
+
+def inv2(S):
+    return 0.5*(trace(S)**2 - tensordot(S, transpose(S)))
+
+
+def inv3(S):
+    return np.linalg.det(S)
+
+
+def invariants(S, dev=False):  # for tensors
+    # in 2D case: I2 == I3
+    I1 = trace(S)
+    I2 = 0.5*(I1**2 - tensordot(S, transpose(S)))  # - trace(dot(S, S)))
+    I3 = np.linalg.det(S)
+    if not dev:
+        return I1, I2, I3
+    else:
+        mean, D = meandev(S)
+        J1, J2, J3 = invariants(D)
+        return I1, I2, I3, J1, J2, J3
 
 
 if __name__ == '__main__':

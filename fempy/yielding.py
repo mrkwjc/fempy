@@ -5,8 +5,7 @@ Created on Fri Nov 28 13:46:53 2014
 @author: mwojc
 """
 import numpy as np
-from fempy.fields.operators import i1, i2, meandev
-from fempy.fields.algebra import dot
+from fempy.fields.algebra import inv1, inv2, meandev
 
 
 class YieldFunction(object):
@@ -21,8 +20,8 @@ class DruckerPrager(YieldFunction):
 
     def f(self, sigma, df=False):
         mean, deviator = meandev(sigma)
-        I1 = i1(sigma)
-        J2 = -i2(deviator)
+        I1 = inv1(sigma)
+        J2 = -inv2(deviator)
 
         phi = np.deg2rad(self.phi)
         c = self.c

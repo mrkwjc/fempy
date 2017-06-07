@@ -7,13 +7,10 @@ Created on Tue Nov 18 23:24:04 2014
 
 import numpy as np
 from scipy import sparse
-from fempy.fields.algebra import dot, trace, tensordot, transpose
+from fempy.fields.algebra import dot, transpose
 from fempy.fields.fields import Field
 from fempy.fields.nfields import nField, nVector
 from fempy.fields.gfields import gField
-
-#############################################################################
-# Operators for gfields, nfields
 
 
 class BaseOperator(Field):
@@ -102,7 +99,8 @@ nabla = Nabla
 
 class SmallStrain(BaseOperator):
     def __new__(cls, field):
-        assert isinstance(field, nVector), "SmallStrain can only be applied to nVector"
+        assert isinstance(field, nVector), \
+            "SmallStrain can only be applied to nVector"
         nbl = Nabla(field)
         sstr = 0.5*(nbl + transpose(nbl))
         sstr = sstr.view(cls)
@@ -113,7 +111,8 @@ small_strain = SmallStrain
 
 class SmallRotation(BaseOperator):
     def __new__(cls, field):
-        assert isinstance(field, nVector), "SmallRotation can only be applied to nVector"
+        assert isinstance(field, nVector), \
+            "SmallRotation can only be applied to nVector"
         nbl = Nabla(field)
         sstr = 0.5*(nbl - transpose(nbl))
         sstr = sstr.view(cls)
@@ -171,13 +170,8 @@ def ongauss(f):
 
 def onboundary(f):
     assert isinstance(f, nField), "nField must be provided"
-    # d = f.domain
     b = f.domain.boundary
     return nField(b, f['boundary'])
-    #bidx = d.npos[b.nlist]
-    #domain = f.domain.boundary
-    #data = f[f.domain.boundary.nlist]
-    #return nField(b, f[bidx])
 
 
 def grad(f):
@@ -195,49 +189,28 @@ def integrate(f):
     return F
 
 
-# def lform(f, v=None):
-#    d = f.domain
-#    if v is None:
-#        v = operator(f)
-#    eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
-#    # TODO: checks for A, u, v shapes
-#    j = 'rstuvwxy'[:eg.sufix]
-#    subscripts = 'eg%s...,egn...%s->en...' % (j, j)
-#    en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
-#    F = nField(d, np.zeros(en.shape[2:]))
-#    np.add.at(F, d.nconec, en)  # assemble
-#    return F
-
-
 def lform(f, v=None):
     d = f.domain
-    # use 'operator' by delault
+    # Use 'operator' by default
     if v is None:
         fn = f
         if isinstance(f, gField):
             fn = nField(f.domain, np.zeros(f.sshape))
         v = operator(fn)
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
-    # TODO: checks for A, u, v shapes
-    #i = 'ijklmopq'[:v.sufix]
-    #j = 'rstuvwxy'[:eg.sufix]
-    #subscripts = 'eg%s,egn%s%s->en%s' % (j, i, j, i)
-    #subscripts = 'eg%s,egn%s%s->en%s' % (j, j, i, i)
-
+    # TODO: checks for f, v shapes
     j = 'rstuvwxy'[:eg.sufix]
     subscripts = 'eg%s...,egn%s...->en...' % (j, j)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
-    ### F = nField(d.superdomain, np.zeros(f.sshape))
-    # F = nField(d.superdomain, np.zeros(en.shape[2:]))
-    # np.add.at(F, d.superconec, en)  # assemble
+    # Assemble
     F = np.zeros((d.eidx.nidx.g.na,) + en.shape[2:])
-    np.add.at(F, d.eidx.conec_a, en)  # assemble
+    np.add.at(F, d.eidx.conec_a, en)
     return F
 
 
 def qform(A, u=None, v=None):
     d = A.domain
-    # use 'nabla' by default
+    # Use 'nabla' by default
     if u is None:
         An = A
         if isinstance(A, gField):
@@ -247,15 +220,10 @@ def qform(A, u=None, v=None):
         v = u
     A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
     # TODO: checks for A, u, v shapes
-    i = 'abcd'[:u.nfield.sufix]  # [:sfx-1] if sfx > 0 else ''
-    j = 'fhyz'[:u.nfield.sufix]  # [:sfx-1] if sfx > 0 else ''
-    pq = 'ijklopq'[:u.sufix]  # [:sfx]
-    rs = 'rstuvwx'[:u.sufix]  # [:sfx]
-#    sfx = u.sufix
-#    i = 'abcd'[:sfx-1] if sfx > 0 else ''
-#    j = 'fhyz'[:sfx-1] if sfx > 0 else ''
-#    pq = 'ijklopq'[:sfx]
-#    rs = 'rstuvwx'[:sfx]
+    i = 'abcd'[:u.nfield.sufix]
+    j = 'fhyz'[:u.nfield.sufix]  # :v.nfield.sufix?
+    pq = 'ijklopq'[:u.sufix]
+    rs = 'rstuvwx'[:u.sufix]  # :v.sufix?
     A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
     k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
     i, j = u.nfield.eij
@@ -269,59 +237,6 @@ def qform(A, u=None, v=None):
 
 def dirichlet(f):
     return f.__class__(f.domain, False)
-
-
-def polar(F):
-    W, S, V = np.linalg.svd(F)
-    R = dot(W, V)
-    VS = np.einsum('...ij, ...i->...ij', V, S)  # S is diagonal
-    U = dot(V.T, VS)
-    return F.factory(R), F.factory(U)
-
-
-def principal(S):  # for tensors
-    evals, evecs = np.linalg.eig(S)
-    return S.factory(evals), S.factory(evecs)
-
-
-def meandev(S):  # for tensors
-    n = S.sshape[-1]
-    mean = trace(S)/n
-    dev = S.copy()
-    for i in range(n):
-        dev[..., i, i] -= mean
-    return mean, dev
-
-
-#def meandev2(S):  # for tensors
-#    n = S.sshape[-1]
-#    mean = trace(S)/n
-#    dev = S - dot(identity_like(S), mean)
-#    return mean, dev
-
-def i1(S):
-    return trace(S)
-
-
-def i2(S):
-    return 0.5*(trace(S)**2 - tensordot(S, transpose(S)))
-
-
-def i3(S):
-    return np.linalg.det(S)
-
-
-def invariants(S, dev=False):  # for tensors
-    # in 2D case: I2 == I3
-    I1 = trace(S)
-    I2 = 0.5*(I1**2 - tensordot(S, transpose(S)))  # - trace(dot(S, S)))
-    I3 = np.linalg.det(S)
-    if not dev:
-        return I1, I2, I3
-    else:
-        mean, D = meandev(S)
-        J1, J2, J3 = invariants(D)
-        return I1, I2, I3, J1, J2, J3
 
 
 if __name__ == '__main__':

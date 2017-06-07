@@ -165,11 +165,3 @@ class gTensor4(gField):
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
-
-#    coors = np.loadtxt('../tests/data/paraboloid6n.coors')
-#    conec = np.loadtxt('../tests/data/paraboloid6n.conec', dtype=int)
-#    from fempy.domain import Surface3D
-#    d = Surface3D(coors, conec, 'tria6')
-#
-#    r = np.random.rand(2000, 3, 3)
-#    fg = gVector(d, 2.)
