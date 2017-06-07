@@ -8,7 +8,7 @@ import numpy as np
 from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 from fempy.fields.algebra import normalize
-from fempy.elements.shape import guess_etype
+from elems import guess_etype
 from index import EIndex, EGroups, NGroups
 from tools import unique_rows, normal_sign, create_faces
 
@@ -223,14 +223,6 @@ class Surface(BaseDomain):
     def gvol(self):
         return super(Surface, self).gvol * self.thickness
 
-#    @property
-#    def garea(self):
-#        return self.gvol
-
-#    @property
-#    def area(self):
-#        return self.vol
-
 
 class Curve(BaseDomain):
     """
@@ -245,14 +237,6 @@ class Curve(BaseDomain):
     @property
     def gvol(self):
         return super(Curve, self).gvol * self.cross
-
-#    @property
-#    def glength(self):
-#        return self.gvol
-#
-#    @property
-#    def length(self):
-#        return self.vol
 
 
 class Points(BaseDomain):

@@ -7,7 +7,7 @@ Created on Sat Nov 22 22:47:46 2014
 import numpy as np
 from fempy.domain import Domain
 from fempy.testing import testdata
-from fempy.elements import shape
+from fempy.domain import elems
 
 
 class Simple2D(object):
@@ -56,9 +56,9 @@ class Simple2D(object):
                         [8],   # 3
                         [9]],  # 4
                        dtype=int)
-    etype2D = shape.Tria31
-    etype1D = shape.Line21
-    etype0D = shape.Point10
+    etype2D = elems.Tria31
+    etype1D = elems.Line21
+    etype0D = elems.Point10
     egroups2D = {'q1': [0, 1], 'q2': [2, 3], 'q3': [4, 5], 'q4': [6, 7]}
     egroups1D = {'b': [0, 1], 'r': [2, 3], 't': [4, 5], 'l': [6, 7], 'o': [8]}
     egroups0D = {'c1': [0], 'c2': [1], 'c3': [2], 'c4': [3], 'c5': [4]}
@@ -91,10 +91,10 @@ class Simple3D(object):
     conec1D = np.loadtxt(testdata + 'simple3D.conec1D', dtype=int)
     conec0D = np.loadtxt(testdata + 'simple3D.conec0D', dtype=int, ndmin=2)
 
-    etype3D = shape.Tetr41
-    etype2D = shape.Tria31
-    etype1D = shape.Line21
-    etype0D = shape.Point10
+    etype3D = elems.Tetr41
+    etype2D = elems.Tria31
+    etype1D = elems.Line21
+    etype0D = elems.Point10
 
     egroups3D = {'center':  [0, 1, 2, 3],      # center elements
                  'bottome': [5, 10, 12, 6],    # elems with bottom faces

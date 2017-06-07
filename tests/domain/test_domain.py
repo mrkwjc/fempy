@@ -12,8 +12,10 @@ from fempy.testing import testdata
 from common import Simple2D, Simple3D
 
 
-class TestElements(object):
+class TestDomain(object):
     def call_attributes(self, e):
+        e.faces
+        e.boundary
         e.ndime
         e.nnode
         e.nedim
@@ -34,11 +36,11 @@ class TestElements(object):
         e.egnk
 
 
-class TestVolume(TestElements):
+class TestVolume(TestDomain):
     def test_tetr4(self):
         coors = np.loadtxt(testdata + 'cylinder4n.coors')
         conec = np.loadtxt(testdata + 'cylinder4n.conec', dtype=int)
-        c = Volume((coors, conec), 'tetr4')
+        c = Volume((coors, conec))  # , 'tetr4')
         self.call_attributes(c)
         d = Domain(coors, conec)
         assert isinstance(d, Volume)
@@ -54,7 +56,7 @@ class TestVolume(TestElements):
         self.call_attributes(d)
 
 
-class TestSurface(TestElements):
+class TestSurface(TestDomain):
     def test_tria3(self):
         coors = np.loadtxt(testdata + 'circle3n.coors')
         conec = np.loadtxt(testdata + 'circle3n.conec', dtype=int)
@@ -74,7 +76,7 @@ class TestSurface(TestElements):
         self.call_attributes(d)
 
 
-class TestCurve(TestElements):
+class TestCurve(TestDomain):
     def test_line2(self):
         coors = np.loadtxt(testdata + 'line2n.coors')
         coors.shape += (1,)
@@ -96,7 +98,7 @@ class TestCurve(TestElements):
         self.call_attributes(d)
 
 
-class TestCurve2D(TestElements):
+class TestCurve2D(TestDomain):
     def test_line2(self):
         coors = np.loadtxt(testdata + 'circum2n.coors')
         conec = np.loadtxt(testdata + 'circum2n.conec', dtype=int)
@@ -123,7 +125,7 @@ class TestCurve2D(TestElements):
         self.call_attributes(d)
 
 
-class TestSurface3D(TestElements):
+class TestSurface3D(TestDomain):
     def test_tria3(self):
         coors = np.loadtxt(testdata + 'paraboloid3n.coors')
         conec = np.loadtxt(testdata + 'paraboloid3n.conec', dtype=int)
@@ -149,7 +151,7 @@ class TestSurface3D(TestElements):
         self.call_attributes(d)
 
 
-class TestCurve3D(TestElements):
+class TestCurve3D(TestDomain):
     def test_line2(self):
         coors = np.loadtxt(testdata + 'spiral2n.coors')
         conec = np.loadtxt(testdata + 'spiral2n.conec', dtype=int)
