@@ -37,6 +37,7 @@ class Element(object):
 
     def __init__(self):
         gc = self.gcoors
+        self.nshp = np.array([self.shp(xloc) for xloc in self.ncoors])
         self.gshp = np.array([self.shp(xloc) for xloc in gc])
         self.gshpd = np.array([self.shpd(xloc) for xloc in gc])
         if self.shpd2 is not None:
@@ -323,7 +324,7 @@ class Tetr104(Element):
     # Coordinates of nodes
     ncoors = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.],
                        [.5, 0., 0.], [.5, .5, 0.], [0., .5, 0.],
-                       [0., 0., .5], [.5, 0., .5], [0., .5, .5]])
+                       [0., 0., .5], [0., .5, .5], [.5, 0., .5]])
     # Coordinates and weights of Gauss points
     gcoors = \
         np.array([[0.138196601125011, 0.138196601125011, 0.138196601125011],
@@ -334,8 +335,8 @@ class Tetr104(Element):
         np.array([0.041666666666667, 0.041666666666667, 0.041666666666667,
                   0.041666666666667])
     # Face ordering
-    faces = np.array([[0, 1, 3, 4, 8, 7], [1, 2, 3, 5, 9, 8],
-                      [2, 0, 3, 6, 7, 9], [0, 2, 1, 6, 5, 4]])
+    faces = np.array([[0, 1, 3, 4, 9, 7], [1, 2, 3, 5, 8, 9],
+                      [2, 0, 3, 6, 7, 8], [0, 2, 1, 6, 5, 4]])
     # Face element type
     btype = Tria63
 
@@ -352,8 +353,8 @@ class Tetr104(Element):
         shp[5] = 4.*xi*et
         shp[6] = 4.*et*a
         shp[7] = 4.*ze*a
-        shp[8] = 4.*xi*ze
-        shp[9] = 4.*et*ze
+        shp[8] = 4.*et*ze
+        shp[9] = 4.*xi*ze
         return shp
 
     # ...and their derivatives
@@ -368,8 +369,8 @@ class Tetr104(Element):
         dshp[5, 0] = 4.*et
         dshp[6, 0] = -4.*et
         dshp[7, 0] = -4.*ze
-        dshp[8, 0] = 4.*ze
-        dshp[9, 0] = 0.
+        dshp[8, 0] = 0.
+        dshp[9, 0] = 4.*ze
         dshp[0, 1] = 1.-4.*(1.-xi-et-ze)
         dshp[1, 1] = 0.
         dshp[2, 1] = 4.*et-1.
@@ -378,8 +379,8 @@ class Tetr104(Element):
         dshp[5, 1] = 4.*xi
         dshp[6, 1] = 4.*(1.-xi-2.*et-ze)
         dshp[7, 1] = -4.*ze
-        dshp[8, 1] = 0.
-        dshp[9, 1] = 4.*ze
+        dshp[8, 1] = 4.*ze
+        dshp[9, 1] = 0.
         dshp[0, 2] = 1.-4.*(1.-xi-et-ze)
         dshp[1, 2] = 0.
         dshp[2, 2] = 0.
@@ -388,8 +389,8 @@ class Tetr104(Element):
         dshp[5, 2] = 0.
         dshp[6, 2] = -4.*et
         dshp[7, 2] = 4.*(1.-xi-et-2.*ze)
-        dshp[8, 2] = 4.*xi
-        dshp[9, 2] = 4.*et
+        dshp[8, 2] = 4.*et
+        dshp[9, 2] = 4.*xi
         return dshp
 
     # ...and their second derivatives
@@ -424,8 +425,8 @@ class Tetr104(Element):
         dshp2[5, 2, 0] = 0.
         dshp2[6, 2, 0] = 0.
         dshp2[7, 2, 0] = -4.
-        dshp2[8, 2, 0] = 4.
-        dshp2[9, 2, 0] = 0.
+        dshp2[8, 2, 0] = 0.
+        dshp2[9, 2, 0] = 4.
         dshp2[0, 0, 1] = 4.
         dshp2[1, 0, 1] = 0.
         dshp2[2, 0, 1] = 0.
@@ -454,8 +455,8 @@ class Tetr104(Element):
         dshp2[5, 2, 1] = 0.
         dshp2[6, 2, 1] = -4.
         dshp2[7, 2, 1] = -4.
-        dshp2[8, 2, 1] = 0.
-        dshp2[9, 2, 1] = 4.
+        dshp2[8, 2, 1] = 4.
+        dshp2[9, 2, 1] = 0.
         dshp2[0, 0, 2] = 4.
         dshp2[1, 0, 2] = 0.
         dshp2[2, 0, 2] = 0.
@@ -464,8 +465,8 @@ class Tetr104(Element):
         dshp2[5, 0, 2] = 0.
         dshp2[6, 0, 2] = 0.
         dshp2[7, 0, 2] = -4.
-        dshp2[8, 0, 2] = 4.
-        dshp2[9, 0, 2] = 0.
+        dshp2[8, 0, 2] = 0.
+        dshp2[9, 0, 2] = 4.
         dshp2[0, 1, 2] = 4.
         dshp2[1, 1, 2] = 0.
         dshp2[2, 1, 2] = 0.
@@ -474,8 +475,8 @@ class Tetr104(Element):
         dshp2[5, 1, 2] = 0.
         dshp2[6, 1, 2] = -4.
         dshp2[7, 1, 2] = -4.
-        dshp2[8, 1, 2] = 0.
-        dshp2[9, 1, 2] = 4.
+        dshp2[8, 1, 2] = 4.
+        dshp2[9, 1, 2] = 0.
         dshp2[0, 2, 2] = 4.
         dshp2[1, 2, 2] = 0.
         dshp2[2, 2, 2] = 0.
@@ -558,25 +559,4 @@ def guess_etype(coors, conec, etype=None):
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
-    from fempy import Domain
-    from fempy.domain.elems import Tria31
-#    coors = np.array([[0., 0.], [1., 0.], [0., 1.],
-#                      [.5, 0.], [.5, .5], [0., .5]])
-#    # conec = np.array([[0, 1, 3], [1, 2, 4], [2, 0, 5]])
-#    conec = np.array([[0, 1, 2, 3, 4, 5]])
-#    d = Domain(coors, conec)
-#    np.allclose(d.vol, 0.5)
-#    iconec = np.array([[1, 0, 2, 3, 5, 4]])
-#    di = Domain(coors, iconec)
-#    np.allclose(di.vol, 0.5)
 
-    coors = np.array([[0., 0.], [1., 0.], [0., 1.]])
-    conec = np.array([[0, 1, 2]])
-    d = Domain(coors, conec, etype=Tria31())
-    np.allclose(d.vol, 0.5)
-    iconec = np.array([[0, 2, 1]])
-    el = Tria31()
-    el.gshpd = el.gshpd.copy()
-    el.gshpd[:] = d.etype.gshpd[:, iconec]
-    di = Domain(coors, iconec, etype=el)
-    np.allclose(di.vol, 0.5)

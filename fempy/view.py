@@ -42,7 +42,15 @@ class FempyView(object):
         if displacements is not None:
             points += displacements
         cells = d.conec
-        ctype = ctypes[d.etype.__class__.__name__]
+        cname = d.etype.__class__.__name__
+        print cname
+        if cname == 'Tetr104':
+            # vtk numbers differently additional nodes then gmsh and fempy
+            # last two nodes have to be swapped
+            tmp = cells[:, -2].copy()
+            cells[:, -2] = cells[:, -1]
+            cells[:, -1] = tmp
+        ctype = ctypes[cname]
         if points.shape[1] == 2:  # 2D
             # stack zeros to 2D array - tvtk always wants 3D data
             points = np.hstack((points, np.zeros((len(points), 1))))
