@@ -1,7 +1,7 @@
-import domain
-import fields
-import geometry
-import models
-import solvers
-
-from domain import *
+#import domain
+#import fields
+#import geometry
+#import models
+#import solvers
+#
+#from domain import *

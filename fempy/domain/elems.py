@@ -23,10 +23,15 @@ class Element(object):
         shpd(xloc)
         shpd2(xloc) [optional]
     """
-    faces = None
-    btype = None
     shpd2 = None
     gshpd2 = None
+
+    faces = None
+    btype = None
+    bncoors = None
+    bgcoors = None
+    bgshp = None
+    bgshpd = None
     bgshpd2 = None
     nfaces = None
 
@@ -551,6 +556,8 @@ def guess_etype(coors, conec, etype=None):
 
 
 if __name__ == '__main__':
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')
     from fempy import Domain
     from fempy.domain.elems import Tria31
 #    coors = np.array([[0., 0.], [1., 0.], [0., 1.],
