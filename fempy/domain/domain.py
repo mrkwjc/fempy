@@ -117,7 +117,7 @@ class BaseDomain(object):
         return self.eidx.n
 
     @property
-    def ngaus(self):
+    def ngauss(self):
         return self.etype.ngauss
 
     @property
@@ -213,6 +213,12 @@ class Surface(BaseDomain):
     """
     2D surface
     """
+    def __getitem__(self, key):
+        subdomain = BaseDomain.__getitem__(self, key)
+        subdomain.thickness[:] = self.thickness[key]
+        # TODO: make a special function to get data only # .getdata(key)
+        return subdomain
+
     @property
     def thickness(self):
         if not hasattr(self, '_thickness'):
@@ -228,6 +234,12 @@ class Curve(BaseDomain):
     """
     1D line
     """
+    def __getitem__(self, key):
+        subdomain = BaseDomain.__getitem__(self, key)
+        subdomain.cross[:] = self.cross[key]
+        # TODO: make a special function to get data only # .getdata(key)
+        return subdomain
+
     @property
     def cross(self):
         if not hasattr(self, '_cross'):
@@ -243,12 +255,33 @@ class Points(BaseDomain):
     """
     0D points (dummy elements)
     """
+    def __getitem__(self, key):
+        subdomain = BaseDomain.__getitem__(self, key)
+        subdomain.gvol[:] = self.gvol[key]
+        # TODO: make a special function to get data only # .getdata(key)
+        return subdomain
+
+    @property
+    def gvol(self):
+        if not hasattr(self, '_gvol'):
+            self._gvol = gScalar(self, 1.)
+        return self._gvol
 
 
 class Surface3D(Surface):
     """
     3D surface with tangents and normals
     """
+    @property
+    def faces(self):
+        faces = super(Surface3D, self).faces
+        if faces is not None:
+            t = np.einsum('eni, bgnj -> ebgij',
+                          self.ecoors, self.etype.bgshpd)
+            n = normalize(np.cross(t[..., 0], t[..., 1]))
+            faces.orientation[:] = n.reshape(faces.orientation.shape)
+        return faces
+
     @property
     def gjac(self):
         t = np.einsum('eni, gnj -> egij', self.ecoors, self.etype.gshpd)
@@ -326,14 +359,24 @@ class Curve3D(Curve):
     """
     3D curve with orientation tangent and normal
     """
-    orientation = np.random.rand(3)  # OK for circular cross sections
+    def __getitem__(self, key):
+        subdomain = Curve.__getitem__(self, key)
+        subdomain.orientation[:] = self.orientation[key]
+        # TODO: make a special function to get data only # .getdata(key)
+        return subdomain
+
+    @property
+    def orientation(self):
+        if not hasattr(self, '_orientation'):
+            self._orientation = gVector(self, np.random.rand(3))
+        return self._orientation
+    # orientation = np.random.rand(3)  # OK for circular cross sections
 
     @property
     def gjac(self):
         t = np.einsum('eni, gnj -> egi', self.ecoors, self.etype.gshpd)
         # Deal with orientation a bit
         o = np.asarray(self.orientation, float)
-        o = normalize(o)
         if o.shape == (self.nelem, self.etype.ngauss, 3):
             pass
         elif o.shape == (self.etype.ngauss, 3):
@@ -343,6 +386,7 @@ class Curve3D(Curve):
         else:
             raise ValueError("Wrong 'orientation' shape: %s" % o.shape)
         n = normalize(np.cross(t, o))
+        o = normalize(np.cross(t, -n))
         gjac = gTensor(self)
         gjac[..., 0] = t
         gjac[..., 1] = o

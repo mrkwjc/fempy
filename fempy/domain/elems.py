@@ -518,7 +518,7 @@ def guess_etype(coors, conec, etype=None):
         return etype
     try:
         if isinstance(etype, type) and issubclass(etype, Element):
-            etype = Element()
+            etype = etype()
             assert enode == etype.nnode, \
                 "Conec requires %s-node element but %s is defined on %s" \
                 " nodes." % (enode, etype.__name__, etype.nnode)
