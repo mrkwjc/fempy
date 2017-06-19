@@ -34,20 +34,33 @@ class Gmsh(object):
                  16: (2, 'quad8')}
     __dims = {0: 'point', 1: 'curve', 2: 'surface', 3: 'volume'}
 
-    def __init__(self, geometry=None, verbose=True):
+    def __init__(self, geometry, verbose=True):
         self.__groups = {}
-        if geometry is None:  # create temporary geo file
-            geometry = self.__write_tempfile('', suffix='.geo')
+        self.__entities = {}
+#        if geometry is None:  # create temporary geo file
+#            geometry = self.__write_tempfile('', suffix='.geo')
         if isinstance(geometry, str):
-            geometry = os.path.realpath(geometry)
-            name, ext = os.path.splitext(geometry)
-            if ext in ['.geo', '.msh']:
-                pass
-            elif ext in gext:  # create temporary geo file
-                txt = 'Merge "%s";' %geometry
-                geometry = self.__write_tempfile(txt, suffix='.geo')
-            else:
-                raise ValueError("Unknown geometry type: %s" % ext)
+            try:
+                open(os.path.realpath(geometry), 'r')
+                geometry = os.path.realpath(geometry)
+                name, ext = os.path.splitext(geometry)
+                if ext in ['.geo', '.msh']:
+                    pass
+                elif ext in gext:  # create temporary geo file
+                    txt = 'Merge "%s";' % geometry
+                    geometry = self.__write_tempfile(txt, suffix='.geo')
+                else:
+                    raise ValueError("Unknown geometry type: %s" % ext)
+            except IOError:
+                from fempy.geometry import Geometry as FempyGeometry
+                geometries = [FempyGeometry]
+                try:
+                    from pygmsh import Geometry as PygmshGeometry
+                    geometries.append(PygmshGeometry)
+                except:
+                    pass
+                if not isinstance(geometry, geometries):
+                    raise ValueError("Unknown geometry type: %s" % geometry)
         self.geometry = geometry
         self.verbose = verbose
         self.options = GmshOptions()
@@ -185,6 +198,9 @@ class Gmsh(object):
                 return ''
         elif isinstance(g, (tuple, list)):  # .geo and .msh file
             string = open(g[0], 'r').read()
+        elif hasattr(g, 'get_code'):
+            # Pygmsh only currently
+            string = g.get_code()
         else:
             # Geometry object is assumed
             string = ''
