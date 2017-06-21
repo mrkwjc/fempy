@@ -8,7 +8,7 @@ Created on Fri Jun 27 21:30:46 2014
 from fempy.geometry import Rectangle
 from fempy.physics import LinearElastic
 from fempy.fields.nfields import nVector
-from fempy.fields.gfields import gScalar, gVector, gTensor4
+from fempy.fields.gfields import gScalar, gVector, gTensor, gTensor4
 from fempy.fields.operators import dot, grad, nabla  # , operator, onboundary
 from fempy.fields.operators import qform, lform, dirichlet  # , onnodes
 from fempy.fields.algebra import transpose, tensordot
@@ -32,15 +32,22 @@ F = lform(weight)
 
 # Assemble boundary pressures (given vector)
 q = gVector(d.boundary)
-q['right'] = [-10, 0.]
+q['right'] = [-20, 0.]
 F += lform(q)  # operator(onboundary(u)))
 
 # Assemble boundary pressures (given scalar normal pressure)
 p = gScalar(d.boundary)
-p['left'] = -10.
+p['left'] = -20.
 n = d.boundary.normal
 f = dot(p, n)
 F += lform(f)  # operator(onboundary(u)))
+
+# Assemble thermal load
+alpha = 1e-4 * gTensor(d, [[1., 0], [0, 1]])
+dT = 3.
+eps_dT = alpha * dT
+sigma_dT = tensordot(cijkl, eps_dT)
+F += lform(sigma_dT, bu)
 
 # Dirichlet BC's
 r = dirichlet(u)
@@ -54,11 +61,10 @@ u, R = LUSolver(K, r).solve(F, u, residuals=True)
 # Strains and stresses
 du = grad(u)
 eps = 0.5*(du + transpose(du))
-sigma = tensordot(cijkl, eps)
+sigma = tensordot(cijkl, eps - eps_dT)
 
 # View
 from fempy.view import FempyView
-#d.eidx.nidx.g.coors += u*500  # add displacements to mesh
 view = FempyView(d, u*500, mesh_visible=True)
 view.cell_scalars(sigma[..., 0, 1, 1], name='Syy', legend=True)
 # view.point_scalars(onnodes(sigma)[:, 1, 1], name='Syy')
