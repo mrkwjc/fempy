@@ -43,7 +43,6 @@ class FempyView(object):
             points += displacements
         cells = d.conec
         cname = d.etype.__class__.__name__
-        print cname
         if cname == 'Tetr104':
             # vtk numbers differently additional nodes then gmsh and fempy
             # last two nodes have to be swapped

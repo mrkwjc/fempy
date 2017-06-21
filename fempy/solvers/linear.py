@@ -52,7 +52,7 @@ class LinearSolver(object):
         if xall is None:
             xall = np.zeros_like(ball)
 
-        A0 = M.J0 if M.J0 is not None else M.A0  # M.J0?
+        A0 = M.A0  # M.J0 if M.J0 is not None else M.A0  # M.J0?
         B0 = M.B0
         M0 = M.M0
         b = ball[:M.n]
