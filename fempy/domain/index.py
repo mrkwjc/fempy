@@ -189,7 +189,10 @@ class NIndex(Index):
             return self._vars[key]
         else:
             if key in self.g._vars:
-                return self.g._vars[key][self.msk]
+                value = self.g._vars[key]
+                if isinstance(value, np.ndarray):
+                    value = value[self.msk]
+                return value
 
     def set_local_mask(self, key, value):
         self._masks[key] = self._bool(value)
