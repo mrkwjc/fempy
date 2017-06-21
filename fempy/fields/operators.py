@@ -200,7 +200,7 @@ def lform(f, v=None):
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     # TODO: checks for f, v shapes
     j = 'rstuvwxy'[:eg.sufix]
-    subscripts = 'eg%s...,egn%s...->en...' % (j, j)
+    subscripts = 'eg%s...,egn...%s->en...' % (j, j)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
     # Assemble
     F = np.zeros((d.eidx.nidx.g.na,) + en.shape[2:])
@@ -218,12 +218,18 @@ def qform(A, u=None, v=None):
         u = nabla(An)
     if v is None:
         v = u
+    if not isinstance(u, BaseOperator):
+        u = BaseOperator(v.nfield, u)
+    if not isinstance(v, BaseOperator):
+        v = BaseOperator(u.nfield, v)
+    assert u.nfield is v.nfield
+    # We are ready to integrate and assemble
     A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
     # TODO: checks for A, u, v shapes
     i = 'abcd'[:u.nfield.sufix]
-    j = 'fhyz'[:u.nfield.sufix]  # :v.nfield.sufix?
+    j = 'fhyz'[:v.nfield.sufix]
     pq = 'ijklopq'[:u.sufix]
-    rs = 'rstuvwx'[:u.sufix]  # :v.sufix?
+    rs = 'rstuvwx'[:v.sufix]
     A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
     k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
     i, j = u.nfield.eij
