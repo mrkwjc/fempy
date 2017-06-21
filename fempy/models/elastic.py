@@ -258,50 +258,42 @@ class Axisymmetry(PlaneStrain):
     def jac(self):
         # This is rather tricky (multi-physics like) part :)
         u = self.u
-        ou = operator(u)
+        ou = operator(u)[..., 0]  # u_0 operator
         nu = nabla(u)
         bu = 0.5*(nu + transpose(nu))
         gvol = self.domain.gvol
         radius = self.radius
         # Plane strain part
-        # qform(cijkl, bu, bu)
         k1 = np.einsum('egmaij, egijkl, egnbkl, eg -> emanb',
                        bu, self.cijkl, bu, gvol)
         # Sigmaz contribution
         c0011 = self.cijkl[..., 0, 0, 1, 1]/radius
         # contribution of epsz on sigmax and sigmay
-        ctheta = gTensor3(self.domain)
-        ctheta[..., 0, 0, 0] = c0011
-        ctheta[..., 0, 1, 1] = c0011
-        k2 = np.einsum('egmai, egijk, egnbjk, eg -> emanb',
-                       ou, ctheta, bu, gvol)
-        # contribution of epsx and epsy on sigmz
-        ctheta[:] = 0
-        ctheta[..., 0, 0, 0] = c0011
-        ctheta[..., 1, 1, 0] = c0011
-        k3 = np.einsum('egmajk, egjki, egnbi, eg -> emanb',
-                       bu, ctheta, ou, self.domain.gvol)
-        # diagonal part of epsz contribution (epsz on sigz)
         ctheta = gTensor(self.domain)
-        ctheta[..., 0, 0] = self.cijkl[..., 1, 1, 1, 1]/radius**2
+        ctheta[..., 0, 0] = c0011
+        ctheta[..., 1, 1] = c0011
+        k2 = qform(ctheta, bu, ou)
+        k3 = qform(ctheta, ou, bu)
+#        k2 = np.einsum('egmaij, egij, egnb, eg -> emanb',
+#                       bu, ctheta, ou, gvol)
+#        # contribution of epsx and epsy on sigmz
+#        k3 = np.einsum('egma, egij, egnbij, eg -> emanb',
+#                       ou, ctheta, bu, gvol)
+        # diagonal part of epsz contribution (epsz on sigz)
+        ctheta = gScalar(self.domain)
+        ctheta[:] = self.cijkl[..., 1, 1, 1, 1]/radius**2
         # qform(ctheta, ou, ou)
-        k4 = np.einsum('egmai, egij, egnbj, eg -> emanb',
+        k4 = np.einsum('egma, eg, egnb, eg -> emanb',
                        ou, ctheta, ou, gvol)
         # Assemble matrix
         i, j = u.eij
         shape = (u.nsize, u.nsize)
-        k = (k1 + k2 + k3 + k4).ravel()
+        k = (k1+k4).ravel()
         i = i.ravel()
         j = j.ravel()
         from scipy import sparse
         K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsc()
-        return K
-
-#    @property
-#    def rhs(self):
-#        rhs = super(Axisymmetry, self).rhs
-#        rhs['axis'] = rhs['axis']/2.
-#        return rhs
+        return K + k2 + k3
 
 
 if __name__ == '__main__':

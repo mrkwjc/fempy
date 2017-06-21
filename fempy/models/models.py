@@ -145,7 +145,7 @@ class Model(object):
             xbcs = self.lhs[self.bcs]
             b0 -= (p.Jbcs * xbcs)[~p.bcsr]
         c = self.rhslm
-        A0 = p.A0
+        A0 = p.J0 if p.J0 is not None else p.A0
         M0 = p.M0
         B0 = p.B0
         # Solve
