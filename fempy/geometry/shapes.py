@@ -192,7 +192,7 @@ def Layers2D(H=[1.], L=[1.], firstL=True, elsize=None):
         H = np.array(H)
         H = np.abs(H)
         H = H[H > 1e-15]
-        elsize = min(min(H[1:])/3., sum(H)/20.)
+        elsize = min(min(H)/3., sum(H)/20.)
     geo = g.Geometry(layers, elsize=elsize)
     geo.layers = layers
     geo.lines = lines

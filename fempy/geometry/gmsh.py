@@ -34,9 +34,10 @@ class Gmsh(object):
                  16: (2, 'quad8')}
     __dims = {0: 'point', 1: 'curve', 2: 'surface', 3: 'volume'}
 
-    def __init__(self, geometry, verbose=True):
+    def __init__(self, geometry, groups=None, entities=None, verbose=True):
         self.__groups = {}
-        self.__entities = {}
+        self.groups = {} if groups is None else groups
+        self.entities = {} if entities is None else entities
 #        if geometry is None:  # create temporary geo file
 #            geometry = self.__write_tempfile('', suffix='.geo')
         if isinstance(geometry, str):
@@ -119,14 +120,20 @@ class Gmsh(object):
             try:
                 group = self.__groups[dim][group-1]
             except:
-                group = 'gmsh_physical_%s_%s' % (self.__dims[dim], group)
+                try:
+                    group = self.groups[dim][group]
+                except:
+                    group = 'gmsh_physical_%s_%s' % (self.__dims[dim], group)
             # Add physical group
             try:
                 egroups[dim][group].append(pi)
             except:
                 egroups[dim][group] = [pi]
             # Get and add gmsh entity group
-            entity = 'gmsh_%s_%s' % (self.__dims[dim], entity)
+            try:
+                entity = self.entities[dim][entity]
+            except:
+                entity = 'gmsh_%s_%s' % (self.__dims[dim], entity)
             try:
                 if egroups[dim][entity][-1] != pi:
                     egroups[dim][entity].append(pi)
@@ -820,7 +827,7 @@ class GmshOptions(object):
         # Display size of normal vectors (in pixels)
         NumSubEdges = 2
         # Number of edge subdivisions when displaying high order elements
-        Optimize = 0
+        Optimize = 1  # M.W.
         # Optimize the mesh to improve the quality of tetrahedral elements
         OptimizeNetgen = 0
         # Optimize the mesh using Netgen to improve the quality of
