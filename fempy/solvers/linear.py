@@ -52,7 +52,7 @@ class LinearSolver(object):
         if xall is None:
             xall = np.zeros_like(ball)
 
-        A0 = M.A0
+        A0 = M.J0 if M.J0 is not None else M.A0  # M.J0?
         B0 = M.B0
         M0 = M.M0
         b = ball[:M.n]
@@ -94,6 +94,13 @@ class CGSolver(LinearSolver):
         return x0
 
 
+class CGSSolver(LinearSolver):
+    def linsolve(self, A0, b0, x0=None, M0=None, **kwargs):
+        x0, info = splinalg.cgs(A0, b0, x0=x0, M=M0, **kwargs)
+        self.info = info
+        return x0
+
+
 class BICGSTABSolver(LinearSolver):
     def linsolve(self, A0, b0, x0=None, M0=None, **kwargs):
         x0, info = splinalg.bicgstab(A0, b0, x0=x0, M=M0, **kwargs)
@@ -113,6 +120,14 @@ class DirectSolver(LinearSolver):
 #        zipped = [(bi, x0) for bi in b0.T]
 #        xres = [self.linsolve(A0, bi, xi, M0, **kwargs) for bi, xi in zipped]
 #        return np.asarray(xres).T
+
+
+class AMGCGSolver(LinearSolver):
+    def linsolve(self, A0, b0, x0=None, M0=None, **kwargs):
+        from pyamg import krylov
+        x0, info = krylov.cg(A0, b0, x0=x0, M=M0, **kwargs)
+        self.info = info
+        return x0
 
 if __name__ == '__main__':
     from fempy.testing import testmodule

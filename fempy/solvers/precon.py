@@ -97,7 +97,25 @@ class NonePreconditioner(Preconditioner):
 
 class LUPreconditioner(Preconditioner):
     def solver_setup(self, J0):
-        self.solver = splinalg.splu(J0, **self.opts)
+        try:
+            from scikits import umfpack
+            umfpack.assumeSortedIndices = J0.has_sorted_indices
+            self.solver = umfpack.splu(J0)
+        except ImportError:
+            self.solver = splinalg.splu(J0, **self.opts)
+
+
+class AMGPreconditioner(Preconditioner):
+    def solver_setup(self, J0):
+        from pyamg import smoothed_aggregation_solver
+        self.solver = smoothed_aggregation_solver(J0, **self.opts)
+
+    @property
+    def M0(self):
+        if self.solver is not None:
+            return self.solver.aspreconditioner()
+        else:
+            return None
 
 
 class ILUPreconditioner(Preconditioner):
