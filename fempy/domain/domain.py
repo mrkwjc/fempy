@@ -63,6 +63,17 @@ class BaseDomain(object):
             self._faces = create_faces(self)
         return self._faces
 
+#    @property
+#    def edges(self):
+#        if self.ndime == 3:
+#            return self.faces.faces
+#        elif self.ndime == 2:
+#            return self.faces
+#        elif self.ndime == 1:
+#            return self
+#        else:
+#            return None
+
     @property
     def boundary(self):
         if self._boundary is None:

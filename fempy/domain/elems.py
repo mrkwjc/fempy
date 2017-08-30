@@ -99,6 +99,8 @@ class Line21(Element):
     faces = np.array([[0], [1]])
     # Face element type
     btype = Point10
+    # Element segments (specific for 1D elements only)
+    segments = [[0, 1]]
 
     # Shape functions...
     def shp(self, xloc):
@@ -130,6 +132,8 @@ class Line32(Element):
     faces = np.array([[0], [1]])
     # Face element type
     btype = Point10
+    # Element segments (specific for 1D elements only)
+    segments = [[0, 2], [2, 1]]
 
     # Shape functions...
     def shp(self, xloc):
