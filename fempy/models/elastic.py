@@ -121,6 +121,12 @@ class LinearElastic(Model):
         return eps
 
     @property
+    def rot(self):
+        du = grad(self.u)
+        rot = 0.5*(du - transpose(du))
+        return rot
+
+    @property
     def sigma(self):
         sigma = tensordot(self.cijkl, self.eps)
         return sigma

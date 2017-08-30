@@ -141,11 +141,13 @@ class Model(object):
         p = self.preconditioner
         x0 = self.lhs[~self.bcs]
         b0 = self.rhs[~self.bcs]
-        if self.lsolver.__class__.__name__ == 'DirectSolver':
+        if p.J0 is not None:
+            A0 = p.J0
             xbcs = self.lhs[self.bcs]
             b0 -= (p.Jbcs * xbcs)[~p.bcsr]
+        else:
+            A0 = p.A0
         c = self.rhslm
-        A0 = p.J0 if p.J0 is not None else p.A0
         M0 = p.M0
         B0 = p.B0
         # Solve
@@ -164,6 +166,6 @@ class Model(object):
         return self.nsolve(**opts)
 
 
-# if __name__ == '__main__':
-#    from fempy.testing import testmodule
-#    testmodule(__file__, '-v')
+if __name__ == '__main__':
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')
