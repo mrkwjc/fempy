@@ -47,25 +47,28 @@ class LinearSolver(object):
         return self.solve_lm(A0, b0, x0, M0, B0, c, **opts)
 
     def solvem(self, A, ball, xall=None, M=None, **kwargs):
+        opts = self.opts.copy()
+        opts.update(kwargs)
         if M is None:
             raise ValueError('Preconditioner M must be not None')
         if xall is None:
             xall = np.zeros_like(ball)
 
-        A0 = M.A0  # M.J0 if M.J0 is not None else M.A0  # M.J0?
+        A0 = M.J0 if M.J0 is not None else M.A0  # M.A0?
         B0 = M.B0
         M0 = M.M0
         b = ball[:M.n]
         b0 = b[~M.bcsr]
         x = xall[:M.n]
         x0 = x[~M.bcsr]
+
         c = None
         if B0 is not None:  # Lagrange multipiers
             c = ball[M.n:]
             # lmbd = xall[M.n:]
 
         # Solve
-        x0 = self.solve(A0, b0, x0, M0, B0, c, **kwargs)
+        x0 = self.solve(A0, b0, x0, M0, B0, c, **opts)
 
         x[~M.bcsr] = x0
         if B0 is not None:
@@ -114,9 +117,9 @@ class DirectSolver(LinearSolver):
             raise ValueError("Sorry, inverse of Jacobian is None...")
         return M0*b0
 
-    #def solve_multi(self, A0, b0, x0=None, M0=None, **kwargs):
-        #if b0.ndim == 1:  # just in case...
-    #    return self.linsolve(A0, b0, x0, M0, **kwargs)
+#    def solve_multi(self, A0, b0, x0=None, M0=None, **kwargs):
+#        if b0.ndim == 1:  # just in case...
+#            return self.linsolve(A0, b0, x0, M0, **kwargs)
 #        zipped = [(bi, x0) for bi in b0.T]
 #        xres = [self.linsolve(A0, bi, xi, M0, **kwargs) for bi, xi in zipped]
 #        return np.asarray(xres).T
