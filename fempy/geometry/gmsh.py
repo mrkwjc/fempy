@@ -14,6 +14,8 @@ gext = ['.brep', '.brp',
         '.iges', '.igs',
         '.step', '.stp']
 
+mext = ['.mesh']  # Medit files
+
 
 class Gmsh(object):
     __eltypes = {1: (1, 'line2'),
@@ -32,12 +34,33 @@ class Gmsh(object):
                  14: (3, 'pyra14'),
                  15: (0, 'point'),
                  16: (2, 'quad8')}
+    __meshio_eltypes = {
+                'vertex':       15,
+                'line':          1,
+                'triangle':      2,
+                'quad':          3,
+                'tetra':         4,
+                'hexahedron':    5,
+                'wedge':         6,
+                'pyramid':       7,
+                'line3':         8,
+                'triangle6':     9,
+                'quad9':        10,
+                'tetra10':      11,
+                'hexahedron27': 12,
+                'prism18':      13,
+                'pyramid14':    14,
+                'line4':        26,
+                'quad16':       36,
+                }
     __dims = {0: 'point', 1: 'curve', 2: 'surface', 3: 'volume'}
 
-    def __init__(self, geometry, groups=None, entities=None, verbose=True):
+    def __init__(self, geometry, groups=None, entities=None,
+                 custom=os.linesep, verbose=True):
         self.__groups = {}
         self.groups = {} if groups is None else groups
         self.entities = {} if entities is None else entities
+        self.custom = custom
 #        if geometry is None:  # create temporary geo file
 #            geometry = self.__write_tempfile('', suffix='.geo')
         if isinstance(geometry, str):
@@ -50,6 +73,16 @@ class Gmsh(object):
                 elif ext in gext:  # create temporary geo file
                     txt = 'Merge "%s";' % geometry
                     geometry = self.__write_tempfile(txt, suffix='.geo')
+                elif ext in mext:  # Convert meshes to msh
+                    sb = subprocess
+                    try:
+                        output = sb.check_output(['gmsh', '-3', geometry],
+                                                 stderr=sb.STDOUT)
+                    except sb.CalledProcessError, err:
+                        if verbose:
+                            print err.output
+                        raise Exception("Unknown mesh type: %s" % ext)
+                    geometry = name + '.msh'
                 else:
                     raise ValueError("Unknown geometry type: %s" % ext)
             except IOError:
@@ -66,22 +99,204 @@ class Gmsh(object):
         self.verbose = verbose
         self.options = GmshOptions()
         self.options_append = True
+        self.custom_append = True
+
+    def add_custom_line(self, line):
+        line = str(line).strip()
+        if not line.endswith(';'):
+            line = line + ';'
+        self.custom += line + os.linesep
 
     def domain(self, order=None, verbose=False):
+        # Set options
         if order:
             if order in [1, 2]:
-                self.geometry.gmsh.options.Mesh.ElementOrder = order
+                self.options.Mesh.ElementOrder = order
             else:
                 raise ValueError('Not supported order: %s' % order)
         self.verbose = verbose
+        # Create fempy domain
+        coors, conecs, etypes, egroups = self.__parse_msh()
+        from fempy.domain import Domain
+        dim = max(conecs.keys())
+        conec = np.asarray(conecs[dim], dtype=int)
+        etype = list(set(etypes[dim]))
+        if len(etype) > 1:
+            raise TypeError("Mixed element types not supported: %s" % etype)
+        else:
+            etype = etype[0]
+#        # RENUMBER NODES - seems to not help...
+#        dom = Domain(coors, conec, etype)
+#        segments = dom.segments
+#        segments = dom.eidx.nidx.g.lst[segments]
+#        v = np.ones(len(segments), dtype=int)
+#        from scipy import sparse
+#        M = sparse.coo_matrix((v, segments.T), dtype=int).tocsr()
+#        perm = sparse.csgraph.reverse_cuthill_mckee(M, symmetric_mode=True)
+##        import pylab
+##        M = M[perm]
+##        M = M[:, perm]
+##        pylab.spy(M, markersize=2)
+#        coors = coors[perm]
+#        iperm = np.zeros(len(perm), dtype=int)
+#        iperm[perm] = np.arange(len(perm), dtype=int)
+#        conec = iperm[conec]
+#        for i in range(dim-1, -1, -1):
+#            conecs[i] = iperm[np.asarray(conecs[i], dtype=np.int)]
+#        # END RENUMBERING NODES
+        dom = Domain(coors, conec, etype, egroups[dim])
+        faces = dom.faces
+        for i in range(dim-1, -1, -1):
+            if i in egroups:
+                for key, gpos in egroups[i].iteritems():
+                    fconec = np.asarray(conecs[i], dtype=np.int)[gpos]
+                    faces.egroups.set_group_by_conec(key, fconec, glob=True)
+            faces = faces.faces
+        dom.geometry = self.geometry
+        return dom
 
-        coors, elinfo = self.__parse_msh()
+    @property
+    def geo(self):
+        self.__groups.clear()
+        g = self.geometry
+        if isinstance(g, str):  # possibly .geo file
+            name, ext = os.path.splitext(g)
+            if ext == '.geo':
+                string = open(g, 'r').read()
+            else:  # msh file
+                return ''
+        elif isinstance(g, (tuple, list)):  # .geo and .msh file
+            string = open(g[0], 'r').read()
+        elif hasattr(g, 'get_code'):
+            # Pygmsh only currently
+            string = g.get_code()
+        else:
+            # Geometry object is assumed
+            string = ''
+            string += self.__points(g.points)
+            string += self.__curves(g.points, g.curves)
+            string += self.__surfaces(g.curves, g.surfaces)
+            string += self.__physical_points(g.points)
+            string += self.__physical_curves(g.curves)
+            string += self.__physical_surfaces(g.surfaces)
 
-        # Coordinates
+        if self.custom_append:
+            string += self.custom
+
+        if self.options_append:
+            string += self.options.options
+
+        return string
+
+    @property
+    def msh(self):
+        g = self.geometry
+        if isinstance(g, str):  # possibly .msh file
+            name, ext = os.path.splitext(g)
+            if ext == '.msh':
+                return open(g, 'r').read()
+            else:
+                pass  # assumed the string is a .geo file (read later)
+        elif isinstance(g, (tuple, list)):  # .geo and .msh file
+            return open(g[1], 'r').read()
+        else:
+            pass  # Geometry object is assumed
+
+        gfn = self.__write_tempfile(self.geo)
+        mfn = gfn+'.msh'
+        try:
+            output = subprocess.check_output(['gmsh', '-3', gfn],
+                                             stderr=subprocess.STDOUT)
+        except subprocess.CalledProcessError, err:
+            if self.verbose:
+                print err.output
+                #print err.returncode
+            raise Exception('Mesh cannot be generated because of errors.')
+#        if self.verbose:
+#            print output
+        mfn_file = open(mfn, 'r')
+        m = mfn_file.read()
+        mfn_file.close()
+        os.remove(gfn)
+        os.remove(mfn)
+        return m
+
+    def save(self, fname):
+        import os
+        name, ext = os.path.splitext(fname)
+        if ext == '.geo':
+            f = open(fname, 'w')
+            f.write(self.geo)
+            f.close()
+        elif ext == '.msh':
+            f = open(fname, 'w')
+            f.write(self.msh)
+            f.close()
+        else:
+            fg = open(fname+'.geo', 'w')
+            fm = open(fname+'.msh', 'w')
+            fg.write(self.geo)
+            fm.write(self.msh)
+            fg.close()
+            fm.close()
+
+    def preview(self, default='geomsh'):
+        if default == 'geomsh':
+            mfn = self.__write_tempfile(self.msh)
+            gfn = self.__write_tempfile(self.geo)
+            out = subprocess.call(['gmsh', gfn, mfn], stderr=subprocess.STDOUT)
+            os.remove(mfn)
+            os.remove(gfn)
+        elif default == 'geo':
+            gfn = self.__write_tempfile(self.geo)
+            out = subprocess.call(['gmsh', gfn], stderr=subprocess.STDOUT)
+            os.remove(gfn)
+        elif default == 'msh':
+            mfn = self.__write_tempfile(self.msh)
+            out = subprocess.call(['gmsh', mfn], stderr=subprocess.STDOUT)
+            os.remove(mfn)
+        else:
+            out = None
+        return out
+
+    def __write_tempfile(self, txt, suffix=''):
+        f = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
+        f.write(txt)
+        name = f.name
+        f.close()
+        return name
+
+    def __parse_msh(self):
+#        try:
+#            return self._parse_msh_meshio()
+#        except ImportError:
+#            pass
+        # Read file
+        msh = self.msh.split('\n')
+        msh.reverse()
+        line = msh.pop()
+        while(line != '$Nodes'):        # Read until we find the nodes
+            line = msh.pop()
+        msh.pop()                       # Skip next line (number of nodes)
+        coors = []
+        line = msh.pop()
+        while(line != '$EndNodes'):     # Read nodes
+            coors += [map(float, line.split()[1:])]
+            line = msh.pop()
+        while(line != '$Elements'):     # Read until we find elements
+            line = msh.pop()
+        msh.pop()                       # Skip next line (number of elements)
+        elinfo = []
+        line = msh.pop()
+        while(line != '$EndElements'):  # Read elements
+            elinfo += [map(int, line.split()[1:])]
+            line = msh.pop()
+        # End read file
+        # Coordinates - remove unnecessary dimensions (3D --> 2D mostly)
         from fempy.geometry import tools
         coors = tools.remove_dimensions(coors)
+        # Parse elements
 
-        # Elements
         def parse_line(el):
             dim, etype = self.__eltypes[el.pop(0)]
             ntags = el.pop(0)
@@ -140,188 +355,55 @@ class Gmsh(object):
             except:
                 egroups[dim][entity] = [pi]
 
-        # Domain
-        from fempy.domain import Domain
-        dim = max(conecs.keys())
-        conec = np.asarray(conecs[dim], dtype=int)
-        etype = list(set(etypes[dim]))
-        if len(etype) > 1:
-            raise TypeError("Mixed element types not supported: %s" % etype)
-        else:
-            etype = etype[0]
-        dom = Domain(coors, conec, etype, egroups[dim])
-        faces = dom.faces
-        for i in range(dim-1, -1, -1):
-            if i in egroups:
-                for key, gpos in egroups[i].iteritems():
-                    fconec = np.asarray(conecs[i], dtype=np.int)[gpos]
-                    faces.egroups.set_group_by_conec(key, fconec, glob=True)
-            faces = faces.faces
-        dom.geometry = self.geometry
-        return dom
+        return coors, conecs, etypes, egroups
 
-#        from fempy import domain
-#        ndim = coors.shape[1]
-#        dims = sorted(conecs.keys())
-#        doms = None
-#        for dim in dims:
-#            etype = list(set(etypes[dim]))
-#            if len(etype) > 1:
-#                raise TypeError("Mixed element types not supported: %s"
-#                                % etype)
-#            else:
-#                etype = etype[0]
-#            conec = np.asarray(conecs[dim], dtype=int)
-#            groups = egroups[dim]
-#
-#            if dim == 0:
-#                Domain = domain.Points
-#            if dim == 1 and ndim == 1:
-#                Domain = domain.Curve
-#            if dim == 1 and ndim == 2:
-#                Domain = domain.Curve2D
-#            if dim == 1 and ndim == 3:
-#                Domain = domain.Curve3D
-#            if dim == 2 and ndim == 2:
-#                Domain = domain.Surface
-#            if dim == 2 and ndim == 3:
-#                Domain = domain.Surface3D
-#            if dim == 3 and ndim == 3:
-#                Domain = domain.Volume
-#
-#            dom = Domain(coors, conec, etype, egroups=groups,
-#                         boundary=dom, geometry=self.geometry)
-#        return dom
-
-    @property
-    def geo(self):
-        self.__groups.clear()
-        g = self.geometry
-        if isinstance(g, str):  # possibly .geo file
-            name, ext = os.path.splitext(g)
-            if ext == '.geo':
-                string = open(g, 'r').read()
-            else:  # msh file
-                return ''
-        elif isinstance(g, (tuple, list)):  # .geo and .msh file
-            string = open(g[0], 'r').read()
-        elif hasattr(g, 'get_code'):
-            # Pygmsh only currently
-            string = g.get_code()
-        else:
-            # Geometry object is assumed
-            string = ''
-            string += self.__points(g.points)
-            string += self.__curves(g.points, g.curves)
-            string += self.__surfaces(g.curves, g.surfaces)
-            string += self.__physical_points(g.points)
-            string += self.__physical_curves(g.curves)
-            string += self.__physical_surfaces(g.surfaces)
-
-        if self.options_append:
-            string += self.options.options
-
-        return string
-
-    @property
-    def msh(self):
-        g = self.geometry
-        if isinstance(g, str):  # possibly .msh file
-            name, ext = os.path.splitext(g)
-            if ext == '.msh':
-                return open(g, 'r').read()
-            else:
-                pass  # assumed the string is a .geo file (read later)
-        elif isinstance(g, (tuple, list)):  # .geo and .msh file
-            return open(g[1], 'r').read()
-        else:
-            pass  # Geometry object is assumed
-
-        gfn = self.__write_tempfile(self.geo)
-        mfn = gfn+'.msh'
-        try:
-            output = subprocess.check_output(['gmsh', '-3', gfn],
-                                             stderr=subprocess.STDOUT)
-        except subprocess.CalledProcessError, err:
-            if self.verbose:
-                print err.output
-                #print err.returncode
-            raise Exception('Mesh cannot be generated because of errors.')
-        if self.verbose:
-            print output
-        mfn_file = open(mfn, 'r')
-        m = mfn_file.read()
-        mfn_file.close()
-        os.remove(gfn)
+    def _parse_msh_meshio(self):
+        import meshio
+        msh = self.msh
+        mfn = self.__write_tempfile(msh, suffix='.msh')
+        points, cells, point_data, cell_data, field_data = meshio.read(mfn)
         os.remove(mfn)
-        return m
-
-    def save(self, fname):
-        import os
-        name, ext = os.path.splitext(fname)
-        if ext == '.geo':
-            f = open(fname, 'w')
-            f.write(self.geo)
-            f.close()
-        elif ext == '.msh':
-            f = open(fname, 'w')
-            f.write(self.msh)
-            f.close()
-        else:
-            fg = open(fname+'.geo', 'w')
-            fm = open(fname+'.msh', 'w')
-            fg.write(self.geo)
-            fm.write(self.msh)
-            fg.close()
-            fm.close()
-
-    def preview(self, default='geomsh'):
-        if default == 'geomsh':
-            mfn = self.__write_tempfile(self.msh)
-            gfn = self.__write_tempfile(self.geo)
-            out = subprocess.call(['gmsh', gfn, mfn], stderr=subprocess.STDOUT)
-            os.remove(mfn)
-            os.remove(gfn)
-        elif default == 'geo':
-            gfn = self.__write_tempfile(self.geo)
-            out = subprocess.call(['gmsh', gfn], stderr=subprocess.STDOUT)
-            os.remove(gfn)
-        elif default == 'msh':
-            mfn = self.__write_tempfile(self.msh)
-            out = subprocess.call(['gmsh', mfn], stderr=subprocess.STDOUT)
-            os.remove(mfn)
-        else:
-            out = None
-        return out
-
-    def __write_tempfile(self, txt, suffix=''):
-        f = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
-        f.write(txt)
-        name = f.name
-        f.close()
-        return name
-
-    def __parse_msh(self):
-        msh = self.msh.split('\n')
-        msh.reverse()
-        line = msh.pop()
-        while(line != '$Nodes'):        # Read until we find the nodes
-            line = msh.pop()
-        msh.pop()                       # Skip next line (number of nodes)
-        nodes = []
-        line = msh.pop()
-        while(line != '$EndNodes'):     # Read nodes
-            nodes += [map(float, line.split()[1:])]
-            line = msh.pop()
-        while(line != '$Elements'):     # Read until we find elements
-            line = msh.pop()
-        msh.pop()                       # Skip next line (number of elements)
-        elements = []
-        line = msh.pop()
-        while(line != '$EndElements'):  # Read elements
-            elements += [map(int, line.split()[1:])]
-            line = msh.pop()
-        return nodes, elements
+        # Coordinates - remove unnecessary dimensions (3D --> 2D mostly)
+        from fempy.geometry import tools
+        coors = tools.remove_dimensions(points)
+        conecs = {}
+        etypes = {}
+        egroups = {}
+        for k, v in cells.iteritems():
+            n = self.__meshio_eltypes[k]
+            dim, etype = self.__eltypes[n]
+            if dim not in conecs:
+                conecs[dim] = []
+            if dim not in etypes:
+                etypes[dim] = []
+            if dim not in egroups:
+                egroups[dim] = {}
+            conecs[dim].append(v)
+            etypes[dim].append(etype)
+            # Now geometrical groups
+            gdata = cell_data[k]['geometrical']
+            entities = np.unique(gdata)
+            for en in entities:
+                try:
+                    entity = self.entities[dim][en]
+                except:
+                    entity = 'gmsh_%s_%s' % (self.__dims[dim], en)
+                egroups[dim][entity] = np.nonzero(gdata == en)[0]
+            # Now physical groups
+            pdata = cell_data[k]['physical']
+            if np.allclose(pdata, 0):
+                continue  # do not add 0 physical group
+            groups = np.unique(pdata)
+            for gn in groups:
+                try:
+                    group = self.__groups[dim][gn]
+                except:
+                    try:
+                        group = self.groups[dim][gn]
+                    except:
+                        group = 'gmsh_physical_%s_%s' % (self.__dims[dim], gn)
+                egroups[dim][group] = np.nonzero(pdata == gn)[0]
+        return coors, conecs, etypes, egroups
 
     def __points(self, points):
         string = ''
@@ -1103,7 +1185,7 @@ class TestGMSH:
         # GR.preview()
         GR = Gmsh('/tmp/rectangle.msh')
         # GR.preview()
-        GR.domain
+        GR.domain()
 
 
 if __name__ == '__main__':
