@@ -98,9 +98,12 @@ class NonePreconditioner(Preconditioner):
 class LUPreconditioner(Preconditioner):
     def solver_setup(self, J0):
         try:
-            from scikits import umfpack
-            umfpack.assumeSortedIndices = J0.has_sorted_indices
-            self.solver = umfpack.splu(J0)
+            # raise ImportError
+            from scikits import umfpack as umf
+            umf.assumeSortedIndices = J0.has_sorted_indices
+            umf.UMFPACK_ORDERING = umf.UMFPACK_ORDERING_AMD
+            umf.UMFPACK_STRATEGY = umf.UMFPACK_STRATEGY_SYMMETRIC
+            self.solver = umf.splu(J0)
         except ImportError:
             self.solver = splinalg.splu(J0, **self.opts)
 

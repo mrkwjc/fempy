@@ -29,7 +29,9 @@ class LinearSolver(object):
         if c is None:
             c = np.zeros(len(B0))
         B0T = B0.T
+        # # #  Slow for iterative solvers!
         xb = self.solve_multi(A0, B0T, x0=None, M0=M0, **kwargs)
+        # # #  Slow for iterative solvers!
         xf = self.solve_multi(A0, b0, x0, M0, **kwargs)
         A_lmbd = np.dot(B0, xb)
         b_lmbd = (np.dot(B0, xf).T - c).T
