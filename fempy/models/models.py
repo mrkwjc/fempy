@@ -118,6 +118,7 @@ class Model(object):
 
     @xall.setter
     def xall(self, xall):
+        # print 'xall is set up'
         n = self.nlhs
         x = xall[:n]
         lmbd = xall[n:]
@@ -126,21 +127,32 @@ class Model(object):
             self.lmbd[:] = lmbd
         # self.update()  # UPDATE
 
-    def resall(self, xall):
-        self.xall = xall  # update variables
+    def resall(self, xall=None):
+        # print 'compute resall'
+        # xx = self.xall
+        if xall is not None:
+            # self.Tp = self.xall.copy()
+            self.xall = xall  # update variables
         r = self.lop.ravel() - self.rhs.ravel()
         r[self.bcs.ravel()] = 0.  # clear reactions
         rx, rlmbd = self.loplm
         if rx is None:
             return r
+        # self.xall = xx
         return np.append(r + rx, rlmbd)
 
-    def lsolve(self, precon=True, **opts):
+    def lsolve(self, b=None, x=None, precon=True, **opts):
         if precon:
             self.preconditioner.update()
         p = self.preconditioner
-        x0 = self.lhs[~self.bcs]
-        b0 = self.rhs[~self.bcs]
+        if x is None:
+            x0 = self.lhs[~self.bcs]
+        else:
+            x0 = x[~self.bcs]
+        if b is None:
+            b0 = self.rhs[~self.bcs]
+        else:
+            b0 = b[~self.bcs]
         if p.J0 is not None:
             A0 = p.J0
             xbcs = self.lhs[self.bcs]

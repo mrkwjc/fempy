@@ -14,7 +14,7 @@ class MyJacobian(Jacobian):
         self.model = model
 
     def update(self, x, F):
-        print 'updated'
+        # print 'updated'
         self.model.preconditioner.update(x, F)
 
     def _split(self, v):
@@ -39,7 +39,7 @@ class MyJacobian(Jacobian):
         return x
 
     def solve(self, v, tol=0.):
-        print 'solved'
+        # print 'solved'
         b, b0, bbcs, rhslm = self._split(v)
         p = self.model.preconditioner
         A0 = p.J0 if p.J0 is not None else p.A0
@@ -74,6 +74,36 @@ class MyJacobian(Jacobian):
 #        if p.B0 is not None:
 
 
+class NewtonRaphson(object):
+    def __init__(self, model, **opts):
+        self.model = model
+        self.options = opts
+
+    def solve(self, eps=1e-5, maxiter=100, maxval=10000., **opts):
+        m = self.model
+        x0 = m.xall    # initial point
+        f = m.resall   # residuals
+        # newton-raphson algorithm
+        N = 0
+        xx = x0
+        fxx = f(xx)
+        while N < maxiter:
+            print 'Iteration: %i' % (N + 1)  #, xx[0], fxx[0]
+            m.preconditioner.update()
+            xn = xx - 0.85*m.preconditioner*fxx  # #0.85*m.lsolve(fxx, xx) #* 0.81
+            fxn = f(xn)
+            if (abs(fxn) < eps).all():
+                return xn
+            if (abs(fxx) > maxval).all():
+                print 'Solution diverges at iteration: %i' % (N + 1)
+                break
+            N += 1
+            xx = xn.copy()
+            fxx = fxn.copy()
+        print 'No convergence'
+        return xx
+
+
 class NonLinearSolver(object):
     def __init__(self, model, **opts):
         self.model = model
@@ -82,8 +112,13 @@ class NonLinearSolver(object):
     def solve(self, **opts):
         raise NotImplementedError
 
+    def callback(self, x, f):
+        pass
+        # self.model.xall = x
+        # self.model.Tp = self.model.T.copy()
 
-class NewtonSolver(object):
+
+class NewtonSolver(NonLinearSolver):
     def __init__(self, model, **opts):
         self.model = model
         self.options = opts
@@ -96,12 +131,13 @@ class NewtonSolver(object):
         jac.update(xin, F)
         options = self.options.copy()
         options.update(opts)
-        xall = nonlin_solve(F, xin, jac, **options)
+        xall = nonlin_solve(F, xin, 'krylov', callback=self.callback, **options)
         return xall
 
 
 class NewtonKrylov(NonLinearSolver):
     def solve(self, **opts):
+        # print 'called nsolve'
         m = self.model
         F = m.resall
         xin = m.xall
@@ -111,7 +147,9 @@ class NewtonKrylov(NonLinearSolver):
         options = self.options.copy()
         options.update(opts)
 
-        xall = newton_krylov(F, xin, method=method, inner_M=M, **options)
+        # print 'calling N-K'
+        xall = newton_krylov(F, xin, method=method, inner_M=M,
+                             callback=self.callback, **options)
 
         return xall
 

@@ -9,7 +9,7 @@ from scipy import sparse
 import numpy as np
 
 
-class Preconditioner(object):
+class Preconditioner(splinalg.LinearOperator):
     def __init__(self, model, **opts):
         self.model = model
         self.opts = opts
@@ -18,6 +18,8 @@ class Preconditioner(object):
         self.solver = None
 
     def update(self, xall=None, rall=None):
+        # print 'preconditioner updated'
+        # print self.model.T[0]
         m = self.model
         if xall is not None:
             m.xall = xall
@@ -42,8 +44,10 @@ class Preconditioner(object):
             self.B0 = None
         self.bcs = bcs
         self.bcsr = bcsr
+        self.n = len(bcsr)
         self.n0 = len(bcsr) - bcsr.sum()
         self.n = m.nlhs
+        self.shape = (self.n, self.n)
 
     def _lop0(self, x0):
         m = self.model
@@ -74,6 +78,18 @@ class Preconditioner(object):
                                                matvec=self.solver.solve)
         else:
             return None
+
+    def _matvec(self, b):
+        bcsr = self.model.bcs.ravel()
+        x = self.model.lhs.copy()
+        x[~bcsr] = self.M0*b[~bcsr]
+        return x
+
+    @property
+    def M(self):
+        n = self.n
+        return splinalg.LinearOperator((n, n), dtype=self.dtype,
+                                       matvec=self.matvec)
 
 
 class NonePreconditioner(Preconditioner):
