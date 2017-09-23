@@ -113,15 +113,18 @@ class NonLinearSolver(object):
         raise NotImplementedError
 
     def callback(self, x, f):
-        pass
-        # self.model.xall = x
-        # self.model.Tp = self.model.T.copy()
+        self.model.lsolver.update(x)
 
 
 class NewtonSolver(NonLinearSolver):
     def __init__(self, model, **opts):
         self.model = model
         self.options = opts
+
+#    def resall(self, xall):
+#        self.model.xall = xall
+#        
+
 
     def solve(self, **opts):
         m = self.model
@@ -141,9 +144,8 @@ class NewtonKrylov(NonLinearSolver):
         m = self.model
         F = m.resall
         xin = m.xall
-        method = m.lsolver.solvem
-        M = m.preconditioner
-        M.update(xin)
+        method = m.lsolver.method
+        M = m.lsolver.preconditioner.M # ten sam!
         options = self.options.copy()
         options.update(opts)
 
