@@ -64,8 +64,8 @@ class LinearElastic(Model):
                 self.t = gField(b, [0, 0.])
             self.q = gVector(b)           # pressures on global coordinates
         # change default solver to direct solver
-        from fempy.solvers.linear import DirectSolver
-        self.lsolver = DirectSolver(self)
+        # from fempy.solvers.linear import DirectSolver
+        # self.lsolver = DirectSolver(self)
 
     def lame(self, lam, mu, egroups=None):
         cijkl = lame2cijkl(lam, mu, ndime=self.domain.ndime)

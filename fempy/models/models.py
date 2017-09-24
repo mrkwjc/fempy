@@ -5,7 +5,7 @@ Created on Fri Jun 27 21:30:46 2014
 @author: mwojc
 """
 
-from fempy.solvers.precon import LUPreconditioner
+#from fempy.solvers.precon import LUPreconditioner
 from fempy.solvers.linear import DirectSolver
 from fempy.solvers.nonlin import NewtonKrylov
 import numpy as np
@@ -14,10 +14,10 @@ import numpy as np
 class Model(object):
     def __init__(self, domain, **kwargs):
         self.domain = domain
-        self.preconditioner = LUPreconditioner(self)
+#        self.preconditioner = LUPreconditioner(self)
+        self.init(domain, **kwargs)
         self.lsolver = DirectSolver(self)
         self.nsolver = NewtonKrylov(self)
-        self.init(domain, **kwargs)
 
     def init(self, domain, **kwargs):
         pass
