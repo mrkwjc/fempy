@@ -145,7 +145,7 @@ class NewtonKrylov(NonLinearSolver):
         F = m.resall
         xin = m.xall
         method = m.lsolver.method
-        M = m.lsolver.preconditioner.M # ten sam!
+        M = m.lsolver.M
         options = self.options.copy()
         options.update(opts)
 

@@ -5,148 +5,65 @@ Created on Fri Apr  8 11:51:44 2016
 @author: mwojc
 """
 from scipy.sparse import linalg as splinalg
-from scipy import sparse
-import numpy as np
+
+LOP = splinalg.LinearOperator
 
 
-class Preconditioner(splinalg.LinearOperator):
-    def __init__(self, model, **opts):
-        self.model = model
-        self.opts = opts
+class Preconditioner(object):
+    method = staticmethod(splinalg.spilu)  # use this by default
 
-    def solver_setup(self, J0):
-        self.solver = None
+    def __init__(self, **options):
+        self.options = options
 
-    def update(self, xall=None, rall=None):
-        # print 'preconditioner updated'
-        # print self.model.T[0]
-        m = self.model
-        if xall is not None:
-            m.xall = xall
-        J = m.jac
-        B = m.jaclm
-        bcs = m.bcs
-        bcsr = bcs.ravel()
-        if J is not None:
-            J0 = J[~bcsr]
-            J0 = J0[:, ~bcsr]
-            Jbcs = J[:, bcsr]
-            self.Jbcs = Jbcs
-            self.J0 = J0
-            self.solver_setup(J0)
+    def __call__(self, A, **options):
+        opts = self.options.copy()
+        opts.update(options)
+        iA = self.method(A, **opts)
+        if hasattr(iA, 'solve'):
+            iA = LOP(A.shape, dtype=A.dtype, matvec=iA.solve)
         else:
-            self.J0 = None
-            self.solver = None
-        if B is not None:
-            B0 = B[:, ~bcsr]
-            self.B0 = B0
-        else:
-            self.B0 = None
-        self.bcs = bcs
-        self.bcsr = bcsr
-        self.n = len(bcsr)
-        self.n0 = len(bcsr) - bcsr.sum()
-        self.n = m.nlhs
-        self.shape = (self.n, self.n)
-
-    def _lop0(self, x0):
-        m = self.model
-        bcs = self.bcs
-        m.lhs[~bcs] = x0
-        # m.update()  # UPDATE
-        return m.lop.ravel()[~self.bcsr]
-
-    @property
-    def A0(self):
-        n0 = self.n0
-        return splinalg.LinearOperator((n0, n0), dtype=self.dtype,
-                                       matvec=self._lop0)
-
-    @property
-    def dtype(self):
-        return self.model.lhs.dtype
-
-    @property
-    def M0(self):
-        if self.solver is not None:
-            if isinstance(self.solver, (splinalg.LinearOperator,
-                                        sparse.spmatrix)):
-                return self.solver
-            else:
-                n0 = self.n0
-                return splinalg.LinearOperator((n0, n0), dtype=self.dtype,
-                                               matvec=self.solver.solve)
-        else:
-            return None
-
-    def _matvec(self, b):
-        bcsr = self.model.bcs.ravel()
-        x = self.model.lhs.copy()
-        x[~bcsr] = self.M0*b[~bcsr]
-        return x
-
-    @property
-    def M(self):
-        n = self.n
-        return splinalg.LinearOperator((n, n), dtype=self.dtype,
-                                       matvec=self.matvec)
+            iA = splinalg.aslinearoperator(iA)
+        return iA
 
 
-class NonePreconditioner(Preconditioner):
-    def update(self, xall=None, rall=None):
-        m = self.model
-        self.J0 = None
-        self.solver = None
-        B = m.jaclm
-        bcs = m.bcs
-        bcsr = bcs.ravel()
-        if B is not None:
-            B0 = B[:, ~bcsr]
-            self.B0 = B0
-        else:
-            self.B0 = None
-        self.bcs = bcs
-        self.bcsr = bcsr
-        self.n0 = len(bcsr) - bcsr.sum()
-        self.n = m.nlhs
+class SuperLUPreconditioner(Preconditioner):
+    method = staticmethod(splinalg.splu)
 
 
-class LUPreconditioner(Preconditioner):
-    def solver_setup(self, J0):
-        try:
-            # raise ImportError
-            from scikits import umfpack as umf
-            umf.assumeSortedIndices = J0.has_sorted_indices
-            umf.UMFPACK_ORDERING = umf.UMFPACK_ORDERING_AMD
-            umf.UMFPACK_STRATEGY = umf.UMFPACK_STRATEGY_SYMMETRIC
-            self.solver = umf.splu(J0)
-        except ImportError:
-            self.solver = splinalg.splu(J0, **self.opts)
-
-
-class AMGPreconditioner(Preconditioner):
-    def solver_setup(self, J0):
-        from pyamg import smoothed_aggregation_solver
-        self.solver = smoothed_aggregation_solver(J0, **self.opts)
-
-    @property
-    def M0(self):
-        if self.solver is not None:
-            return self.solver.aspreconditioner()
-        else:
-            return None
-
-
-class ILUPreconditioner(Preconditioner):
-    def solver_setup(self, J0):
-        self.solver = splinalg.spilu(J0, **self.opts)
+class SuperILUPreconditioner(Preconditioner):
+    method = staticmethod(splinalg.spilu)
 
 
 class DiagPreconditioner(Preconditioner):
-    def solver_setup(self, J0):
-        M0 = J0.__class__(J0.shape, dtype=np.float)
-        M0.setdiag(1./J0.diagonal())
-        self.solver = M0
+    def method(self, A, **options):
+        iA = A.__class__(A.shape, dtype=A.dtype)
+        iA.setdiag(1./A.diagonal())
+        return iA
+
+
+# If Umfpack is present
+try:
+    from scikits import umfpack as umf
+
+    class UmfpackPreconditioner(Preconditioner):
+        def method(self, A, **options):
+            umf.assumeSortedIndices = A.has_sorted_indices
+            return umf.splu(A, **options)
+
+except ImportError:
+    pass
+
+
+# If pyamg is present
+try:
+    from pyamg import smoothed_aggregation_solver as sas
+
+    class AmgPreconditioner(Preconditioner):
+        def method(self, A, **options):
+            return sas(A, **options).aspreconditioner()
+
+except ImportError:
+    pass
 
 
 # lu_default_opts = {'perm_spec': None,

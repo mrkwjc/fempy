@@ -8,241 +8,222 @@ import numpy as np
 from scipy.sparse import linalg as splinalg
 from scipy import sparse
 
-
-class Preconditioner(object):
-    def __init__(self, lsolver, **options):
-        self.lsolver = lsolver
-        self.options = options
-        self.solver0 = None
-
-    def update(self):
-        self.solver0 = None
-
-    def solve(self, b):
-        M0 = self.M0
-#        if M0 is None:
-#            return None
-        print 'called preconditioner'
-        bcsr = self.lsolver.bcsr
-        # xbcs = self.lsolver.xbcs
-        n = len(bcsr)
-        # Create result vector
-        x = np.zeros_like(bcsr, dtype=b.dtype)
-        # x[bcsr] = xbcs
-        # Split b into b0 and c (lm part)
-        b0, c = b[:n][~bcsr], b[n:]
-        if len(c) == 0:
-            x0 = M0*b0
-            x[~bcsr] = x0
-            return x
-        # more elaborated for lagrange multipliers
-        B0 = self.lsolver.B0
-        B0T = B0.T
-        A_lmbd = np.dot(B0, M0.B0T)   # in update !!!
-        b_lmbd = (np.dot(B0, M0*b0).T - c).T
-        lmbd = np.linalg.solve(A_lmbd, b_lmbd)
-        x0 = M0*(b0 - np.dot(B0T, lmbd))
-        x[~bcsr] = x0
-        return np.concatenate((x, lmbd))
-
-    @property
-    def M0(self):
-        if self.solver0 is None:
-            return None
-        if isinstance(self.solver0, (splinalg.LinearOperator,
-                                     sparse.spmatrix)):
-            return self.solver0
-        else:
-            shape = self.lsolver.J0.shape
-            dtype = self.lsolver.J0.dtype
-            return splinalg.LinearOperator(shape, dtype=dtype,
-                                           matvec=self.solver0.solve)
-
-    @property
-    def M(self):
-        if self.solver0 is None:
-            return None
-        m = self.lsolver.model
-        shape = (m.nlhs + m.nlmbd, )*2
-        dtype = self.lsolver.J0.dtype
-        return splinalg.LinearOperator(shape, dtype=dtype, matvec=self.solve)
+LOP = splinalg.LinearOperator
 
 
-class SuperLUPreconditioner(Preconditioner):
-    def update(self):
-        self.solver0 = splinalg.splu(self.lsolver.J0, **self.options)
+def _append(*args):
+    return np.concatenate([a for a in args if a is not None])
 
 
-class SuperILUPreconditioner(Preconditioner):
-    def update(self):
-        self.solver0 = splinalg.spilu(self.lsolver.J0, **self.options)
+def _get_M_lm(iK, B, BT):
+    return np.linalg.inv(np.dot(B, iK*BT)) if B is not None else None
 
 
-class UmfpackPreconditioner(Preconditioner):
-    def update(self):
-        from scikits import umfpack as umf
-        umf.assumeSortedIndices = self.lsolver.J0.has_sorted_indices
-        self.solver0 = umf.splu(self.lsolver.J0)
-
-
-class AMGPreconditioner(Preconditioner):
-    def update(self):
-        from pyamg import smoothed_aggregation_solver as sas
-        self.solver0 = sas(self.lsolver.J0, **self.options).aspreconditioner()
-
-
-class DiagPreconditioner(Preconditioner):
-    def update(self):
-        J0 = self.lsolver.J0
-        M0 = J0.__class__(J0.shape, dtype=J0.dtype)
-        M0.setdiag(1./J0.diagonal())
-        self.solver0 = M0
+def _solvelm(iK, B, BT, M_lm, b, c):
+    if B is None:
+        return iK*b, None
+    else:
+        # More elaborated for lagrange multipliers
+        M_lm = _get_M_lm(iK, B, BT) if M_lm is None else M_lm
+        b_lm = (np.dot(B, iK*b).T - c).T
+        lm = np.dot(M_lm, b_lm)   # get lagrange multipliers
+        x = iK*(b - np.dot(BT, lm))
+        return x, lm
 
 
 class LinearSolver(object):
-    def __init__(self, model, **options):
-        self.model = model
-        self.options = options
-        self._setup()
-
-    def _setup(self):
-        self.preconditioner = Preconditioner(self)
-
-    def update(self, x=None, res=None):
-        m = self.model
-        # Set variables
-        m.xall = x
-        # Get jacobian
-        J = m.jac
-        bcsr = m.bcs.ravel()
-        self.bcsr = bcsr
-        if J is not None:
-            J0 = J[~bcsr]
-            J0 = J0[:, ~bcsr]
-            Jbcs = J[:, bcsr]
-            xbcs = m.lhs.ravel()[bcsr]
-            bbcs = (Jbcs * xbcs)[~bcsr]  # BC part of rhs
-            self.J0 = J0
-            self.Jbcs = Jbcs
-            self.xbcs = xbcs
-            self.bbcs = bbcs
-            # update preconditioner
-            self.preconditioner.update()
-        else:  # It seems only lop is avilable, we'll use N - K for this
-            self.J0 = None
-            self.Jbcs = None
-            self.xbcs = None
-            self.bbcs = None
-            self.preconditioner.solver0 = None
-        # Get lagrange multipliers matrix
-        B = m.jaclm
-        if B is not None:
-            B0 = B[:, ~bcsr]
-            self.B0 = B0
-        else:
-            self.B0 = None
-
-    def _linsolve(self, b0, x0):
-        J0 = self.J0
-        M0 = self.preconditioner.M0
-        opts = self._opts
-        x0, info = self.method(J0, b0, x0, M=M0, **opts)
-        self.info = info
-        return x0
-
-    def _solve_multi(self, b0, x0):
-        if b0.ndim == 1:
-            return self._linsolve(b0, x0)
-        if x0 is None:
-            zipped = [(bi, x0) for bi in b0.T]
-        else:
-            if x0.ndim == 1:
-                zipped = [(bi, x0) for bi in b0.T]
-            else:
-                zipped = zip(b0.T,  x0.T)
-        xres = [self._linsolve(bi, xi) for bi, xi in zipped]
-        return np.asarray(xres).T
-
-    def _solve_lm(self, b0, x0, c):
-        B0 = self.B0
-        if B0 is None:
-            return self._solve_multi(b0, x0)
-        if c is None:
-            c = np.zeros(len(B0))  # if someone forgot to set rhslm
-        B0T = B0.T
-        # # #  Slow for iterative solvers!
-        # # #  This should be preconditioner part
-        xb = self._solve_multi(B0T,
-                               x0=None if not hasattr(self, 'xb') else self.xb)
-        # # #  This should be preconditioner part
-        # # #  Slow for iterative solvers!
-        xf = self._solve_multi(b0, x0)
-        A_lmbd = np.dot(B0, xb)
-        b_lmbd = (np.dot(B0, xf).T - c).T
-        self.xb = xb
-        self.xf = xf
-        self.A_lmbd = A_lmbd
-        self.b_lmbd = b_lmbd
-        lmbd = np.linalg.solve(A_lmbd, b_lmbd)
-        b1 = b0 - np.dot(B0T, lmbd)
-        x0 = self._solve_multi(b1, x0)
-        self.lmbd = lmbd
-        return x0
-
-    def solve(self, b=None, x=None, **options):
-        self._opts = self.options.copy()
-        self._opts.update(options)
-        m = self.model
-        bcsr = m.bcs.ravel()
-        if b is not None:
-            b0, c = b[:m.nlhs][~bcsr], b[m.nlhs:]
-            c = None if len(c) == 0 else c
-        else:
-            b0, c = m.rhs.ravel()[~bcsr], m.rhslm
-        # Add part related to Dirichlet BCs
-        # xbcs = m.lhs.ravel()[bcsr]
-        b0 -= self.bbcs  # (self.Jbcs * xbcs)[~bcsr]
-        if x is not None:
-            x0 = x[:m.nlhs][~bcsr]
-        else:
-            x0 = m.lhs.ravel()[~bcsr]
-        x1 = self._solve_lm(b0, x0, c)
-        x = np.zeros_like(bcsr, dtype=b0.dtype)
-        x[~bcsr] = x1
-        x[bcsr] = self.xbcs
-        if c is not None:
-            x = np.concatenate((x, self.lmbd))
-        return x
-
-
-class DirectSolver(LinearSolver):
-    def method(self, A, b, x0=None, M=None, **kwargs):
-        if M is None:
-            raise ValueError("No jacobian, direct solver cannot handle this")
-        x = M*b
-        return x, 0
-
-    def _setup(self):
-        try:
-            from scikits import umfpack
-            self.preconditioner = UmfpackPreconditioner(self)
-        except:
-            self.preconditioner = SuperLUPreconditioner(self)
-
-
-class IterativeSolver(LinearSolver):
+    from precon import SuperILUPreconditioner as preconditioner
+    preconditioner = preconditioner
     method = staticmethod(splinalg.lgmres)
 
-    def _setup(self):
-        try:
-            import pyamg
-            self.preconditioner = AMGPreconditioner(self)
-        except:
-            self.preconditioner = SuperILUPreconditioner(self)
+    def __init__(self, model, **options):
+        """
+        Linear solver for fempy models.
+
+        Solves effectively:
+
+            K*u + B.T*v = b
+            B*u         = c
+
+        subject to:
+
+            ui = ui0
+
+        for some unknowns.
+
+        Object 'model' MUST implement attributes:
+
+            lop   - K*u, linear operator of the problem
+            rhs   - b, right hand side of the problem
+
+        Object 'model' MAY implement attributes:
+
+            lhs   - u, left hand side of the problem
+            bcs   - boolean mask, True where ui = ui0
+            jac   - K, problem jacobian
+            jaclm - B, lagrange multipliers jacobian
+            rhslm - c, right hand side for lagrange multipliers
+            lhslm - v, lagrange multipliers
+
+        If the above are not implemented they will be created here.
+        """
+        self.model = model
+        self.options = options
+        if hasattr(self, 'preconditioner'):
+            p = self.preconditioner
+            if p is not None:
+                if type(p) is type:
+                    self.preconditioner = p()
+        else:
+            self.preconditioner = None
+        self._test_model()
+
+    def _test_model(self):
+        m = self.model
+        if not hasattr(m, 'lhs'):
+            m.lhs = np.zeros_like(m.rhs)
+        lhs = m.lhs
+        if not hasattr(m, 'bcs'):
+            m.bcs = np.zeros_like(lhs, dtype=bool)
+        if not hasattr(m, 'jac'):
+            m.jac = None
+        if not hasattr(m, 'jaclm'):
+            m.jaclm = None
+        jaclm = m.jaclm
+        if not hasattr(m, 'rhslm'):
+            m.rhslm = None if jaclm is None else np.zeros(len(jaclm))
+        if not hasattr(m, 'lhslm'):
+            m.lhslm = None if jaclm is None else np.zeros(len(jaclm))
+        self.xshape = lhs.shape
+        self.n = len(lhs.ravel())
+        # self.nlmbd = len(m.rhslm) if hasattr(m, 'rhslm') else 0
+        self.nlmbd = len(jaclm) if jaclm is not None else 0
+        self.dtype = lhs.dtype
+
+    def _get_J_and_M(self):
+        m = self.model
+        dtype = self.dtype
+
+        # Re-grab shape info from model
+        bcs = m.bcs if hasattr(m, 'bcs') else np.zeros_like(m.rhs, dtype=bool)
+        nbcs = bcs.sum()
+        bcsr = bcs.ravel()
+        n = len(bcsr)
+        shapeK = (n, n)
+        # nlmbd = len(m.rhslm) if hasattr(m, 'rhslm') else 0
+        nlmbd = len(m.rhslm) if m.rhslm is not None else 0
+        shapeJ = shapeM = (n+nlmbd, )*2
+        self.xshape = bcs.shape
+        self.n = n
+        self.nlmbd = nlmbd
+
+        # Grab jacobian info from model
+        K = m.jac if hasattr(m, 'jac') else None
+        B = m.jaclm if hasattr(m, 'jaclm') else None
+        BT = B.T if B is not None else None
+        iK = m.ijac if hasattr(m, 'ijac') else None
+
+        # Establish jacobian: LOP or sparse matrix
+        if K is None:
+            if not hasattr(m, 'lop'):
+                raise ValueError("Neither 'jac' nor 'lop' found in model")
+
+            def matvec(x):
+                m.lhs[:] = x.reshape(bcs.shape)  # TODO: how to do this?
+                lop = m.lop
+                loplm = B.dot(x) if B is not None else None
+                return _append(lop, loplm)
+            J = LOP(shapeJ, dtype=dtype, matvec=matvec)
+        else:
+            J = K if B is None else sparse.bmat([[K, BT], [B, None]])
+            # J = splinalg.aslinearoperator(J)
+
+        # Now establish K inverse (approximate possibly)
+        if iK is None:
+            if hasattr(m, 'ilop'):  # ilop must be a method with single param
+                iK = LOP(shapeK, matvec=m.ilop)
+            else:
+                if K is not None:
+                    if nbcs == 0:
+                        iK = self.preconditioner(K)  # LOP
+                    else:
+                        K0 = K[~bcsr]
+                        K0 = K0[:, ~bcsr]
+                        # B0 = B[:, ~bcsr] if B is not None else None
+                        # B0T = B0.T
+                        iK0 = self.preconditioner(K0)  # LOP or sp matrix
+
+                        def matvec(b):
+                            b0 = b[~bcsr]
+                            x0 = iK0*b0
+                            x = np.zeros_like(b)
+                            x[~bcsr] = x0
+                            # x[bcsr] = xbcs  # should we set this here?
+                            return x
+
+                        iK = LOP(shapeK, dtype=dtype, matvec=matvec)
+                        # M_lmbd = _get_M_lmbd(iK0, B0, B0T)
+        if iK is None:
+            M_lm = None
+            M = None
+        else:
+            M_lm = _get_M_lm(iK, B, BT)
+
+            def matvec(b):
+                print 'called precon'
+                b, c = b[:n], b[n:]
+                x, lmbd = _solvelm(iK, B, BT, M_lm, b, c)
+                return _append(x, lmbd)
+
+            M = LOP(shapeM, dtype=dtype, matvec=matvec)
+
+        return J, M, M_lm
+
+    def update(self, x=None):
+        self.x = x
+        self.J, self.M, self.M_lm = self._get_J_and_M()
+
+    @property
+    def b(self):
+        m = self.model
+        return _append(m.rhs.ravel(), m.rhslm)
+
+    @property
+    def x(self):
+        m = self.model
+        return _append(m.lhs.ravel(), m.lhslm)
+
+    @x.setter
+    def x(self, x):
+        if x is None:
+            return
+        m = self.model
+        m.lhs[:] = x[:self.n].reshape(self.xshape)  # TODO: how to do this?
+        if self.nlmbd:
+            m.lhslm[:] = x[self.n:]
+
+    def solve(self, **options):
+        opts = self.options.copy()
+        opts.update(options)
+        if not hasattr(self, 'J'):
+            self.update()
+        J = self.J
+        M = self.M
+        b = self.b
+        x0 = self.x
+        x, info = self.method(J, b, x0, M=M, **opts)
+        self.info = info
+        self.x = x
+        return self.model.lhs.copy()
+
+
+# ITERATIVE SOLVERS
+class IterativeSolver(LinearSolver):
+    pass
 
 
 class LgmresSolver(IterativeSolver):
-    method = staticmethod(splinalg.lgmres)
+    pass
 
 
 class GmresSolver(IterativeSolver):
@@ -265,44 +246,59 @@ class MinresSolver(IterativeSolver):
     method = staticmethod(splinalg.minres)
 
 
-class AmgCgSolver(IterativeSolver):
-    try:
-        from pyamg import krylov
+# If pyamg is present
+try:
+    from pyamg import krylov
+    from precon import AmgPreconditioner
+
+    class AmgCgSolver(IterativeSolver):
+        preconditioner = AmgPreconditioner
         method = staticmethod(krylov.cg)
-    except ImportError:
-        method = None
 
-
-class AmgSteepestDescentSolver(IterativeSolver):
-    try:
-        from pyamg import krylov
+    class AmgSteepestDescentSolver(IterativeSolver):
+        preconditioner = AmgPreconditioner
         method = staticmethod(krylov.steepest_descent)
-    except ImportError:
-        method = None
 
-
-class AmgMinimalResidualSolver(IterativeSolver):
-    try:
-        from pyamg import krylov
+    class AmgMinimalResidualSolver(IterativeSolver):
+        preconditioner = AmgPreconditioner
         method = staticmethod(krylov.minimal_residual)
-    except ImportError:
-        method = None
 
-
-class AmgBicgstabSolver(IterativeSolver):
-    try:
-        from pyamg import krylov
+    class AmgBicgstabSolver(IterativeSolver):
+        preconditioner = AmgPreconditioner
         method = staticmethod(krylov.bicgstab)
-    except ImportError:
-        method = None
+except ImportError:
+    pass
 
 
-#    def solve_multi(self, A0, b0, x0=None, M0=None, **kwargs):
-#        if b0.ndim == 1:  # just in case...
-#            return self.linsolve(A0, b0, x0, M0, **kwargs)
-#        zipped = [(bi, x0) for bi in b0.T]
-#        xres = [self.linsolve(A0, bi, xi, M0, **kwargs) for bi, xi in zipped]
-#        return np.asarray(xres).T
+# DIRECT SOLVERS
+class DirectSolver(LinearSolver):
+    from precon import SuperLUPreconditioner as preconditioner
+    preconditioner = preconditioner
+
+    def method(self, A, b, x0=None, M=None, **kwargs):
+        if M is None:
+            raise ValueError("No jacobian, direct solver cannot handle this.")
+        if x0 is not None:
+            res = A*x0 - b
+            x = x0 - M*res
+        else:
+            x = M*b
+        return x, 0
+
+
+class SuperLUSolver(DirectSolver):
+    pass
+
+
+# If umfpack is present
+try:
+    from precon import UmfpackPreconditioner
+
+    class UmfpackSolver(DirectSolver):
+        preconditioner = UmfpackPreconditioner
+except ImportError:
+    pass
+
 
 if __name__ == '__main__':
     from fempy.testing import testmodule
