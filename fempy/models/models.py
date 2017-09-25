@@ -148,7 +148,7 @@ class Model(object):
         return self.lhs.copy()
 
     def solve(self, **opts):
-        self.lsolve(precon=True)
+        # self.lsolve(precon=True)
         return self.nsolve(**opts)
 
 

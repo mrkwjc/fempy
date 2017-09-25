@@ -69,14 +69,17 @@ class LinearSolver(object):
         """
         self.model = model
         self.options = options
-        if hasattr(self, 'preconditioner'):
-            p = self.preconditioner
-            if p is not None:
-                if type(p) is type:
-                    self.preconditioner = p()
-        else:
+        if not hasattr(self, 'preconditioner'):
             self.preconditioner = None
+        else:
+            self.preconditioner = self.preconditioner
         self._test_model()
+
+    def __setattr__(self, name, value):
+        if name == 'preconditioner':
+            P = value
+            value = P() if type(P) is type else P
+        object.__setattr__(self, name, value)
 
     def _test_model(self):
         m = self.model
@@ -96,8 +99,8 @@ class LinearSolver(object):
             m.lhslm = None if jaclm is None else np.zeros(len(jaclm))
         self.xshape = lhs.shape
         self.n = len(lhs.ravel())
-        # self.nlmbd = len(m.rhslm) if hasattr(m, 'rhslm') else 0
-        self.nlmbd = len(jaclm) if jaclm is not None else 0
+        # self.nlm = len(m.rhslm) if hasattr(m, 'rhslm') else 0
+        self.nlm = len(jaclm) if jaclm is not None else 0
         self.dtype = lhs.dtype
 
     def _get_J_and_M(self):
@@ -110,12 +113,12 @@ class LinearSolver(object):
         bcsr = bcs.ravel()
         n = len(bcsr)
         shapeK = (n, n)
-        # nlmbd = len(m.rhslm) if hasattr(m, 'rhslm') else 0
-        nlmbd = len(m.rhslm) if m.rhslm is not None else 0
-        shapeJ = shapeM = (n+nlmbd, )*2
+        # nlm = len(m.rhslm) if hasattr(m, 'rhslm') else 0
+        nlm = len(m.rhslm) if m.rhslm is not None else 0
+        shapeJ = shapeM = (n + nlm, )*2
         self.xshape = bcs.shape
         self.n = n
-        self.nlmbd = nlmbd
+        self.nlm = nlm
 
         # Grab jacobian info from model
         K = m.jac if hasattr(m, 'jac') else None
@@ -129,10 +132,16 @@ class LinearSolver(object):
                 raise ValueError("Neither 'jac' nor 'lop' found in model")
 
             def matvec(x):
-                m.lhs[:] = x.reshape(bcs.shape)  # TODO: how to do this?
-                lop = m.lop
-                loplm = B.dot(x) if B is not None else None
-                return _append(lop, loplm)
+                self.x = x  # TODO: how to do this properly
+                r = m.lop
+                if B is not None:
+                    c = m.rhslm
+                    lm = m.lhslm
+                    x = m.lhs.ravel()
+                    rx = np.dot(BT, lm)
+                    rlm = np.dot(B, x) - c
+                    r = np.append(r + rx, rlm)
+                return r
             J = LOP(shapeJ, dtype=dtype, matvec=matvec)
         else:
             J = K if B is None else sparse.bmat([[K, BT], [B, None]])
@@ -143,7 +152,7 @@ class LinearSolver(object):
             if hasattr(m, 'ilop'):  # ilop must be a method with single param
                 iK = LOP(shapeK, matvec=m.ilop)
             else:
-                if K is not None:
+                if K is not None and self.preconditioner is not None:
                     if nbcs == 0:
                         iK = self.preconditioner(K)  # LOP
                     else:
@@ -170,7 +179,6 @@ class LinearSolver(object):
             M_lm = _get_M_lm(iK, B, BT)
 
             def matvec(b):
-                print 'called precon'
                 b, c = b[:n], b[n:]
                 x, lmbd = _solvelm(iK, B, BT, M_lm, b, c)
                 return _append(x, lmbd)
@@ -182,6 +190,20 @@ class LinearSolver(object):
     def update(self, x=None):
         self.x = x
         self.J, self.M, self.M_lm = self._get_J_and_M()
+
+    def residual(self, x=None):
+        m = self.model
+        self.x = x  # x setter is here -> sets x to model
+        r = m.lop.ravel() - m.rhs.ravel()
+        B = m.jaclm
+        if B is not None:
+            c = m.rhslm
+            lm = m.lhslm
+            x = m.lhs.ravel()
+            rx = B.T.dot(lm)
+            rlm = B.dot(x) - c
+            r = np.append(r + rx, rlm)
+        return r
 
     @property
     def b(self):
@@ -199,7 +221,7 @@ class LinearSolver(object):
             return
         m = self.model
         m.lhs[:] = x[:self.n].reshape(self.xshape)  # TODO: how to do this?
-        if self.nlmbd:
+        if self.nlm:
             m.lhslm[:] = x[self.n:]
 
     def solve(self, **options):
@@ -223,7 +245,7 @@ class IterativeSolver(LinearSolver):
 
 
 class LgmresSolver(IterativeSolver):
-    pass
+    method = staticmethod(splinalg.lgmres)
 
 
 class GmresSolver(IterativeSolver):
