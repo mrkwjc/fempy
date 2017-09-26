@@ -19,6 +19,38 @@ lsn = [ls for ls in dir(linear) if 'Solver' in ls]
 lsc = [getattr(linear, p) for p in lsn]
 
 
+l = linear
+# Preconditioners causing problems
+# pblack = [precon.AmgPreconditioner, precon.Preconditioner]
+
+# Preconditioners causing problems
+pblacklist = {l.CgsSolver: (None, precon.DiagPreconditioner),
+              l.CgSolver: (None, precon.DiagPreconditioner),
+              l.BicgstabSolver: (None, precon.DiagPreconditioner),
+              l.AmgBicgstabSolver: (None, precon.DiagPreconditioner),
+              l.AmgMinimalResidualSolver: (None,
+                                           precon.DiagPreconditioner),
+              l.AmgGmresSolver: (None, precon.DiagPreconditioner),
+              l.AmgFgmresSolver: (None, precon.DiagPreconditioner),
+              l.GmresSolver: (precon.DiagPreconditioner,),
+              }
+
+
+# Solvers causing problems
+blacklist = [l.MinresSolver,
+             l.AmgSteepestDescentSolver,
+             l.AmgCgSolver,
+#             l.AmgBicgstabSolver,
+#             l.AmgFgmresSolver,
+#             l.AmgGmresSolver,
+#             l.AmgMinimalResidualSolver,
+#             l.BicgstabSolver,
+#             l.CgSolver,
+#             l.CgsSolver,
+#             l.GmresSolver
+             ]
+
+
 # Dummy model
 class M:
     info = "MODEL 1 - no bcs, no lm"
@@ -28,7 +60,8 @@ class M:
         rhs = np.random.rand(n)
         jac = sparse.csr_matrix(np.random.rand(n, n))
         if 'pos' in kind:
-            jac = jac.dot(jac.T)*n**2       # positively definite
+            jac = jac.dot(jac.T)       # positively definite
+            jac /= jac.max()
         if 'sym' in kind:
             jac = (jac + jac.T)/2.          # symmetric
 
@@ -56,7 +89,8 @@ class Mbcs:
         rhs = np.random.rand(n)
         jac = sparse.csr_matrix(np.random.rand(n, n))
         if 'pos' in kind:
-            jac = jac.dot(jac.T)*n**2       # positively definite
+            jac = jac.dot(jac.T)       # positively definite
+            jac /= jac.max()
         if 'sym' in kind:
             jac = (jac + jac.T)/2.          # symmetric
 
@@ -97,7 +131,8 @@ class Mlm:
         rhs = np.random.rand(n)
         jac = sparse.csr_matrix(np.random.rand(n, n))
         if 'pos' in kind:
-            jac = jac.dot(jac.T)*n**2       # positively definite
+            jac = jac.dot(jac.T)       # positively definite
+            jac /= jac.max()
         if 'sym' in kind:
             jac = (jac + jac.T)/2.          # symmetric
 
@@ -139,18 +174,60 @@ class Mlm:
         self.rhs0 = rhs0
 
 
-# Dummy model with lm
 class Mempty:
     info = "MODEL 4 - empty"
 
 
+class Mrhs:
+    info = "MODEL 5 - rhs only"
+
+    n = 10
+    rhs = np.random.rand(n)
+
+
+class Mlop(Mlm):
+    info = "MODEL 7 - lop only"
+
+    def __init__(self, kind=''):
+        Mlm.__init__(self)
+        self.jac_for_lop = self.jac
+        del self.jac
+
+    @property
+    def lop(self):
+        return self.jac_for_lop * self.lhs
+
+
+class Mclass:
+    info = "MODEL 7 - class definition"
+
+    n = 10
+    rhs = np.random.rand(n)
+    lhs = np.zeros(n)
+    jac = sparse.csr_matrix(np.random.rand(n, n))
+    # lop = property(lambda x: jac1*lhs)
+
+
 class Test_Linear_Solvers:
-    def solver_tests(self, solver, model, p, kind, n, **opts):
+    def solver_test(self, solver, model, p='default', kind='', n=1, **opts):
+        import time
+        T = 0.
         for i in range(n):
             m = model(kind)
             ls = solver(m)
-            ls.preconditioner = p
+            if p != 'default':
+                ls.preconditioner = p
+            p = ls.preconditioner
+
+            if i == 0:
+                lname = solver.__name__
+                pname = "no preconditioner" if p is None \
+                    else p.__class__.__name__
+                print "    Testing %s with %s" % (lname, pname)
+
+            t0 = time.time()
             ls.solve(**opts)
+            T += time.time() - t0
             # Test if solution is as expected
             assert np.allclose(ls.x, m.lhs0)
             # Test if jacobian is OK (jacobian is assumed to be exact)
@@ -158,6 +235,7 @@ class Test_Linear_Solvers:
             # Test if preconditioner is OK (only for exact precs)
             if p is not None and p.exact:
                 assert np.allclose(ls.M*ls.b, m.lhs0)
+        return T
 
     def test_all_solvers(self, capsys):
         N = 1  # NUMBER OF SOLVER PASSAGES FOR EVERY MODEL
@@ -166,45 +244,46 @@ class Test_Linear_Solvers:
         preconditioners = pc + [None]
         solvers = lsc  # [ls for ls in lsc if not ls.direct]
 
-        # Preconditioners causing problems
-        l = linear
-        pblacklist = {l.CgsSolver: (None, precon.DiagPreconditioner),
-                      l.CgSolver: (None, precon.DiagPreconditioner),
-                      l.BicgstabSolver: (None, precon.DiagPreconditioner),
-                      l.AmgBicgstabSolver: (None, precon.DiagPreconditioner),
-                      l.AmgMinimalResidualSolver: (None,
-                                                   precon.DiagPreconditioner),
-                      l.AmgGmresSolver: (None, precon.DiagPreconditioner),
-                      l.AmgFgmresSolver: (None, precon.DiagPreconditioner),
-                      l.GmresSolver: (precon.DiagPreconditioner,),
-                      }
-
-        # Solvers causing problems
-        blacklist = [l.MinresSolver,
-                     l.AmgSteepestDescentSolver,
-                     l.AmgCgSolver,
-                     ]
-
         with capsys.disabled():
             print "\n"
             for model in models:
                 print model.info
+                T = 100000000.
+                bs = ''
+                bp = ''
                 for solver in solvers:
                     for p in preconditioners:
                         if solver.direct and (p is None or not p.exact):
                             continue
+                        # if p in pblack:
+                        #    continue
                         if solver in pblacklist and p in pblacklist[solver]:
                             continue
                         if solver not in blacklist:
-                            lname = solver.__name__
-                            pname = "no preconditioner" \
-                                if p is None else p.__name__
-                            print "    Testing %s with %s" % (lname, pname)
-                            self.solver_tests(solver, model, p, '', N)
+                            t = self.solver_test(solver, model, p, '', N)
+                            if t < T:
+                                T = t
+                                bs = solver.__name__
+                                bp = p.__name__ if p is not None \
+                                    else 'no preconditioner'
+                print 'Best time: %s s' % T
+                print 'Best solver: %s with %s\n' % (bs, bp)
 
     def test_empty_model(self):
         with pytest.raises(AttributeError):
-            ls = linear.LinearSolver(Mempty)
+            linear.LinearSolver(Mempty)
+
+    def test_rhs_only_model(self):
+        with pytest.raises(AttributeError):
+            linear.LinearSolver(Mrhs).solve()
+
+    def test_lop_only_model(self):
+        self.solver_test(linear.IterativeSolver, Mlop)
+
+    def test_class_model(self):
+        linear.LinearSolver(Mclass).solve()
+
+    # needed tests for different lhs shapes
 
 
 if __name__ == '__main__':

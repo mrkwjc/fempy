@@ -139,15 +139,14 @@ class LinearSolver(object):
         # Establish jacobian: LOP or sparse matrix
         if K is None:
             if not hasattr(m, 'lop'):
-                raise ValueError("Neither 'jac' nor 'lop' found in model")
+                raise AttributeError("Neither 'jac' nor 'lop' found in model")
 
             def matvec(x):
                 self.x = x  # TODO: how to do this properly
+                x, lm = x[:n], x[n:]
                 r = m.lop
                 r[bcsr] = x[bcsr]
                 if B is not None:
-                    # c = m.rhslm
-                    x, lm = x[:n], x[n:]
                     rx = np.dot(BT, lm)
                     rx[bcsr] = 0.  # to add nothing to r
                     rlm = np.dot(B, x)
