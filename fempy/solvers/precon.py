@@ -5,11 +5,13 @@ Created on Fri Apr  8 11:51:44 2016
 @author: mwojc
 """
 from scipy.sparse import linalg as splinalg
+import scipy.sparse as sparse
 
 LOP = splinalg.LinearOperator
 
 
 class Preconditioner(object):
+    exact = False
     method = staticmethod(splinalg.spilu)  # use this by default
 
     def __init__(self, **options):
@@ -27,16 +29,20 @@ class Preconditioner(object):
 
 
 class SuperLUPreconditioner(Preconditioner):
+    exact = True
     method = staticmethod(splinalg.splu)
 
 
 class SuperILUPreconditioner(Preconditioner):
+    exact = False
     method = staticmethod(splinalg.spilu)
 
 
 class DiagPreconditioner(Preconditioner):
+    exact = False
+
     def method(self, A, **options):
-        iA = A.__class__(A.shape, dtype=A.dtype)
+        iA = sparse.csr_matrix(A.shape, dtype=A.dtype)
         iA.setdiag(1./A.diagonal())
         return iA
 
@@ -46,8 +52,11 @@ try:
     from scikits import umfpack as umf
 
     class UmfpackPreconditioner(Preconditioner):
+        exact = True
+
         def method(self, A, **options):
-            umf.assumeSortedIndices = A.has_sorted_indices
+            if hasattr(A, 'has_sorted_indices'):
+                umf.assumeSortedIndices = A.has_sorted_indices
             return umf.splu(A, **options)
 
 except ImportError:
@@ -59,6 +68,8 @@ try:
     from pyamg import smoothed_aggregation_solver as sas
 
     class AmgPreconditioner(Preconditioner):
+        exact = False
+
         def method(self, A, **options):
             return sas(A, **options).aspreconditioner()
 

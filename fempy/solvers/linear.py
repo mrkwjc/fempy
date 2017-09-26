@@ -6,7 +6,6 @@ Created on Fri Apr  8 11:51:44 2016
 """
 import numpy as np
 from scipy.sparse import linalg as splinalg
-from scipy import sparse
 
 LOP = splinalg.LinearOperator
 
@@ -32,6 +31,7 @@ def _solvelm(iK, B, BT, M_lm, b, c):
 
 
 class LinearSolver(object):
+    direct = False
     from precon import SuperILUPreconditioner as preconditioner
     preconditioner = preconditioner
     method = staticmethod(splinalg.lgmres)
@@ -78,6 +78,10 @@ class LinearSolver(object):
     def __setattr__(self, name, value):
         if name == 'preconditioner':
             P = value
+            if self.direct:
+                if P is None or not P.exact:
+                    raise ValueError("Direct solver needs exact "
+                                     "preconditioner")
             value = P() if type(P) is type else P
         object.__setattr__(self, name, value)
 
@@ -102,6 +106,7 @@ class LinearSolver(object):
         # self.nlm = len(m.rhslm) if hasattr(m, 'rhslm') else 0
         self.nlm = len(jaclm) if jaclm is not None else 0
         self.dtype = lhs.dtype
+        self.bcsr = None  # Will be set by update as m.bcs.copy().ravel()
 
     def _get_J_and_M(self):
         m = self.model
@@ -110,7 +115,7 @@ class LinearSolver(object):
         # Re-grab shape info from model
         bcs = m.bcs if hasattr(m, 'bcs') else np.zeros_like(m.rhs, dtype=bool)
         nbcs = bcs.sum()
-        bcsr = bcs.ravel()
+        bcsr = bcs.copy().ravel()
         n = len(bcsr)
         shapeK = (n, n)
         # nlm = len(m.rhslm) if hasattr(m, 'rhslm') else 0
@@ -119,11 +124,16 @@ class LinearSolver(object):
         self.xshape = bcs.shape
         self.n = n
         self.nlm = nlm
+        self.bcsr = bcsr
 
         # Grab jacobian info from model
         K = m.jac if hasattr(m, 'jac') else None
         B = m.jaclm if hasattr(m, 'jaclm') else None
-        BT = B.T if B is not None else None
+        if B is not None:
+            BT = B.T
+            BT[bcsr] = 0.
+        else:
+            BT = None
         iK = m.ijac if hasattr(m, 'ijac') else None
 
         # Establish jacobian: LOP or sparse matrix
@@ -134,18 +144,27 @@ class LinearSolver(object):
             def matvec(x):
                 self.x = x  # TODO: how to do this properly
                 r = m.lop
+                r[bcsr] = x[bcsr]
                 if B is not None:
-                    c = m.rhslm
-                    lm = m.lhslm
-                    x = m.lhs.ravel()
+                    # c = m.rhslm
+                    x, lm = x[:n], x[n:]
                     rx = np.dot(BT, lm)
-                    rlm = np.dot(B, x) - c
+                    rx[bcsr] = 0.  # to add nothing to r
+                    rlm = np.dot(B, x)
                     r = np.append(r + rx, rlm)
                 return r
-            J = LOP(shapeJ, dtype=dtype, matvec=matvec)
         else:
-            J = K if B is None else sparse.bmat([[K, BT], [B, None]])
-            # J = splinalg.aslinearoperator(J)
+            def matvec(x):
+                x, lm = x[:n], x[n:]
+                r = K*x
+                r[bcsr] = x[bcsr]
+                if B is not None:
+                    rx = BT.dot(lm)
+                    rx[bcsr] = 0.  # to add nothing to r
+                    rlm = B.dot(x)
+                    r = np.append(r + rx, rlm)
+                return r
+        J = LOP(shapeJ, dtype=dtype, matvec=matvec)
 
         # Now establish K inverse (approximate possibly)
         if iK is None:
@@ -158,20 +177,18 @@ class LinearSolver(object):
                     else:
                         K0 = K[~bcsr]
                         K0 = K0[:, ~bcsr]
-                        # B0 = B[:, ~bcsr] if B is not None else None
-                        # B0T = B0.T
+                        Kbcs = K[:, bcsr]
                         iK0 = self.preconditioner(K0)  # LOP or sp matrix
 
                         def matvec(b):
-                            b0 = b[~bcsr]
+                            bbcs = (Kbcs * b[bcsr])[~bcsr]  # b carries xbcs
+                            b0 = b[~bcsr] - bbcs
                             x0 = iK0*b0
-                            x = np.zeros_like(b)
+                            x = b.copy()  # copies also xbcs
                             x[~bcsr] = x0
-                            # x[bcsr] = xbcs  # should we set this here?
                             return x
 
                         iK = LOP(shapeK, dtype=dtype, matvec=matvec)
-                        # M_lmbd = _get_M_lmbd(iK0, B0, B0T)
         if iK is None:
             M_lm = None
             M = None
@@ -208,7 +225,11 @@ class LinearSolver(object):
     @property
     def b(self):
         m = self.model
-        return _append(m.rhs.ravel(), m.rhslm)
+        rhs = m.rhs.copy().ravel()
+        lhs = m.lhs.copy().ravel()
+        bcsr = self.bcsr
+        rhs[bcsr] = lhs[bcsr]
+        return _append(rhs, m.rhslm)
 
     @property
     def x(self):
@@ -224,15 +245,32 @@ class LinearSolver(object):
         if self.nlm:
             m.lhslm[:] = x[self.n:]
 
+    @property
+    def bx(self):
+        m = self.model
+        rhs = m.rhs.copy().ravel()
+        lhs = m.lhs.copy().ravel()
+        bcsr = m.bcs.copy().ravel()
+        # If bcs in model is changed - update automatically
+        if not np.allclose(bcsr, self.bcsr):
+            self.update()
+        # Assign x to b at bcsr
+        rhs[bcsr] = lhs[bcsr]
+        return _append(rhs, m.rhslm), _append(lhs, m.lhslm)
+
     def solve(self, **options):
         opts = self.options.copy()
         opts.update(options)
+
+        # If there's no jacobian - update automatically
         if not hasattr(self, 'J'):
             self.update()
+
+        # Now we can solve:
         J = self.J
         M = self.M
-        b = self.b
-        x0 = self.x
+        b, x0 = self.bx
+        # x0 = self.x
         x, info = self.method(J, b, x0, M=M, **opts)
         self.info = info
         self.x = x
@@ -288,23 +326,32 @@ try:
     class AmgBicgstabSolver(IterativeSolver):
         preconditioner = AmgPreconditioner
         method = staticmethod(krylov.bicgstab)
+
+    class AmgFgmresSolver(IterativeSolver):
+        preconditioner = AmgPreconditioner
+        method = staticmethod(krylov.fgmres)
+
+    class AmgGmresSolver(IterativeSolver):
+        preconditioner = AmgPreconditioner
+        method = staticmethod(krylov.gmres)
 except ImportError:
     pass
 
 
 # DIRECT SOLVERS
 class DirectSolver(LinearSolver):
+    direct = True
     from precon import SuperLUPreconditioner as preconditioner
     preconditioner = preconditioner
 
     def method(self, A, b, x0=None, M=None, **kwargs):
         if M is None:
             raise ValueError("No jacobian, direct solver cannot handle this.")
-        if x0 is not None:
-            res = A*x0 - b
-            x = x0 - M*res
-        else:
-            x = M*b
+#        if x0 is not None:
+#            res = A*x0 - b
+#            x = x0 - M*res
+#        else:
+        x = M*b
         return x, 0
 
 
@@ -325,3 +372,18 @@ except ImportError:
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
+
+#    m = M()
+#    import copy
+#    m2 = copy.deepcopy(m)
+#
+#    ls = SuperLUSolver(m)
+#    ls = LgmresSolver(m)
+#    x1 = m.lhs0.copy()
+#    x2 = ls.solve()
+#    print np.allclose (x1, x2)
+#    print 'expected', x1
+#    print 'solved  ', x2
+#    #print 'M*b     ', ls.M*ls.b  # + Mbcs.lhs
+#    print 'J*x     ', ls.J*ls.x
+#    print 'b       ', m.rhs

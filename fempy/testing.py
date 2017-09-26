@@ -38,4 +38,4 @@ def testmodule(module, opts=''):
 
 
 if __name__ == '__main__':
-    pytest.main([testdir, '-v'])  # Run all tests from testdir
+    pytest.main([testdir, '-vrs'])  # Run all tests from testdir
