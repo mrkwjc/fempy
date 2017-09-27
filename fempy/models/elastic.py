@@ -11,6 +11,7 @@ from fempy.fields.gfields import gTensor, gTensor3, gTensor4
 from fempy.fields.operators import dot, grad, operator, onboundary, nabla
 from fempy.fields.operators import qform, lform, integrate, ongauss
 from fempy.fields.algebra import transpose, tensordot
+import fempy.solvers.linear as linear
 import numpy as np
 
 
@@ -43,6 +44,8 @@ def ev2cijkl(E, v, ndime=3):
 
 
 class LinearElastic(Model):
+    solver = linear.DirectSolver
+
     def init(self, domain, **kwargs):
         self.domain = domain
         d = self.domain
@@ -134,10 +137,6 @@ class LinearElastic(Model):
     @property
     def lop(self):
         return integrate(self.sigma)
-
-    # change default solve method to lsolve
-    def solve(self, **opts):
-        return self.lsolve(**opts)
 
 
 class LinearElastic3D(LinearElastic):
