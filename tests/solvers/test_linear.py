@@ -186,7 +186,7 @@ class Mrhs:
 
 
 class Mlop(Mlm):
-    info = "MODEL 7 - lop only"
+    info = "MODEL 6 - lop only"
 
     def __init__(self, kind=''):
         Mlm.__init__(self)
@@ -208,12 +208,15 @@ class Mclass:
     # lop = property(lambda x: jac1*lhs)
 
 
-class Test_Linear_Solvers:
+class Solver_Test:
     def solver_test(self, solver, model, p='default', kind='', n=1, **opts):
         import time
         T = 0.
         for i in range(n):
-            m = model(kind)
+            if not hasattr(model, '__class__'):
+                m = model(kind)
+            else:
+                m = model
             ls = solver(m)
             if p != 'default':
                 ls.preconditioner = p
@@ -237,6 +240,8 @@ class Test_Linear_Solvers:
                 assert np.allclose(ls.M*ls.b, m.lhs0)
         return T
 
+
+class Test_Linear_Solvers(Solver_Test):
     def test_all_solvers(self, capsys):
         N = 1  # NUMBER OF SOLVER PASSAGES FOR EVERY MODEL
 
@@ -283,7 +288,115 @@ class Test_Linear_Solvers:
     def test_class_model(self):
         linear.LinearSolver(Mclass).solve()
 
-    # needed tests for different lhs shapes
+
+class DummyDomain(object):
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+
+
+class Mfield:
+    info = "MODEL 8 - model with fempy fields"
+
+    def __init__(self, Field, ndime, nnode):
+        domain = DummyDomain(ndime=ndime, nnode=nnode)
+        rhs = Field(domain, 1.)
+        n = rhs.size
+        jac = sparse.csr_matrix(np.random.rand(n, n))
+        # jac = np.random.rand(n, n)  # TODO: make dense to work
+
+        self.rhs = rhs
+        self.jac = jac
+
+
+class Test_Field_Solve(Solver_Test):
+    def test_field_solve(self):
+        from fempy.fields import nfields
+        self.field_solve(nfields.nScalar, ndime=1)
+        self.field_solve(nfields.nScalar, ndime=2)
+        self.field_solve(nfields.nScalar, ndime=3)
+
+        self.field_solve(nfields.nVector, ndime=1)
+        self.field_solve(nfields.nVector, ndime=2)
+        self.field_solve(nfields.nVector, ndime=3)
+
+        self.field_solve(nfields.nTensor, ndime=1)
+        self.field_solve(nfields.nTensor, ndime=2)
+        self.field_solve(nfields.nTensor, ndime=3)
+
+        self.field_solve(nfields.nTensor3, ndime=1)
+        self.field_solve(nfields.nTensor3, ndime=2)
+        self.field_solve(nfields.nTensor3, ndime=3)
+
+        self.field_solve(nfields.nTensor4, ndime=1)
+        self.field_solve(nfields.nTensor4, ndime=2)
+        self.field_solve(nfields.nTensor4, ndime=3)
+
+    def field_solve(self, Field, ndime=2, nnode=10):
+        Solver = linear.DirectSolver
+
+        # no bcs
+        m = Mfield(Field, ndime, nnode)
+        ls = Solver(m)
+        xn = ls.solve()
+        assert type(xn) is Field
+
+        r = ls.residual()
+        A = m.jac
+        x = m.lhs.ravel()
+        b = m.rhs.ravel()
+        assert np.allclose(r, A.dot(x) - b)
+
+        # with bcs
+        m = Mfield(Field, ndime, nnode)
+        m.bcs = np.zeros_like(m.rhs, dtype=bool)
+        m.bcs[[0, -1]] = True
+        ls = Solver(m)
+        xn = ls.solve()
+        assert type(xn) is Field
+
+        r = ls.residual()
+        A = m.jac
+        x = m.lhs.ravel()
+        b = m.rhs.ravel()
+        # b at fixed nodes should remain???
+        assert np.allclose(r, A.dot(x) - b)
+
+        # with bcs - all True
+        m = Mfield(Field, ndime, nnode)
+        m.bcs = np.zeros_like(m.rhs, dtype=bool)
+        m.bcs[:] = True
+        ls = Solver(m)
+        xn = ls.solve()
+        assert type(xn) is Field
+
+        r = ls.residual()
+        A = m.jac
+        x = m.lhs.ravel()
+        b = m.rhs.ravel()
+        # b at fixed nodes should remain???
+        assert np.allclose(r, A.dot(x) - b)
+
+        # with lm
+        m = Mfield(Field, ndime, nnode)
+        m.bcs = np.zeros_like(m.rhs, dtype=bool)
+        m.bcs[[0, -1]] = True
+        m.jaclm = np.random.rand(3, m.bcs.size)
+        ls = Solver(m)
+        xn = ls.solve()
+        assert type(xn) is Field
+
+        r = ls.residual()
+        A = m.jac
+        x = m.lhs.ravel()
+        b = m.rhs.ravel()
+        B = m.jaclm
+        lm = m.lhslm
+        c = m.rhslm
+        rx = A.dot(x) + B.T.dot(lm) - b
+        rlm = B.dot(x) - c
+        rall = np.concatenate((rx, rlm))
+
+        assert np.allclose(r, rall)
 
 
 if __name__ == '__main__':

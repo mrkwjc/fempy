@@ -210,7 +210,11 @@ class LinearSolver(object):
     def residual(self, x=None):
         m = self.model
         self.x = x  # x setter is here -> sets x to model
-        r = m.lop.ravel() - m.rhs.ravel()
+        if hasattr(m, 'lop'):
+            r = m.lop.ravel() - m.rhs.ravel()
+        else:
+            x = self.x[:self.n]
+            r = m.jac.dot(x) - m.rhs.ravel()
         B = m.jaclm
         if B is not None:
             c = m.rhslm
