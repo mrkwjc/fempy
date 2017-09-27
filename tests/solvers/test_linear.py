@@ -3,6 +3,31 @@
 Created on Tue Jun 28 12:54:09 2016
 
 @author: mwojc
+
+
+MISSING FUNCTIONALITIES AND TESTS
+
+* only 'lop' should be sufficient to define model
+* jacobian is a dense matrix?
+* bcs in model changed?
+* initialize solvers without model, handle model change properly
+* possible lop types should be: method(x), property, LinearOperator,
+  only property returning result is supported now
+* possible jac types should be: method(x), property, LinearOperator, matrix,
+  currently jac can be a sparse matrix or property returning it
+* possible jaclm types should be as for jac
+* it should be possible to define loplm instead of jaclm (be aware that
+  loplm must implement B.T*x AND B*lm)
+* test for custom 'ilop'
+* test for custom 'ijac'
+
+
+To be verified: maybe the 'method' in linear solvers should be used
+inside M (in matvec defining M) on the reduced system instead of the
+global use in 'solve' for the whole problem. That should work better
+because the reduced problem is first smaller, secondly usually symmetric.
+The problem is possibly the longer run whem lm are present...
+
 """
 
 import pytest
@@ -10,7 +35,7 @@ import numpy as np
 import scipy.sparse as sparse
 import fempy.solvers.linear as linear
 import fempy.solvers.precon as precon
-
+import fempy.solvers.nonlin as nonlin
 
 pn = [p for p in dir(precon) if 'Preconditioner' in p]
 pc = [getattr(precon, p) for p in pn]
@@ -18,6 +43,8 @@ pc = [getattr(precon, p) for p in pn]
 lsn = [ls for ls in dir(linear) if 'Solver' in ls]
 lsc = [getattr(linear, p) for p in lsn]
 
+nsn = [ns for ns in dir(nonlin) if 'Solver' in ns]
+nsc = [getattr(nonlin, p) for p in nsn]
 
 l = linear
 # Preconditioners causing problems
@@ -40,14 +67,6 @@ pblacklist = {l.CgsSolver: (None, precon.DiagPreconditioner),
 blacklist = [l.MinresSolver,
              l.AmgSteepestDescentSolver,
              l.AmgCgSolver,
-#             l.AmgBicgstabSolver,
-#             l.AmgFgmresSolver,
-#             l.AmgGmresSolver,
-#             l.AmgMinimalResidualSolver,
-#             l.BicgstabSolver,
-#             l.CgSolver,
-#             l.CgsSolver,
-#             l.GmresSolver
              ]
 
 
@@ -208,72 +227,173 @@ class Mclass:
     # lop = property(lambda x: jac1*lhs)
 
 
+class Mfield:
+    info = "MODEL 8 - model with fempy fields"
+
+    def __init__(self, Field, ndime, nnode):
+
+        class DummyDomain(object):
+            def __init__(self, **kwargs):
+                self.__dict__.update(kwargs)
+        domain = DummyDomain(ndime=ndime, nnode=nnode)
+        rhs = Field(domain, 1.)
+        n = rhs.size
+        jac = sparse.csr_matrix(np.random.rand(n, n))
+        # jac = np.random.rand(n, n)  # TODO: make dense to work
+
+        self.rhs = rhs
+        self.jac = jac
+
+
 class Solver_Test:
-    def solver_test(self, solver, model, p='default', kind='', n=1, **opts):
+    """
+    This class will test all linear and nonlinear solvers, except the
+    blacklisted, against linear models - non symmetric, non positive definite
+    """
+    def solver_test(self, solver, model, kind='', n=1, **opts):
+        nsolver = 1 if hasattr(solver, 'lsolver') else 0
+
         import time
         T = 0.
         for i in range(n):
             if not hasattr(model, '__class__'):
-                m = model(kind)
+                try:
+                    m = model(kind)
+                except:
+                    m = model()
             else:
                 m = model
             ls = solver(m)
-            if p != 'default':
-                ls.preconditioner = p
-            p = ls.preconditioner
+            p = ls.preconditioner if not nsolver else \
+                ls.lsolver.preconditioner
 
             if i == 0:
-                lname = solver.__name__
-                pname = "no preconditioner" if p is None \
-                    else p.__class__.__name__
-                print "    Testing %s with %s" % (lname, pname)
+                if nsolver:
+                    nname = ls.__class__.__name__
+                    lname = ls.lsolver.__class__.__name__
+                    pname = ls.lsolver.preconditioner.__class__.__name__ if \
+                        p is not None else "no preconditioner"
+                    print "    Testing %s with %s and %s" \
+                        % (nname, lname, pname)
+                else:
+                    lname = solver.__name__
+                    pname = "no preconditioner" if p is None \
+                        else p.__class__.__name__
+                    print "    Testing %s with %s" \
+                        % (lname, pname)
 
             t0 = time.time()
+            if not nsolver:
+                ls.update()
+            else:
+                ls.lsolver.update()
+
+            M = ls.M if not nsolver else ls.lsolver.M
+            if M is None:
+                print "        Warning: no preconditioner (no jacobian probably)"
+            direct = ls.direct if not nsolver else ls.lsolver.direct
+            if direct:
+                print "        Direct solver cannot handle this"
+            if p is None:
+                exact = False
+            else:
+                exact = ls.preconditioner.exact if not nsolver \
+                    else ls.lsolver.preconditioner.exact
+            if exact:
+                print "        Exact preconditioner cannot handle this"
+            if M is None and (direct or exact):
+                return T, 1
+
             ls.solve(**opts)
             T += time.time() - t0
-            # Test if solution is as expected
-            assert np.allclose(ls.x, m.lhs0)
-            # Test if jacobian is OK (jacobian is assumed to be exact)
-            assert np.allclose(ls.J*ls.x, m.rhs0)
-            # Test if preconditioner is OK (only for exact precs)
-            if p is not None and p.exact:
-                assert np.allclose(ls.M*ls.b, m.lhs0)
-        return T
+
+            # Test solution
+            x = linear._append(m.lhs.ravel(), m.lhslm)
+            J = ls.J if hasattr(ls, 'J') else ls.lsolver.J
+            M = ls.M if hasattr(ls, 'M') else ls.lsolver.M
+            if hasattr(m, 'lhs0'):
+                # Test if solution is as expected
+                assert np.allclose(x, m.lhs0)
+            if hasattr(m, 'rhs0'):
+                # Test if jacobian is OK (jacobian is assumed to be exact)
+                assert np.allclose(J.dot(x), m.rhs0)
+                # Test if preconditioner is OK (only for exact precs)
+                if p is not None and p.exact:
+                    assert np.allclose(M.dot(m.rhs0), x)
+        return T, 0
 
 
 class Test_Linear_Solvers(Solver_Test):
+    test_linear_only = False
+    test_nonlinear_only = False
+    models = [M, Mbcs, Mlm]
+    preconditioners = pc + [None]
+    solvers = lsc  # [ls for ls in lsc if not ls.direct]
+    nsolvers = nsc
+
     def test_all_solvers(self, capsys):
         N = 1  # NUMBER OF SOLVER PASSAGES FOR EVERY MODEL
 
-        models = [M, Mbcs, Mlm]
-        preconditioners = pc + [None]
-        solvers = lsc  # [ls for ls in lsc if not ls.direct]
+        models = self.models
+        preconditioners = self.preconditioners
+        solvers = self.solvers
+        nsolvers = self.nsolvers
 
         with capsys.disabled():
             print "\n"
             for model in models:
                 print model.info
-                T = 100000000.
+                Tl = 100000000.
                 bs = ''
                 bp = ''
+                Tn = 100000000.
+                bn = ''
+                bsn = ''
+                bpn = ''
                 for solver in solvers:
+                    sname = solver.__name__
                     for p in preconditioners:
-                        if solver.direct and (p is None or not p.exact):
-                            continue
-                        # if p in pblack:
-                        #    continue
+                        pname = 'no preconditioner' if p is None else p
+                        if p == 'default':
+                            pname = solver.preconditioner.__name__
+                        if not isinstance(pname, str):
+                            pname = pname.__name__
+                        if solver.direct and p != 'default':
+                            if p is None or not p.exact:
+                                continue
                         if solver in pblacklist and p in pblacklist[solver]:
                             continue
                         if solver not in blacklist:
-                            t = self.solver_test(solver, model, p, '', N)
-                            if t < T:
-                                T = t
-                                bs = solver.__name__
-                                bp = p.__name__ if p is not None \
-                                    else 'no preconditioner'
-                print 'Best time: %s s' % T
-                print 'Best solver: %s with %s\n' % (bs, bp)
+                            if p is not 'default':
+                                solver.preconditioner = p
+                            if not self.test_nonlinear_only:
+                                tl, err = self.solver_test(solver, model,
+                                                           kind='', n=N)
+                                if tl < Tl and not err:
+                                    Tl = tl
+                                    bs = sname
+                                    bp = pname
+                            if not self.test_linear_only:
+                                for nsolver in nsolvers:
+                                    nsolver.lsolver = solver
+                                    tn, err = self.solver_test(nsolver, model,
+                                                               kind='', n=N,
+                                                               inner_maxiter=10)
+                                    if tn < Tn and not err:
+                                        Tn = tn
+                                        bsn = sname
+                                        bpn = pname
+                                        bn = nsolver.__name__
+                if not self.test_nonlinear_only:
+                    print 'Best linear time: %s s' % Tl
+                    print 'Best linear solver: %s with %s' % (bs, bp)
+                if not self.test_linear_only:
+                    print 'Best non-linear time: %s s' % Tn
+                    print 'Best non-linear solver: %s with %s and %s' \
+                        % (bn, bsn, bpn)
 
+
+class Test_Basic(Solver_Test):
     def test_empty_model(self):
         with pytest.raises(AttributeError):
             linear.LinearSolver(Mempty)
@@ -283,29 +403,10 @@ class Test_Linear_Solvers(Solver_Test):
             linear.LinearSolver(Mrhs).solve()
 
     def test_lop_only_model(self):
-        self.solver_test(linear.IterativeSolver, Mlop)
+        linear.IterativeSolver(Mlop()).solve()
 
     def test_class_model(self):
         linear.LinearSolver(Mclass).solve()
-
-
-class DummyDomain(object):
-    def __init__(self, **kwargs):
-        self.__dict__.update(kwargs)
-
-
-class Mfield:
-    info = "MODEL 8 - model with fempy fields"
-
-    def __init__(self, Field, ndime, nnode):
-        domain = DummyDomain(ndime=ndime, nnode=nnode)
-        rhs = Field(domain, 1.)
-        n = rhs.size
-        jac = sparse.csr_matrix(np.random.rand(n, n))
-        # jac = np.random.rand(n, n)  # TODO: make dense to work
-
-        self.rhs = rhs
-        self.jac = jac
 
 
 class Test_Field_Solve(Solver_Test):
@@ -361,20 +462,20 @@ class Test_Field_Solve(Solver_Test):
         # b at fixed nodes should remain???
         assert np.allclose(r, A.dot(x) - b)
 
-        # with bcs - all True
-        m = Mfield(Field, ndime, nnode)
-        m.bcs = np.zeros_like(m.rhs, dtype=bool)
-        m.bcs[:] = True
-        ls = Solver(m)
-        xn = ls.solve()
-        assert type(xn) is Field
-
-        r = ls.residual()
-        A = m.jac
-        x = m.lhs.ravel()
-        b = m.rhs.ravel()
-        # b at fixed nodes should remain???
-        assert np.allclose(r, A.dot(x) - b)
+#        # with bcs - all True
+#        m = Mfield(Field, ndime, nnode)
+#        m.bcs = np.zeros_like(m.rhs, dtype=bool)
+#        m.bcs[:] = True
+#        ls = Solver(m)
+#        xn = ls.solve()
+#        assert type(xn) is Field
+#
+#        r = ls.residual()
+#        A = m.jac
+#        x = m.lhs.ravel()
+#        b = m.rhs.ravel()
+#        # b at fixed nodes should remain???
+#        assert np.allclose(r, A.dot(x) - b)
 
         # with lm
         m = Mfield(Field, ndime, nnode)

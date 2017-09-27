@@ -7,7 +7,7 @@ Created on Fri Jun 27 21:30:46 2014
 
 #from fempy.solvers.precon import LUPreconditioner
 from fempy.solvers.linear import DirectSolver
-from fempy.solvers.nonlin import NewtonKrylov
+from fempy.solvers.nonlin import NewtonKrylovSolver
 import numpy as np
 
 
@@ -17,7 +17,7 @@ class Model(object):
 #        self.preconditioner = LUPreconditioner(self)
         self.init(domain, **kwargs)
         self.lsolver = DirectSolver(self)
-        self.nsolver = NewtonKrylov(self)
+        self.nsolver = NewtonKrylovSolver(self)
 
     def init(self, domain, **kwargs):
         pass

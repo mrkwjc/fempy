@@ -87,6 +87,15 @@ class LinearSolver(object):
 
     def _test_model(self):
         m = self.model
+        # Warning: property is a class only attribute, not an instance!
+#        if not hasattr(m, 'lop') and not hasattr(m, 'jac'):
+#            raise AttributeError("Neither 'jac' nor 'lop' found in model")
+#        if not hasattr(m, 'rhs'):
+#            if hasattr(m, 'lop'):
+#                r = m.lop
+#            else:
+#                r = m.jac
+#            m.rhs = np.zeros(len(r), dtype=r.dtype)
         if not hasattr(m, 'lhs'):
             m.lhs = np.zeros_like(m.rhs)
         lhs = m.lhs
@@ -107,6 +116,21 @@ class LinearSolver(object):
         self.nlm = len(jaclm) if jaclm is not None else 0
         self.dtype = lhs.dtype
         self.bcsr = None  # Will be set by update as m.bcs.copy().ravel()
+
+    def _get_lop(self):
+        NotImplementedError
+
+    def _get_jac(self):
+        NotImplementedError
+
+    def _get_b(self):
+        NotImplementedError
+
+    def _get_x(self):
+        NotImplementedError
+
+    def _set_x(self):
+        NotImplementedError
 
     def _get_J_and_M(self):
         m = self.model
@@ -144,7 +168,7 @@ class LinearSolver(object):
             def matvec(x):
                 self.x = x  # TODO: how to do this properly
                 x, lm = x[:n], x[n:]
-                r = m.lop
+                r = m.lop.ravel()
                 r[bcsr] = x[bcsr]
                 if B is not None:
                     rx = np.dot(BT, lm)
