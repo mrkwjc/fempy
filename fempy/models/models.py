@@ -5,6 +5,7 @@ Created on Fri Jun 27 21:30:46 2014
 @author: mwojc
 """
 
+import inspect
 import fempy.solvers.nonlin as nonlin
 #import fempy.solvers.linear as linear
 #import fempy.solvers.precon as precon
@@ -22,8 +23,24 @@ class Model(object):
     def init(self, domain, **kwargs):
         pass
 
+    def update(self, lhs, time=None):
+        methods = inspect.getmembers(self, predicate=inspect.ismethod)
+        for name, method in methods:
+            if name.endswith('_update') or \
+                    (name.endswith('_') and not name.endswith('__')):
+                if len(inspect.getargspec(method).args) == 3:
+                    method(lhs, time)
+                elif len(inspect.getargspec(method).args) == 2:
+                    method(lhs)  # or method(self, time) ???
+                else:
+                    raise AttributeError("Wrong update method: %s" % name)
+
     def solve(self, **opts):
         return self.solver.solve(**opts)
+
+    def preview(self):
+        pass
+        
 
 
 if __name__ == '__main__':
