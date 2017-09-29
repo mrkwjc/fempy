@@ -23,6 +23,7 @@ class Element(object):
         shpd(xloc)
         shpd2(xloc) [optional]
     """
+    name = None
     shpd2 = None
     gshpd2 = None
 
@@ -64,6 +65,8 @@ class Point10(Element):
     """
     1-node dummy point element
     """
+    # Name used throughout fempy
+    name = 'point'
     # Coordinates of nodes
     ncoors = np.array([[0.]])
     # Coordinates and weights of Gauss points
@@ -90,6 +93,8 @@ class Line21(Element):
     """
     2-noded line with 1 Gauss point
     """
+    # Name used throughout fempy
+    name = 'line2'
     # Coordinates of nodes
     ncoors = np.array([[-1.], [1.]])
     # Coordinates and weights of Gauss points
@@ -123,6 +128,8 @@ class Line32(Element):
     """
     3-noded line with 2 Gauss points
     """
+    # Name used throughout fempy
+    name = 'line3'
     # Coordinates of nodes
     ncoors = np.array([[-1.], [1.], [0.]])
     # Coordinates and weights of Gauss points
@@ -167,6 +174,8 @@ class Tria31(Element):
     """
     3-noded triangle with 1 Gauss point
     """
+    # Name used throughout fempy
+    name = 'tria3'
     # Coordinates of nodes
     ncoors = np.array([[0., 0.], [1., 0.], [0., 1.]])
     # Coordinates and weights of Gauss points
@@ -203,6 +212,8 @@ class Tria63(Element):
     """
     6-noded triangle with 3 Gauss points
     """
+    # Name used throughout fempy
+    name = 'tria6'
     ncoors = np.array([[0., 0.], [1., 0.], [0., 1.],
                        [.5, 0.], [.5, .5], [0., .5]])
     # Coordinates and weights of Gauss points
@@ -281,6 +292,8 @@ class Tetr41(Element):
     """
     4-noded tetrahedra with 1 Gauss points
     """
+    # Name used throughout fempy
+    name = 'tetr4'
     # Coordinates of nodes
     ncoors = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
     # Coordinates and weights of Gauss points
@@ -325,6 +338,8 @@ class Tetr104(Element):
     """
     10-noded tetrahedra with 4 Gauss points
     """
+    # Name used throughout fempy
+    name = 'tetr4'
     # Coordinates of nodes
     ncoors = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.],
                        [.5, 0., 0.], [.5, .5, 0.], [0., .5, 0.],
