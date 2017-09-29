@@ -55,6 +55,13 @@ def remove_dimensions(coors, tol=1e-7):
     return coors[:, cid]
 
 
+def add_dimensions(coors):
+    coors = np.asarray(coors)
+    rows, cols = coors.shape
+    empty = np.zeros((rows, 3-cols))
+    return np.append(coors, empty, axis=1)
+
+
 def reduce_coors(coors, dmin=1e-7):
     from scipy.spatial.distance import pdist, squareform
     dist = squareform(pdist(coors))
@@ -196,6 +203,13 @@ def uniquify(seq, idfun=None):
 #        if i not in useq:
 #            useq.append(i)
 #    return useq
+
+def tmpfname(ext=''):
+    from tempfile import NamedTemporaryFile
+    f = NamedTemporaryFile()
+    fname = f.name + ext
+    f.close()
+    return fname
 
 
 def saveobj(obj, fname, ext='', protocol=2):
@@ -358,6 +372,20 @@ class TestTools:
 #        assert contains_points(polygon, points1).all()
 #        assert not contains_points(polygon, points2).all()
 #        assert contains_points(polygon, points2).any()
+
+    def test_add_dimensions(self):
+        a = np.random.rand(10, 2)
+        b = np.zeros((10, 1))
+        r = np.append(a, b, axis=1)
+        assert np.allclose(add_dimensions(a), r)
+
+        a = np.random.rand(10, 1)
+        b = np.zeros((10, 2))
+        r = np.append(a, b, axis=1)
+        assert np.allclose(add_dimensions(a), r)
+
+        a = np.random.rand(10, 3)
+        assert np.allclose(add_dimensions(a), a)
 
     def test_contains(self):
         polygon = [[0, 0, 0], [1, 1, 0], [0, 0, 1]]
