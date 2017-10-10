@@ -35,10 +35,11 @@ class NonLinearSolver(object):
         r[:n][bcsr] = 0.
         return r
 
-    def callback(self, x, f):
+    def callback(self, x, f=None):
         if hasattr(self.model, 'callback'):
             self.model.callback(x, f)
-        self.lsolver.update(x)
+        #self.model.update(x)
+        self.lsolver.update(x)  # without x should be ok
 
     def solve(self, **options):
         opts = self.options.copy()

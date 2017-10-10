@@ -13,17 +13,6 @@ import numpy as np
 
 
 class Heat(Model):
-#    def kij_(self, T, t):
-#        pass
-#
-#    def cp_(self, T, t):
-#        pass
-#
-#    def update(self, lhs, t=None):
-        # Find all functions _f and call them
-        
-
-
     def init(self, domain, **kwargs):
         self.domain = domain
         d = self.domain
@@ -42,6 +31,29 @@ class Heat(Model):
         self.alpha = gScalar(b)       # heat transfer coefficient
         self.beta = 5.67036713131e-8  # W/(m**2 * K**4) - Stefan-Boltzmann
         self.epsilon = gScalar(b)     # surface emissivity
+
+#
+#    def kij_(self, T, t):
+#        T = ongauss(nScalar(self.domain, T))
+#        kij = self.kij
+#        T0 = 293.15; k0 = 1.4
+#        T1 = 1273.15; k1 = 1.0
+#        a = (k1 - k0) / (T1 - T0)
+#        I = np.eye(self.domain.ndime)
+#
+#        kij[..., 0, 0] = k0 + a * (T - T0)
+#        kij[..., 1, 1] = k0 + a * (T - T0)
+#        kij[T <= T0] = I * k0
+#        kij[T >= T1] = I * k1
+
+#    def dkij(self):
+#        dkij = np.zeros_like(self.kij)
+#        T0 = 293.15; k0 = 1.4
+#        T1 = 1273.15; k1 = 1.0
+#        a = (k1 - k0) / (T1 - T0)
+#        dkij[..., 0, 0] = a
+#        dkij[..., 1, 1] = a
+#        return dkij
 
     def kij_from_scalar(self, k, egroups=None):
         """
@@ -110,13 +122,26 @@ class Heat(Model):
         # print L3[0]
         return L1 + L2 + L3
 
-    def preview(self):
-        from fempy.view import FempyView
-        view = FempyView(self.domain, mesh_visible=False)
-        view.point_scalars(self.T, name='T')
-        view.point_vectors(onnodes(self.Q), name='Q',
-                           scale_factor=0.005,
-                           color_mode='no_color')
+#    def preview(self):
+#        from fempy.view import FempyView
+#        view = FempyView(self.domain, mesh_visible=False)
+#        view.point_scalars(self.T, name='T')
+#        view.point_vectors(onnodes(self.Q), name='Q',
+#                           scale_factor=0.005,
+#                           color_mode='no_color')
+
+#    @property
+#    def jaclm(self):
+#        B = np.zeros_like(self.T)
+#        B['bottom_right'] = 1.
+#        B['top_right'] = -5.
+#        return np.array([B])
+#
+#    @property
+#    def rhslm(self):
+#        rhslm = np.zeros(1)
+#        rhslm[:] = 10
+#        return rhslm
 
 
 if __name__ == '__main__':
@@ -140,6 +165,11 @@ if __name__ == '__main__':
         m.epsilon['right + top'] = 0.85
         m.Text['right + top'] = 1273.15
 
+        m.T[:] = 293.15
+        m.bcs['left'] = True
+        # m.update(m.T)
+        from fempy.solvers import linear
+        m.solver.lsolver = linear.UmfpackSolver
         m.solve(verbose=True)
         m.preview()
         return m

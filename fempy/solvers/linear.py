@@ -6,6 +6,7 @@ Created on Fri Apr  8 11:51:44 2016
 """
 import numpy as np
 from scipy.sparse import linalg as splinalg
+from scipy.optimize.nonlin import KrylovJacobian
 
 LOP = splinalg.LinearOperator
 
@@ -14,20 +15,85 @@ def _append(*args):
     return np.concatenate([a for a in args if a is not None])
 
 
-def _get_M_lm(iK, B, BT):
-    return np.linalg.inv(np.dot(B, iK*BT)) if B is not None else None
+def _get_M_lm(iK, B, BT, C=None):
+    # [[iK, BT], [B, C]] == [[A-1, B], [C, D]] from many textbooks
+    M_lm = np.linalg.inv(np.dot(B, iK*BT)) if B is not None else None
+    if C is not None:
+        M_lm += C  # np.eye(len(B))
+    return M_lm
+    # return np.linalg.inv(np.dot(B, iK*BT)) if B is not None else None
 
 
-def _solvelm(iK, B, BT, M_lm, b, c):
+def _solvelm(iK, B, BT, M_lm, b, c, C=None):
     if B is None:
         return iK*b, None
     else:
         # More elaborated for lagrange multipliers
-        M_lm = _get_M_lm(iK, B, BT) if M_lm is None else M_lm
+        M_lm = _get_M_lm(iK, B, BT, C=None) if M_lm is None else M_lm
         b_lm = (np.dot(B, iK*b).T - c).T
         lm = np.dot(M_lm, b_lm)   # get lagrange multipliers
         x = iK*(b - np.dot(BT, lm))
         return x, lm
+
+
+def _get_iK(K, bcsr, pre):
+    if bcsr.sum() == 0:
+        iK = pre(K)  # LOP or sp matrix
+    else:
+        K0 = K[~bcsr]
+        K0 = K0[:, ~bcsr]
+        Kbcs = K[:, bcsr]
+        iK0 = pre(K0)  # LOP or sp matrix
+
+        def matvec0(b):
+            bbcs = (Kbcs * b[bcsr])[~bcsr]  # b carries xbcs
+            b0 = b[~bcsr] - bbcs
+            x0 = iK0*b0
+            x = b.copy()  # copies also xbcs
+            x[~bcsr] = x0
+            return x
+
+        iK = LOP(K.shape, dtype=K.dtype, matvec=matvec0)
+    return iK
+
+
+def _get_M(K, B, bcsr, pre, C=None):
+    iK = _get_iK(K, bcsr, pre)
+#    if bcsr.sum() == 0:
+#        iK = pre(K)  # LOP or sp matrix
+#    else:
+#        K0 = K[~bcsr]
+#        K0 = K0[:, ~bcsr]
+#        Kbcs = K[:, bcsr]
+#        iK0 = pre(K0)  # LOP or sp matrix
+#
+#        def matvec0(b):
+#            bbcs = (Kbcs * b[bcsr])[~bcsr]  # b carries xbcs
+#            b0 = b[~bcsr] - bbcs
+#            x0 = iK0*b0
+#            x = b.copy()  # copies also xbcs
+#            x[~bcsr] = x0
+#            return x
+#
+#        iK = LOP(K.shape, dtype=K.dtype, matvec=matvec0)
+
+    if B is not None:
+        n = K.shape[0]
+        N = n + B.shape[0]
+        BT = B.T
+        BT[bcsr] = 0.
+        M_lm = _get_M_lm(iK, B, BT, C)
+
+        def matvec(b):
+            b, c = b[:n], b[n:]
+            x, lmbd = _solvelm(iK, B, BT, M_lm, b, c, C)
+            return _append(x, lmbd)
+
+        M = LOP((N, N), dtype=K.dtype, matvec=matvec)
+    else:
+        M = iK
+        M_lm = None
+    return M, M_lm
 
 
 class LinearSolver(object):
@@ -116,6 +182,9 @@ class LinearSolver(object):
         self.nlm = len(jaclm) if jaclm is not None else 0
         self.dtype = lhs.dtype
         self.bcsr = None  # Will be set by update as m.bcs.copy().ravel()
+        self.shapeK = (self.n, self.n)
+        self.shapeJ = (self.n + self.nlm, )*2
+        self.shapeB = (self.nlm, self.n)
 
     def _get_lop(self):
         NotImplementedError
@@ -149,21 +218,29 @@ class LinearSolver(object):
         self.n = n
         self.nlm = nlm
         self.bcsr = bcsr
+        self.shapeK = shapeK
+        self.shapeJ = shapeJ
+        self.shapeB = (nlm, n)
 
         # Grab jacobian info from model
         K = m.jac if hasattr(m, 'jac') else None
         B = m.jaclm if hasattr(m, 'jaclm') else None
         if B is not None:
             BT = B.T
-            BT[bcsr] = 0.
+            BT[bcsr] = 0.  # make this immediately here
         else:
             BT = None
         iK = m.ijac if hasattr(m, 'ijac') else None
+
+        self.K = K
+        self.B = B
 
         # Establish jacobian: LOP or sparse matrix
         if K is None:
             if not hasattr(m, 'lop'):
                 raise AttributeError("Neither 'jac' nor 'lop' found in model")
+#            x0 = self.x
+#            r0 = self.lop()
 
             def matvec(x):
                 self.x = x  # TODO: how to do this properly
@@ -176,10 +253,13 @@ class LinearSolver(object):
                     rlm = np.dot(B, x)
                     r = np.append(r + rx, rlm)
                 return r
+            #J = KrylovJacobian()
+            #J.setup(x0, r0, matvec)
+            J = LOP(shapeJ, dtype=dtype, matvec=matvec)
         else:
             def matvec(x):
                 x, lm = x[:n], x[n:]
-                r = K*x
+                r = K.dot(x)
                 r[bcsr] = x[bcsr]
                 if B is not None:
                     rx = BT.dot(lm)
@@ -187,7 +267,7 @@ class LinearSolver(object):
                     rlm = B.dot(x)
                     r = np.append(r + rx, rlm)
                 return r
-        J = LOP(shapeJ, dtype=dtype, matvec=matvec)
+            J = LOP(shapeJ, dtype=dtype, matvec=matvec)
 
         # Now establish K inverse (approximate possibly)
         if iK is None:
@@ -227,9 +307,27 @@ class LinearSolver(object):
 
         return J, M, M_lm
 
-    def update(self, x=None):
+    def update(self, x=None, t=None):
+        # self.model.update(x)
         self.x = x
         self.J, self.M, self.M_lm = self._get_J_and_M()
+
+    def lop(self, x=None):
+        m = self.model
+        self.x = x  # x setter is here -> sets x to model
+        if hasattr(m, 'lop'):
+            r = m.lop.ravel()
+        else:
+            x = self.x[:self.n]
+            r = m.jac.dot(x)
+        B = m.jaclm
+        if B is not None:
+            lm = m.lhslm
+            x = m.lhs.ravel()
+            rx = B.T.dot(lm)
+            rlm = B.dot(x)
+            r = np.append(r + rx, rlm)
+        return r
 
     def residual(self, x=None):
         m = self.model
@@ -247,6 +345,14 @@ class LinearSolver(object):
             rx = B.T.dot(lm)
             rlm = B.dot(x) - c
             r = np.append(r + rx, rlm)
+        return r
+
+    def residual0(self, x=None):
+        # clear residuals where solution is known
+        r = self.residual(x)
+        bcsr = self.model.bcs.ravel()
+        n = len(bcsr)
+        r[:n][bcsr] = 0.
         return r
 
     @property

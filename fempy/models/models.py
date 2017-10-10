@@ -24,6 +24,14 @@ class Model(object):
         pass
 
     def update(self, lhs, time=None):
+        n = self.lhs.nsize
+        if len(lhs) == n:
+            self.lhs[:] = lhs
+        else:
+            lhs, lhslm = lhs[:n], lhs[n:]
+            self.lhs[:] = lhs
+            self.lhslm[:] = lhslm
+        self.time = time
         methods = inspect.getmembers(self, predicate=inspect.ismethod)
         for name, method in methods:
             if name.endswith('_update') or \
@@ -38,9 +46,11 @@ class Model(object):
     def solve(self, **opts):
         return self.solver.solve(**opts)
 
-    def preview(self):
-        pass
-        
+    def preview(self, what='lhs'):
+        from fempy.geometry import gmsh_io
+        gmsh_io.preview_model(self, what)
+
+
 
 
 if __name__ == '__main__':
