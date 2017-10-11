@@ -1,522 +1,499 @@
 # -*- coding: utf-8 -*-
 """
-Created on Fri Apr  8 11:51:44 2016
+Created on Sat Oct  7 10:44:36 2017
 
 @author: mwojc
 """
-import numpy as np
-from scipy.sparse import linalg as splinalg
-from scipy.optimize.nonlin import KrylovJacobian
 
-LOP = splinalg.LinearOperator
+import inspect
+import numpy as np
+import scipy.sparse
+import scipy.optimize
+import precon
+import methods
+from _solver import Solver
+
+
+LOP = scipy.sparse.linalg.LinearOperator
 
 
 def _append(*args):
     return np.concatenate([a for a in args if a is not None])
 
 
-def _get_M_lm(iK, B, BT, C=None):
-    # [[iK, BT], [B, C]] == [[A-1, B], [C, D]] from many textbooks
-    M_lm = np.linalg.inv(np.dot(B, iK*BT)) if B is not None else None
-    if C is not None:
-        M_lm += C  # np.eye(len(B))
-    return M_lm
-    # return np.linalg.inv(np.dot(B, iK*BT)) if B is not None else None
+def _initialize(obj, msg='obj'):
+    if inspect.isclass(obj):
+        try:
+            obj = obj()
+        except:
+            raise TypeError("Please, initialize {}...".format(msg))
+    return obj
 
 
-def _solvelm(iK, B, BT, M_lm, b, c, C=None):
-    if B is None:
-        return iK*b, None
-    else:
-        # More elaborated for lagrange multipliers
-        M_lm = _get_M_lm(iK, B, BT, C=None) if M_lm is None else M_lm
-        b_lm = (np.dot(B, iK*b).T - c).T
-        lm = np.dot(M_lm, b_lm)   # get lagrange multipliers
-        x = iK*(b - np.dot(BT, lm))
-        return x, lm
+def _get_jac_times_lhs(model):
+    # jac is always 2D?
+    lhs = model.lhs
+    r = lhs.copy()  # return same type as lhs
+    r[:] = model.jac.dot(lhs.ravel()).reshape(lhs.shape)
+    return r
 
 
-def _get_iK(K, bcsr, pre):
-    if bcsr.sum() == 0:
-        iK = pre(K)  # LOP or sp matrix
-    else:
-        K0 = K[~bcsr]
-        K0 = K0[:, ~bcsr]
-        Kbcs = K[:, bcsr]
-        iK0 = pre(K0)  # LOP or sp matrix
-
-        def matvec0(b):
-            bbcs = (Kbcs * b[bcsr])[~bcsr]  # b carries xbcs
-            b0 = b[~bcsr] - bbcs
-            x0 = iK0*b0
-            x = b.copy()  # copies also xbcs
-            x[~bcsr] = x0
-            return x
-
-        iK = LOP(K.shape, dtype=K.dtype, matvec=matvec0)
-    return iK
+def _get_loplm(model):
+    # jaclm is always 2D?
+    lhs = model.lhs
+    lhslm = model.lhslm
+    rx = lhs.copy()  # return same type as lhs
+    rx[:] = model.jaclm.T.dot(lhslm).reshape(lhs.shape)
+    rlm = model.jaclm.dot(lhs.ravel())
+    return rx, rlm
 
 
-def _get_M(K, B, bcsr, pre, C=None):
-    iK = _get_iK(K, bcsr, pre)
-#    if bcsr.sum() == 0:
-#        iK = pre(K)  # LOP or sp matrix
-#    else:
-#        K0 = K[~bcsr]
-#        K0 = K0[:, ~bcsr]
-#        Kbcs = K[:, bcsr]
-#        iK0 = pre(K0)  # LOP or sp matrix
-#
-#        def matvec0(b):
-#            bbcs = (Kbcs * b[bcsr])[~bcsr]  # b carries xbcs
-#            b0 = b[~bcsr] - bbcs
-#            x0 = iK0*b0
-#            x = b.copy()  # copies also xbcs
-#            x[~bcsr] = x0
-#            return x
-#
-#        iK = LOP(K.shape, dtype=K.dtype, matvec=matvec0)
-
-    if B is not None:
-        n = K.shape[0]
-        N = n + B.shape[0]
-        BT = B.T
-        BT[bcsr] = 0.
-        M_lm = _get_M_lm(iK, B, BT, C)
-
-        def matvec(b):
-            b, c = b[:n], b[n:]
-            x, lmbd = _solvelm(iK, B, BT, M_lm, b, c, C)
-            return _append(x, lmbd)
-
-        M = LOP((N, N), dtype=K.dtype, matvec=matvec)
-    else:
-        M = iK
-        M_lm = None
-    return M, M_lm
+def _get_res(model):
+    r = model.lop
+    rhs = model.rhs
+    if not hasattr(model, 'jaclm'):
+        return r - rhs
+    rx, rlm = model.loplm
+    rhslm = model.rhslm
+    return r + rx - rhs, rlm - rhslm
 
 
-class LinearSolver(object):
-    direct = False
-    from precon import SuperILUPreconditioner as preconditioner
-    preconditioner = preconditioner
-    method = staticmethod(splinalg.lgmres)
+def _get_lop(model):
+    r = model.lop
+    if not hasattr(model, 'jaclm'):
+        return r
+    rx, rlm = model.loplm
+    return r + rx, rlm
+
+
+def _solvelm(P, B, BT, Mlm, bx, blm):
+    blm = (B.dot(P.dot(bx)).T - blm).T
+    lm = Mlm.dot(blm)  # get lagrange multipliers
+    x = P.dot(bx - BT.dot(lm))
+    return x, lm
+
+
+def _identity_like(A):
+    if A is None:
+        return None
+    n = A.shape[0]
+    if scipy.sparse.issparse(A):
+        I = scipy.sparse.eye(n, dtype=A.dtype, format=A.format)
+    else:  # is dense
+        I = np.eye(n, dtype=A.dtype)
+    return I
+
+
+# We derive from Solver only for proper options handling
+# Jacobian uses direct linear solver (superlu from scipy)
+class LinearSolver(Solver):
+    default_preconditioner = precon.exact
+    default_method = methods.direct
 
     def __init__(self, model, **options):
-        """
-        Linear solver for fempy models.
-
-        Solves effectively:
-
-            K*u + B.T*v = b
-            B*u         = c
-
-        subject to:
-
-            ui = ui0
-
-        for some unknowns.
-
-        Object 'model' MUST implement attributes:
-
-            lop   - K*u, linear operator of the problem
-            rhs   - b, right hand side of the problem
-
-        Object 'model' MAY implement attributes:
-
-            lhs   - u, left hand side of the problem
-            bcs   - boolean mask, True where ui = ui0
-            jac   - K, problem jacobian
-            jaclm - B, lagrange multipliers jacobian
-            rhslm - c, right hand side for lagrange multipliers
-            lhslm - v, lagrange multipliers
-
-        If the above are not implemented they will be created here.
-        """
-        self.model = model
-        self.options = options
-        if not hasattr(self, 'preconditioner'):
-            self.preconditioner = None
-        else:
-            self.preconditioner = self.preconditioner
-        self._test_model()
-
-    def __setattr__(self, name, value):
-        if name == 'preconditioner':
-            P = value
-            if self.direct:
-                if P is None or not P.exact:
-                    raise ValueError("Direct solver needs exact "
-                                     "preconditioner")
-            value = P() if type(P) is type else P
-        object.__setattr__(self, name, value)
-
-    def _test_model(self):
+        # Assign and update model
+        self.model = _initialize(model, 'model')
+        if hasattr(self.model, 'update'):
+            self.model.update()
+        # Query model for all necessary data
         m = self.model
-        # Warning: property is a class only attribute, not an instance!
-#        if not hasattr(m, 'lop') and not hasattr(m, 'jac'):
-#            raise AttributeError("Neither 'jac' nor 'lop' found in model")
-#        if not hasattr(m, 'rhs'):
-#            if hasattr(m, 'lop'):
-#                r = m.lop
-#            else:
-#                r = m.jac
-#            m.rhs = np.zeros(len(r), dtype=r.dtype)
+        if m is None:
+            return
+        # test for lop or jac
+        if not hasattr(m, 'lop') and not hasattr(m, 'jac'):
+            raise AttributeError("Neither 'jac' nor 'lop' found in model")
+        # now we query for lhs
         if not hasattr(m, 'lhs'):
-            m.lhs = np.zeros_like(m.rhs)
-        lhs = m.lhs
-        if not hasattr(m, 'bcs'):
-            m.bcs = np.zeros_like(lhs, dtype=bool)
-        if not hasattr(m, 'jac'):
-            m.jac = None
-        if not hasattr(m, 'jaclm'):
-            m.jaclm = None
-        jaclm = m.jaclm
-        if not hasattr(m, 'rhslm'):
-            m.rhslm = None if jaclm is None else np.zeros(len(jaclm))
-        if not hasattr(m, 'lhslm'):
-            m.lhslm = None if jaclm is None else np.zeros(len(jaclm))
-        self.xshape = lhs.shape
-        self.n = len(lhs.ravel())
-        # self.nlm = len(m.rhslm) if hasattr(m, 'rhslm') else 0
-        self.nlm = len(jaclm) if jaclm is not None else 0
-        self.dtype = lhs.dtype
-        self.bcsr = None  # Will be set by update as m.bcs.copy().ravel()
-        self.shapeK = (self.n, self.n)
-        self.shapeJ = (self.n + self.nlm, )*2
-        self.shapeB = (self.nlm, self.n)
-
-    def _get_lop(self):
-        NotImplementedError
-
-    def _get_jac(self):
-        NotImplementedError
-
-    def _get_b(self):
-        NotImplementedError
-
-    def _get_x(self):
-        NotImplementedError
-
-    def _set_x(self):
-        NotImplementedError
-
-    def _get_J_and_M(self):
-        m = self.model
-        dtype = self.dtype
-
-        # Re-grab shape info from model
-        bcs = m.bcs if hasattr(m, 'bcs') else np.zeros_like(m.rhs, dtype=bool)
-        nbcs = bcs.sum()
-        bcsr = bcs.copy().ravel()
-        n = len(bcsr)
-        shapeK = (n, n)
-        # nlm = len(m.rhslm) if hasattr(m, 'rhslm') else 0
-        nlm = len(m.rhslm) if m.rhslm is not None else 0
-        shapeJ = shapeM = (n + nlm, )*2
-        self.xshape = bcs.shape
-        self.n = n
-        self.nlm = nlm
-        self.bcsr = bcsr
-        self.shapeK = shapeK
-        self.shapeJ = shapeJ
-        self.shapeB = (nlm, n)
-
-        # Grab jacobian info from model
-        K = m.jac if hasattr(m, 'jac') else None
-        B = m.jaclm if hasattr(m, 'jaclm') else None
-        if B is not None:
-            BT = B.T
-            BT[bcsr] = 0.  # make this immediately here
-        else:
-            BT = None
-        iK = m.ijac if hasattr(m, 'ijac') else None
-
-        self.K = K
-        self.B = B
-
-        # Establish jacobian: LOP or sparse matrix
-        if K is None:
-            if not hasattr(m, 'lop'):
-                raise AttributeError("Neither 'jac' nor 'lop' found in model")
-#            x0 = self.x
-#            r0 = self.lop()
-
-            def matvec(x):
-                self.x = x  # TODO: how to do this properly
-                x, lm = x[:n], x[n:]
-                r = m.lop.ravel()
-                r[bcsr] = x[bcsr]
-                if B is not None:
-                    rx = np.dot(BT, lm)
-                    rx[bcsr] = 0.  # to add nothing to r
-                    rlm = np.dot(B, x)
-                    r = np.append(r + rx, rlm)
-                return r
-            #J = KrylovJacobian()
-            #J.setup(x0, r0, matvec)
-            J = LOP(shapeJ, dtype=dtype, matvec=matvec)
-        else:
-            def matvec(x):
-                x, lm = x[:n], x[n:]
-                r = K.dot(x)
-                r[bcsr] = x[bcsr]
-                if B is not None:
-                    rx = BT.dot(lm)
-                    rx[bcsr] = 0.  # to add nothing to r
-                    rlm = B.dot(x)
-                    r = np.append(r + rx, rlm)
-                return r
-            J = LOP(shapeJ, dtype=dtype, matvec=matvec)
-
-        # Now establish K inverse (approximate possibly)
-        if iK is None:
-            if hasattr(m, 'ilop'):  # ilop must be a method with single param
-                iK = LOP(shapeK, matvec=m.ilop)
+            if hasattr(m, 'rhs'):
+                m.lhs = np.zeros_like(m.rhs)
             else:
-                if K is not None and self.preconditioner is not None:
-                    if nbcs == 0:
-                        iK = self.preconditioner(K)  # LOP
-                    else:
-                        K0 = K[~bcsr]
-                        K0 = K0[:, ~bcsr]
-                        Kbcs = K[:, bcsr]
-                        iK0 = self.preconditioner(K0)  # LOP or sp matrix
-
-                        def matvec(b):
-                            bbcs = (Kbcs * b[bcsr])[~bcsr]  # b carries xbcs
-                            b0 = b[~bcsr] - bbcs
-                            x0 = iK0*b0
-                            x = b.copy()  # copies also xbcs
-                            x[~bcsr] = x0
-                            return x
-
-                        iK = LOP(shapeK, dtype=dtype, matvec=matvec)
-        if iK is None:
-            M_lm = None
-            M = None
+                if hasattr(m, 'lop'):
+                    m.lhs = np.zeros_like(m.lop)
+                else:
+                    jac = m.jac
+                    m.lhs = np.zeros((jac.shape[0],), jac.dtype)
+        # now jac and lop
+        if not hasattr(m, 'lop'):   # only jac is given
+            m.__class__.lop = property(_get_jac_times_lhs)
+        if not hasattr(m, 'jac'):  # only lop is given
+            m.jac = None  # solvers have to decide what to do without jac
+        # create jac testing utility
+        if not hasattr(m, 'jac_times_lhs'):
+            m.__class__.jac_times_lhs = property(_get_jac_times_lhs)
+        #  we test for rhs also
+        if not hasattr(m, 'rhs'):
+            m.rhs = np.zeros_like(m.lhs)
+        # bcs is optional, we create it here, but we
+        # should not rely on its existence in solvers
+        if not hasattr(m, 'bcs'):
+            m.bcs = np.zeros_like(m.lhs, dtype=bool)
+        # now lagrange multipliers part, created only if jaclm exists in model
+        if hasattr(m, 'jaclm'):
+            if not hasattr(m, 'rhslm'):
+                m.rhslm = np.zeros(len(m.jaclm))
+            if not hasattr(m, 'lhslm'):
+                m.lhslm = np.zeros(len(m.jaclm))
+            if not hasattr(m, 'loplm'):
+                m.__class__.loplm = property(_get_loplm)
+        # create also residuals, this will be a tuple if Lagrange
+        # multipliers are defined
+        if not hasattr(m, 'res'):
+            m.__class__.res = property(_get_res)
+        # and also set time attribute
+        if not hasattr(m, 'time'):
+            m.time = 0.
+        # now set preconditioner...
+        if 'preconditioner' in options:
+            preconditioner = options['preconditioner']
+            del options['preconditioner']
         else:
-            M_lm = _get_M_lm(iK, B, BT)
-
-            def matvec(b):
-                b, c = b[:n], b[n:]
-                x, lmbd = _solvelm(iK, B, BT, M_lm, b, c)
-                return _append(x, lmbd)
-
-            M = LOP(shapeM, dtype=dtype, matvec=matvec)
-
-        return J, M, M_lm
-
-    def update(self, x=None, t=None):
-        # self.model.update(x)
-        self.x = x
-        self.J, self.M, self.M_lm = self._get_J_and_M()
-
-    def lop(self, x=None):
-        m = self.model
-        self.x = x  # x setter is here -> sets x to model
-        if hasattr(m, 'lop'):
-            r = m.lop.ravel()
+            preconditioner = 'default'
+        self.preconditioner = preconditioner
+        # ... and linear solver
+        if 'method' in options:
+            method = options['method']
+            del options['method']
         else:
-            x = self.x[:self.n]
-            r = m.jac.dot(x)
-        B = m.jaclm
-        if B is not None:
-            lm = m.lhslm
-            x = m.lhs.ravel()
-            rx = B.T.dot(lm)
-            rlm = B.dot(x)
-            r = np.append(r + rx, rlm)
-        return r
-
-    def residual(self, x=None):
-        m = self.model
-        self.x = x  # x setter is here -> sets x to model
-        if hasattr(m, 'lop'):
-            r = m.lop.ravel() - m.rhs.ravel()
-        else:
-            x = self.x[:self.n]
-            r = m.jac.dot(x) - m.rhs.ravel()
-        B = m.jaclm
-        if B is not None:
-            c = m.rhslm
-            lm = m.lhslm
-            x = m.lhs.ravel()
-            rx = B.T.dot(lm)
-            rlm = B.dot(x) - c
-            r = np.append(r + rx, rlm)
-        return r
-
-    def residual0(self, x=None):
-        # clear residuals where solution is known
-        r = self.residual(x)
-        bcsr = self.model.bcs.ravel()
-        n = len(bcsr)
-        r[:n][bcsr] = 0.
-        return r
+            method = 'default'
+        self.method = method
+#        # ... and options
+#        # ... recognize and set linear solver options
+#        for key, value in options.items():
+#            if key.startswith('inner_'):
+#                self.method.options[key[6:]] = value
+        self.options = options
+        # update finally
+        # self.update()
 
     @property
-    def b(self):
-        m = self.model
-        rhs = m.rhs.copy().ravel()
-        lhs = m.lhs.copy().ravel()
-        bcsr = self.bcsr
-        rhs[bcsr] = lhs[bcsr]
-        return _append(rhs, m.rhslm)
+    def preconditioner(self):
+        return self._preconditioner
+
+    @preconditioner.setter
+    def preconditioner(self, p):
+        if p == 'default':
+            p = _initialize(self.default_preconditioner)
+        self._preconditioner = _initialize(p, 'preconditioner')
+
+    @property
+    def method(self):
+        return self._method
+
+    @method.setter
+    def method(self, l):
+        if l == 'default':
+            l = _initialize(self.default_method)
+        self._method = _initialize(l, 'linear solver')
 
     @property
     def x(self):
         m = self.model
-        return _append(m.lhs.ravel(), m.lhslm)
+        # query for lhs
+        lhs = m.lhs
+        self.nlhs = lhs.size
+        self.shape_lhs = lhs.shape
+        self.dtype = lhs.dtype
+        lhs = lhs.copy().ravel()
+        # Now for lhslm
+        if not hasattr(m, 'lhslm'):
+            self.nlm = 0
+            x = lhs
+        else:
+            lhslm = m.lhslm
+            self.nlm = len(lhslm)
+            x = _append(lhs, lhslm)
+        # And yet bcs can be set
+        if hasattr(m, 'bcs'):
+            bcs = m.bcs.ravel()
+            self.nbcs = sum(bcs)
+            if self.nbcs:
+                self.bcsr = bcs
+                self.x_bcsr = lhs[bcs]
+        else:
+            self.nbcs = 0
+        self.n = len(x)
+        self.shape = (self.n, )*2
+        return x
 
     @x.setter
     def x(self, x):
         if x is None:
             return
-        m = self.model
-        m.lhs[:] = x[:self.n].reshape(self.xshape)  # TODO: how to do this?
-        if self.nlm:
-            m.lhslm[:] = x[self.n:]
+        if not self.nlm:
+            self.model.lhs[:] = x.reshape(self.shape_lhs)
+        else:
+            self.model.lhs[:] = x[:self.nlhs].reshape(self.shape_lhs)
+            self.model.lhslm[:] = x[self.nlhs:]
 
     @property
-    def bx(self):
+    def b(self):
         m = self.model
         rhs = m.rhs.copy().ravel()
-        lhs = m.lhs.copy().ravel()
-        bcsr = m.bcs.copy().ravel()
-        # If bcs in model is changed - update automatically
-        if not np.allclose(bcsr, self.bcsr):
-            self.update()
-        # Assign x to b at bcsr
-        rhs[bcsr] = lhs[bcsr]
-        return _append(rhs, m.rhslm), _append(lhs, m.lhslm)
+        if self.nbcs:
+            rhs[self.bcsr] = self.x_bcsr  # x must be called first!
+        b = rhs if not self.nlm else _append(rhs, m.rhslm)
+        return b
+
+    @property
+    def l(self):
+        m = self.model
+        r = m.lop.ravel()
+        rlm = None
+        if self.nlm:
+            rx, rlm = m.loplm
+            r += rx.ravel()
+        if self.nbcs:
+            r[self.bcsr] = self.x_bcsr  # x must be called first! !!!
+        return _append(r, rlm)
+
+    @property
+    def r(self):
+        return self.l - self.b
+
+    def _update_K(self):
+        self.K = self.model.jac
+
+    def _update_B(self):
+        if self.nlm:
+            self.B = self.model.jaclm
+            # make sure B is zero at bcsr
+            # this is done here because it is necessary in _update_Mlm and
+            # _matvecJ
+            if self.nbcs:
+                self.B[:, self.bcsr] = 0.
+            self.BT = self.B.T
+        else:
+            self.B = None
+            self.BT = None
+
+    def _update_P(self):
+        K = self.K
+        pre = self.preconditioner if hasattr(self, 'preconditioner') else None
+        if K is None or pre is None:
+            self.P = None
+            return
+        if not self.nbcs:
+            P = pre(K)  # LOP or sp matrix
+        else:
+            bcsr = self.bcsr
+            K0 = K[~bcsr]
+            K0 = K0[:, ~bcsr]
+            Kbcs = K[:, bcsr]
+            P0 = pre(K0)  # LOP or sp matrix
+
+            def matvec(b):
+                bbcs = (Kbcs.dot(b[bcsr]))[~bcsr]  # b carries x at bcs
+                b0 = b[~bcsr] - bbcs
+                x0 = P0.dot(b0)
+                x = b.copy()                    # copies also x at bcs
+                x[~bcsr] = x0
+                return x
+            P = LOP(K.shape, dtype=K.dtype, matvec=matvec)  # LOP
+        self.P = P
+
+    def _update_Mlm(self):
+        P = self.P
+        if P is None:
+            self.Mlm = None
+            return
+        B = self.B
+        BT = self.BT
+        if B is None:
+            self.Mlm = None
+            return
+        Jlm = B.dot(P.dot(BT))           # Use preconditioner to inverse?
+        if scipy.sparse.issparse(Jlm):   # Efficiency for many lms??
+            Mlm = scipy.sparse.linalg.inv(Jlm)
+        else:
+            Mlm = np.linalg.inv(Jlm)
+        self.Mlm = Mlm
+
+    def _matvecJ(self, x):
+        K = self.K
+        if K is None:
+            # then we do not update nothing in solver, just in model
+            self.x = x
+            self.update_model()  # or simply update :)?
+            self.x  # l uses x_bcsr so we need to update...
+            return self.l  # self.r + self.b
+        if not self.nlm:
+            lx = K.dot(x)
+            llm = None
+        else:
+            xx, xlm = x[:self.nlhs], x[self.nlhs:]
+            B = self.B
+            BT = self.BT
+            lx = K.dot(xx) + BT.dot(xlm)
+            llm = B.dot(xx)
+        if self.nbcs:
+            lx[self.bcsr] = x[:self.nlhs][self.bcsr]
+        return _append(lx, llm)
+
+    def _matvecM(self, b):
+        P = self.P
+        if not self.nlm:
+            x = P.dot(b)
+            lm = None
+        else:
+            bx, blm = b[:self.nlhs], b[self.nlhs:]
+            B = self.B
+            BT = self.BT
+            Mlm = self.Mlm
+            x, lm = _solvelm(P, B, BT, Mlm, bx, blm)
+#        if self.nbcs:  # This is done in P and Mlm already...
+#            x[self.bcsr] = b[self.bcsr]
+        return _append(x, lm)
+
+    @property
+    def J(self):
+        return LOP(self.shape, matvec=self._matvecJ)
+
+    @property
+    def M(self):
+        if self.P is None:
+            return None
+        return LOP(self.shape, matvec=self._matvecM)
+
+    def lop(self, x=None):
+        self.update_model(x)  # ?
+        return self.l
+
+    def residual(self, x=None):
+        self.update_model(x)  # or update rather?
+        return self.r
 
     def solve(self, **options):
-        opts = self.options.copy()
-        opts.update(options)
-
-        # If there's no jacobian - update automatically
-        if not hasattr(self, 'J'):
+        if not hasattr(self, 'K'):  # not initialized yet?
             self.update()
-
-        # Now we can solve:
+        x0 = self.x
+        b = self.b
         J = self.J
         M = self.M
-        b, x0 = self.bx
-        # x0 = self.x
-        x, info = self.method(J, b, x0, M=M, **opts)
-        self.info = info
-        self.x = x
-        return self.model.lhs.copy()
+        options = self.getopts(options)
+        self.x = self.method(J, b, x0, M=M, **options)
+
+    def update(self, x=None, f=None):  # f is here for scipy compatibility
+        # assign x to model and call its update if it exists
+        self.update_model(x)
+        # clear current data grab new data from model
+        self.clear()
+        self.x0 = self.x  # here we set also all shaping data
+        self._update_K()
+        self._update_B()
+        self._update_P()
+        self._update_Mlm()
+
+    def clear(self):
+        attrs = ['nlhs', 'shape_lhs', 'dtype', 'nlm', 'nbcs', 'shape', 'x0',
+                 'K', 'P', 'B', 'BT', 'Mlm']
+        for a in attrs:
+            if hasattr(self, a):
+                delattr(self, a)
+
+    def update_model(self, x=None):
+        self.x = x    # Should we move x.setter here?
+        if hasattr(self.model, 'update'):
+            self.model.update()
 
 
-# ITERATIVE SOLVERS
-class IterativeSolver(LinearSolver):
-    pass
-
-
-class LgmresSolver(IterativeSolver):
-    method = staticmethod(splinalg.lgmres)
-
-
-class GmresSolver(IterativeSolver):
-    method = staticmethod(splinalg.gmres)
-
-
-class CgSolver(IterativeSolver):
-    method = staticmethod(splinalg.cg)
-
-
-class CgsSolver(IterativeSolver):
-    method = staticmethod(splinalg.cgs)
-
-
-class BicgstabSolver(IterativeSolver):
-    method = staticmethod(splinalg.bicgstab)
-
-
-class MinresSolver(IterativeSolver):
-    method = staticmethod(splinalg.minres)
-
-
-# If pyamg is present
-try:
-    from pyamg import krylov
-    from precon import AmgPreconditioner
-
-    class AmgCgSolver(IterativeSolver):
-        preconditioner = AmgPreconditioner
-        method = staticmethod(krylov.cg)
-
-    class AmgSteepestDescentSolver(IterativeSolver):
-        preconditioner = AmgPreconditioner
-        method = staticmethod(krylov.steepest_descent)
-
-    class AmgMinimalResidualSolver(IterativeSolver):
-        preconditioner = AmgPreconditioner
-        method = staticmethod(krylov.minimal_residual)
-
-    class AmgBicgstabSolver(IterativeSolver):
-        preconditioner = AmgPreconditioner
-        method = staticmethod(krylov.bicgstab)
-
-    class AmgFgmresSolver(IterativeSolver):
-        preconditioner = AmgPreconditioner
-        method = staticmethod(krylov.fgmres)
-
-    class AmgGmresSolver(IterativeSolver):
-        preconditioner = AmgPreconditioner
-        method = staticmethod(krylov.gmres)
-except ImportError:
-    pass
-
-
-# DIRECT SOLVERS
 class DirectSolver(LinearSolver):
-    direct = True
-    from precon import SuperLUPreconditioner as preconditioner
-    preconditioner = preconditioner
-
-    def method(self, A, b, x0=None, M=None, **kwargs):
-        if M is None:
-            raise ValueError("No jacobian, direct solver cannot handle this.")
-#        if x0 is not None:
-#            res = A*x0 - b
-#            x = x0 - M*res
-#        else:
-        x = M*b
-        return x, 0
-
-
-class SuperLUSolver(DirectSolver):
     pass
 
 
-# If umfpack is present
+class LUSolver(LinearSolver):
+    default_preconditioner = precon.lu
+
+
+class UmfpackSolver(DirectSolver):
+    default_preconditioner = precon.umfpack
+
+
+class IterativeSolver(LinearSolver):
+    default_preconditioner = precon.inexact
+    default_method = methods.iterative
+
+
+class LgmresSolver(LinearSolver):
+    default_preconditioner = precon.inexact
+    default_method = methods.lgmres
+
+
+class GmresSolver(LinearSolver):
+    default_preconditioner = precon.inexact
+    default_method = methods.gmres
+
+
+class CgsSolver(LinearSolver):
+    default_preconditioner = precon.inexact
+    default_method = methods.cgs
+
+
+class BicgstabSolver(LinearSolver):
+    default_preconditioner = precon.inexact
+    default_method = methods.bicgstab
+
+
+# if pyamg is present
 try:
-    from precon import UmfpackPreconditioner
+    #    class AmgBicgstabSolver(LinearSolver):
+    #        default_preconditioner = precon.inexact
+    #        default_method = methods.amg_bicgstab
 
-    class UmfpackSolver(DirectSolver):
-        preconditioner = UmfpackPreconditioner
-except ImportError:
+    class AmgFgmresSolver(LinearSolver):
+        default_preconditioner = precon.inexact
+        default_method = methods.amg_fgmres
+
+    class AmgGmresSolver(LinearSolver):
+        default_preconditioner = precon.inexact
+        default_method = methods.amg_gmres
+except:
     pass
+
+#class BDFSolver(LinearSolver):
+#    def update_model(self, t, x):
+#        self.model.time = t
+#        LinearSolver.update_model(self, x)
+#
+#    def residual(self, t, x):
+#        self.update_model(t, x)
+#        return self.r
+#
+#    def update(self, t, x):
+#        self.update_model()
+#        self.clear()
+#        self.x0 = self.x  # here we set also all shaping data
+#        self._updateK()
+#        self._updateB()
+#        # self._update_P()
+#        # self._update_Mlm()
+#        self.K0 = self.K
+#        self.B0 = self.B
+#        self.BT0 = self.BT
+#        self.I = _identity_like(self.K0)
+#
+#    def update_c(self, c):
+#        self.c = c
+#        self.K = self.I - c * self.K0 if self.K0 is not None else None
+#        self.B = -c * self.B0 if self.B0 is not None else None
+#        self.BT = -c * self.BT0 if self.BT0 is not None else None
+#        self._update_P()
+#        self._update_Mlm()
+#
+#    def step_solve(self, db):
+#        J = self.J
+#        M = self.M
+#        # opts = self.get_opts()
+#        dx, info = self.method(J, db, M=M)  # , **opts)
+#        self.info = info
+#        return dx
+#
+#    def solve(self, t0, t1, **options):
+#        opts = self.get_opts(options)
+#        sol = solve_ivp(self.residual, (t0, t1), self.x,
+#                        method=BDF, jac=self, **opts)
+#        self.model.sol = sol
 
 
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
-
-#    m = M()
-#    import copy
-#    m2 = copy.deepcopy(m)
-#
-#    ls = SuperLUSolver(m)
-#    ls = LgmresSolver(m)
-#    x1 = m.lhs0.copy()
-#    x2 = ls.solve()
-#    print np.allclose (x1, x2)
-#    print 'expected', x1
-#    print 'solved  ', x2
-#    #print 'M*b     ', ls.M*ls.b  # + Mbcs.lhs
-#    print 'J*x     ', ls.J*ls.x
-#    print 'b       ', m.rhs

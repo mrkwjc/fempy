@@ -4,78 +4,82 @@ Created on Fri Apr  8 11:51:44 2016
 
 @author: mwojc
 """
-from scipy.sparse import linalg as splinalg
 import scipy.sparse as sparse
+from _solver import Solver
 
-LOP = splinalg.LinearOperator
+LOP = sparse.linalg.LinearOperator
 
 
-class Preconditioner(object):
+class preconditioner(Solver):
     exact = False
-    method = staticmethod(splinalg.spilu)  # use this by default
+    method = staticmethod(sparse.linalg.spilu)  # use this by default
 
-    def __init__(self, **options):
-        self.options = options
-
-    def __call__(self, A, **options):
-        opts = self.options.copy()
-        opts.update(options)
-        iA = self.method(A, **opts)
+    def inverse(self, A, **options):
+        options = self.getopts(options)
+        iA = self.method(A, **options)
         if hasattr(iA, 'solve'):
             iA = LOP(A.shape, dtype=A.dtype, matvec=iA.solve)
         else:
-            iA = splinalg.aslinearoperator(iA)
+            iA = sparse.linalg.aslinearoperator(iA)
         return iA
+    __call__ = inverse
+
+    def solve(self, A, b, **options):
+        x = self.inverse(A, **options).dot(b)
+        self.info = 0
+        return x
 
 
-class SuperLUPreconditioner(Preconditioner):
-    exact = True
-    method = staticmethod(splinalg.splu)
+# INEXACT PRECONDITIONERS
+class inexact(preconditioner):
+    pass
 
 
-class SuperILUPreconditioner(Preconditioner):
-    exact = False
-    method = staticmethod(splinalg.spilu)
+class ilu(inexact):
+    pass
 
 
-class DiagPreconditioner(Preconditioner):
-    exact = False
-
+class diag(inexact):
     def method(self, A, **options):
         iA = sparse.csr_matrix(A.shape, dtype=A.dtype)
         iA.setdiag(1./A.diagonal())
         return iA
 
+# if pyamg is present
+try:
+    from pyamg import smoothed_aggregation_solver as sas
 
-# If Umfpack is present
+    class amg_sas(inexact):
+        exact = False
+
+        def method(self, A, **options):
+            return sas(A, **options).aspreconditioner()
+except ImportError:
+    pass
+
+
+# EXACT PRECONDITIONERS
+class exact(preconditioner):
+    exact = True
+    method = staticmethod(sparse.linalg.splu)
+
+
+class lu(exact):
+    pass
+
+# if umfpack is present
 try:
     from scikits import umfpack as umf
 
-    class UmfpackPreconditioner(Preconditioner):
+    class umfpack(exact):
         exact = True
 
         def method(self, A, **options):
             if hasattr(A, 'has_sorted_indices'):
                 umf.assumeSortedIndices = A.has_sorted_indices
             return umf.splu(A, **options)
-
 except ImportError:
     pass
-
-
-# If pyamg is present
-try:
-    from pyamg import smoothed_aggregation_solver as sas
-
-    class AmgPreconditioner(Preconditioner):
-        exact = False
-
-        def method(self, A, **options):
-            return sas(A, **options).aspreconditioner()
-
-except ImportError:
-    pass
-
 
 # lu_default_opts = {'perm_spec': None,
 #                    'diag_pivot_tresh': None,
