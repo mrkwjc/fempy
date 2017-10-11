@@ -37,7 +37,7 @@ class Test_Preconditioners:
         self.x = x
 
     def test_superlu_preconditioner(self):
-        p = precon.SuperLUPreconditioner()
+        p = precon.lu()
         x = p(self.Ad)*self.b
         assert np.allclose(x, self.x)
         x = p(self.As)*self.b
@@ -46,7 +46,7 @@ class Test_Preconditioners:
     # @pytest.mark.skipif('UmfpackPreconditioner' not in pn)
     def test_umfpack_preconditioner(self):
         pytest.importorskip('scikits.umfpack')
-        p = precon.UmfpackPreconditioner()
+        p = precon.umfpack()
         x = p(self.Ad)*self.b
         assert np.allclose(x, self.x)
         x = p(self.As)*self.b
@@ -55,19 +55,19 @@ class Test_Preconditioners:
     # @pytest.mark.skipif('AmgPrecondtioner' not in pn, reason='no pyamg')
     def test_amg_preconditioner(self):
         pytest.importorskip('pyamg')
-        p = precon.AmgPreconditioner()
+        p = precon.amg_sas()
         x1 = p(self.Ad)*self.b
         x2 = p(self.As)*self.b
         assert np.allclose(x1, x2)
 
     def test_superilu_preconditioner(self):
-        p = precon.SuperILUPreconditioner()
+        p = precon.ilu()
         x1 = p(self.Ad)*self.b
         x2 = p(self.As)*self.b
         assert np.allclose(x1, x2)
 
     def test_diag_preconditioner(self):
-        p = precon.DiagPreconditioner()
+        p = precon.diag()
         x1 = p(self.Ad)*self.b
         x2 = p(self.As)*self.b
         assert np.allclose(x1, x2)
