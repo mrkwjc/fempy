@@ -6,28 +6,47 @@ Created on Tue Jun 28 12:54:09 2016
 """
 
 import pytest
+import inspect
 import numpy as np
-import fempy.solvers.linear as linear
+import fempy.solvers.methods as methods
+import fempy.solvers.precon as precon
 import fempy.solvers.nonlin as nonlin
-import test_linear as tlin
+import test_linear
 
 
-l = linear
-# Linear solvers causing problems
-tlin.blacklist = tlin.blacklist + \
-                    [l.AmgBicgstabSolver,
-                     l.AmgMinimalResidualSolver
-                     ]
+def get_solvers():
+    reload(methods)
+    reload(precon)
+    reload(nonlin)
+    mc = [ls for ls in methods.__dict__.values()
+          if inspect.isclass(ls) and issubclass(ls, methods.linear)]
+
+    pc = [ls for ls in precon.__dict__.values()
+          if inspect.isclass(ls) and issubclass(ls, precon.preconditioner)]
+
+#    lsc = [ls for ls in linear.__dict__.values()
+#           if inspect.isclass(ls) and issubclass(ls, linear.LinearSolver)]
+
+    nsc = [ls for ls in nonlin.__dict__.values()
+           if inspect.isclass(ls) and issubclass(ls, nonlin.NonLinearSolver)]
+    return mc, pc, nsc
+
+
+# TEST NONLIN
+# howto INITIALIZE MODEL, OPTIONS, PRECONDITIOENR, ETc.
 
 
 class Mscipy:
     info = "MODEL 1 - integro-differential equation from scipy docs"
+    blacklist = []
+    pblacklist = {}
 
     def __init__(self):
         n = 25
         self.n = n
         self.rhs = np.zeros((n, n))
         self.lhs = np.zeros((n, n))
+        self.lhs0 = np.loadtxt('mscipy.sol').ravel()
 
     @property
     def lop(self):
@@ -53,12 +72,29 @@ class Mscipy:
         return d2x + d2y - 10*np.cosh(P).mean()**2
 
 
-class Test_NonLinear_Solvers(tlin.Test_Linear_Solvers):
-    test_nonlinear_only = True
-    models = [Mscipy]
-    preconditioners = tlin.pc + [None]
-    solvers = tlin.lsc
-    nsolvers = tlin.nsc
+class Test_NonLinear_Solvers(test_linear.Solver_Test):
+    def test_nonlinear_solvers(self, capsys):
+        N = 1  # NUMBER OF SOLVER PASSAGES FOR EVERY MODEL
+        models = [test_linear.M, test_linear.Mbcs, test_linear.Mlm, Mscipy]
+        with capsys.disabled():
+            print "\n"
+
+            # First test NonLinearSolver against all available methods
+            # and precons
+            mc, pc, nsc = get_solvers()
+            solvers = [nonlin.NonLinearSolver]
+            methods = mc
+            preconditioners = pc + [None]
+            self.iterate_solvers(models, solvers, methods, preconditioners, N,
+                                 f_tol=1e-8)
+
+            # And then test the rest with default methods and preconditioners
+            mc, pc, nsc = get_solvers()
+            solvers = nsc
+            methods = []
+            preconditioners = []
+            self.iterate_solvers(models, solvers, methods, preconditioners, N,
+                                 f_tol=1e-8)
 
 
 if __name__ == '__main__':

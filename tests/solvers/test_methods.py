@@ -34,20 +34,20 @@ class Test_Linear_Methods:
                 print "Testing {} method".format(ls.__name__)
                 ls = ls()
                 if not ls.direct:  # iterative
-                    x = ls.solve(Ad, b, M=precon.ilu()(Ad), tol=tol)
+                    x, _ = ls.solve(Ad, b, M=precon.ilu()(Ad), tol=tol)
                     assert np.allclose(x, x0)
-                    x = ls.solve(As, b, M=precon.lu()(Ad), tol=tol)
+                    x, _ = ls.solve(As, b, M=precon.lu()(Ad), tol=tol)
                     assert np.allclose(x, x0)
-                    x = ls.solve(As, b, tol=tol)
+                    x, _ = ls.solve(As, b, tol=tol)
                     assert np.allclose(x, x0)
-#                    x = ls.solve(As, b, M=precon.AmgSas()(As), tol=tol)
+#                    x, _ = ls.solve(As, b, M=precon.AmgSas()(As), tol=tol)
 #                    assert np.allclose(x, self.x)
                 else:  # direct
                     with pytest.raises(ValueError):
-                        x = ls.solve(Ad, b)
-                    x = ls.solve(Ad, b, M=precon.lu()(Ad))
+                        x, _ = ls.solve(Ad, b)
+                    x, _ = ls.solve(Ad, b, M=precon.lu()(Ad))
                     assert np.allclose(x, x0)
-                    x = ls.solve(As, b, M=precon.lu()(As))
+                    x, _ = ls.solve(As, b, M=precon.lu()(As))
                     assert np.allclose(x, x0)
 
 if __name__ == '__main__':

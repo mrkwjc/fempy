@@ -355,14 +355,15 @@ class LinearSolver(Solver):
         return LOP(self.shape, matvec=self._matvecM)
 
     def lop(self, x=None):
-        self.update_model(x)  # ?
+        self.update_model(x)  # ??? TODO: this is wrong becase of x_bcsr
         return self.l
 
     def residual(self, x=None):
         self.update_model(x)  # or update rather?
+        self.x
         return self.r
 
-    def solve(self, **options):
+    def lsolve(self, **options):
         if not hasattr(self, 'K'):  # not initialized yet?
             self.update()
         x0 = self.x
@@ -370,7 +371,8 @@ class LinearSolver(Solver):
         J = self.J
         M = self.M
         options = self.getopts(options)
-        self.x = self.method(J, b, x0, M=M, **options)
+        self.x, info = self.method.method(J, b, x0, M=M, **options)
+    solve = lsolve
 
     def update(self, x=None, f=None):  # f is here for scipy compatibility
         # assign x to model and call its update if it exists

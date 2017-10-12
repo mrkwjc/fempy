@@ -167,9 +167,7 @@ if __name__ == '__main__':
 
         m.T[:] = 293.15
         m.bcs['left'] = True
-        # m.update(m.T)
-        from fempy.solvers import linear
-        m.solver.lsolver = linear.UmfpackSolver
+
         m.solve(verbose=True)
         m.preview()
         return m

@@ -16,7 +16,7 @@ class linear(Solver):
         options = self.getopts(options)
         x, info = self.method(A, b, x0=x0, M=M, **options)
         self.info = info
-        return x
+        return x, info
     __call__ = solve
 
 
@@ -71,11 +71,12 @@ try:
 #    class amg_bicgstab(iterative):
 #        method = staticmethod(krylov.bicgstab)
 
-    class amg_fgmres(iterative):
-        method = staticmethod(krylov.fgmres)
+# Prints annoying warnings in testing
+#    class amg_fgmres(iterative):
+#        method = staticmethod(krylov.fgmres)
 
-    class amg_gmres(iterative):
-        method = staticmethod(krylov.gmres)
+#    class amg_gmres(iterative):
+#        method = staticmethod(krylov.gmres)
 except ImportError:
     pass
 
@@ -84,7 +85,7 @@ except ImportError:
 class direct(linear):
     direct = True
 
-    def method(self, A, b, x0=None, M=None, **kwargs):
+    def method(self, A, b, x0=None, M=None, **options):
         if M is None:
             raise ValueError("No jacobian? Direct solver cannot handle this.")
         x = M*b
@@ -97,5 +98,5 @@ if __name__ == '__main__':
 #    import numpy as np
 #    A = np.random.rand(5,5)
 #    b = np.random.rand(5)
-#    s = IterativeSolver()
+#    s = iterative()
 #    print s.solve(A, b)

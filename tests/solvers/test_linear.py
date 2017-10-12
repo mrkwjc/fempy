@@ -34,19 +34,28 @@ import pytest
 import inspect
 import numpy as np
 import scipy.sparse as sparse
+import fempy.solvers.methods as methods
 import fempy.solvers.linear as linear
 import fempy.solvers.precon as precon
-import fempy.solvers.nonlin as nonlin
+# import fempy.solvers.nonlin as nonlin
 
 
-pc = [ls for ls in precon.__dict__.values()
-      if inspect.isclass(ls) and issubclass(ls, precon.preconditioner)]
+def get_solvers():
+    reload(methods)
+    reload(precon)
+    reload(linear)
+    mc = [ls for ls in methods.__dict__.values()
+          if inspect.isclass(ls) and issubclass(ls, methods.linear)]
 
-lsc = [ls for ls in linear.__dict__.values()
-       if inspect.isclass(ls) and issubclass(ls, linear.LinearSolver)]
+    pc = [ls for ls in precon.__dict__.values()
+          if inspect.isclass(ls) and issubclass(ls, precon.preconditioner)]
 
-nsc = [ls for ls in nonlin.__dict__.values()
-       if inspect.isclass(ls) and issubclass(ls, nonlin.NonLinearSolver)]
+    lsc = [ls for ls in linear.__dict__.values()
+           if inspect.isclass(ls) and issubclass(ls, linear.LinearSolver)]
+    return mc, pc, lsc
+
+#    nsc = [ls for ls in nonlin.__dict__.values()
+#           if inspect.isclass(ls) and issubclass(ls, nonlin.NonLinearSolver)]
 
 # Preconditioners causing problems
 pblacklist = {  # linear.CgsSolver: (None, precon.diag),
@@ -246,8 +255,6 @@ class Solver_Test:
     blacklisted, against linear models - non symmetric, non positive definite
     """
     def solver_test(self, solver, model, kind='', n=1, **opts):
-        nsolver = 1 if hasattr(solver, 'lsolver') else 0
-
         import time
         T = 0.
         for i in range(n):
@@ -259,23 +266,22 @@ class Solver_Test:
             except:
                 m = m()
             ls = solver(m)
-            p = ls.preconditioner if not nsolver else \
-                ls.lsolver.preconditioner
+
+            if ls.method.direct and m.jac is None:
+                T = 10000000000.
+                break
 
             if i == 0:
-                if nsolver:
-                    nname = ls.__class__.__name__
-                    lname = ls.lsolver.__class__.__name__
-                    pname = ls.lsolver.preconditioner.__class__.__name__ if \
-                        p is not None else "no preconditioner"
-                    print "    Testing %s with %s and %s" \
-                        % (nname, lname, pname)
-                else:
-                    lname = solver.__name__
-                    pname = "no preconditioner" if p is None \
-                        else p.__class__.__name__ + ' preconditioner'
-                    print "    Testing %s with %s" \
-                        % (lname, pname)
+                # Print message
+                mname = m.__class__.__name__
+                nname = ls.__class__.__name__
+                lname = ls.method.__class__.__name__
+                pname = ls.preconditioner.__class__.__name__ \
+                    if ls.preconditioner is not None else 'none'
+                print "    Testing %s model against %s with %s method and" \
+                    " %s preconditioner" % (mname, nname, lname, pname)
+                import sys
+                sys.stdout.flush()
 
             t0 = time.time()
             ls.solve(**opts)
@@ -293,19 +299,67 @@ class Solver_Test:
                 # Test if jacobian is OK (jacobian is assumed to be exact)
                 assert np.allclose(J.dot(x), m.rhs0)
                 # Test if preconditioner is OK (only for exact precs)
+                p = ls.preconditioner
                 if p is not None and p.exact:
                     assert np.allclose(M.dot(b), m.lhs0)
         return T, 0
 
+    def iterate_solvers(self, models, solvers, methods, preconditioners, N=1,
+                        **options):
+        methods0 = methods
+        preconditioners0 = preconditioners
+        for model in models:
+            name = model.__name__
+            if hasattr(model, 'info'):
+                print model.info
+            Tl = 100000000.
+            bs = ''
+            bm = ''
+            bp = ''
+            for solver in solvers:
+                sname = solver.__name__
+                if solver in blacklist:
+                    continue
+                if hasattr(model, 'blacklist') and sname in model.blacklist:
+                    continue
+                if len(methods0) == 0:
+                    methods = [solver.default_method]
+                for method in methods:
+                    mname = method.__name__
+                    solver.default_method = method
+                    if len(preconditioners0) == 0:
+                        preconditioners = [solver.default_preconditioner]
+                    for p in preconditioners:
+                        pname = p.__name__ if p is not None else 'none'
+                        # skip direct methods when preconditioner is inexact
+                        if solver.default_method.direct:
+                            if p is None or not p.exact:
+                                continue
+                        # skip blacklisted preconditioners
+                        if solver in pblacklist and p in pblacklist[solver]:
+                            continue
+                        if hasattr(model, 'pblacklist') and \
+                                mname in model.pblacklist and \
+                                (len(model.pblacklist[mname]) == 0 or
+                                 pname in model.pblacklist[mname]):
+                            continue
+                        solver.default_preconditioner = p
+                        # print name, sname, mname, pname
+                        tl, err = self.solver_test(solver, model,
+                                                   kind='', n=N,
+                                                   **options
+                                                   )
+                        if tl < Tl and not err:
+                            Tl = tl
+                            bs = sname
+                            bm = mname
+                            bp = pname
+            print 'Best time for model %s: %s s' % (name, Tl)
+            print 'Best solver: %s with %s method and %s preconditioner' \
+                % (bs, bm, bp)
+
 
 class Test_Linear_Solvers(Solver_Test):
-    test_linear_only = False
-    test_nonlinear_only = False
-    models = [M, Mbcs, Mlm]
-    preconditioners = pc + [None]
-    solvers = lsc
-    nsolvers = [] # nsc
-
     def test_mbcs(self):
         m = Mbcs()
         s = linear.BicgstabSolver(m)
@@ -319,63 +373,28 @@ class Test_Linear_Solvers(Solver_Test):
         s.solve()
         assert np.allclose(s.x, m.lhs0)
 
-    def test_all_solvers(self, capsys):
+    def test_linear_solvers(self, capsys):
         N = 1  # NUMBER OF SOLVER PASSAGES FOR EVERY MODEL
-
-        models = self.models
-        preconditioners = self.preconditioners
-        solvers = self.solvers
-        nsolvers = self.nsolvers
-
+        models = [M, Mbcs, Mlm]
         with capsys.disabled():
             print "\n"
-            for model in models:
-                print model.info
-                Tl = 100000000.
-                bs = ''
-                bp = ''
-                Tn = 100000000.
-                bn = ''
-                bsn = ''
-                bpn = ''
-                for solver in solvers:
-                    sname = solver.__name__
-                    for p in preconditioners:
-                        pname = 'no preconditioner' if p is None \
-                                else p.__name__ + ' preconditioner'
-                        if solver.default_method.direct:
-                            if p is None or not p.exact:
-                                continue
-                        if solver in pblacklist and p in pblacklist[solver]:
-                            continue
-                        if solver not in blacklist:
-                            solver.default_preconditioner = p
-                            if not self.test_nonlinear_only:
-                                tl, err = self.solver_test(solver, model,
-                                                           kind='', n=N, tol=1e-8)
-                                if tl < Tl and not err:
-                                    Tl = tl
-                                    bs = sname
-                                    bp = pname
-                            if not self.test_linear_only:
-                                for nsolver in nsolvers:
-                                    nsolver.lsolver = solver
-                                    tn, err = self.solver_test(nsolver, model,
-                                                               kind='', n=N,
-                                                               inner_maxiter=10
-                                                               )
-                                    if tn < Tn and not err:
-                                        Tn = tn
-                                        bsn = sname
-                                        bpn = pname
-                                        bn = nsolver.__name__
-                if not self.test_nonlinear_only:
-                    print 'Best linear time: %s s' % Tl
-                    print 'Best linear solver: %s with %s' % (bs, bp)
-                if not self.test_linear_only:
-                    print 'Best non-linear time: %s s' % Tn
-                    print 'Best non-linear solver: %s with %s and %s' \
-                        % (bn, bsn, bpn)
+
+            # First test Linear Solver against all available methods
+            # and precons
+            mc, pc, lsc = get_solvers()
+            solvers = [linear.LinearSolver]
+            methods = mc
+            preconditioners = pc + [None]
+            self.iterate_solvers(models, solvers, methods, preconditioners, N,
+                                 tol=1e-8)
+
+            # And then test the rest with default mthods and preconditioners
+            mc, pc, lsc = get_solvers()
+            solvers = lsc
+            methods = []
+            preconditioners = []
+            self.iterate_solvers(models, solvers, methods, preconditioners, N,
+                                 tol=1e-8)
 
 
 class Test_Basic(Solver_Test):
