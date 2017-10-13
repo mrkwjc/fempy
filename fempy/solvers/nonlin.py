@@ -16,7 +16,8 @@ class NonLinearSolver(linear.IterativeSolver):
         self.update(x)
 
     def solve(self, **options):
-        # Make single linear step (what with options?)
+#        if not hasattr(self, 'K'):  # not initialized yet?
+#            self.update()
         self.lsolve(maxiter=1)
 
         options = self.getopts(options)

@@ -42,9 +42,10 @@ def _get_loplm(model):
     # jaclm is always 2D?
     lhs = model.lhs
     lhslm = model.lhslm
+    jaclm = model.jaclm
     rx = lhs.copy()  # return same type as lhs
-    rx[:] = model.jaclm.T.dot(lhslm).reshape(lhs.shape)
-    rlm = model.jaclm.dot(lhs.ravel())
+    rx[:] = jaclm.T.dot(lhslm).reshape(lhs.shape)
+    rlm = jaclm.dot(lhs.ravel())
     return rx, rlm
 
 
@@ -205,7 +206,7 @@ class LinearSolver(Solver):
         # And yet bcs can be set
         if hasattr(m, 'bcs'):
             bcs = m.bcs.ravel()
-            self.nbcs = sum(bcs)
+            self.nbcs = bcs.sum()
             if self.nbcs:
                 self.bcsr = bcs
                 self.x_bcsr = lhs[bcs]
@@ -251,6 +252,11 @@ class LinearSolver(Solver):
         return self.l - self.b
 
     def _update_K(self):
+#        pre = self.preconditioner if hasattr(self, 'preconditioner') else None
+#        if pre is not None:
+#            self.K = self.model.jac
+#        else:
+#            self.K = None
         self.K = self.model.jac
 
     def _update_B(self):
@@ -316,6 +322,7 @@ class LinearSolver(Solver):
             self.update_model()  # or simply update :)?
             self.x  # l uses x_bcsr so we need to update...
             return self.l  # self.r + self.b
+            # return self.residual(x)
         if not self.nlm:
             lx = K.dot(x)
             llm = None
