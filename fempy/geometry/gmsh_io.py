@@ -66,7 +66,7 @@ _fempy_to_meshio_type = {
         'line3': 'line3',
         'tria3': 'triangle',
         'tria6': 'triangle6',
-        'tetr4': 'tetra4',
+        'tetr4': 'tetra',
         'tetr10': 'tetra10'
         }
 _meshio_to_fempy_type = {v: k for k, v in _fempy_to_meshio_type.items()}
@@ -288,9 +288,9 @@ def write(
     if not is_ascii:
         for key in cells:
             if cells[key].dtype != numpy.int32:
-                logging.warning(
-                    'Binary Gmsh needs 32-bit integers. Converting.'
-                    )
+#                logging.warning(
+#                    'Binary Gmsh needs 32-bit integers. Converting.'
+#                    )
                 cells[key] = numpy.array(cells[key], dtype=numpy.int32)
 
     with open(filename, 'wb') as fh:
@@ -545,14 +545,51 @@ def prepare_field_data(f, name, d=None, data=None, time=0.):
     return data
 
 
-def prepare_time_data(sol, name=None):
+def prepare_time_data(sol, name=None, data=None):
     d = sol.domain
     y = sol.y.T
     t = sol.t
     name = 'lhs' if name is None else name
-    data = None
     for i in range(len(t)):
         data = prepare_field_data(y[i], 'lhs', d, data, t[i])
+    return data
+
+
+def prepare_model_data(m, data=None):
+    d = m.domain
+    b = d.boundary
+    data = prepare_domain_data(d) if data is None else data
+    fields = _get_fields(m)
+    for name, f in fields:
+        if f.domain not in (d, b):  # Skip other domains or subdomains
+            continue
+        try:
+            data = prepare_field_data(f, name, data=data)
+        except:
+            pass  # Skip silently not supported fields
+    return data
+
+
+def prepare_time_model_data(m, data=None):
+    if not hasattr(m, 'sol'):  # time solution is not available
+        return prepare_model_data(m, data)
+    d = m.domain
+    b = d.boundary
+    data = prepare_domain_data(d) if data is None else data
+    t = m.sol.t
+    y = m.sol.y.T
+    lhs_copy = m.lhs.copy()
+    for i in range(len(t)):
+        m.update(y[i], t[i])  # we rely on update method here!
+        fields = _get_fields(m)
+        for name, f in fields:
+            if f.domain not in (d, b):  # Skip other domains or subdomains
+                continue
+            try:
+                data = prepare_field_data(f.copy(), name, data=data, time=t[i])
+            except:
+                pass  # Skip silently not supported fields
+    m.lhs[:] = lhs_copy
     return data
 
 
@@ -567,6 +604,7 @@ def _preview(points, cells, point_data, cell_data, *gmsh_opts):
     _dump(fname, points, cells, point_data, cell_data)
     out = subprocess.call(['gmsh', fname] + list(gmsh_opts),
                           stderr=subprocess.STDOUT)
+    # subprocess.Popen(['gmsh', fname] + list(gmsh_opts), shell=False)
     os.remove(fname)  # remove to not clutter the system
     return out
 
@@ -575,49 +613,60 @@ def preview_domain(d):
     return _preview(*prepare_domain_data(d))
 
 
-def preview_field(f, name=None):
+def dump_domain(fname, d, ascii=False):
+    return _dump(fname, *(prepare_domain_data(d)+(ascii,)))
+
+
+def preview_field(f, name=None, d=None):
     if name is None:
         name = f.__class__.__name__
-    return _preview(*prepare_field_data(f, name))
+    return _preview(*prepare_field_data(f, name, d))
 
 
 def preview_time_data(sol, name=None):
     return _preview(*prepare_time_data(sol, name))
 
 
-def _get_fields(model):
+def _get_fields(model, blacklist=()):
     boring = dir(type('dummy', (object,), {}))
     return [item
             for item in inspect.getmembers(model)
             if item[0] not in boring and
             not inspect.ismethod(item[1]) and
-            hasattr(item[1], 'domain')]
+            hasattr(item[1], 'domain') and
+            item not in blacklist]
 
 
-def preview_model(m, what='lhs'):
-#    if what == 'lhs':
-#        preview_field(m.lhs, 'lhs')
-    
-    
-    d = m.domain
-    b = d.boundary
-    data = prepare_domain_data(d)
-    # data = prepare_field_data(m.rhs, 'rhs')  # to not add domain normals
-    fields = _get_fields(m)
-    for name, f in fields:
-        if f.domain not in (d, b):  # Skip other domains or subdomains
-            continue
-        try:
-            data = prepare_field_data(f, name, data=data)
-        except:
-            pass  # Skip silently not supported fields
-    return _preview(*(data + ('-n',)))
+def preview_model(m, what='lhs', name=None):
+    if what is 'all':
+        data = prepare_model_data(m)
+        return _preview(*(data + ('-n',)))
+    elif what is 'really_all':
+        data = prepare_time_model_data(m)
+        return _preview(*(data + ('-n',)))
+    elif what is 'lhs':
+        if not hasattr(m, 'sol'):
+            return preview_field(m.lhs, what)
+        else:
+            return preview_time_data(m.sol, what)
+    else:  # try to grab variable name, in None just try preview field
+        if isinstance(what, str):
+            field = getattr(m, what)
+            name = what
+        else:
+            field = what
+        if hasattr(field, 'domain'):
+            d = field.domain
+        else:
+            d = m.domain
+        return preview_field(field, name, d=d)
 
 
 if __name__ == "__main__":
     from fempy.geometry import Rectangle
     from fempy.models.elastic import PlaneStrain, LinearElastic
 
+    # 2D
     d = Rectangle(elsize=0.025).gmsh.domain(order=1)
     m = PlaneStrain(d)
     m.ev(20000, 0.3)
@@ -633,44 +682,32 @@ if __name__ == "__main__":
     m.bcs['bottom'] = True
 
     m.solve()
+    m.preview()
 
-    from tools import add_dimensions
-    write('test.msh', add_dimensions(d.coors), {'triangle':d.conec},
-          point_data={'ux':[(0, m.u[:, :1])],
-                      'u':[(0, add_dimensions(m.u))]},
-          is_ascii=False)
-    
-    preview_model(m)
-#    from fempy.geometry import Gmsh
-#    from pygmsh import Geometry
-#    pg = Geometry()
-#    pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
-#    g = Gmsh(pg, entities={2: {19: 'right',
-#                               20: 'top',
-#                               21: 'front',
-#                               22: 'back',
-#                               23: 'bottom',
-#                               24: 'left'}})
-#    d = g.domain(order=1)
-#    m = LinearElastic(d)
-#    m.ev(20000, 0.3)
-#    # gravity
-#    m.rho[:] = 2.
-#    m.gravity[:] = [0., 0., -9.81]
-#    # pressures
-#    m.q['right'] = [-10, 0., 0.]
-#    m.p['left'] = -10.
-#    # dirichlet bcs
-#    m.u['top', 1] = -0.0005
-#    m.bcs['top', 1] = True
-#    m.bcs['bottom'] = True
-#
-#    m.solve()
-#
-#    from fempy.fields.operators import onnodes
-#    write('test2.msh', add_dimensions(d.coors), {'tetra': d.conec},
-#          point_data={'ux':    [(0, m.u[:, :1])],
-#                      'u':     [(0, add_dimensions(m.u))],
-#                      'sigma': [(0, onnodes(m.sigma, 0, 0))]
-#                      },
-#          is_ascii=False)
+    # 3D
+    from fempy.geometry import Gmsh
+    from pygmsh import Geometry
+    pg = Geometry()
+    pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
+    g = Gmsh(pg, entities={2: {19: 'right',
+                               20: 'top',
+                               21: 'front',
+                               22: 'back',
+                               23: 'bottom',
+                               24: 'left'}})
+    d = g.domain(order=1)
+    m = LinearElastic(d)
+    m.ev(20000, 0.3)
+    # gravity
+    m.rho[:] = 2.
+    m.gravity[:] = [0., 0., -9.81]
+    # pressures
+    m.q['right'] = [-10, 0., 0.]
+    m.p['left'] = -10.
+    # dirichlet bcs
+    m.u['top', 1] = -0.0005
+    m.bcs['top', 1] = True
+    m.bcs['bottom'] = True
+
+    m.solve()
+    m.preview()
