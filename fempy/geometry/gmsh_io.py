@@ -623,6 +623,17 @@ def preview_field(f, name=None, d=None):
     return _preview(*prepare_field_data(f, name, d))
 
 
+def preview_fields(fields, names=None, d=None):
+    data = None
+    for i, f in enumerate(fields):
+        if names is None:
+            name = f.__class__.__name__
+        else:
+            name = names[i]
+        data = prepare_field_data(f, name, d, data)
+    return _preview(*data + ('-n',))
+
+
 def preview_time_data(sol, name=None):
     return _preview(*prepare_time_data(sol, name))
 
@@ -649,7 +660,7 @@ def preview_model(m, what='lhs', name=None):
             return preview_field(m.lhs, what)
         else:
             return preview_time_data(m.sol, what)
-    else:  # try to grab variable name, in None just try preview field
+    else:  # try to grab variable name, if None just try preview field
         if isinstance(what, str):
             field = getattr(m, what)
             name = what
