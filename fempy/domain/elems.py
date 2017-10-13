@@ -339,7 +339,7 @@ class Tetr104(Element):
     10-noded tetrahedra with 4 Gauss points
     """
     # Name used throughout fempy
-    name = 'tetr4'
+    name = 'tetr10'
     # Coordinates of nodes
     ncoors = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.],
                        [.5, 0., 0.], [.5, .5, 0.], [0., .5, 0.],

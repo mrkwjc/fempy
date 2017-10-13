@@ -10,7 +10,11 @@ from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 from fempy.fields.algebra import normalize
 from elems import guess_etype
 from index import EIndex, EGroups, NGroups
-from tools import unique_rows, normal_sign, create_faces
+import tools
+
+# We will use cached property throughout domains
+# TODO: we need cache invalidation method in domain
+property = tools.cached_property
 
 
 def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
@@ -57,7 +61,7 @@ class BaseDomain(object):
     @property
     def faces(self):
         if self._faces is None:
-            self._faces = create_faces(self)
+            self._faces = tools.create_faces(self)
         return self._faces
 
     @property
