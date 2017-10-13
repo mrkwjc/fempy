@@ -9,26 +9,27 @@ from fempy.geometry import Rectangle
 from fempy.physics import LinearElastic
 from fempy.fields.nfields import nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gTensor4
-from fempy.fields.operators import dot, grad, nabla  # , operator, onboundary
-from fempy.fields.operators import qform, lform, dirichlet  # , onnodes
+from fempy.fields.operators import dot, grad, nabla
+from fempy.fields.operators import qform, lform, dirichlet
 from fempy.fields.algebra import transpose, tensordot
-from fempy.solvers.direct import LUSolver
-
+from fempy.solvers.linear import dsolve  # direct solver
+from fempy.geometry.gmsh_io import preview_fields
 
 d = Rectangle(elsize=0.05).gmsh.domain(2)
 
 # Assemble stiffness matrix
-u = nVector(d)  # trial and test vector (on the same function space 'd')
+u = nVector(d)
 nu = nabla(u)
 bu = 0.5*(nu + transpose(nu))  # small strain operator
 cijkl = gTensor4(d, LinearElastic(20000., 0.3).c(2))
 K = qform(cijkl, bu)  # the same trial and test
 
 # Assemble body forces - weight
+F = nVector(d)
 rho = gScalar(d, 2.)
 gravity = gVector(d, [0., -9.81])
 weight = dot(rho, gravity)
-F = lform(weight)
+F += lform(weight)
 
 # Assemble boundary pressures (given vector)
 q = gVector(d.boundary)
@@ -56,7 +57,7 @@ r['top', 1] = True
 r['bottom'] = True
 
 # Solve (linear)
-u, R = LUSolver(K, r).solve(F, u, residuals=True)
+u = dsolve(K, F, r, u)
 
 # Strains and stresses
 du = grad(u)
@@ -64,10 +65,14 @@ eps = 0.5*(du + transpose(du))
 sigma = tensordot(cijkl, eps - eps_dT)
 
 # View
-from fempy.view import FempyView
-view = FempyView(d, u*500, mesh_visible=True)
-view.cell_scalars(sigma[..., 0, 1, 1], name='Syy', legend=True)
-# view.point_scalars(onnodes(sigma)[:, 1, 1], name='Syy')
-# view.point_scalars(onboundary(onnodes(sigma))[:, 1, 1], name='Syy')
-# view.add_lines(d.boundary.coors, d.boundary.conec)
-# view.cell_scalars(sigma[:, 0, 1, 1], name='Syy', legend=True)
+preview_fields([u, sigma], ['u [m]', 'stress [kPa]'])
+
+# FempyView is currently depreciated
+#from fempy.view import FempyView
+#view = FempyView(d, u*500, mesh_visible=True)
+#view.cell_scalars(sigma[..., 0, 1, 1], name='Syy', legend=True)
+
+#view.point_scalars(onnodes(sigma)[:, 1, 1], name='Syy')
+#view.point_scalars(onboundary(onnodes(sigma))[:, 1, 1], name='Syy')
+#view.add_lines(d.boundary.coors, d.boundary.conec)
+#view.cell_scalars(sigma[:, 0, 1, 1], name='Syy', legend=True)

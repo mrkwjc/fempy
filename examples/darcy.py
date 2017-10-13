@@ -9,9 +9,8 @@ from fempy.geometry import Rectangle
 from fempy.fields.gfields import gScalar, gTensor
 from fempy.fields.nfields import nScalar
 from fempy.fields.operators import dot, grad, nabla, qform, lform, dirichlet
-from fempy.fields.operators import onnodes
-# from fempy.solution import solve
-from fempy.solvers.direct import LUSolver
+from fempy.solvers.linear import dsolve
+from fempy.geometry.gmsh_io import preview_fields
 
 
 d = Rectangle(elsize_factor=0.5).gmsh.domain(order=2)
@@ -24,25 +23,27 @@ K = qform(kij, nabla(p))
 # Assemble flux
 q = gScalar(d.boundary)
 q['left + bottom'] = 1.
-Q = -lform(q)
+q = -lform(q)
 
 # Dirichlet BC's - prescribed pressures
 r = dirichlet(p)
-p['top + right'] = 1.
 r['top + right'] = True
+p['top + right'] = 1.
 
 # Solve
-# P, R = solve(K, Q, p, r)
-P, R = LUSolver(K, r).solve(Q, p, residuals=True)
+p = dsolve(K, q, r, p)
 
 # Retrieve velocities
-V = -dot(kij, grad(P))
-# Q2 = lform(V, nabla(p))
+v = -dot(kij, grad(p))
 
+# Preview fields
+preview_fields([p, v], ['p [kPa]', 'v [m/s]'])
+
+# FempyView is depreciated
 #### View
-from fempy.view import FempyView
-view = FempyView(d, mesh_visible=False)
-view.point_scalars(P, name='p')
-view.point_vectors(onnodes(V), name='v',
-                   scale_factor=0.05,
-                   color_mode='no_color')
+#from fempy.view import FempyView
+#view = FempyView(d, mesh_visible=False)
+#view.point_scalars(P, name='p')
+#view.point_vectors(onnodes(V), name='v',
+#                   scale_factor=0.05,
+#                   color_mode='no_color')
