@@ -332,6 +332,7 @@ class Solver_Test:
                     for p in preconditioners:
                         pname = p.__name__ if p is not None else 'none'
                         # skip direct methods when preconditioner is inexact
+                        # print name, sname, mname, pname
                         if solver.default_method.direct:
                             if p is None or not p.exact:
                                 continue

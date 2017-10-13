@@ -38,7 +38,7 @@ def get_solvers():
 
 class Mscipy:
     info = "MODEL 1 - integro-differential equation from scipy docs"
-    blacklist = []
+    blacklist = []  # ['SimpleIterationSolver']
     pblacklist = {}
 
     def __init__(self):

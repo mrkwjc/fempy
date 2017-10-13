@@ -16,8 +16,6 @@ class NonLinearSolver(linear.IterativeSolver):
         self.update(x)
 
     def solve(self, **options):
-#        if not hasattr(self, 'K'):  # not initialized yet?
-#            self.update()
         self.lsolve(maxiter=1)
 
         options = self.getopts(options)
@@ -35,38 +33,31 @@ class NewtonKrylovSolver(NonLinearSolver):
     pass
 
 
-#class SimpleIterationSolver(NonLinearSolver):
-#    lsolver = linear.DirectSolver
-#
-#    def solve(self, xtol=1e-5, maxiter=10, verbose=False, raise_error=False,
-#              **inner_opts):
-#        opts = {}
-#        for k, v in inner_opts.iteritems():
-#            if 'inner_' in k:
-#                opts[k[6:]] = v
-#            else:
-#                opts[k] = v
-#        m = self.model
-#        ls = self.lsolver
-#        x0 = ls.solve(**opts)
-#        for i in range(maxiter):
-#            ls.update()
-#            x = ls.solve(**opts)
-#            xdiff = np.abs(x - x0)[~m.bcs]
-#            xref = x[~m.bcs]
-#            xdiv = xdiff/xref
-#            if verbose:
-#                print '%s:   xtol: %10.5e' % (i, xdiv.max())
-#            if np.all(xdiv < xtol):
-#                if m.lhslm is not None:
-#                    return np.append(x.ravel(), m.lhslm)
-#                return x.ravel()
-#            x0 = x.copy()
-#        if raise_error:
-#            raise ValueError("No convergence in %s iterations" % maxiter)
-#        else:
-#            import warnings
-#            warnings.warn(("No convergence in %s iterations" % maxiter))
+class SimpleIterationSolver(NonLinearSolver):
+    def solve(self, xtol=1e-5, maxiter=10, verbose=False, raise_error=False,
+              **options):
+        options = self.getopts(options)
+        opts = {}
+        for k, v in options.iteritems():
+            if 'inner_' in k:
+                opts[k[6:]] = v
+        self.lsolve(**opts)
+        x0 = self.x
+        for i in range(maxiter):
+            self.update()
+            self.lsolve(**opts)
+            x = self.x.copy()
+            dxnorm = np.linalg.norm(np.abs(x - x0))
+            if verbose:
+                print '%s:   xtol: %s' % (i, dxnorm)
+            if np.allclose(x, x0, rtol=xtol):
+                return
+            x0 = x.copy()
+        if raise_error:
+            raise ValueError("No convergence in %s iterations" % maxiter)
+        else:
+            import warnings
+            warnings.warn(("No convergence in %s iterations" % maxiter))
 
 
 if __name__ == '__main__':
