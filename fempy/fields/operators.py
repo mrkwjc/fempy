@@ -121,7 +121,7 @@ class SmallRotation(BaseOperator):
 small_rotation = SmallRotation
 
 
-def onnodes(f, order=2, power=3):
+def onnodes(f, order=0, power=0):
     if isinstance(f, nField):
         return f
     # Get weights
@@ -205,7 +205,7 @@ def lform(f, v=None):
     # Assemble
     F = np.zeros((d.eidx.nidx.g.na,) + en.shape[2:])
     np.add.at(F, d.eidx.conec_a, en)
-    return F
+    return F  # TODO: we should return nfield here
 
 
 def qform(A, u=None, v=None):
