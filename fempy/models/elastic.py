@@ -44,7 +44,7 @@ def ev2cijkl(E, v, ndime=3):
 
 
 class LinearElastic(Model):
-    solver = linear.DirectSolver
+    default_solver = linear.DirectSolver
 
     def init(self, domain, **kwargs):
         self.domain = domain
@@ -53,7 +53,6 @@ class LinearElastic(Model):
         # on domain nodes
         self.u = nVector(d)           # unknown displacements
         self.f = nVector(d)           # right hand side forces
-        self.res = nVector(d)         # residuals
         self.bc = nVector(d, False)  # Dirichlet boundary conditions
         # on domain integration points
         self.cijkl = gTensor4(d)      # material tensor
