@@ -14,7 +14,7 @@ class Model(object):
 
     def __init__(self, domain, **kwargs):
         self.domain = domain
-        self.init(domain=None, **kwargs)
+        self.init(**kwargs)
         self.solver = self.default_solver
 
     def init(self, domain, **kwargs):
