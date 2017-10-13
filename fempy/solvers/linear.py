@@ -252,11 +252,6 @@ class LinearSolver(Solver):
         return self.l - self.b
 
     def _update_K(self):
-#        pre = self.preconditioner if hasattr(self, 'preconditioner') else None
-#        if pre is not None:
-#            self.K = self.model.jac
-#        else:
-#            self.K = None
         self.K = self.model.jac
 
     def _update_B(self):
@@ -448,17 +443,53 @@ try:
     #        default_preconditioner = precon.inexact
     #        default_method = methods.amg_bicgstab
 
-    class AmgFgmresSolver(LinearSolver):
-        default_preconditioner = precon.inexact
-        default_method = methods.amg_fgmres
-
-    class AmgGmresSolver(LinearSolver):
-        default_preconditioner = precon.inexact
-        default_method = methods.amg_gmres
+    #    class AmgFgmresSolver(LinearSolver):
+    #        default_preconditioner = precon.inexact
+    #        default_method = methods.amg_fgmres
+    #
+    #    class AmgGmresSolver(LinearSolver):
+    #        default_preconditioner = precon.inexact
+    #        default_method = methods.amg_gmres
+    pass
 except:
     pass
 
-#class BDFSolver(LinearSolver):
+
+# add utility functions for solving linear systems
+def model_from_data(A, b, r=None, x0=None, B=None, c=None):
+    class M(object):
+        jac = A
+        rhs = b
+        if r is not None:
+            bcs = r
+        if x0 is not None:
+            lhs = x0.copy()
+        if B is not None:
+            jaclm = B
+        if c is not None:
+            lhslm = c
+    return M()
+
+
+def dsolve(A, b, bcs=None, x0=None, B=None, c=None, **options):
+    m = model_from_data(A, b, bcs, x0, B, c)
+    s = DirectSolver(m, **options)
+    s.solve()
+    if B is not None:
+        return m.lhs, m.lhslm
+    return m.lhs
+
+
+def isolve(A, b, bcs=None, x0=None, B=None, c=None, **options):
+    m = model_from_data(A, b, bcs, x0, B, c)
+    s = IterativeSolver(m, **options)
+    s.solve()
+    if B is not None:
+        return m.lhs, m.lhslm
+    return m.lhs
+
+
+# class BDFSolver(LinearSolver):
 #    def update_model(self, t, x):
 #        self.model.time = t
 #        LinearSolver.update_model(self, x)
