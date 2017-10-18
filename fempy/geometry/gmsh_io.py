@@ -467,7 +467,11 @@ def prepare_domain_data(d, add_normals=True):
     coors = tools.add_dimensions(d.coors)
     conec = d.conec
     etype = _fempy_to_meshio_type[d.etype.name]
-    bconec = d.boundary.conec
+    # PLEASE DO SOMETHING WITH THIS MESS
+    lst = d.boundary.eidx.nidx.lst
+    pos = d.eidx.nidx.pos[lst]
+    bconec = pos[d.boundary.conec]
+    # PLEASE
     betype = _fempy_to_meshio_type[d.boundary.etype.name]
 
     # Meshio data
@@ -477,7 +481,7 @@ def prepare_domain_data(d, add_normals=True):
     cell_data = {}
     data = (points, cells, point_data, cell_data)
     if hasattr(d, 'normal') and add_normals:
-        data = prepare_field_data(d.normal, 'domain_normal',
+        data = prepare_field_data(d.normal, 'domain_normals',
                                   d, data)
     if hasattr(d.boundary, 'normal') and add_normals:
         data = prepare_field_data(d.boundary.normal, 'boundary_normals',
@@ -564,7 +568,10 @@ def prepare_model_data(m, data=None):
         if f.domain not in (d, b):  # Skip other domains or subdomains
             continue
         try:
-            data = prepare_field_data(f, name, data=data)
+            if name == 'lhs' and hasattr(m, 'sol'):
+                data = prepare_time_data(m.sol, 'lhs', data=data)
+            else:
+                data = prepare_field_data(f, name, data=data)
         except:
             pass  # Skip silently not supported fields
     return data
@@ -579,8 +586,11 @@ def prepare_time_model_data(m, data=None):
     t = m.sol.t
     y = m.sol.y.T
     lhs_copy = m.lhs.copy()
+    time_copy = m.time
     for i in range(len(t)):
-        m.update(y[i], t[i])  # we rely on update method here!
+        m.time = t[i]
+        m.lhs[:] = y[i]
+        m.update()  # we rely on update method here!
         fields = _get_fields(m)
         for name, f in fields:
             if f.domain not in (d, b):  # Skip other domains or subdomains
@@ -590,6 +600,8 @@ def prepare_time_model_data(m, data=None):
             except:
                 pass  # Skip silently not supported fields
     m.lhs[:] = lhs_copy
+    m.time = time_copy
+    m.update()
     return data
 
 
@@ -623,6 +635,12 @@ def preview_field(f, name=None, d=None):
     return _preview(*prepare_field_data(f, name, d))
 
 
+def dump_field(fname, f, name=None, d=None, ascii=False):
+    if name is None:
+        name = f.__class__.__name__
+    return _dump(fname, *(prepare_field_data(f, name, d)+(ascii,)))
+
+
 def preview_fields(fields, names=None, d=None):
     data = None
     for i, f in enumerate(fields):
@@ -634,8 +652,23 @@ def preview_fields(fields, names=None, d=None):
     return _preview(*data + ('-n',))
 
 
+def dump_fields(fname, fields, names=None, d=None, ascii=False):
+    data = None
+    for i, f in enumerate(fields):
+        if names is None:
+            name = f.__class__.__name__
+        else:
+            name = names[i]
+        data = prepare_field_data(f, name, d, data)
+    return _dump(fname, *(data + (ascii,)))
+
+
 def preview_time_data(sol, name=None):
     return _preview(*prepare_time_data(sol, name))
+
+
+def dump_time_data(fname, sol, name=None, ascii=False):
+    return _dump(fname, *(prepare_time_data(sol, name)+(ascii,)))
 
 
 def _get_fields(model, blacklist=()):
@@ -671,6 +704,31 @@ def preview_model(m, what='lhs', name=None):
         else:
             d = m.domain
         return preview_field(field, name, d=d)
+
+
+def dump_model(fname, m, what='lhs', name=None, ascii=False):
+    if what is 'all':
+        data = prepare_model_data(m)
+        return _dump(fname, *(data + (ascii,)))
+    elif what is 'really_all':
+        data = prepare_time_model_data(m)
+        return _dump(fname, *(data + (ascii,)))
+    elif what is 'lhs':
+        if not hasattr(m, 'sol'):
+            return dump_field(fname, m.lhs, what, ascii=ascii)
+        else:
+            return dump_time_data(fname, m.sol, what, ascii=ascii)
+    else:  # try to grab variable name, if None just try preview field
+        if isinstance(what, str):
+            field = getattr(m, what)
+            name = what
+        else:
+            field = what
+        if hasattr(field, 'domain'):
+            d = field.domain
+        else:
+            d = m.domain
+        return dump_field(fname, field, name, d=d, ascii=ascii)
 
 
 if __name__ == "__main__":
@@ -721,4 +779,5 @@ if __name__ == "__main__":
     m.bcs['bottom'] = True
 
     m.solve()
-    m.preview()
+    m.preview_dump('test.msh', 'all', ascii=True)
+    
