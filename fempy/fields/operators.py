@@ -208,6 +208,18 @@ def lform(f, v=None):
     return F  # TODO: we should return nfield here
 
 
+def lformu(f):
+    d = f.domain
+    gf = ongauss(f)
+    gvals = gf * d.gvol
+    evals = gvals.sum(1)
+    envals = np.zeros((d.nelem, d.etype.nnode)+f.sshape)
+    envals[:] = evals[:, None]/d.etype.nnode
+    F = np.zeros((d.eidx.nidx.g.na,) + f.sshape)
+    np.add.at(F, d.eidx.conec_a, envals)
+    return F
+
+
 def qform(A, u=None, v=None):
     d = A.domain
     # Use 'nabla' by default

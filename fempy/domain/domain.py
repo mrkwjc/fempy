@@ -225,6 +225,31 @@ class BaseDomain(object):
     def vol(self):
         return self.gvol.sum()
 
+#    @property
+#    def nvol(self):
+#        from fempy.fields.operators import lform
+#        nvol = nScalar(self)
+#        nvol[:] = lform(gScalar(self, 1.))  # lform currently returns array
+#        return nvol
+#
+#    @property
+#    def nvol2(self):
+#        nvol = np.zeros((self.nelem, self.etype.nnode))
+#        nvol[:] = self.evol[:, None]/self.etype.nnode
+#        F = nScalar(self)
+#        np.add.at(F, self.eidx.conec_a, nvol)
+#        return F
+#
+#    @property
+#    def bvol(self):
+#        from fempy.fields.operators import onboundary
+#        return onboundary(self.nvol)
+#
+#    @property
+#    def bgvol(self):
+#        from fempy.fields.operators import ongauss
+#        return ongauss(self.bvol)
+
     @property
     def gijac(self):
         gijac = np.linalg.inv(self.gjac)
