@@ -13,7 +13,6 @@ import precon
 import methods
 from _solver import Solver
 
-
 LOP = scipy.sparse.linalg.LinearOperator
 
 
@@ -74,17 +73,6 @@ def _solvelm(P, B, BT, Mlm, bx, blm):
     return x, lm
 
 
-def _identity_like(A):
-    if A is None:
-        return None
-    n = A.shape[0]
-    if scipy.sparse.issparse(A):
-        I = scipy.sparse.eye(n, dtype=A.dtype, format=A.format)
-    else:  # is dense
-        I = np.eye(n, dtype=A.dtype)
-    return I
-
-
 # We derive from Solver only for proper options handling
 # Jacobian uses direct linear solver (superlu from scipy)
 class LinearSolver(Solver):
@@ -94,8 +82,8 @@ class LinearSolver(Solver):
     def __init__(self, model, **options):
         # Assign and update model
         self.model = _initialize(model, 'model')
-        if hasattr(self.model, 'update'):
-            self.model.update()
+#        if hasattr(self.model, 'update'):
+#            self.model.update()
         # Query model for all necessary data
         m = self.model
         if m is None:
@@ -356,8 +344,23 @@ class LinearSolver(Solver):
             return None
         return LOP(self.shape, matvec=self._matvecM)
 
+    @property
+    def Jsparse(self):
+        if self.K is None:
+            return
+        J = self.K.copy()  # Should we copy? Rather not
+        if self.nbcs:
+            bcsr = self.bcsr
+            J[bcsr] = 0
+            J[bcsr, bcsr] = 1.
+        if self.nlm:  # bcsr zeroed already in B
+            B = self.B
+            BT = self.BT
+            J = scipy.sparse.bmat([[J, BT], [B, None]])
+        return J
+
     def lop(self, x=None):
-        self.update_model(x)  # ??? TODO: this is wrong becase of x_bcsr
+        self.update_model(x)  # TODO: is this is wrong becase of x_bcsr?
         return self.l
 
     def residual(self, x=None):
@@ -487,51 +490,6 @@ def isolve(A, b, bcs=None, x0=None, B=None, c=None, **options):
     if B is not None:
         return m.lhs, m.lhslm
     return m.lhs
-
-
-# class BDFSolver(LinearSolver):
-#    def update_model(self, t, x):
-#        self.model.time = t
-#        LinearSolver.update_model(self, x)
-#
-#    def residual(self, t, x):
-#        self.update_model(t, x)
-#        return self.r
-#
-#    def update(self, t, x):
-#        self.update_model()
-#        self.clear()
-#        self.x0 = self.x  # here we set also all shaping data
-#        self._updateK()
-#        self._updateB()
-#        # self._update_P()
-#        # self._update_Mlm()
-#        self.K0 = self.K
-#        self.B0 = self.B
-#        self.BT0 = self.BT
-#        self.I = _identity_like(self.K0)
-#
-#    def update_c(self, c):
-#        self.c = c
-#        self.K = self.I - c * self.K0 if self.K0 is not None else None
-#        self.B = -c * self.B0 if self.B0 is not None else None
-#        self.BT = -c * self.BT0 if self.BT0 is not None else None
-#        self._update_P()
-#        self._update_Mlm()
-#
-#    def step_solve(self, db):
-#        J = self.J
-#        M = self.M
-#        # opts = self.get_opts()
-#        dx, info = self.method(J, db, M=M)  # , **opts)
-#        self.info = info
-#        return dx
-#
-#    def solve(self, t0, t1, **options):
-#        opts = self.get_opts(options)
-#        sol = solve_ivp(self.residual, (t0, t1), self.x,
-#                        method=BDF, jac=self, **opts)
-#        self.model.sol = sol
 
 
 if __name__ == '__main__':
