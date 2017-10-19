@@ -10,6 +10,7 @@ from fempy.domain import Domain
 from fempy.domain import Volume, Surface, Curve, Curve2D, Surface3D, Curve3D
 from fempy.testing import testdata
 from common import Simple2D, Simple3D
+import pytest
 
 
 class TestDomain(object):
@@ -244,6 +245,29 @@ class TestSimpleDomain2D(Simple2D):
         assert len(bu) == 8
         assert np.allclose(bu, 5)
 
+    def test_cached_properties(self):
+        d = self.domain2D
+        d.coors
+        d.gvol
+        d.boundary.normal
+        assert d.coors is d.__dict__['coors']
+        assert d.gvol is d.__dict__['gvol']
+        assert d.boundary.normal is d.boundary.__dict__['normal']
+        d.invalidate_caches()
+        with pytest.raises(KeyError):
+            d.__dict__['coors']
+        with pytest.raises(KeyError):
+            d.__dict__['gvol']
+        with pytest.raises(KeyError):
+            d.boundary.__dict__['normal']
+
+    def test_update(self):
+        d = self.domain2D
+        coors = d.coors
+        disp = np.random.rand(*coors.shape)*0.01
+        d.update(disp)
+        assert np.allclose(d.coors, coors+disp)
+
 
 class TestSimple3D(Simple3D):
     def test_boundary(self):
@@ -260,5 +284,5 @@ class TestSimple3D(Simple3D):
 
 
 if __name__ == '__main__':
-    import pytest
+    # import pytest
     pytest.main([str(__file__), '-v'])  # Run tests from current file

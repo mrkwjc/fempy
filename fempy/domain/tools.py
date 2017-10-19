@@ -25,6 +25,19 @@ class cached_property(object):
         return value
 
 
+def invalidate_caches(obj):
+    # get all names in model class and object
+    c = obj.__class__
+    d = obj.__dict__
+    cdir = dir(c)
+    dkeys = d.keys()
+    for n in cdir:
+        # find properties and invalidate them if they have been 'cached'
+        if isinstance(getattr(c, n), cached_property) and n in dkeys:
+            # property has been cached so we invalidate it
+            del d[n]
+
+
 def renumber(coors, conec):
     maxn = conec.max()
     if maxn > len(coors) - 1:

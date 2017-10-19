@@ -13,7 +13,6 @@ from index import EIndex, EGroups, NGroups
 import tools
 
 # We will use cached property throughout domains
-# TODO: we need cache invalidation method in domain
 property = tools.cached_property
 
 
@@ -270,6 +269,19 @@ class BaseDomain(object):
             gijac = gijac[..., :d, :]
         gshpd = np.einsum('egik, gni -> egnk', gijac, self.etype.gshpd)
         return gshpd
+
+    def invalidate_caches(self):
+        tools.invalidate_caches(self)
+        # invalidate reccurently at boundary...
+        if self.faces is not None:
+            self.faces.invalidate_caches()
+        if self.boundary is not None:
+            self.boundary.invalidate_caches()
+
+    def update(self, disp=None):
+        if disp is not None:
+            self.eidx.nidx.g.coors[self.eidx.nidx.lst] += disp
+        self.invalidate_caches()
 
 
 class Volume(BaseDomain):
