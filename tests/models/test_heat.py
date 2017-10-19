@@ -7,13 +7,12 @@ Created on Tue Jun 28 11:17:33 2016
 from fempy.models.heat import Heat
 from fempy.solvers.tools import model_test
 import numpy as np
+import cPickle as pickle
 
 
 class Test_Heat(object):
     def test_heat_2D_p2(self):
-        from fempy.geometry import Rectangle
-        d = Rectangle(0.3, 0.1, elsize_factor=0.5).gmsh.domain(order=1)
-
+        d = pickle.load(open('heat/2D_p2.dom', 'r'))
         m = Heat(d)
 
         m.kij[:] = [[1., 0], [0, 1.]]
@@ -29,9 +28,9 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt('heat/2D_p2.sol'))
 
     def test_heat_2D_s1(self):
-        from fempy.geometry import Rectangle
-        d = Rectangle(0.3, 0.1, elsize_factor=0.5).gmsh.domain(order=2)
+        d = pickle.load(open('heat/2D_s1.dom', 'r'))
         m = Heat(d)
+
         m.kij[:] = [[1., 0], [0, 1.]]
 
         m.alpha['left'] = 8.
@@ -45,18 +44,9 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt('heat/2D_s1.sol'))
 
     def test_heat_3D_p2(self):
-        from fempy.geometry import Gmsh
-        from pygmsh import Geometry
-        pg = Geometry()
-        pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
-        g = Gmsh(pg, entities={2: {19: 'right',
-                                   20: 'top',
-                                   21: 'front',
-                                   22: 'back',
-                                   23: 'bottom',
-                                   24: 'left'}})
-        d = g.domain(order=1)
+        d = pickle.load(open('heat/3D_p2.dom', 'r'))
         m = Heat(d)
+
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
 
         m.alpha['left+bottom'] = 8.
@@ -70,18 +60,9 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt('heat/3D_p2.sol'))
 
     def test_heat_3D_s1(self):
-        from fempy.geometry import Gmsh
-        from pygmsh import Geometry
-        pg = Geometry()
-        pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
-        g = Gmsh(pg, entities={2: {19: 'right',
-                                   20: 'top',
-                                   21: 'front',
-                                   22: 'back',
-                                   23: 'bottom',
-                                   24: 'left'}})
-        d = g.domain(order=1)
+        d = pickle.load(open('heat/3D_s1.dom', 'r'))
         m = Heat(d)
+
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
 
         m.alpha['left'] = 8.
@@ -95,18 +76,9 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt('heat/3D_s1.sol'))
 
     def test_heat_3D(self):
-        from fempy.geometry import Gmsh
-        from pygmsh import Geometry
-        pg = Geometry()
-        pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
-        g = Gmsh(pg, entities={2: {19: 'right',
-                                   20: 'top',
-                                   21: 'front',
-                                   22: 'back',
-                                   23: 'bottom',
-                                   24: 'left'}})
-        d = g.domain(order=1)
+        d = pickle.load(open('heat/3D.dom', 'r'))
         m = Heat(d)
+
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
 
         m.alpha['left+bottom+front'] = 8.
@@ -120,13 +92,9 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt('heat/3D.sol'))
 
     def test_heat_1D(self):
-        from fempy.geometry import Point, Line
-        A = Point([0, 0, 0], groups='left', elsize=0.0125)
-        B = Point([0.3, 0, 0], groups='right', elsize=0.0125)
-        AB = Line(A, B, groups='line')
-        d = AB.gmsh.domain(2)
-
+        d = pickle.load(open('heat/1D.dom', 'r'))
         m = Heat(d)
+
         m.kij[:] = [[1.]]
 
         m.alpha['left'] = 8.
