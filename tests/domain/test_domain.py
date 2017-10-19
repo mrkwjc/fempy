@@ -247,6 +247,8 @@ class TestSimpleDomain2D(Simple2D):
 
     def test_cached_properties(self):
         d = self.domain2D
+        f = d.faces
+        b = d.boundary
         d.coors
         d.gvol
         d.boundary.normal
@@ -260,6 +262,8 @@ class TestSimpleDomain2D(Simple2D):
             d.__dict__['gvol']
         with pytest.raises(KeyError):
             d.boundary.__dict__['normal']
+        assert f is d.faces
+        assert b is d.boundary
 
     def test_update(self):
         d = self.domain2D
