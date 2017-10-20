@@ -549,13 +549,16 @@ def prepare_field_data(f, name, d=None, data=None, time=0.):
     return data
 
 
-def prepare_time_data(sol, name=None, data=None):
-    d = sol.domain
+def prepare_time_data(m, name=None, data=None):
+    sol = m.sol
+    d = m.domain
+    nlhs = m.lhs.size
     y = sol.y.T
     t = sol.t
     name = 'lhs' if name is None else name
     for i in range(len(t)):
-        data = prepare_field_data(y[i], 'lhs', d, data, t[i])
+        yi = y[i, :nlhs].reshape(m.lhs.shape)
+        data = prepare_field_data(yi, 'lhs', d, data, t[i])
     return data
 
 
@@ -569,7 +572,7 @@ def prepare_model_data(m, data=None):
             continue
         try:
             if name == 'lhs' and hasattr(m, 'sol'):
-                data = prepare_time_data(m.sol, 'lhs', data=data)
+                data = prepare_time_data(m, 'lhs', data=data)
             else:
                 data = prepare_field_data(f, name, data=data)
         except:
@@ -581,15 +584,20 @@ def prepare_time_model_data(m, data=None):
     if not hasattr(m, 'sol'):  # time solution is not available
         return prepare_model_data(m, data)
     d = m.domain
+    nlhs = m.lhs.size
     b = d.boundary
     data = prepare_domain_data(d) if data is None else data
     t = m.sol.t
     y = m.sol.y.T
     lhs_copy = m.lhs.copy()
+    if hasattr(m, 'lhslm'):
+        lhslm_copy = m.lhslm.copy()
     time_copy = m.time
     for i in range(len(t)):
         m.time = t[i]
-        m.lhs[:] = y[i]
+        m.lhs[:] = y[i, :nlhs].reshape(m.lhs.shape)
+        if hasattr(m, 'lhslm'):
+            m.lhslm[:] = y[i, nlhs:]
         m.update()  # we rely on update method here!
         fields = _get_fields(m)
         for name, f in fields:
@@ -600,6 +608,8 @@ def prepare_time_model_data(m, data=None):
             except:
                 pass  # Skip silently not supported fields
     m.lhs[:] = lhs_copy
+    if hasattr(m, 'lhslm'):
+        m.lhslm[:] = lhslm_copy
     m.time = time_copy
     m.update()
     return data
@@ -663,12 +673,12 @@ def dump_fields(fname, fields, names=None, d=None, ascii=False):
     return _dump(fname, *(data + (ascii,)))
 
 
-def preview_time_data(sol, name=None):
-    return _preview(*prepare_time_data(sol, name))
+def preview_time_data(m, name=None):
+    return _preview(*prepare_time_data(m, name))
 
 
-def dump_time_data(fname, sol, name=None, ascii=False):
-    return _dump(fname, *(prepare_time_data(sol, name)+(ascii,)))
+def dump_time_data(fname, m, name=None, ascii=False):
+    return _dump(fname, *(prepare_time_data(m, name)+(ascii,)))
 
 
 def _get_fields(model, blacklist=()):
@@ -692,7 +702,7 @@ def preview_model(m, what='lhs', name=None):
         if not hasattr(m, 'sol'):
             return preview_field(m.lhs, what)
         else:
-            return preview_time_data(m.sol, what)
+            return preview_time_data(m, what)
     else:  # try to grab variable name, if None just try preview field
         if isinstance(what, str):
             field = getattr(m, what)
