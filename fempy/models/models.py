@@ -38,23 +38,16 @@ class Model(object):
                 attr = getattr(self, n)
                 if callable(attr):
                     attr()
-#        properties = [n for n in cls_dir
-#                      if isinstance(getattr(self.__class__, n), property)]
-#        print properties
-#        for p in properties:
-#            print p
-#            if p in obj_dir:  # property has been cached so we remove it
-#                del self.__dict__[p]
-#        # now find all update functions and call them (without arguments)
-#        names = [
-#                 n for n in cls_dir if
-#                 (n.endswith('_update') or
-#                  (n.endswith('_') and not n.endswith('__')))
-#                ]
-#        for name in sorted(names):  # sorting is better than nothing here...
-#            attr = getattr(self, name)
-#            if callable(attr):
-#                attr()
+
+    def invalidate_caches(self, cdir=None, dkeys=None):
+        # get all names in model class and object
+        c = self.__class__
+        d = self.__dict__
+        cdir = dir(c)
+        dkeys = d.keys()
+        for n in cdir:
+            if isinstance(getattr(c, n), cached_property) and n in dkeys:
+                del d[n]
 
     def solve(self, **opts):
         if inspect.isclass(self.solver):
@@ -66,7 +59,7 @@ class Model(object):
         from fempy.geometry import gmsh_io
         gmsh_io.preview_model(self, what)
 
-    def dump(self, fname, what='lhs', ascii=False):
+    def preview_dump(self, fname, what='lhs', ascii=False):
         from fempy.geometry import gmsh_io
         gmsh_io.dump_model(fname, self, what, ascii=ascii)
 

@@ -106,5 +106,10 @@ if __name__ == '__main__':
 #    m.epsilon['right + top'] = 0.85
 #    m.Text['right + top'] = 1273.15
 #
+##    from fempy.solvers import ivp
+##    m.solver = ivp.ODESolver
+##    m.time0 = 0.
+##    m.time1 = 1
+##    m.T[:] = 293.15
 #    m.solve(verbose=True)
 #    m.preview()
