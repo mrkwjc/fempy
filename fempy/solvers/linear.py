@@ -74,7 +74,7 @@ def _solvelm(P, B, BT, Mlm, bx, blm):
 
 
 # We derive from Solver only for proper options handling
-# Jacobian uses direct linear solver (superlu from scipy)
+# Defaut jacobian uses direct linear solver (superlu from scipy)
 class LinearSolver(Solver):
     default_preconditioner = precon.exact
     default_method = methods.direct
