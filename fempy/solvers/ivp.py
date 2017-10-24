@@ -13,10 +13,11 @@ import linear
 import _bdf
 
 
-def _identity_like(A):
+def _identity_like(A, n=None):
     if A is None:
         return
-    n = A.shape[0]
+    if n is None:
+        n = A.shape[0]
     if scipy.sparse.issparse(A):
         I = scipy.sparse.eye(n, dtype=A.dtype, format=A.format)
     else:  # is dense
@@ -41,7 +42,8 @@ def _set_solution_at_time(m, t=None):
         m.lhslm[:] = x[-nlm:]
         x = x[:-nlm]
     m.lhs[:] = x.reshape(m.lhs.shape)
-    m.update()
+    if hasattr(m, 'update'):
+        m.update()
     # return m.lhs.copy()
 
 
@@ -126,11 +128,7 @@ class ODESolver(linear.LinearSolver):
         # Make sure last solution is applied to the model
         self.model._sol = sol
         self.model.__class__.solt = _set_solution_at_time
-        self.model.solt()  # This sets sotution at last step
-#        last_t = sol.t[-1]
-#        last_x = sol.y[:, -1]
-#        self.update_model(last_t, last_x)
-#        self.model.sol = sol  # TODO: divide solution to sol and sollm?
+        self.model.solt()  # This sets sotution at last time step
 
     def update_model(self, t=None, x=None):
         if t is not None:
@@ -146,6 +144,7 @@ class ODESolver(linear.LinearSolver):
         self._update_K()
         self._update_B()
         self._update_P()
+        self._update_Klm()
         self._update_Mlm()
 
 
@@ -168,11 +167,14 @@ class BDFSolver(ODESolver):
         self._update_K()
         self._update_B()
         # self._update_P()
+        # self._update_Klm()
         # self._update_Mlm()
         self.K0 = self.K
         self.B0 = self.B
         self.BT0 = self.BT
         self.I = _identity_like(self.K0)
+        if self.nlm:
+            self.Ilm = _identity_like(self.B, n=len(self.B))
         if self.K is None:
             self.t0 = self.model.time
             self.y0 = self.x0
@@ -188,6 +190,9 @@ class BDFSolver(ODESolver):
                 self.B = -c * self.B0
                 self.BT = -c * self.BT0
             self._update_P()
+            self._update_Klm()
+            if self.Klm is not None:
+                self.Klm -= self.Ilm  # take Ilm into account
             self._update_Mlm()
 
     def step_solve(self, db):

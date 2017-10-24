@@ -1,0 +1,122 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Jun 28 12:54:09 2016
+
+@author: mwojc
+"""
+
+import pytest
+import inspect
+import fempy.solvers.methods as methods
+import fempy.solvers.precon as precon
+import fempy.solvers.ivp as ivp
+import test_linear
+
+
+def get_solvers():
+    reload(methods)
+    reload(precon)
+    reload(ivp)
+    mc = [ls for ls in methods.__dict__.values()
+          if inspect.isclass(ls) and issubclass(ls, methods.linear)]
+
+    pc = [ls for ls in precon.__dict__.values()
+          if inspect.isclass(ls) and issubclass(ls, precon.preconditioner)]
+
+    isc = [ls for ls in ivp.__dict__.values()
+           if inspect.isclass(ls) and issubclass(ls, ivp.ODESolver)]
+    return mc, pc, isc
+
+
+class M(test_linear.M):
+    pblacklist = {'gmres': 'diag'}
+
+    def __init__(self, kind=''):
+        test_linear.M.__init__(self, kind)
+        del self.rhs0
+        self.rhs_tot = self.rhs.copy()
+        self.rhs[:] = 0.
+        self.time0 = 0.
+        self.time1 = 10000000000000.
+
+    def update(self):
+        self.rhs[:] = self.time*self.rhs_tot/10000000000000.
+
+
+class Mbcs(test_linear.Mbcs):
+    pblacklist = {'gmres': 'diag'}
+
+    def __init__(self, kind=''):
+        test_linear.Mbcs.__init__(self, kind)
+        del self.rhs0
+        self.rhs_tot = self.rhs.copy()
+        self.lhs_bcs_tot = self.lhs[self.bcs].copy()
+        self.rhs[:] = 0.
+        self.time0 = 0.
+        self.time1 = 10000000000000.
+
+    def update(self):
+        self.rhs[:] = self.time*self.rhs_tot/10000000000000.
+        self.lhs[self.bcs] = self.time*self.lhs_bcs_tot/10000000000000.
+
+
+class Mlm(test_linear.Mlm):
+    pblacklist = {'gmres': 'diag'}
+
+    def __init__(self, kind=''):
+        test_linear.Mlm.__init__(self, kind)
+        del self.rhs0
+        self.rhs_tot = self.rhs.copy()
+        self.lhs_bcs_tot = self.lhs[self.bcs].copy()
+        self.rhslm_tot = self.rhslm.copy()
+        self.rhs[:] = 0.
+        self.time0 = 0.
+        self.time1 = 10000000000000.
+
+    def update(self):
+        self.rhs[:] = self.time*self.rhs_tot/10000000000000.
+        self.lhs[self.bcs] = self.time*self.lhs_bcs_tot/10000000000000.
+        self.rhslm[:] = self.time*self.rhslm_tot/10000000000000.
+
+
+#import test_nonlin
+#import numpy as np
+#class Mscipy(test_nonlin.Mscipy):
+#    time = 0.
+#    time0 = 0.
+#    time1 = 1000000000.
+#
+#    @property
+#    def lop(self):
+#        lop = super(Mscipy, self).lop
+#        return self.time*lop/1000000000.
+
+
+class Test_Ivp_Solvers(test_linear.Solver_Test):
+    def test_ivp_solvers(self, capsys):
+        N = 1  # NUMBER OF SOLVER PASSAGES FOR EVERY MODEL
+        models = [M, Mbcs, Mlm]  # [Mscipy]
+
+        with capsys.disabled():
+            print "\n"
+
+            # First test solvers capable to use fempy linear methods
+            # against all available methods and precons
+            mc, pc, _ = get_solvers()
+            solvers = [ivp.BDFSolver]
+            methods = mc
+            preconditioners = pc + [None]
+            self.iterate_solvers(models, solvers, methods, preconditioners, N,)
+                                 # verbose=True)
+
+            # And then test the rest with default methods and preconditioners
+            _, _, solvers = get_solvers()
+            methods = []
+            preconditioners = []
+            self.iterate_solvers(models, solvers, methods, preconditioners, N,)
+                                 # verbose=True)
+
+
+if __name__ == '__main__':
+    # import pytest
+    pytest.main([str(__file__), '-v'])  # Run tests from current file

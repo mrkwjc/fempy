@@ -36,7 +36,7 @@ def get_solvers():
 # howto INITIALIZE MODEL, OPTIONS, PRECONDITIOENR, ETc.
 
 
-class Mscipy:
+class Mscipy(object):
     info = "MODEL 1 - integro-differential equation from scipy docs"
     blacklist = []  # ['SimpleIterationSolver']
     pblacklist = {}

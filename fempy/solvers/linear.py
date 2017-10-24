@@ -280,21 +280,27 @@ class LinearSolver(Solver):
             P = LOP(K.shape, dtype=K.dtype, matvec=matvec)  # LOP
         self.P = P
 
-    def _update_Mlm(self):
+    def _update_Klm(self):
         P = self.P
         if P is None:
-            self.Mlm = None
+            self.Klm = None
             return
         B = self.B
         BT = self.BT
         if B is None:
+            self.Klm = None
+            return
+        self.Klm = B.dot(P.dot(BT))      # Use preconditioner to inverse?
+
+    def _update_Mlm(self):
+        Klm = self.Klm
+        if Klm is None:
             self.Mlm = None
             return
-        Jlm = B.dot(P.dot(BT))           # Use preconditioner to inverse?
-        if scipy.sparse.issparse(Jlm):   # Efficiency for many lms??
-            Mlm = scipy.sparse.linalg.inv(Jlm)
+        if scipy.sparse.issparse(Klm):   # Efficiency for many lms??
+            Mlm = scipy.sparse.linalg.inv(Klm)
         else:
-            Mlm = np.linalg.inv(Jlm)
+            Mlm = np.linalg.inv(Klm)
         self.Mlm = Mlm
 
     def _matvecJ(self, x):
@@ -388,6 +394,7 @@ class LinearSolver(Solver):
         self._update_K()
         self._update_B()
         self._update_P()
+        self._update_Klm()
         self._update_Mlm()
 
     def clear(self):

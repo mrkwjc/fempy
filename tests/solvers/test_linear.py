@@ -255,11 +255,11 @@ class Solver_Test:
     blacklisted, against linear models - non symmetric, non positive definite
     """
     def solver_test(self, solver, model, kind='', n=1, **opts):
-        import time
+        import time, types
         T = 0.
         for i in range(n):
             m = model
-            if hasattr(model, '__class__'):
+            if not isinstance(model, (types.TypeType, types.ClassType)):
                 m = model.__class__  # Always initialize model
             try:
                 m = m(kind)
