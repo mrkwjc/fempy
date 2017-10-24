@@ -11,8 +11,8 @@ from fempy.fields.operators import dot, grad, operator, onboundary, nabla
 from fempy.fields.operators import qform, lform, integrate, ongauss, lformu
 # import numpy as np
 
-from fempy.domain.tools import cached_property
-property = cached_property
+#from fempy.domain.tools import cached_property
+#property = cached_property
 
 
 class Heat(Model):
