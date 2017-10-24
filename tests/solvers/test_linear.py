@@ -288,14 +288,18 @@ class Solver_Test:
             T += time.time() - t0
 
             # Test solution
-            x = ls.x
-            b = ls.b
-            J = ls.J
-            M = ls.M
             if hasattr(m, 'lhs0'):
+                x = ls.x
+                # print x, m.lhs0
                 # Test if solution is as expected
                 assert np.allclose(x, m.lhs0)
-            if hasattr(m, 'rhs0'):
+            if hasattr(m, 'rhs0'):  # does not work with current ode solvers
+                ls._update_P()
+                ls._update_Mlm()
+                x = ls.x
+                b = ls.b
+                J = ls.J
+                M = ls.M
                 # Test if jacobian is OK (jacobian is assumed to be exact)
                 assert np.allclose(J.dot(x), m.rhs0)
                 # Test if preconditioner is OK (only for exact precs)
