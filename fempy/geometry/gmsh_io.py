@@ -13,7 +13,7 @@ Added: dumpig $NodeData, examples
 '''
 import logging
 import struct
-
+import collections
 import numpy
 
 num_nodes_per_cell = {
@@ -549,70 +549,77 @@ def prepare_field_data(f, name, d=None, data=None, time=0.):
     return data
 
 
-def prepare_time_data(m, name=None, data=None):
-    sol = m.sol
-    d = m.domain
-    nlhs = m.lhs.size
-    y = sol.y.T
-    t = sol.t
-    name = 'lhs' if name is None else name
-    for i in range(len(t)):
-        yi = y[i, :nlhs].reshape(m.lhs.shape)
-        data = prepare_field_data(yi, 'lhs', d, data, t[i])
-    return data
+#def prepare_time_data(m, name=None, data=None):
+#    sol = m.sol
+#    d = m.domain
+#    nlhs = m.lhs.size
+#    y = sol.y.T
+#    t = sol.t
+#    name = 'lhs' if name is None else name
+#    for i in range(len(t)):
+#        yi = y[i, :nlhs].reshape(m.lhs.shape)
+#        data = prepare_field_data(yi, 'lhs', d, data, t[i])
+#    return data
 
 
-def prepare_model_data(m, data=None):
+def prepare_model_data(m, what, data=None):
     d = m.domain
     b = d.boundary
-    data = prepare_domain_data(d) if data is None else data
-    fields = _get_fields(m)
+    n = True if what in [None, 'all'] else False
+    data = prepare_domain_data(d, add_normals=n) if data is None else data
+    fields = _get_fields(m, what)
     for name, f in fields:
         if f.domain not in (d, b):  # Skip other domains or subdomains
             continue
         try:
-            if name == 'lhs' and hasattr(m, 'sol'):
-                data = prepare_time_data(m, 'lhs', data=data)
-            else:
-                data = prepare_field_data(f, name, data=data)
+            data = prepare_field_data(f, name, data=data)
         except:
             pass  # Skip silently not supported fields
-    return data
+    return data, len(fields)
 
 
-def prepare_time_model_data(m, data=None):
-    if not hasattr(m, 'sol'):  # time solution is not available
-        return prepare_model_data(m, data)
+def _get_times(m, time):
+    if isinstance(time, numpy.ndarray):
+        return time  # times have been just prepared
+    if time is None:
+        t = (m.time,)
+    elif isinstance(time, float):
+        t = (time,)
+    elif isinstance(time, int):
+        t = numpy.linspace(m.time0, m.time1, time)
+    elif isinstance(time, collections.Iterable):
+        if len(time) == 0:
+            t = m._sol.t.copy()
+        elif len(time) == 3:
+            t = numpy.linspace(*time)
+        else:
+            raise ValueError("Provide empty tuple () or (t0, t1, n)")
+    else:
+        raise ValueError("Time specification not recognized")
+    return t
+
+
+def prepare_time_model_data(m, what, time, data=None):
+    if not hasattr(m, '_sol'):  # time solution is not available
+        return prepare_model_data(m, what, data)
     d = m.domain
-    nlhs = m.lhs.size
     b = d.boundary
-    data = prepare_domain_data(d) if data is None else data
-    t = m.sol.t
-    y = m.sol.y.T
-    lhs_copy = m.lhs.copy()
-    if hasattr(m, 'lhslm'):
-        lhslm_copy = m.lhslm.copy()
-    time_copy = m.time
-    for i in range(len(t)):
-        m.time = t[i]
-        m.lhs[:] = y[i, :nlhs].reshape(m.lhs.shape)
-        if hasattr(m, 'lhslm'):
-            m.lhslm[:] = y[i, nlhs:]
-        m.update()  # we rely on update method here!
-        fields = _get_fields(m)
+    n = True if what in [None, 'all'] else False
+    data = prepare_domain_data(d, add_normals=n) if data is None else data
+    t0 = m.time  # record model time
+    times = _get_times(m, time)
+    for t in times:
+        m.sol(t)
+        fields = _get_fields(m, what)
         for name, f in fields:
             if f.domain not in (d, b):  # Skip other domains or subdomains
                 continue
             try:
-                data = prepare_field_data(f.copy(), name, data=data, time=t[i])
+                data = prepare_field_data(f.copy(), name, data=data, time=t)
             except:
                 pass  # Skip silently not supported fields
-    m.lhs[:] = lhs_copy
-    if hasattr(m, 'lhslm'):
-        m.lhslm[:] = lhslm_copy
-    m.time = time_copy
-    m.update()
-    return data
+    m.sol(t0)  # recover initial model time
+    return data, len(fields)
 
 
 def _dump(fname, points, cells, point_data, cell_data, ascii=False):
@@ -673,72 +680,43 @@ def dump_fields(fname, fields, names=None, d=None, ascii=False):
     return _dump(fname, *(data + (ascii,)))
 
 
-def preview_time_data(m, name=None):
-    return _preview(*prepare_time_data(m, name))
+#def preview_time_data(m, name=None):
+#    return _preview(*prepare_time_data(m, name))
+#
+#
+#def dump_time_data(fname, m, name=None, ascii=False):
+#    return _dump(fname, *(prepare_time_data(m, name)+(ascii,)))
 
 
-def dump_time_data(fname, m, name=None, ascii=False):
-    return _dump(fname, *(prepare_time_data(m, name)+(ascii,)))
+def _get_fields(model, what, blacklist=()):
+    if what in [None, 'all']:
+        boring = dir(type('dummy', (object,), {}))
+        fields = [item
+                  for item in inspect.getmembers(model)
+                  if item[0] not in boring and
+                  not inspect.ismethod(item[1]) and
+                  hasattr(item[1], 'domain') and
+                  item not in blacklist]
+    elif isinstance(what, str) and what != 'all':
+        what = [w.strip() for w in what.split(',')]
+        fields = [(w, getattr(model, w)) for w in what]
+    elif isinstance(what, collections.Iterable):
+        fields = [(w, getattr(model, w)) for w in what]
+    else:  # it is assumed that what is a field itself
+        fields = [(None, what)]
+    return fields
 
 
-def _get_fields(model, blacklist=()):
-    boring = dir(type('dummy', (object,), {}))
-    return [item
-            for item in inspect.getmembers(model)
-            if item[0] not in boring and
-            not inspect.ismethod(item[1]) and
-            hasattr(item[1], 'domain') and
-            item not in blacklist]
+def preview_model(m, what='lhs', time=None):
+    data, nfields = prepare_time_model_data(m, what, time)
+    if nfields > 1:
+        data += ('-n',)
+    return _preview(*data)
 
 
-def preview_model(m, what='lhs', name=None):
-    if what is 'all':
-        data = prepare_model_data(m)
-        return _preview(*(data + ('-n',)))
-    elif what is 'really_all':
-        data = prepare_time_model_data(m)
-        return _preview(*(data + ('-n',)))
-    elif what is 'lhs':
-        if not hasattr(m, 'sol'):
-            return preview_field(m.lhs, what)
-        else:
-            return preview_time_data(m, what)
-    else:  # try to grab variable name, if None just try preview field
-        if isinstance(what, str):
-            field = getattr(m, what)
-            name = what
-        else:
-            field = what
-        if hasattr(field, 'domain'):
-            d = field.domain
-        else:
-            d = m.domain
-        return preview_field(field, name, d=d)
-
-
-def dump_model(fname, m, what='lhs', name=None, ascii=False):
-    if what is 'all':
-        data = prepare_model_data(m)
-        return _dump(fname, *(data + (ascii,)))
-    elif what is 'really_all':
-        data = prepare_time_model_data(m)
-        return _dump(fname, *(data + (ascii,)))
-    elif what is 'lhs':
-        if not hasattr(m, 'sol'):
-            return dump_field(fname, m.lhs, what, ascii=ascii)
-        else:
-            return dump_time_data(fname, m.sol, what, ascii=ascii)
-    else:  # try to grab variable name, if None just try preview field
-        if isinstance(what, str):
-            field = getattr(m, what)
-            name = what
-        else:
-            field = what
-        if hasattr(field, 'domain'):
-            d = field.domain
-        else:
-            d = m.domain
-        return dump_field(fname, field, name, d=d, ascii=ascii)
+def dump_model(fname, m, what='lhs', time=None, ascii=False):
+    data, nfields = prepare_time_model_data(m, what, time)
+    return _dump(fname, *(data + (ascii,)))
 
 
 if __name__ == "__main__":
@@ -790,4 +768,4 @@ if __name__ == "__main__":
 
     m.solve()
     m.preview_dump('test.msh', 'all', ascii=True)
-    
+

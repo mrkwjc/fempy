@@ -32,7 +32,7 @@ def _set_solution_at_time(m, t=None):
     tmax = m._sol.t[-1]
     if t < tmin or t > tmax:
         warnings.warn("Time {} lays outside the solution range: (t0, t1) = "
-                      "({}, {})".format(t, m.time0, m.time1))
+                      "({}, {})".format(float(t), m.time0, m.time1))
     # assign time
     m.time = t
     # get solution from dense output
@@ -127,8 +127,8 @@ class ODESolver(linear.LinearSolver):
                         dense_output=True, **options)
         # Make sure last solution is applied to the model
         self.model._sol = sol
-        self.model.__class__.solt = _set_solution_at_time
-        self.model.solt()  # This sets sotution at last time step
+        self.model.__class__.sol = _set_solution_at_time
+        self.model.sol()  # This sets sotution at last time step
 
     def update_model(self, t=None, x=None):
         if t is not None:

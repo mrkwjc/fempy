@@ -55,9 +55,9 @@ class Model(object):
         self.solver.solve(**opts)
         return self.lhs
 
-    def preview(self, what='lhs'):
+    def preview(self, what='lhs', time=None):
         from fempy.geometry import gmsh_io
-        gmsh_io.preview_model(self, what)
+        gmsh_io.preview_model(self, what, time)
 
     def preview_dump(self, fname, what='lhs', ascii=False):
         from fempy.geometry import gmsh_io
