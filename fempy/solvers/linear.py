@@ -196,8 +196,8 @@ class LinearSolver(Solver):
             bcs = m.bcs.ravel()
             self.nbcs = bcs.sum()
             if self.nbcs:
-                self.bcsr = bcs
-                self.x_bcsr = lhs[bcs]
+                self.bcsr = bcs.copy()
+                self.x_bcsr = lhs[bcs].copy()
         else:
             self.nbcs = 0
         self.n = len(x)
@@ -271,11 +271,17 @@ class LinearSolver(Solver):
             P0 = pre(K0)  # LOP or sp matrix
 
             def matvec(b):
-                bbcs = (Kbcs.dot(b[bcsr]))[~bcsr]  # b carries x at bcs
+                Kb = Kbcs
+#                if (self.bcsr - bcsr).sum() > 0:
+#                    Kb = K[:, self.bcsr]
+#                    bbcs = (Kb.dot(b[self.bcsr]))[~bcsr]
+#                else:
+                bbcs = (Kb.dot(b[bcsr]))[~bcsr]  # b carries x at bcs
                 b0 = b[~bcsr] - bbcs
                 x0 = P0.dot(b0)
                 x = b.copy()                    # copies also x at bcs
                 x[~bcsr] = x0
+                #x[self.bcsr] = b[self.bcsr]
                 return x
             P = LOP(K.shape, dtype=K.dtype, matvec=matvec)  # LOP
         self.P = P

@@ -1,6 +1,9 @@
 import numpy as np
 import scipy.sparse
 from scipy.integrate import BDF
+from scipy.integrate._ivp import bdf as bdf_module
+
+# bdf_module.NEWTON_MAXITER = 10
 
 
 class FempyBDF(BDF):
@@ -44,6 +47,10 @@ class FempyBDF(BDF):
 
     def _step_impl(self):
         toreturn = super(FempyBDF, self)._step_impl()
+#        nlhs = self.fempy_jac.nlhs
+#        bcsr = self.fempy_jac.bcsr
+#        ybcsr = self.fempy_jac.x_bcsr
+#        self.y[:nlhs][bcsr] = ybcsr
         if self.fempy_jac._verbose:
             print '{:10f}: TIME STEP ACCEPTED'.format(self.t)
         return toreturn
