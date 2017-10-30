@@ -17,6 +17,7 @@ class NonLinearSolver(linear.IterativeSolver):
 
     def solve(self, **options):
         self.lsolve(maxiter=1)
+        # self.update()
 
         options = self.getopts(options)
         F = self.residual

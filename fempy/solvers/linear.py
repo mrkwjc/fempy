@@ -4,7 +4,7 @@ Created on Sat Oct  7 10:44:36 2017
 
 @author: mwojc
 """
-
+import __builtin__
 import inspect
 import numpy as np
 import scipy.sparse
@@ -14,6 +14,15 @@ import methods
 from _solver import Solver
 
 LOP = scipy.sparse.linalg.LinearOperator
+
+
+def hasattr(obj, name):
+    # first test for class properties...
+    if __builtin__.hasattr(obj.__class__, name):
+        if isinstance(getattr(obj.__class__, name), property):
+            return True
+    # and then test object...
+    return __builtin__.hasattr(obj, name)
 
 
 def _append(*args):
@@ -424,8 +433,11 @@ class LUSolver(LinearSolver):
     default_preconditioner = precon.lu
 
 
-class UmfpackSolver(DirectSolver):
-    default_preconditioner = precon.umfpack
+try:
+    class UmfpackSolver(DirectSolver):
+        default_preconditioner = precon.umfpack
+except:
+    pass
 
 
 class IterativeSolver(LinearSolver):
