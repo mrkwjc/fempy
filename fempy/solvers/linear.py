@@ -137,9 +137,13 @@ class LinearSolver(Solver):
         # multipliers are defined
         if not hasattr(m, 'res'):
             m.__class__.res = property(_get_res)
-        # and also set time attribute
+        # and also set time attributes
         if not hasattr(m, 'time'):
             m.time = 0.
+        if not hasattr(m, 'time0'):
+            m.time0 = 0.
+        if not hasattr(m, 'time1'):
+            m.time1 = 1.
         # now set preconditioner...
         if 'preconditioner' in options:
             preconditioner = options['preconditioner']
@@ -290,7 +294,7 @@ class LinearSolver(Solver):
                 x0 = P0.dot(b0)
                 x = b.copy()                    # copies also x at bcs
                 x[~bcsr] = x0
-                #x[self.bcsr] = b[self.bcsr]
+                # x[self.bcsr] = b[self.bcsr]
                 return x
             P = LOP(K.shape, dtype=K.dtype, matvec=matvec)  # LOP
         self.P = P

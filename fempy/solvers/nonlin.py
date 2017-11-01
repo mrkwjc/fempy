@@ -6,7 +6,9 @@ Created on Fri Jun 10 19:09:58 2016
 """
 import numpy as np
 from scipy.optimize import newton_krylov
+from scipy.interpolate import interp1d
 import linear
+import ivp
 
 
 class NonLinearSolver(linear.IterativeSolver):
@@ -15,9 +17,9 @@ class NonLinearSolver(linear.IterativeSolver):
             self.model.callback(x, f)
         self.update(x)
 
-    def solve(self, **options):
-        self.lsolve(maxiter=1)
-        # self.update()
+    def nsolve(self, **options):
+        # self.lsolve(maxiter=1)
+        self.update()
 
         options = self.getopts(options)
         F = self.residual
@@ -29,14 +31,41 @@ class NonLinearSolver(linear.IterativeSolver):
                           callback=self.callback, **options)
         self.x = x
 
+    def solve(self, steps=None, **options):
+        m = self.model
+        if steps is None or steps == 1:
+            m.time = m.time1
+            return self.nsolve(**options)
+        elif isinstance(steps, int):
+            steps = np.linspace(m.time0, m.time1, steps)
+        else:
+            assert steps[0] >= m.time0
+            assert steps[-1] <= m.time1
+            assert np.all(np.diff(steps) >= 0)
+        x = []
+        for step in steps:
+            print "Step: {}".format(step)
+            m.time = step
+            self.nsolve(**options)
+            x.append(self.x)
+        # Interpolate solution for dense output
+        # TODO: should we always solve for intermediate time step
+        x = np.array(x).T
+        sol = interp1d(steps, x, kind='linear', fill_value='extrapolate')
+        sol.t = sol.x
+        sol.sol = sol
+        m._sol = sol
+        m.__class__.sol = ivp._set_solution_at_time
+        m.sol()  # This sets sotution at last time step
+
 
 class NewtonKrylovSolver(NonLinearSolver):
     pass
 
 
 class SimpleIterationSolver(NonLinearSolver):
-    def solve(self, xtol=1e-5, maxiter=10, verbose=False, raise_error=False,
-              **options):
+    def nsolve(self, xtol=1e-5, maxiter=10, verbose=False, raise_error=False,
+               **options):
         options = self.getopts(options)
         opts = {}
         for k, v in options.iteritems():
@@ -50,7 +79,7 @@ class SimpleIterationSolver(NonLinearSolver):
             x = self.x.copy()
             dxnorm = np.linalg.norm(np.abs(x - x0))
             if verbose:
-                print '%s:   xtol: %s' % (i, dxnorm)
+                print '{}:   xtol: {}'.format(i, dxnorm)
             if np.allclose(x, x0, rtol=xtol):
                 return
             x0 = x.copy()
