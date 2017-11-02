@@ -200,18 +200,18 @@ class TestSimpleDomain2D(Simple2D):
         assert d.eidx.nidx.g is d['q2'].eidx.nidx.g
         assert d.eidx.g is d['q2'].eidx.g
 
-    def test_subdomain(self):
-        allc = np.allclose
-        nnz = np.nonzero
-        d = self.domain2D
-        d.faces.egroups['left'] = [1, 3, 4]
-        q4 = d['q4']
-        assert d.faces.eidx.g is q4.faces.eidx.g
-        assert allc(nnz(q4.eidx.msk), [6, 7])
-        assert allc(nnz(q4.eidx.nidx.msk), [4, 5, 7, 8])
-        assert allc(q4.eidx.lst[q4.egroups['boundary']], [6, 7])
-        assert allc(q4.eidx.lst[q4.egroups['BOUNDARY']], [7])
-        assert allc(q4.eidx.lst[q4.egroups['CUT']], [6])
+#    def test_subdomain(self):
+#        allc = np.allclose
+#        nnz = np.nonzero
+#        d = self.domain2D
+#        d.faces.egroups['left'] = [1, 3, 4]
+#        q4 = d['q4']
+#        assert d.faces.eidx.g is q4.faces.eidx.g
+#        assert allc(nnz(q4.eidx.msk), [6, 7])
+#        assert allc(nnz(q4.eidx.nidx.msk), [4, 5, 7, 8])
+#        assert allc(q4.eidx.lst[q4.egroups['boundary']], [6, 7])
+#        assert allc(q4.eidx.lst[q4.egroups['BOUNDARY']], [7])
+#        assert allc(q4.eidx.lst[q4.egroups['CUT']], [6])
 
     def test_ngroups_numbers(self):
         from fempy.fields.nfields import nScalar
@@ -244,6 +244,18 @@ class TestSimpleDomain2D(Simple2D):
         bu += u
         assert len(bu) == 8
         assert np.allclose(bu, 5)
+
+    def test_ngroups_nums_indices(self):
+        allc = np.allclose
+        d = self.domain2D
+        assert allc(d.ngroups.nums('l'), [0, 3, 6])
+        assert allc(d.ngroups.nums('l', reverse=True), [6, 3, 0])
+        assert allc(d.ngroups.nums('l', 'y', reverse=False), [0, 3, 6])
+        assert allc(d.ngroups.nums('cross'), [2, 4, 6])
+        assert allc(d.ngroups.nums('cross', 'x'), [6, 4, 2])
+        assert allc(d.ngroups.nums('cross', 'y'), [2, 4, 6])
+        assert allc(d.ngroups.nums('cross', 'xy'), [2, 4, 6])
+        assert allc(d.ngroups.nums('cross', 'yx'), [6, 4, 2])
 
     def test_cached_properties(self):
         d = self.domain2D

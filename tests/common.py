@@ -62,17 +62,26 @@ class Simple2D(object):
     egroups2D = {'q1': [0, 1], 'q2': [2, 3], 'q3': [4, 5], 'q4': [6, 7]}
     egroups1D = {'b': [0, 1], 'r': [2, 3], 't': [4, 5], 'l': [6, 7], 'o': [8]}
     egroups0D = {'c1': [0], 'c2': [1], 'c3': [2], 'c4': [3], 'c5': [4]}
-    ngroups = {'cline': [[3, 4], [4, 5]], 'cpoint': [4], 'opoint': [9]}
+    ngroups = {'cline': [[3, 4], [4, 5]], 'cpoint': [4], 'opoint': [9],
+               'cross': [6, 4, 2]}
 
     @property
     def domain2D(self):
-        return Domain(self.coors, self.conec2D, egroups=self.egroups2D,
-                      ngroups=self.ngroups)
+        d = Domain(self.coors, self.conec2D, egroups=self.egroups2D,
+                   ngroups=self.ngroups)
+        for k, v in self.egroups1D.iteritems():
+            d.ngroups.update_global([(k, self.conec1D[v])])
+        for k, v in self.egroups0D.iteritems():
+            d.ngroups.update_global([(k, self.conec0D[v])])
+        return d
 
     @property
     def domain1D(self):
-        return Domain(self.coors, self.conec1D, egroups=self.egroups1D,
-                      ngroups=self.ngroups)
+        d = Domain(self.coors, self.conec1D, egroups=self.egroups1D,
+                   ngroups=self.ngroups)
+        for k, v in self.egroups0D.iteritems():
+            d.ngroups.update_global([(k, self.conec0D[v])])
+        return d
 
     @property
     def domain0D(self):

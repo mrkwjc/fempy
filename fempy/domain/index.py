@@ -460,6 +460,25 @@ class NGroups(collections.MutableMapping):
             # v = self.domain.egroups[k]     # get local
             # self[k] = v  # set again, but face groups are also set now
 
+    def nums(self, key, sortby=None, reverse=False):
+        idx = np.nonzero(self[key])[0]
+        if sortby is not None:
+            coors = self.domain.coors[idx]
+            for sc in sortby:
+                c = 0 if sc in (0, 'x') else None
+                c = 1 if c is None and sc in (1, 'y') else c
+                c = 2 if c is None and sc in (2, 'z') else c
+                assert c is not None, "Wrong sorting definition"
+                assert c < coors.shape[1], "Sorry, cannot sort by {}-th "
+                "dimension".format(c)
+                si = coors[:, c].argsort()
+                print c, si
+                idx = idx[si]
+                coors = coors[si]
+        if reverse:
+            idx = idx[::-1]
+        return idx
+
 
 if __name__ == '__main__':
     from fempy.testing import testmodule

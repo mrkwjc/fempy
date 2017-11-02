@@ -62,13 +62,17 @@ class nField(Field):
         return self.domain.eidx.nidx.g.na * self.ndofs
 
     @property
-    def nipos(self):
+    def _nipos(self):
         idx = self.domain.nlist
         return np.arange(self.nsize).reshape(-1, self.ndofs)[idx]
 
     @property
+    def nipos(self):
+        return self.factory(self._nipos)
+
+    @property
     def eipos(self):
-        return self.nipos[self.domain.conec].reshape(-1, self.edofs)
+        return self._nipos[self.domain.conec].reshape(-1, self.edofs)
 
     @property
     def eij(self):
