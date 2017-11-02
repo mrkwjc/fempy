@@ -82,6 +82,36 @@ def _solvelm(P, B, BT, Mlm, bx, blm):
     return x, lm
 
 
+def _unroll_bcseq(m):
+    bcseq = m.bcseq
+    bcseqm = []
+    bcseqs = []
+    bcseqc = []
+    for eq in bcseq:
+        n = len(eq)
+        coeffs = (1., -1., 0.) if n < 3 else eq[2]
+        slave = eq[1]
+        master = eq[0]
+        if hasattr(m, 'domain'):
+            sort = None if n < 4 else eq[3]
+            mr = master
+            sv = slave
+            mr = list(mr) if not isinstance(mr, (int, str)) else [mr]
+            sv = list(sv) if not isinstance(sv, (int, str)) else [sv]
+            # get properly sorted indices
+            mr[0] = m.domain.ngroups.nums(mr[0], sortby=sort)
+            sv[0] = m.domain.ngroups.nums(sv[0], sortby=sort)
+            # get global numbers
+            master = m.lhs.nipos[mr].ravel()
+            slave = m.lhs.nipos[sv].ravel()
+        assert len(master) == len(slave)
+        bcseqm += [master]
+        bcseqs += [slave]
+        bcseqc += [np.tile(coeffs, (len(master), 1))]
+    npc = np.concatenate
+    return npc(bcseqm), npc(bcseqs), npc(bcseqc).T
+
+
 # We derive from Solver only for proper options handling
 # Defaut jacobian uses direct linear solver (superlu from scipy)
 class LinearSolver(Solver):
@@ -190,13 +220,13 @@ class LinearSolver(Solver):
     @property
     def x(self):
         m = self.model
-        # query for lhs
+        # query for lhs ...
         lhs = m.lhs
         self.nlhs = lhs.size
         self.shape_lhs = lhs.shape
         self.dtype = lhs.dtype
         lhs = lhs.copy().ravel()
-        # Now for lhslm
+        # for lhslm ...
         if not hasattr(m, 'lhslm'):
             self.nlm = 0
             x = lhs
@@ -204,7 +234,7 @@ class LinearSolver(Solver):
             lhslm = m.lhslm
             self.nlm = len(lhslm)
             x = _append(lhs, lhslm)
-        # And yet bcs can be set
+        # for bcs ...
         if hasattr(m, 'bcs'):
             bcs = m.bcs.ravel()
             self.nbcs = bcs.sum()
@@ -213,6 +243,14 @@ class LinearSolver(Solver):
                 self.x_bcsr = lhs[bcs].copy()
         else:
             self.nbcs = 0
+        # and bcseq
+        if hasattr(m, 'bcseq'):
+            self.bcseq0, self.bcseq1, self.bcseqc = _unroll_bcseq(m)
+            self.x_bcseq0 = lhs[self.bcseq0].copy()
+            self.x_bcseq1 = lhs[self.bcseq1].copy()
+            self.nbcseq = len(self.bcseq0)
+        else:
+            self.nbcseq = 0
         self.n = len(x)
         self.shape = (self.n, )*2
         return x
@@ -233,27 +271,37 @@ class LinearSolver(Solver):
         rhs = m.rhs.copy().ravel()
         if self.nbcs:
             rhs[self.bcsr] = self.x_bcsr  # x must be called first!
+        if self.nbcseq:
+            c0, c1, c2 = self.bcseqc
+            rhs[self.bcseq0] += rhs[self.bcseq1]
+            rhs[self.bcseq1] = c2/c1
         b = rhs if not self.nlm else _append(rhs, m.rhslm)
         return b
 
     @property
     def l(self):
         m = self.model
-        r = m.lop.ravel()
-        rlm = None
+        lx = m.lop.ravel()
+        llm = None
         if self.nlm:
-            rx, rlm = m.loplm
-            r += rx.ravel()
+            lx, llm = m.loplm
+            lx += lx.ravel()
         if self.nbcs:
-            r[self.bcsr] = self.x_bcsr  # x must be called first! !!!
-        return _append(r, rlm)
+            lx[self.bcsr] = self.x_bcsr  # x must be called first! !!!
+        # TODO: the below is OK for symmetric K only
+        # Consider jacobian manipulation here
+        if self.nbcseq:
+            c0, c1, c2 = self.bcseqc
+            lx[self.bcseq0] -= c0/c1 * lx[self.bcseq1]
+            lx[self.bcseq1] = self.x_bcseq1/c1 - (c0/c1)*self.x_bcseq0
+        return _append(lx, llm)
 
     @property
     def r(self):
         return self.l - self.b
 
     def _update_K(self):
-        self.K = self.model.jac
+        self.K = self.model.jac  # .copy()
 
     def _update_B(self):
         if self.nlm:
@@ -269,15 +317,30 @@ class LinearSolver(Solver):
             self.BT = None
 
     def _update_P(self):
-        K = self.K
+        K = self.K.copy()
         pre = self.preconditioner if hasattr(self, 'preconditioner') else None
         if K is None or pre is None:
             self.P = None
             return
+        nbcseq = self.nbcseq
+        if nbcseq:
+            c0, c1, c2 = self.bcseqc
+            i0 = bcseq0 = self.bcseq0
+            i1 = bcseq1 = self.bcseq1
+            c01 = c0/c1
+            if not scipy.sparse.issparse(K):
+                K[:, i0] -= K[:, i1] * c01[:, None]
+                K[i0] -= K[i1] * c01
+            else:
+                K[:, i0] -= K[:, i1].multiply(c01[:, None])
+                K[i0] -= K[i1].multiply(c01)
+            # K[i0, i0] += K[i1, i1] * c01
         if not self.nbcs:
             P = pre(K)  # LOP or sp matrix
         else:
-            bcsr = self.bcsr
+            bcsr = self.bcsr.copy()
+            if nbcseq:
+                bcsr[bcseq1] = True
             K0 = K[~bcsr]
             K0 = K0[:, ~bcsr]
             Kbcs = K[:, bcsr]
@@ -295,6 +358,10 @@ class LinearSolver(Solver):
                 x = b.copy()                    # copies also x at bcs
                 x[~bcsr] = x0
                 # x[self.bcsr] = b[self.bcsr]
+                if nbcseq:
+                    x_bcseq1 = x[bcseq1]
+                    x_bcseq0 = x[bcseq0]
+                    x[bcseq1] = x_bcseq1/c1 - (c0/c1)*x_bcseq0
                 return x
             P = LOP(K.shape, dtype=K.dtype, matvec=matvec)  # LOP
         self.P = P
@@ -341,7 +408,16 @@ class LinearSolver(Solver):
             lx = K.dot(xx) + BT.dot(xlm)
             llm = B.dot(xx)
         if self.nbcs:
-            lx[self.bcsr] = x[:self.nlhs][self.bcsr]
+            x_bcsr = x[:self.nlhs][self.bcsr]
+            lx[self.bcsr] = x_bcsr
+        # TODO: the below is OK for symmetric K only
+        # Consider jacobian manipulation here
+        if self.nbcseq:
+            c0, c1, c2 = self.bcseqc
+            lx[self.bcseq0] -= c0/c1 * lx[self.bcseq1]
+            x_bcseq1 = x[:self.nlhs][self.bcseq1]
+            x_bcseq0 = x[:self.nlhs][self.bcseq0]
+            lx[self.bcseq1] = x_bcseq1/c1 - (c0/c1)*x_bcseq0
         return _append(lx, llm)
 
     def _matvecM(self, b):
