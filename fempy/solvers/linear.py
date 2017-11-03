@@ -112,6 +112,13 @@ def _unroll_bcseq(m):
     return npc(bcseqm), npc(bcseqs), npc(bcseqc).T
 
 
+def _multiply(A, b):
+    if not scipy.sparse.issparse(A):
+        return A * b[:, None]
+    else:
+        return A.multiply(b[:, None])
+
+
 # We derive from Solver only for proper options handling
 # Defaut jacobian uses direct linear solver (superlu from scipy)
 class LinearSolver(Solver):
@@ -243,6 +250,7 @@ class LinearSolver(Solver):
                 self.x_bcsr = lhs[bcs].copy()
         else:
             self.nbcs = 0
+            self.bcsr = np.zeros_like(lhs, bool)  # always have bcsr
         # and bcseq
         if hasattr(m, 'bcseq'):
             self.bcseq0, self.bcseq1, self.bcseqc = _unroll_bcseq(m)
@@ -267,10 +275,11 @@ class LinearSolver(Solver):
 
     @property
     def b(self):
+        # x must be called first!
         m = self.model
         rhs = m.rhs.copy().ravel()
         if self.nbcs:
-            rhs[self.bcsr] = self.x_bcsr  # x must be called first!
+            rhs[self.bcsr] = self.x_bcsr
         if self.nbcseq:
             c0, c1, c2 = self.bcseqc
             rhs[self.bcseq0] += rhs[self.bcseq1]
@@ -280,6 +289,7 @@ class LinearSolver(Solver):
 
     @property
     def l(self):
+        # x must be called first! !!!
         m = self.model
         lx = m.lop.ravel()
         llm = None
@@ -287,13 +297,11 @@ class LinearSolver(Solver):
             lx, llm = m.loplm
             lx += lx.ravel()
         if self.nbcs:
-            lx[self.bcsr] = self.x_bcsr  # x must be called first! !!!
-        # TODO: the below is OK for symmetric K only
-        # Consider jacobian manipulation here
+            lx[self.bcsr] = self.x_bcsr
         if self.nbcseq:
             c0, c1, c2 = self.bcseqc
-            lx[self.bcseq0] -= c0/c1 * lx[self.bcseq1]
-            lx[self.bcseq1] = self.x_bcseq1/c1 - (c0/c1)*self.x_bcseq0
+            lx[self.bcseq0] += lx[self.bcseq1]
+            lx[self.bcseq1] = (c0/c1)*self.x_bcseq0 + self.x_bcseq1  # proper x
         return _append(lx, llm)
 
     @property
@@ -301,7 +309,7 @@ class LinearSolver(Solver):
         return self.l - self.b
 
     def _update_K(self):
-        self.K = self.model.jac  # .copy()
+        self.K = self.model.jac
 
     def _update_B(self):
         if self.nlm:
@@ -317,29 +325,25 @@ class LinearSolver(Solver):
             self.BT = None
 
     def _update_P(self):
-        K = self.K.copy()
+        K = self.K
+        nbcs = self.nbcs
+        nbcseq = self.nbcseq
         pre = self.preconditioner if hasattr(self, 'preconditioner') else None
         if K is None or pre is None:
             self.P = None
             return
-        nbcseq = self.nbcseq
-        if nbcseq:
-            c0, c1, c2 = self.bcseqc
-            i0 = bcseq0 = self.bcseq0
-            i1 = bcseq1 = self.bcseq1
-            c01 = c0/c1
-            if not scipy.sparse.issparse(K):
-                K[:, i0] -= K[:, i1] * c01[:, None]
-                K[i0] -= K[i1] * c01
-            else:
-                K[:, i0] -= K[:, i1].multiply(c01[:, None])
-                K[i0] -= K[i1].multiply(c01)
-            # K[i0, i0] += K[i1, i1] * c01
-        if not self.nbcs:
+        if not nbcs and not nbcseq:
             P = pre(K)  # LOP or sp matrix
         else:
             bcsr = self.bcsr.copy()
             if nbcseq:
+                K = K.copy()  # this is safe but this is a copy...
+                c0, c1, c2 = self.bcseqc
+                bcseq0 = self.bcseq0
+                bcseq1 = self.bcseq1
+                c01 = c0/c1
+                K[:, bcseq0] -= _multiply(K[:, bcseq1], c01)  # elementwise
+                K[bcseq0] += K[bcseq1]
                 bcsr[bcseq1] = True
             K0 = K[~bcsr]
             K0 = K0[:, ~bcsr]
@@ -348,20 +352,13 @@ class LinearSolver(Solver):
 
             def matvec(b):
                 Kb = Kbcs
-#                if (self.bcsr - bcsr).sum() > 0:
-#                    Kb = K[:, self.bcsr]
-#                    bbcs = (Kb.dot(b[self.bcsr]))[~bcsr]
-#                else:
-                bbcs = (Kb.dot(b[bcsr]))[~bcsr]  # b carries x at bcs
+                bbcs = (Kb.dot(b[bcsr]))[~bcsr]  # b carries x at bcsr
                 b0 = b[~bcsr] - bbcs
                 x0 = P0.dot(b0)
-                x = b.copy()                    # copies also x at bcs
+                x = b.copy()                     # copies also x at bcsr
                 x[~bcsr] = x0
-                # x[self.bcsr] = b[self.bcsr]
                 if nbcseq:
-                    x_bcseq1 = x[bcseq1]
-                    x_bcseq0 = x[bcseq0]
-                    x[bcseq1] = x_bcseq1/c1 - (c0/c1)*x_bcseq0
+                    x[bcseq1] -= c01 * x[bcseq0]
                 return x
             P = LOP(K.shape, dtype=K.dtype, matvec=matvec)  # LOP
         self.P = P
@@ -407,17 +404,17 @@ class LinearSolver(Solver):
             BT = self.BT
             lx = K.dot(xx) + BT.dot(xlm)
             llm = B.dot(xx)
-        if self.nbcs:
-            x_bcsr = x[:self.nlhs][self.bcsr]
-            lx[self.bcsr] = x_bcsr
         # TODO: the below is OK for symmetric K only
         # Consider jacobian manipulation here
         if self.nbcseq:
             c0, c1, c2 = self.bcseqc
-            lx[self.bcseq0] -= c0/c1 * lx[self.bcseq1]
+            lx[self.bcseq0] += lx[self.bcseq1]  # add rows
             x_bcseq1 = x[:self.nlhs][self.bcseq1]
             x_bcseq0 = x[:self.nlhs][self.bcseq0]
-            lx[self.bcseq1] = x_bcseq1/c1 - (c0/c1)*x_bcseq0
+            lx[self.bcseq1] = (c0/c1)*x_bcseq0 + x_bcseq1  # proper x
+        if self.nbcs:
+            x_bcsr = x[:self.nlhs][self.bcsr]
+            lx[self.bcsr] = x_bcsr
         return _append(lx, llm)
 
     def _matvecM(self, b):
@@ -449,7 +446,17 @@ class LinearSolver(Solver):
     def Jsparse(self):
         if self.K is None:
             return
-        J = self.K.copy()  # Should we copy? Rather not
+        J = self.K.copy()  # Should we copy?
+        if self.nbcseq:
+            c0, c1, c2 = self.bcseqc
+            bcseq0 = self.bcseq0
+            bcseq1 = self.bcseq1
+            # sum up rows at master nodes
+            J[bcseq0] += J[bcseq1]
+            # add equality constraint at slave nodes
+            J[bcseq1] = 0.
+            J[bcseq1, bcseq0] = c0/c1
+            J[bcseq1, bcseq1] = 1.
         if self.nbcs:
             bcsr = self.bcsr
             J[bcsr] = 0
