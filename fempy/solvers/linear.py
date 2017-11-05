@@ -114,9 +114,9 @@ def _unroll_bcseq(m):
 
 def _multiply(A, b):
     if not scipy.sparse.issparse(A):
-        return A * b[:, None]
+        return A * b
     else:
-        return A.multiply(b[:, None])
+        return A.multiply(b)
 
 
 # We derive from Solver only for proper options handling
@@ -351,8 +351,7 @@ class LinearSolver(Solver):
             P0 = pre(K0)  # LOP or sp matrix
 
             def matvec(b):
-                Kb = Kbcs
-                bbcs = (Kb.dot(b[bcsr]))[~bcsr]  # b carries x at bcsr
+                bbcs = (Kbcs.dot(b[bcsr]))[~bcsr]  # b carries x at bcsr
                 b0 = b[~bcsr] - bbcs
                 x0 = P0.dot(b0)
                 x = b.copy()                     # copies also x at bcsr
