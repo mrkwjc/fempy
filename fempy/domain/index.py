@@ -472,7 +472,6 @@ class NGroups(collections.MutableMapping):
                 assert c < coors.shape[1], "Sorry, cannot sort by {}-th "
                 "dimension".format(c)
                 si = coors[:, c].argsort()
-                print c, si
                 idx = idx[si]
                 coors = coors[si]
         if reverse:

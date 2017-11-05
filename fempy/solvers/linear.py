@@ -338,6 +338,7 @@ class LinearSolver(Solver):
             bcsr = self.bcsr.copy()
             if nbcseq:
                 K = K.copy()  # this is safe but this is a copy...
+                # TODO: K should not be copied here at all
                 c0, c1, c2 = self.bcseqc
                 bcseq0 = self.bcseq0
                 bcseq1 = self.bcseq1
