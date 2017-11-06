@@ -110,6 +110,21 @@ def _unroll_bcseq(m):
         bcseqc += [np.tile(coeffs, (len(master), 1))]
     npc = np.concatenate
     return npc(bcseqm), npc(bcseqs), npc(bcseqc).T
+    # TODO: Some rules for resolving mixed (and possibly conflicting)
+    # bcs and bcseq definitions should be implemented. A starting
+    # point is below
+#    if hasattr(m, 'bcseq'):
+#        bcseq0, bcseq1, bcseqc = _unroll_bcseq(m)
+#        # print bcseq0.shape, bcseqc.shape
+#        toskip = self.bcsr[bcseq0] + self.bcsr[bcseq1]
+#        self.bcseq0 = bcseq0[~toskip]
+#        self.bcseq1 = bcseq1[~toskip]
+#        self.bcseqc = bcseqc[:, ~toskip]
+#        self.x_bcseq0 = lhs[self.bcseq0].copy()
+#        self.x_bcseq1 = lhs[self.bcseq1].copy()
+#        self.nbcseq = len(self.bcseq0)
+#    else:
+#        self.nbcseq = 0
 
 
 def _multiply(A, b):
@@ -245,9 +260,8 @@ class LinearSolver(Solver):
         if hasattr(m, 'bcs'):
             bcs = m.bcs.ravel()
             self.nbcs = bcs.sum()
-            if self.nbcs:
-                self.bcsr = bcs.copy()
-                self.x_bcsr = lhs[bcs].copy()
+            self.bcsr = bcs.copy()
+            self.x_bcsr = lhs[bcs].copy()
         else:
             self.nbcs = 0
             self.bcsr = np.zeros_like(lhs, bool)  # always have bcsr
@@ -278,12 +292,12 @@ class LinearSolver(Solver):
         # x must be called first!
         m = self.model
         rhs = m.rhs.copy().ravel()
-        if self.nbcs:
-            rhs[self.bcsr] = self.x_bcsr
         if self.nbcseq:
             c0, c1, c2 = self.bcseqc
             rhs[self.bcseq0] += rhs[self.bcseq1]
             rhs[self.bcseq1] = c2/c1
+        if self.nbcs:
+            rhs[self.bcsr] = self.x_bcsr
         b = rhs if not self.nlm else _append(rhs, m.rhslm)
         return b
 
@@ -296,12 +310,12 @@ class LinearSolver(Solver):
         if self.nlm:
             lx, llm = m.loplm
             lx += lx.ravel()
-        if self.nbcs:
-            lx[self.bcsr] = self.x_bcsr
         if self.nbcseq:
             c0, c1, c2 = self.bcseqc
             lx[self.bcseq0] += lx[self.bcseq1]
             lx[self.bcseq1] = (c0/c1)*self.x_bcseq0 + self.x_bcseq1  # proper x
+        if self.nbcs:
+            lx[self.bcsr] = self.x_bcsr
         return _append(lx, llm)
 
     @property
@@ -500,7 +514,9 @@ class LinearSolver(Solver):
         self._update_Mlm()
 
     def clear(self):
-        attrs = ['nlhs', 'shape_lhs', 'dtype', 'nlm', 'nbcs', 'shape', 'x0',
+        attrs = ['nlhs', 'shape_lhs', 'dtype', 'nlm', 'nbcs', 'bcsr', 'x_bcsr',
+                 'shape', 'x0', 'bcseq0', 'bcseq1', 'bcseqc', 'nbcseq',
+                 'x_bcseq0', 'x_bcseq1',
                  'K', 'P', 'B', 'BT', 'Mlm']
         for a in attrs:
             if hasattr(self, a):
