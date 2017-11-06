@@ -145,6 +145,55 @@ class Mbcs:
         self.rhs0 = rhs0
 
 
+# Dummy model with equality bcs
+class Mbcseq:
+    info = "MODEL 2a - with bcseq, no lm"
+
+    def __init__(self, kind=''):
+        n = 10
+        rhs = np.random.rand(n)
+        jac = sparse.csr_matrix(np.random.rand(n, n))
+        if 'pos' in kind:
+            jac = jac.dot(jac.T)       # positively definite
+            jac /= jac.max()
+        if 'sym' in kind:
+            jac = (jac + jac.T)/2.          # symmetric
+
+        lhs = np.zeros_like(rhs)
+        bcseq = [[0, -1, [1., -2., 0.2]]]
+
+        # preprocess and solve
+        jac0 = jac.copy()
+        lhs0 = lhs.copy()
+        rhs0 = rhs.copy()
+        i0 = bcseq[0][0]
+        i1 = bcseq[0][1]
+        c0, c1, c2 = bcseq[0][2]
+        # modify jacobian
+        jac0[i0] += jac0[i1]
+        jac0[i1] = 0.
+        jac0[i1, i0] = c0/c1
+        jac0[i1, i1] = 1.
+        # modify rhs
+        rhs0[i0] += rhs0[i1]
+        rhs0[i1] = c2/c1
+        # solve
+        ijac0 = np.linalg.inv(jac0.toarray())
+        lhs0 = ijac0.dot(rhs0)
+        assert np.allclose(c0*lhs0[i0] + c1*lhs0[i1], c2)
+
+        self.rhs = rhs
+        self.jac = jac
+        self.lhs = lhs
+        self.bcseq = bcseq
+
+        # solution
+        self.jac0 = jac0
+        self.ijac0 = ijac0
+        self.lhs0 = lhs0
+        self.rhs0 = rhs0
+
+
 # Dummy model with lm
 class Mlm:
     info = "MODEL 3 - with bcs, with lm"
@@ -380,7 +429,7 @@ class Test_Linear_Solvers(Solver_Test):
 
     def test_linear_solvers(self, capsys):
         N = 1  # NUMBER OF SOLVER PASSAGES FOR EVERY MODEL
-        models = [M, Mbcs, Mlm]
+        models = [M, Mbcs, Mbcseq, Mlm]
         with capsys.disabled():
             print "\n"
 

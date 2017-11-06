@@ -90,24 +90,22 @@ def _unroll_bcseq(m):
     for eq in bcseq:
         n = len(eq)
         coeffs = (1., -1., 0.) if n < 3 else eq[2]
-        slave = eq[1]
-        master = eq[0]
+        sv = eq[1]  # slave
+        mr = eq[0]  # master
+        mr = list(mr) if not isinstance(mr, (int, str)) else [mr]
+        sv = list(sv) if not isinstance(sv, (int, str)) else [sv]
         if hasattr(m, 'domain'):
             sort = None if n < 4 else eq[3]
-            mr = master
-            sv = slave
-            mr = list(mr) if not isinstance(mr, (int, str)) else [mr]
-            sv = list(sv) if not isinstance(sv, (int, str)) else [sv]
             # get properly sorted indices
             mr[0] = m.domain.ngroups.nums(mr[0], sortby=sort)
             sv[0] = m.domain.ngroups.nums(sv[0], sortby=sort)
             # get global numbers
-            master = m.lhs.nipos[mr].ravel()
-            slave = m.lhs.nipos[sv].ravel()
-        assert len(master) == len(slave)
-        bcseqm += [master]
-        bcseqs += [slave]
-        bcseqc += [np.tile(coeffs, (len(master), 1))]
+            mr = m.lhs.nipos[mr].ravel()
+            sv = m.lhs.nipos[sv].ravel()
+        assert len(mr) == len(sv)
+        bcseqm += [mr]
+        bcseqs += [sv]
+        bcseqc += [np.tile(coeffs, (len(mr), 1))]
     npc = np.concatenate
     return npc(bcseqm), npc(bcseqs), npc(bcseqc).T
     # TODO: Some rules for resolving mixed (and possibly conflicting)
@@ -308,8 +306,8 @@ class LinearSolver(Solver):
         lx = m.lop.ravel()
         llm = None
         if self.nlm:
-            lx, llm = m.loplm
-            lx += lx.ravel()
+            llmx, llm = m.loplm
+            lx += llmx.ravel()
         if self.nbcseq:
             c0, c1, c2 = self.bcseqc
             lx[self.bcseq0] += lx[self.bcseq1]
@@ -515,9 +513,9 @@ class LinearSolver(Solver):
 
     def clear(self):
         attrs = ['nlhs', 'shape_lhs', 'dtype', 'nlm', 'nbcs', 'bcsr', 'x_bcsr',
-                 'shape', 'x0', 'bcseq0', 'bcseq1', 'bcseqc', 'nbcseq',
+                 'n', 'shape', 'x0', 'bcseq0', 'bcseq1', 'bcseqc', 'nbcseq',
                  'x_bcseq0', 'x_bcseq1',
-                 'K', 'P', 'B', 'BT', 'Mlm']
+                 'K', 'P', 'B', 'BT', 'Klm', 'Mlm']
         for a in attrs:
             if hasattr(self, a):
                 delattr(self, a)

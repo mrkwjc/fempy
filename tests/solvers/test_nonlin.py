@@ -75,7 +75,12 @@ class Mscipy(object):
 class Test_NonLinear_Solvers(test_linear.Solver_Test):
     def test_nonlinear_solvers(self, capsys):
         N = 1  # NUMBER OF SOLVER PASSAGES FOR EVERY MODEL
-        models = [test_linear.M, test_linear.Mbcs, test_linear.Mlm, Mscipy]
+#        test_linear.Mlm.pblacklist={'bicgstab': ['amg_sas', 'diag', 'lu',
+#                                                 'inexact', 'exact', 'ilu',
+#                                                 'preconditioner', 'umfpack',
+#                                                 'none']}
+        models = [test_linear.M, test_linear.Mbcs, test_linear.Mbcseq,
+                  test_linear.Mlm, Mscipy]
         with capsys.disabled():
             print "\n"
 
