@@ -139,8 +139,18 @@ def create_faces(domain):
     for k, v in d.eidx.iteritems():
         vcon = fconec0[v].reshape(-1, fconec0.shape[-1])  #
         vbool = find_faces(fconec, vcon, sort=True)
+        # TODO: below, nvbool recovers ngroups overwritten by setting fidx[k]
+        # they are overwritten because we use the same global node index for
+        # domain and faces and when setting element groups this global node
+        # index is also updated (in a hard way). We need a kind of dynamic
+        # __getitem__ to always compute the result when eidx.nidx[k]
+        # is called with 'k' present in eidx only
+        if k in d.eidx.nidx:
+            nvbool = d.eidx.nidx.g[k]  # [fidx.nidx.lst]
         fidx[k] = vbool
-        d.eidx[k] = v  # TODO: recovers ngroups overwritten in faces
+        if k in d.eidx.nidx:
+            fidx.nidx.g[k] = nvbool
+        # d.eidx[k] = v  # TODO: recovers ngroups overwritten in faces
     # Now handle boundary
     bbool = unique_rows(fconec, sort=True)
     if 'BOUNDARY' not in fidx.g:  # add global boundary...
