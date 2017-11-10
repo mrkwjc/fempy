@@ -498,7 +498,7 @@ def prepare_field_data(f, name, d=None, data=None, time=0.):
             from fempy.fields.nfields import nField
             f = nField(d, f)
         elif len(f) == d.nelem:  # gField is assumed
-            from fempy.fields.nfields import gField
+            from fempy.fields.gfields import gField
             f = gField(d, f)
         else:
             raise ValueError("Given array cannot be converted to proper field")
