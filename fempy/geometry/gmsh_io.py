@@ -156,9 +156,9 @@ def read_buffer(f):
 
             line = f.readline().decode('utf-8')
             assert line.strip() == '$EndNodes'
-        else:
-            assert environ == 'Elements', \
-                'Unknown environment \'{}\'.'.format(environ)
+        elif environ == 'Elements':
+#            assert environ == 'Elements', \
+#                'Unknown environment \'{}\'.'.format(environ)
             # The first line is the number of elements
             line = f.readline().decode('utf-8')
             total_num_cells = int(line)
@@ -260,6 +260,14 @@ def read_buffer(f):
                 if cell_data[key].shape[1] > 1:
                     output_cell_data[key]['geometrical'] = cell_data[key][:, 1]
             cell_data = output_cell_data
+        else:
+            logging.warning(
+                'Environment \'{}\' is not supported.'.format(environ)
+                )
+            while not line.startswith('$End'):  # might be slow but is safe
+                line = f.readline().decode('utf-8')
+#            break  # immediate bu not safe
+
 
     if has_additional_tag_data:
         logging.warning(
@@ -719,52 +727,7 @@ def dump_model(fname, m, what='lhs', time=None, ascii=False):
     return _dump(fname, *(data + (ascii,)))
 
 
-if __name__ == "__main__":
-    from fempy.geometry import Rectangle
-    from fempy.models.elastic import PlaneStrain, LinearElastic
-
-    # 2D
-    d = Rectangle(elsize=0.025).gmsh.domain(order=1)
-    m = PlaneStrain(d)
-    m.ev(20000, 0.3)
-    # gravity
-    m.rho[:] = 2.
-    m.gravity[:] = [0., -9.81]
-    # pressures
-    m.q['right'] = [-10, 0.]
-    m.p['left'] = -10.
-    # dirichlet bcs
-    m.u['top', 1] = -0.0005
-    m.bcs['top', 1] = True
-    m.bcs['bottom'] = True
-
-    m.solve()
-    m.preview()
-
-    # 3D
-    from fempy.geometry import Gmsh
-    from pygmsh import Geometry
-    pg = Geometry()
-    pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
-    g = Gmsh(pg, entities={2: {19: 'right',
-                               20: 'top',
-                               21: 'front',
-                               22: 'back',
-                               23: 'bottom',
-                               24: 'left'}})
-    d = g.domain(order=1)
-    m = LinearElastic(d)
-    m.ev(20000, 0.3)
-    # gravity
-    m.rho[:] = 2.
-    m.gravity[:] = [0., 0., -9.81]
-    # pressures
-    m.q['right'] = [-10, 0., 0.]
-    m.p['left'] = -10.
-    # dirichlet bcs
-    m.u['top', 1] = -0.0005
-    m.bcs['top', 1] = True
-    m.bcs['bottom'] = True
-
-    m.solve()
-    m.preview_dump('test.msh', 'all', ascii=True)
+# Tests
+if __name__ == '__main__':
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')
