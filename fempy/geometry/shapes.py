@@ -338,14 +338,14 @@ def FlowRVE(r=1., h=0.1, elsize_factor=1., **kwargs):
     p2x = g.Point([mid, -mid], elsize=r/10.)
     p4x = g.Point([mid, mid], elsize=r/10.)
 
-    c0 = g.CircularArc(p6, p11, p6x, 'outer_boundary, fixed, upper-left')
-    c0x = g.CircularArc(p6x, p11, p7, 'outer_boundary, fixed, upper-left')
-    c1 = g.CircularArc(p0, p8, p0x, 'outer_boundary, fixed, lower-left')
-    c1x = g.CircularArc(p0x, p8, p1, 'outer_boundary, fixed, lower-left')
-    c2 = g.CircularArc(p2, p9, p2x, 'outer_boundary, fixed, lower-right')
-    c2x = g.CircularArc(p2x, p9, p3, 'outer_boundary, fixed, lower-right')
-    c3 = g.CircularArc(p4, p10, p4x, 'outer_boundary, fixed, upper-right')
-    c3x = g.CircularArc(p4x, p10, p5, 'outer_boundary, fixed, upper-right')
+    c0 = g.CircularArc(p6, p11, p6x, 'outer_boundary, fixed, upper_left')
+    c0x = g.CircularArc(p6x, p11, p7, 'outer_boundary, fixed, upper_left')
+    c1 = g.CircularArc(p0, p8, p0x, 'outer_boundary, fixed, lower_left')
+    c1x = g.CircularArc(p0x, p8, p1, 'outer_boundary, fixed, lower_left')
+    c2 = g.CircularArc(p2, p9, p2x, 'outer_boundary, fixed, lower_right')
+    c2x = g.CircularArc(p2x, p9, p3, 'outer_boundary, fixed, lower_right')
+    c3 = g.CircularArc(p4, p10, p4x, 'outer_boundary, fixed, upper_right')
+    c3x = g.CircularArc(p4x, p10, p5, 'outer_boundary, fixed, upper_right')
     c4 = g.Line(p5, p6, 'outer_boundary, flow, top', elsize=h/3.)
     c5 = g.Line(p7, p0, 'outer_boundary, flow, left', elsize=h/3.)
     c6 = g.Line(p1, p2, 'outer_boundary, flow, bottom', elsize=h/3.)
@@ -361,72 +361,7 @@ def FlowRVE(r=1., h=0.1, elsize_factor=1., **kwargs):
     return srf
 
 
-####################################################################
-import pytest
-
-
-class TestShapes:
-    def test_rectangle(self):
-        R = Rectangle()
-        R.gmsh.msh
-        R.gmsh.options.Mesh.CharacteristicLengthFactor = 0.5
-#        R.gmsh.preview()
-
-    def test_rectangle_periodic(self):
-        R = Rectangle(periodic=True)
-        R.points[0].elsize_factor=0.25
-        R.gmsh.msh
-#        R.gmsh.options.Mesh.CharacteristicLengthFactor = 0.5
-#        R.gmsh.preview()
-
-    def test_rectangles(self):
-        Rectangles().gmsh.msh
-        #Rectangles().gmsh.preview()
-
-    def test_polygon(self):
-        p = Polygon([[0, 0], [1, 0],[0, 1]])
-        p.gmsh.msh
-        #p.gmsh.preview()
-
-    def test_circle(self):
-        Circle().gmsh.msh
-        #Circle().gmsh.preview()
-
-    def test_circles(self):
-        Circles().gmsh.msh
-        #Circles().gmsh.preview()
-
-    def test_ellipse(self):
-        Ellipse().gmsh.msh
-        #Ellipse().gmsh.preview()
-
-    def test_ellipses(self):
-        E = Ellipses([(1, 0.5), (0.75, 0.4), (0.5, 0.25)])
-        E.gmsh.msh
-        #E.gmsh.options.Mesh.CharacteristicLengthFromCurvature = 1
-        #E.gmsh.preview()
-
-    def test_random_hull(self):
-        RandomHull().gmsh.msh
-        #RandomHull().gmsh.preview()
-
-    def test_flow_rve(self):
-        FlowRVE().gmsh.msh
-        #FlowRVE().gmsh.preview()
-
-    def test_multipy(self):
-        R1 = Rectangle()
-        R2 = R1.copy()
-        R2.move([1, 0])
-        R = R1 + R2
-#        R.gmsh.preview()
-
-    def test_save_load(self):
-        R = Rectangle()
-        R.save('/tmp/aaabbbccc')
-        R2 = g.Geometry.load('/tmp/aaabbbccc')
-        R2.coors
-        R2.gmsh.msh
-
+# Tests
 if __name__ == '__main__':
-    pytest.main(str(__file__))  # Run tests from current file
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')

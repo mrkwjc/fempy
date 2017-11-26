@@ -459,7 +459,7 @@ def write(
     return
 
 
-# Fempy previewing functions
+# Fempy previewing and dumping functions
 import tools, subprocess, os, inspect
 
 
@@ -768,4 +768,3 @@ if __name__ == "__main__":
 
     m.solve()
     m.preview_dump('test.msh', 'all', ascii=True)
-
