@@ -38,10 +38,10 @@ class FempyView(object):
                  mesh_visible=True):
         self.domain = domain
         d = domain
-        points = d.coors
+        points = d.coors.copy()
         if displacements is not None:
             points += displacements
-        cells = d.conec
+        cells = d.conec.copy()
         cname = d.etype.__class__.__name__
         if cname == 'Tetr104':
             # vtk numbers differently additional nodes then gmsh and fempy

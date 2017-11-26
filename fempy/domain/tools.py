@@ -13,6 +13,9 @@ class cached_property(object):
     with an ordinary attribute. Deleting the attribute resets the property.
     Source: https://github.com/bottlepy/bottle/
         commit/fa7733e075da0d790d809aa3d2f53071897e6f76
+
+    This class can be used as a decorator replacing the built-in python
+    'property'
     """
     def __init__(self, func):
         self.__doc__ = getattr(func, '__doc__')
@@ -26,19 +29,31 @@ class cached_property(object):
 
 
 def invalidate_caches(obj):
+    """
+    Searches for cached_properties in 'obj' and resets them.
+    """
     # get all names in model class and object
     c = obj.__class__
     d = obj.__dict__
     cdir = dir(c)
     dkeys = d.keys()
     for n in cdir:
-        # find properties and invalidate them if they have been 'cached'
+        # invalidate cached_properties if they have been used...
         if isinstance(getattr(c, n), cached_property) and n in dkeys:
             # property has been cached so we invalidate it
             del d[n]
 
 
 def renumber(coors, conec):
+    """
+    Checks which coors are used by conec, and then renumber conec.
+
+    Returns a tuple: (new_coors, new_conec, nlist), where nlist contains
+    node numbers in original coors used by new_conec. The following is true
+    for the returned values:
+        new_coors = coors[nlist]
+        conec = nlist[new_conec]
+    """
     maxn = conec.max()
     if maxn > len(coors) - 1:
         raise ValueError("No such node: %i" % maxn)
@@ -51,9 +66,21 @@ def renumber(coors, conec):
     return coors, conec, nlist
 
 
-def unique_rows(a, sort=False):
+def unique_rows(a, sort=False, strict=True, lexout=False):
     """
-    Compute indices of unique rows in 2D integer array
+    Compute unique rows in 2D integer array
+
+    Ipuput:
+        a       - 2D integer array
+        sort    - if True (default) rows in a are sorted first
+        strict  - if True (default) only the rows which appear once in a are
+                  treated as uniqe, if False also the single occurence of
+                  duplicate rows is added to the result
+        lexout  - if True the tuple (idx, mask) is returned where idx
+                  are indices of lexical sort of 'a' and mask is a boolean
+                  array pointing out the unique rows numbers in idx,
+                  if False (default) mask only is returned which points the
+                  unique rows in original (not lexically sorted) array.
     """
     if len(a) == 0:
         return np.array([], dtype=np.bool)
@@ -63,11 +90,14 @@ def unique_rows(a, sort=False):
     sa = a[idx]             # get lexically sorted version of a
     # mask is False if previous entry in sa is the same
     mask = np.append([True, ], np.any(np.diff(sa, axis=0), axis=1))
-    # if mask is False make also previous entry False
-    mask[np.nonzero(~mask)[0] - 1] = False
-    # only elems which appear once are now marked True in mask
+    if strict:
+        # if mask entry is False make also previous entry False
+        mask[np.nonzero(~mask)[0] - 1] = False
+        # now only entries which appear once are marked True in mask
+    if lexout:
+        return idx, mask
     # get and sort indices
-    idx = np.sort(idx[mask])
+    idx = np.sort(idx[mask])  # TODO: do we need to sort here?
     # create boolean mask for indexing
     umask = np.zeros(len(a), dtype=np.bool)
     umask[idx] = True
@@ -164,3 +194,19 @@ def create_faces(domain):
     # Create faces
     faces = d.btype(fidx, d.etype.btype)
     return faces
+
+
+def sum_rows(arr, mask, keepshape=False):
+    idx = np.cumsum(mask) - 1
+    res_shape = (mask.sum(),) + arr.shape[1:]
+    res = np.zeros(res_shape, dtype=arr.dtype)
+    np.add.at(res, idx, arr)
+    if keepshape:
+        return res[idx]
+    return res
+
+
+# Tests
+if __name__ == '__main__':
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')

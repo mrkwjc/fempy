@@ -17,7 +17,7 @@ class Model(object):
         self.domain = domain
         self.solver = self.default_solver
         if hasattr(self, 'init'):
-            self.init()
+            self.init(*args, **kwargs)
         if hasattr(self, 'setup'):
             self.setup(*args, **kwargs)
 
