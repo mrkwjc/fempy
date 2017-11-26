@@ -44,7 +44,7 @@ def _set_solution_at_time(m, t=None):
     m.lhs[:] = x.reshape(m.lhs.shape)
     if hasattr(m, 'update'):
         m.update()
-        m.lhs[:] = x.reshape(m.lhs.shape)
+        # m.lhs[:] = x.reshape(m.lhs.shape)
     # return m.lhs.copy()
 
 

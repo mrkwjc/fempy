@@ -15,11 +15,17 @@ class Model(object):
 
     def __init__(self, domain, *args, **kwargs):
         self.domain = domain
-        self.solver = self.default_solver
         if hasattr(self, 'init'):
             self.init(*args, **kwargs)
         if hasattr(self, 'setup'):
             self.setup(*args, **kwargs)
+        # now set solver...
+        if 'solver' in kwargs:
+            solver = kwargs['solver']
+            del kwargs['solver']
+        else:
+            solver = self.default_solver
+        self.solver = solver
 
     def update(self):
         # get all names in model class and object
@@ -50,8 +56,6 @@ class Model(object):
                 del d[n]
 
     def solve(self, **opts):
-        if inspect.isclass(self.solver):
-            self.solver = self.solver(self)
         self.solver.solve(**opts)
         return self.lhs
 
@@ -62,6 +66,18 @@ class Model(object):
     def preview_dump(self, fname, what='lhs', ascii=False):
         from fempy.geometry import gmsh_io
         gmsh_io.dump_model(fname, self, what, ascii=ascii)
+
+    @property
+    def solver(self):
+        return self._solver
+
+    @solver.setter
+    def solver(self, s):
+        if inspect.isclass(s):
+            self._solver = s(self)
+        else:
+            self._solver = s
+            # TODO: check if 's' is proper solver for the model
 
 
 if __name__ == '__main__':

@@ -20,19 +20,19 @@ class Heat(Model):
         d = self.domain
         b = self.domain.boundary
         # on domain nodes
-        self.T = nScalar(d)           # temperature [K]
-        self.bcs = nScalar(d, False)  # Dirichlet boundary conditions mask
+        self.T = nScalar(d, 273.15)     # temperature [K]
+        self.bcs = nScalar(d, False)    # Dirichlet boundary conditions mask
         # on domain integration points
-        self.kij = gTensor(d)         # heat conductivity        [W/m*K]
-        self.cp = gScalar(d, 1.)      # heat capacity (isobaric) [J/kg*K]
-        self.rho = gScalar(d, 1.)     # material density         [kg/m**3]
-        self.h = gScalar(d)           # heat source
+        self.kij = gTensor(d)           # heat conductivity        [W/m*K]
+        self.cp = gScalar(d, 1.)        # heat capacity (isobaric) [J/kg*K]
+        self.rho = gScalar(d, 1.)       # material density         [kg/m**3]
+        self.h = gScalar(d)             # heat source
         # on boundary
-        self.q = gScalar(b)           # right hand side explicit flux
-        self.Text = gScalar(b)        # external temperature on boundary [K]
-        self.alpha = gScalar(b)       # heat transfer coefficient [W/m**2*K]
-        self.beta = 5.67036713131e-8  # W/(m**2 * K**4) - Stefan-Boltzmann
-        self.epsilon = gScalar(b)     # surface emissivity [-]
+        self.q = gScalar(b)             # right hand side explicit flux
+        self.Text = gScalar(b, 273.15)  # external temperature on boundary [K]
+        self.alpha = gScalar(b)         # heat transfer coefficient [W/m**2*K]
+        self.beta = 5.67036713131e-8    # W/(m**2 * K**4) - Stefan-Boltzmann
+        self.epsilon = gScalar(b)       # surface emissivity [-]
 
         # temperature is our unknown, the rest we define as properties
         self.lhs = self.T

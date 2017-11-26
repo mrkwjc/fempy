@@ -18,8 +18,8 @@ class NonLinearSolver(linear.IterativeSolver):
         self.update(x)
 
     def nsolve(self, **options):
-        # self.lsolve(maxiter=1)
-        self.update()
+        self.lsolve(maxiter=1)
+        # self.update()
 
         options = self.getopts(options)
         F = self.residual
