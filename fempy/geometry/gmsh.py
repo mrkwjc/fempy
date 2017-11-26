@@ -117,14 +117,19 @@ class Gmsh(object):
         self.verbose = verbose
         # Create fempy domain
         coors, conecs, etypes, egroups = self.__parse_msh()
-        from fempy.domain import Domain
+        from fempy.domain import Domain, tools
+        from fempy.domain.index import EIndex
         dim = max(conecs.keys())
-        conec = np.asarray(conecs[dim], dtype=int)
         etype = list(set(etypes[dim]))
         if len(etype) > 1:
             raise TypeError("Mixed element types not supported: %s" % etype)
         else:
             etype = etype[0]
+        conec = np.asarray(conecs[dim], dtype=int)
+        conec = conec.reshape(conec.shape[-2:])  # for _parse_msh, _parse_msh_meshio compat
+        lst = tools.unique_rows(conec, sort=True, strict=False)
+        lst = np.nonzero(lst)[0]
+        eidx = EIndex(conec, lst, coors)
 #        # RENUMBER NODES - seems to not help...
 #        dom = Domain(coors, conec, etype)
 #        segments = dom.segments
@@ -144,12 +149,15 @@ class Gmsh(object):
 #        for i in range(dim-1, -1, -1):
 #            conecs[i] = iperm[np.asarray(conecs[i], dtype=np.int)]
 #        # END RENUMBERING NODES
-        dom = Domain(coors, conec, etype, egroups[dim])
+        dom = Domain(coors, eidx, etype)  # , egroups[dim])
+        for key, gpos in egroups[dim].iteritems():
+            dom.egroups.set_group_by_conec(key, conec[gpos], glob=True)
         faces = dom.faces
         for i in range(dim-1, -1, -1):
             if i in egroups:
                 for key, gpos in egroups[i].iteritems():
-                    fconec = np.asarray(conecs[i], dtype=np.int)[gpos]
+                    fconec = np.asarray(conecs[i], dtype=np.int)
+                    fconec = fconec.reshape(fconec.shape[-2:])[gpos] # compat
                     faces.egroups.set_group_by_conec(key, fconec, glob=True)
             faces = faces.faces
         dom.geometry = self.geometry
@@ -267,10 +275,10 @@ class Gmsh(object):
         return name
 
     def __parse_msh(self):
-#        try:
-#            return self._parse_msh_meshio()
-#        except ImportError:
-#            pass
+        try:
+            return self._parse_msh_meshio()
+        except ImportError:
+            pass
         # Read file
         msh = self.msh.split('\n')
         msh.reverse()
@@ -358,10 +366,10 @@ class Gmsh(object):
         return coors, conecs, etypes, egroups
 
     def _parse_msh_meshio(self):
-        import meshio
+        import gmsh_io
         msh = self.msh
         mfn = self.__write_tempfile(msh, suffix='.msh')
-        points, cells, point_data, cell_data, field_data = meshio.read(mfn)
+        points, cells, point_data, cell_data, field_data = gmsh_io.read(mfn)
         os.remove(mfn)
         # Coordinates - remove unnecessary dimensions (3D --> 2D mostly)
         from fempy.geometry import tools
@@ -396,7 +404,7 @@ class Gmsh(object):
             groups = np.unique(pdata)
             for gn in groups:
                 try:
-                    group = self.__groups[dim][gn]
+                    group = self.__groups[dim][gn - 1]  # -1 necessary here!
                 except:
                     try:
                         group = self.groups[dim][gn]
@@ -409,7 +417,7 @@ class Gmsh(object):
         string = ''
         for i, point in enumerate(points):
             coors = point.coors.tolist().__str__()[1:-1]
-            #if not hasattr(point, 'elsize'):
+            # if not hasattr(point, 'elsize'):
             if point.elsize is None:
                 string += 'Point(%i) = {%s};\n' % (i+1, coors)
             else:
@@ -1169,24 +1177,7 @@ class GmshOptions(object):
         return string
 
 
-####################### Tests
-import pytest
-
-
-# WRITE TESTS PLEASE!
-class TestGMSH:
-    def test_save_read(self):
-        from fempy.geometry import Rectangle
-        R = Rectangle()
-        R.gmsh.save('/tmp/rectangle')
-        GR = Gmsh(('/tmp/rectangle.geo', '/tmp/rectangle.msh'))
-        # GR.preview()
-        GR = Gmsh('/tmp/rectangle.geo')
-        # GR.preview()
-        GR = Gmsh('/tmp/rectangle.msh')
-        # GR.preview()
-        GR.domain()
-
-
+# Tests
 if __name__ == '__main__':
-    pytest.main(str(__file__))  # Run tests from current file
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')

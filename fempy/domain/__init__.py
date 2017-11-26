@@ -6,6 +6,7 @@ from domain import Curve
 from domain import Curve2D
 from domain import Curve3D
 from domain import Points
+import tools
 
 # from index import GlobalNIndex
 # from index import GlobalEIndex

@@ -424,9 +424,10 @@ class EGroups(collections.MutableMapping):
             vbool = find_faces(dconec, conec, sort=True)
             self[key] = vbool
         else:
-            dconec = d.eidx.g.conec
+            dconec = d.eidx.conec_g
             vbool = find_faces(dconec, conec, sort=True)
-            self.update_global({key: vbool})
+            self[key] = vbool
+            # self.update_global({key: vbool})
 
 
 class NGroups(collections.MutableMapping):
