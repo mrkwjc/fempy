@@ -121,6 +121,7 @@ def read_buffer(f):
                 assert line == '\n'
             line = f.readline().decode('utf-8')
             assert line.strip() == '$EndMeshFormat'
+        # TODO PhysicalNames code does not work properly
         elif environ == 'PhysicalNames':
             line = f.readline().decode('utf-8')
             num_phys_names = int(line)
@@ -131,6 +132,7 @@ def read_buffer(f):
                 field_data[key] = phys_group
             line = f.readline().decode('utf-8')
             assert line.strip() == '$EndPhysicalNames'
+        # ####
         elif environ == 'Nodes':
             # The first line is the number of nodes
             line = f.readline().decode('utf-8')
