@@ -9,6 +9,7 @@ import pytest
 import inspect
 import numpy as np
 import scipy.sparse as sparse
+import scipy.sparse.linalg
 import fempy.solvers.methods as methods
 import fempy.solvers.precon as precon
 

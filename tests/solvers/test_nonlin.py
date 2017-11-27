@@ -11,6 +11,7 @@ import numpy as np
 import fempy.solvers.methods as methods
 import fempy.solvers.precon as precon
 import fempy.solvers.nonlin as nonlin
+from fempy.testing import testdata
 import test_linear
 
 
@@ -38,7 +39,7 @@ def get_solvers():
 
 class Mscipy(object):
     info = "MODEL 1 - integro-differential equation from scipy docs"
-    blacklist = []  # ['SimpleIterationSolver']
+    blacklist = ['SimpleIterationSolver']
     pblacklist = {}
 
     def __init__(self):
@@ -46,7 +47,7 @@ class Mscipy(object):
         self.n = n
         self.rhs = np.zeros((n, n))
         self.lhs = np.zeros((n, n))
-        self.lhs0 = np.loadtxt('mscipy.sol').ravel()
+        self.lhs0 = np.loadtxt(testdata + '/mscipy.sol').ravel()
 
     @property
     def lop(self):

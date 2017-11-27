@@ -5,6 +5,7 @@ Created on Fri Apr  8 11:51:44 2016
 @author: mwojc
 """
 import scipy.sparse as sparse
+import scipy.sparse.linalg
 from _solver import Solver
 
 
