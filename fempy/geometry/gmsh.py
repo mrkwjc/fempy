@@ -618,15 +618,15 @@ class GmshOptions(object):
         NumSubEdges = 20
         # Number of edge subdivisions between control points when
         # displaying curves
-        OCCFixDegenerated = 0
-        # Fix degenerated edges/faces in STEP, IGES and BRep models
-        OCCFixSmallEdges = 0
-        # Fix small edges in STEP, IGES and BRep models
-        OCCFixSmallFaces = 0
-        # Fix small faces in STEP, IGES and BRep models
-        OCCSewFaces = 0
-        # Sew faces in STEP, IGES and BRep models
-        OCCConnectFaces = 0
+#        OCCFixDegenerated = 0
+#        # Fix degenerated edges/faces in STEP, IGES and BRep models
+#        OCCFixSmallEdges = 0
+#        # Fix small edges in STEP, IGES and BRep models
+#        OCCFixSmallFaces = 0
+#        # Fix small faces in STEP, IGES and BRep models
+#        OCCSewFaces = 0
+#        # Sew faces in STEP, IGES and BRep models
+#        OCCConnectFaces = 0
         # Cut and connect faces in STEP, IGES and BRep models
         OffsetX = 0
         # Model display offset along X-axis (in model coordinates)
