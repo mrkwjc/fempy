@@ -46,7 +46,7 @@ def ev2cijkl(E, v, ndime=3):
 class LinearElastic(Model):
     default_solver = linear.DirectSolver
 
-    def init(self, **kwargs):
+    def init(self, *args, **kwargs):
         d = self.domain
         b = self.domain.boundary
         # on domain nodes
@@ -138,7 +138,7 @@ class LinearElastic(Model):
 
 
 class LinearElastic3D(LinearElastic):
-    def init(self, **kwargs):
+    def init(self, *args, **kwargs):
         nd = self.domain.ndime
         ed = self.domain.etype.ndime
         assert nd == 3 and ed == 3, "3D domain is required"
@@ -146,7 +146,7 @@ class LinearElastic3D(LinearElastic):
 
 
 class LinearElastic2D(LinearElastic):
-    def init(self, **kwargs):
+    def init(self, *args, **kwargs):
         nd = self.domain.ndime
         ed = self.domain.etype.ndime
         assert nd == 2 and ed == 2, "2D domain is required"
@@ -202,7 +202,7 @@ class PlaneStress(LinearElastic2D):
 
 
 class Axisymmetry(PlaneStrain):
-    def init(self, **kwargs):
+    def init(self, *args, **kwargs):
         PlaneStrain.init(self, **kwargs)
         # Set axis of symmetry as minimum x coordinate
         self.axis = self.domain.coors[..., 0].min()

@@ -16,7 +16,7 @@ from fempy.fields.operators import qform, lform, integrate, ongauss, lformu
 
 
 class Heat(Model):
-    def init(self):
+    def init(self, *args, **kwargs):
         d = self.domain
         b = self.domain.boundary
         # on domain nodes
