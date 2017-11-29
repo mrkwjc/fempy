@@ -65,6 +65,23 @@ class TestGmsh:
                 d = gm.domain()
                 assert d.nelem > 0
 
+    def test_pygmsh_input(self):
+        pytest.importorskip("pygmsh")
+        from fempy.models.elastic import LinearElastic
+        # 3D
+        from fempy.geometry import Gmsh
+        from pygmsh.built_in import Geometry
+        pg = Geometry()
+        pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.025)
+        g = Gmsh(pg, entities={2: {19: 'right',
+                                   20: 'top',
+                                   21: 'front',
+                                   22: 'back',
+                                   23: 'bottom',
+                                   24: 'left'}})
+        d = g.domain(order=1)
+        assert d.nelem > 0
+
     def test_geometry_input(self):
         R = Rectangle()
         gm = Gmsh(R)

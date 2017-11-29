@@ -89,7 +89,7 @@ class Gmsh(object):
                 from fempy.geometry import Geometry as FempyGeometry
                 geometries = [FempyGeometry]
                 try:
-                    from pygmsh import Geometry as PygmshGeometry
+                    from pygmsh.built_in import Geometry as PygmshGeometry
                     geometries.append(PygmshGeometry)
                 except:
                     pass

@@ -49,7 +49,7 @@ def test_s1():
 
 def test_p2_3D():
     from fempy.geometry import Gmsh
-    from pygmsh import Geometry
+    from pygmsh.built_in import Geometry
     pg = Geometry()
     pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
     g = Gmsh(pg, entities={2: {19: 'right',
@@ -77,7 +77,7 @@ def test_p2_3D():
 
 def test_s1_3D():
     from fempy.geometry import Gmsh
-    from pygmsh import Geometry
+    from pygmsh.built_in import Geometry
     pg = Geometry()
     pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
     g = Gmsh(pg, entities={2: {19: 'right',
@@ -105,7 +105,7 @@ def test_s1_3D():
 
 def test_3D():
     from fempy.geometry import Gmsh
-    from pygmsh import Geometry
+    from pygmsh.built_in import Geometry
     pg = Geometry()
     pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
     g = Gmsh(pg, entities={2: {19: 'right',

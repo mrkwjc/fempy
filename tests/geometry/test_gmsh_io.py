@@ -34,7 +34,7 @@ class Test_Dump_and_Preview(object):
         from fempy.models.elastic import LinearElastic
         # 3D
         from fempy.geometry import Gmsh
-        from pygmsh import Geometry
+        from pygmsh.built_in import Geometry
         pg = Geometry()
         pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
         g = Gmsh(pg, entities={2: {19: 'right',
