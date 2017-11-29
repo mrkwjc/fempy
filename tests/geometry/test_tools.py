@@ -39,6 +39,7 @@ class TestTools:
         assert np.allclose(add_dimensions(a), a)
 
     def test_contains(self):
+        pytest.importorskip('shapely')
         polygon = [[0, 0, 0], [1, 1, 0], [0, 0, 1]]
         points1 = [[0.2, 0.2, 0.2], [0.3, 0.3, 0.3]]
         points2 = [[0.2, 0.2, -0.2], [0.3, 0.3, 0.3]]
@@ -48,6 +49,7 @@ class TestTools:
 #        assert contains_points(polygon, points2)
 
     def test_disjoint(self):
+        pytest.importorskip('shapely')
         polygon = [[0, 0, 0], [1, 1, 0], [0, 0, 1]]
         points1 = [[0.2, 0.2, 0.2], [0.3, 0.3, 0.3]]
         points2 = [[0.2, 0.2, -0.2], [0.3, 0.3, 0.3]]

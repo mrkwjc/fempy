@@ -13,7 +13,7 @@ import cPickle as pickle
 
 class Test_Heat(object):
     def test_heat_2D_p2(self):
-        d = pickle.load(open(testdata + '/heat/2D_p2.dom', 'r'))
+        d = pickle.load(open(testdata + '/heat/2D_p2.dom', 'rb'))
         m = Heat(d)
 
         m.kij[:] = [[1., 0], [0, 1.]]
@@ -29,7 +29,7 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt(testdata + '/heat/2D_p2.sol'))
 
     def test_heat_2D_s1(self):
-        d = pickle.load(open(testdata + '/heat/2D_s1.dom', 'r'))
+        d = pickle.load(open(testdata + '/heat/2D_s1.dom', 'rb'))
         m = Heat(d)
 
         m.kij[:] = [[1., 0], [0, 1.]]
@@ -45,7 +45,7 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt(testdata + '/heat/2D_s1.sol'))
 
     def test_heat_3D_p2(self):
-        d = pickle.load(open(testdata + '/heat/3D_p2.dom', 'r'))
+        d = pickle.load(open(testdata + '/heat/3D_p2.dom', 'rb'))
         m = Heat(d)
 
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -61,7 +61,7 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt(testdata + '/heat/3D_p2.sol'))
 
     def test_heat_3D_s1(self):
-        d = pickle.load(open(testdata + '/heat/3D_s1.dom', 'r'))
+        d = pickle.load(open(testdata + '/heat/3D_s1.dom', 'rb'))
         m = Heat(d)
 
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -77,7 +77,7 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt(testdata + '/heat/3D_s1.sol'))
 
     def test_heat_3D(self):
-        d = pickle.load(open(testdata + '/heat/3D.dom', 'r'))
+        d = pickle.load(open(testdata + '/heat/3D.dom', 'rb'))
         m = Heat(d)
 
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -93,7 +93,7 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt(testdata + '/heat/3D.sol'))
 
     def test_heat_1D(self):
-        d = pickle.load(open(testdata + '/heat/1D.dom', 'r'))
+        d = pickle.load(open(testdata + '/heat/1D.dom', 'rb'))
         m = Heat(d)
 
         m.kij[:] = [[1.]]

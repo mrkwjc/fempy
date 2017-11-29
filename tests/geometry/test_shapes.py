@@ -45,6 +45,7 @@ class TestShapes:
         #E.gmsh.preview()
 
     def test_random_hull(self):
+        pytest.importorskip('shapely')
         RandomHull().gmsh.msh
         #RandomHull().gmsh.preview()
 
@@ -60,9 +61,11 @@ class TestShapes:
 #        R.gmsh.preview()
 
     def test_save_load(self):
+        import tempfile
+        tempdir = tempfile.gettempdir()
         R = Rectangle()
-        R.save('/tmp/aaabbbccc')
-        R2 = g.Geometry.load('/tmp/aaabbbccc')
+        R.save(tempdir + '/aaabbbccc')
+        R2 = g.Geometry.load(tempdir + '/aaabbbccc')
         R2.coors
         R2.gmsh.msh
 

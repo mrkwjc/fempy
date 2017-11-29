@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import pytest
 from fempy.geometry import *
+import numpy as np
 
 
 class TestPrimitivies:
