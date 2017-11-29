@@ -785,7 +785,10 @@ class PlaneSurface(Surface):
         if len(cycles) == 0:
             raise ValueError('No line loops found')
         if len(cycles) > 1:
-            for n, deg in g.degree().iteritems():
+            degree = g.degree()
+            if hasattr(degree, 'iteritems'):  # in networkx-2.0 degree is not
+                degree = degree.iteritems()   # a dict any more ...
+            for n, deg in degree:
                 if deg > 2:
                     raise ValueError("To many lines in point: %s" % n)
         # Make some efforts to get predictible order of curves
