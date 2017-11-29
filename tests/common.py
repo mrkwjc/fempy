@@ -154,6 +154,21 @@ class Simple3D(object):
                       ngroups=self.ngroups)
 
 
+def SquareWithCircle():
+    """
+    Produces square domain (a=1) with circular inclusion (r=0.25) for testing.
+    """
+    from fempy.geometry import Rectangle, Circle, Gmsh
+    R = Rectangle(lb=(-0.5, -0.5))
+    R.add_to_groups('r')
+    C = Circle(r=0.25, center=(0, 0.))
+    C.add_to_groups('c')
+    R.add_hole(C)
+    G = R + C  # now we have C in 'c, domain', R in 'r, domain'
+    gm = Gmsh(G)
+    return gm.domain()
+
+
 if __name__ == "__main__":
     simple2D = Simple2D()
     simple2D.domain0D
@@ -165,3 +180,5 @@ if __name__ == "__main__":
     simple3D.domain1D
     simple3D.domain2D
     simple3D.domain3D
+
+    SquareWithCircle()

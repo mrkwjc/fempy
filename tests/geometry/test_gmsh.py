@@ -4,8 +4,9 @@ import pytest
 import tempfile
 import numpy as np
 from fempy.geometry import *
-from fempy.testing import testdata
+import fempy.testing as testing
 
+testdata = testing.testdata  # dir for test data
 tempdir = tempfile.gettempdir()
 
 
@@ -71,14 +72,7 @@ class TestGmsh:
         assert d.nelem > 0
 
     def test_multiple_physical_names(self):
-        R = Rectangle(lb=(-0.5, -0.5))
-        R.add_to_groups('r')
-        C = Circle(r=0.25, center=(0, 0.))
-        C.add_to_groups('c')
-        R.add_hole(C)
-        G = R + C  # now we have C in 'c, domain', R in 'r, domain'
-        gm = Gmsh(G)
-        d = gm.domain()
+        d = testing.common.SquareWithCircle()
         assert np.allclose(d.vol, 1.)
         assert np.allclose(d.boundary.vol, 4.)
         assert d['r'].nelem + d['c'].nelem == d.nelem

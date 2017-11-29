@@ -12,6 +12,9 @@ filedir = os.path.dirname(__file__)
 testdir = os.path.realpath(filedir + '/../tests') + '/'
 testdata = os.path.realpath(filedir + '/../tests/data') + '/'
 sys.path.append(testdir)
+# imports from testdir
+import common
+from common import *
 
 
 def gettestfile(module):

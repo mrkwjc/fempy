@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import pytest
 from fempy.domain.tools import *
+import fempy.testing as testing
 
 
 class TestTools(object):
@@ -23,6 +24,10 @@ class TestTools(object):
         # with keepshape
         res = np.array([True, True, True, False, True, True, True, True])
         assert np.allclose(res, sum_rows(arr, mask, keepshape=True))
+
+    def test_create_faces(self):
+        d = testing.common.SquareWithCircle()
+        f = create_faces(d)
 
 
 if __name__ == '__main__':
