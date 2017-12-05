@@ -217,6 +217,8 @@ class TestSimpleDomain2D(Simple2D):
         assert allc(q4.coors['q2'], d.coors['q2*q4'])
         assert allc(q4.boundary.vol, 4.)
         assert allc(q4.vol, 1.)
+        assert allc(q4.boundary['q2*q4'].conec.shape[0], 1)
+        assert allc(q4.faces['q2*q4'].conec.shape[0], 1)
 
     def test_ngroups_numbers(self):
         from fempy.fields.nfields import nScalar
