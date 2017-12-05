@@ -66,24 +66,42 @@ def renumber(coors, conec):
     return coors, conec, nlist
 
 
-def unique_rows(a, sort=False, strict=True, lexout=False):
+def uneven_sum(arr, mask, keepshape=False):
     """
-    Compute unique rows in 2D integer array
+    Sums 'arr' along 0-th axis with slices defined by boolean
+    'mask'. If 'keepshape' is True the return array has the
+    same dimension as 'arr' (with repeated entries)
 
-    Ipuput:
+    Note: similar functionality is achieved with
+
+    >>> np.add.reduceat(arr, np.nonzero(mask)[0])
+    """
+    idx = np.cumsum(mask) - 1
+    res_shape = (mask.sum(),) + arr.shape[1:]
+    res = np.zeros(res_shape, dtype=arr.dtype)
+    np.add.at(res, idx, arr)
+    if keepshape:
+        return res[idx]
+    return res
+
+
+def unique_rows_lex(a, sort=False, strict=True):
+    """
+    Sorts lexically 2D integer array and searches for duplicate rows
+
+    Arguments:
         a       - 2D integer array
-        sort    - if True (default) rows in a are sorted first
-        strict  - if True (default) only the rows which appear once in a are
-                  treated as uniqe, if False also the single occurence of
-                  duplicate rows is added to the result
-        lexout  - if True the tuple (idx, mask) is returned where idx
-                  are indices of lexical sort of 'a' and mask is a boolean
-                  array pointing out the unique rows numbers in idx,
-                  if False (default) mask only is returned which points the
-                  unique rows in original (not lexically sorted) array.
+        sort    - if True, rows in 'a' are sorted first (default is False)
+        strict  - if True (default) only the rows which appear once in 'a' are
+                  treated as uniqe, if False, also the first occurence of
+                  duplicated rows is added to the resulting mask
+
+    Returns tuple (idx, mask) is returned where 'idx' are indices of lexical
+    sort of 'a' and 'mask' is a boolean array pointing out the unique rows
+    numbers in idx.
     """
     if len(a) == 0:
-        return np.array([], dtype=np.bool)
+        return np.array([], dtype=np.int), np.array([], dtype=np.bool)
     if sort:
         a = np.sort(a)      # sort rows
     idx = np.lexsort(a.T)   # find indices which sort along last axis
@@ -94,25 +112,37 @@ def unique_rows(a, sort=False, strict=True, lexout=False):
         # if mask entry is False make also previous entry False
         mask[np.nonzero(~mask)[0] - 1] = False
         # now only entries which appear once are marked True in mask
-    if lexout:
-        return idx, mask
-    # get and sort indices
-    idx = np.sort(idx[mask])  # TODO: do we need to sort here?
-    # create boolean mask for indexing
-    umask = np.zeros(len(a), dtype=np.bool)
-    umask[idx] = True
-    return umask
+    return idx, mask
 
 
-def dups(a, sort=False):
-    if len(a) == 0:
-        return np.array([], dtype=np.bool)
-    if sort:
-        a = np.sort(a)      # sort rows
-    idx = np.lexsort(a.T)   # find indices which sort along last axis
-    sa = a[idx]             # get lexically sorted version of a
-    # mask is False if previous entry in sa is the same
-    mask = np.append([True, ], np.any(np.diff(sa, axis=0), axis=1))
+def unique_rows(a, sort=False, strict=True):
+    """
+    Compute unique rows in 2D integer array
+
+    Arguments like in unique_rows_lex.
+
+    Returns boolean mask which points the unique rows in 'a'.
+    """
+    idx, mask = unique_rows_lex(a, sort=sort, strict=strict)
+    # recover mask for original array from its lexical sort
+    idx = idx[mask]
+    mask[:] = False
+    mask[idx] = True
+    return mask
+
+
+def duplicate_rows(a, sort=False):
+    """
+    Computes tags for the duplicate rows in 2D array
+
+    Arguments like in unique_rows_lex.
+
+    Returns 'dups' - an integer array with the same integer tag for duplicate
+    rows in 'a'. Tags are numbered from 1 to the number of strictly unique
+    (possibly sorted first). The order of tags is ruled by lexical sort
+    of 'a.T'
+    """
+    idx, mask = unique_rows_lex(a, sort=sort, strict=False)
     # mark duplicates with subsequent integers
     dups = np.cumsum(mask)
     d = np.zeros_like(dups)
@@ -120,20 +150,35 @@ def dups(a, sort=False):
     return d
 
 
-def find_faces(fconec1, fconec2, edges=None, sort=False):
+def in2d(a, b, sort=False):
     """
-    Finds positions of faces2 in faces1 as boolean array
-    If sort is given then orientation is also unified
+    Test whether 'b' rows are present in 'a'.
+
+    Returns boolean array of the same length as 'a' that is True where the
+    row of 'a' is in 'b'. If sort=True the rows in both arrays are sorted
+    first.
     """
-    n = len(fconec1)
-    join = np.concatenate
-    if edges is None or sort is True:
-        dp = dups(join([fconec1, fconec2]), sort=sort)
-        return np.in1d(dp[:n], dp[n:])
-    e1 = fconec1[:, edges].reshape(-1, edges.shape[1])
-    e2 = fconec2[:, edges].reshape(-1, edges.shape[1])
-    dp = dups(join([e1, e2]))
-    return np.in1d(dp[:n], dp[n:]).reshape(n, -1).all(1)
+    n = len(a)
+    dp = duplicate_rows(np.concatenate([a, b]), sort=sort)
+    return np.in1d(dp[:n], dp[n:])
+
+
+find_faces = in2d
+
+# def find_faces(fconec1, fconec2, edges=None, sort=False):
+#    """
+#    Finds positions of faces2 in faces1 as boolean array
+#    If sort is given then orientation is also unified
+#    """
+#    n = len(fconec1)
+#    join = np.concatenate
+#    if edges is None or sort is True:
+#        dp = duplicate_rows(join([fconec1, fconec2]), sort=sort)
+#        return np.in1d(dp[:n], dp[n:])
+#    e1 = fconec1[:, edges].reshape(-1, edges.shape[1])
+#    e2 = fconec2[:, edges].reshape(-1, edges.shape[1])
+#    dp = duplicate_rows(join([e1, e2]))
+#    return np.in1d(dp[:n], dp[n:]).reshape(n, -1).all(1)
 
 
 def normal_sign(domain):
@@ -194,16 +239,6 @@ def create_faces(domain):
     # Create faces
     faces = d.btype(fidx, d.etype.btype)
     return faces
-
-
-def sum_rows(arr, mask, keepshape=False):
-    idx = np.cumsum(mask) - 1
-    res_shape = (mask.sum(),) + arr.shape[1:]
-    res = np.zeros(res_shape, dtype=arr.dtype)
-    np.add.at(res, idx, arr)
-    if keepshape:
-        return res[idx]
-    return res
 
 
 # Tests
