@@ -83,33 +83,33 @@ class BaseDomain(object):
             edges = self.faces.faces
         return edges.conec[:, edges.etype.segments].reshape(-1, 2)
 
-    def __getitem__(self, key):
-        self.faces  # creates boundary if possible and necessary
-        subeidx = self.eidx.subindex(key)
-        subdomain = self.__class__(subeidx, self.etype)
-#        # Handle faces
-#        if self.etype.btype is not None:
-#            fbool = self.faces.eidx.msk.reshape(self.eidx.g.n, -1)
-#            print 'fbool0', fbool.shape, fbool.sum(), subdomain.eidx.msk.shape
-#            fbool[~subdomain.eidx.msk] = False
-#            fbool = fbool.ravel()
-##            fconec = subdomain.eidx.conec_g[:, self.etype.faces]
-##            fconec = fconec.reshape(-1, fconec.shape[-1])
-##            print 'subdomain fconec', fconec.shape
-##            print 'domain fconec', self.faces.eidx.conec_g.shape
-##            from tools import find_faces
-##            fbool = find_faces(self.faces.eidx.conec_g, fconec)  # , sort=True)
-#            print 'fbool', fbool.shape, fbool.sum()
-#            subfidx = self.faces.eidx.subindex(fbool)
-#            bbool = unique_rows(subfidx.conec, sort=True)
-#            # local boundary masks
-#            subfidx.set_local_mask('boundary', bbool)
-#            subfidx.set_local_mask('CUT', subfidx['boundary-BOUNDARY'])
-#            subeidx.nidx.set_local_mask('boundary', subfidx.conec[bbool])
-#            subeidx.nidx.set_local_mask('CUT', subfidx.conec[subfidx['CUT']])
-#            subfaces = self.btype(subfidx, self.etype.btype)
-#            subdomain._faces = subfaces
-        return subdomain  # self.__class__(subeidx, self.etype)
+#    def __getitem__(self, key):
+#        self.faces  # creates boundary if possible and necessary
+#        subeidx = self.eidx.subindex(key)
+#        subdomain = self.__class__(subeidx, self.etype)
+##        # Handle faces
+##        if self.etype.btype is not None:
+##            fbool = self.faces.eidx.msk.reshape(self.eidx.g.n, -1)
+##            print 'fbool0', fbool.shape, fbool.sum(), subdomain.eidx.msk.shape
+##            fbool[~subdomain.eidx.msk] = False
+##            fbool = fbool.ravel()
+###            fconec = subdomain.eidx.conec_g[:, self.etype.faces]
+###            fconec = fconec.reshape(-1, fconec.shape[-1])
+###            print 'subdomain fconec', fconec.shape
+###            print 'domain fconec', self.faces.eidx.conec_g.shape
+###            from tools import find_faces
+###            fbool = find_faces(self.faces.eidx.conec_g, fconec)  # , sort=True)
+##            print 'fbool', fbool.shape, fbool.sum()
+##            subfidx = self.faces.eidx.subindex(fbool)
+##            bbool = unique_rows(subfidx.conec, sort=True)
+##            # local boundary masks
+##            subfidx.set_local_mask('boundary', bbool)
+##            subfidx.set_local_mask('CUT', subfidx['boundary-BOUNDARY'])
+##            subeidx.nidx.set_local_mask('boundary', subfidx.conec[bbool])
+##            subeidx.nidx.set_local_mask('CUT', subfidx.conec[subfidx['CUT']])
+##            subfaces = self.btype(subfidx, self.etype.btype)
+##            subdomain._faces = subfaces
+#        return subdomain  # self.__class__(subeidx, self.etype)
 
 #    def __getitem__(self, key):
 #        self.faces  # creates boundary if possible and necessary
@@ -134,6 +134,40 @@ class BaseDomain(object):
 #            subfaces = self.btype(subfidx, self.etype.btype)
 #            subdomain._faces = subfaces
 #        return subdomain  # self.__class__(subeidx, self.etype)
+
+    def __getitem__(self, key):
+        self.faces  # creates boundary if possible and necessary
+        subeidx = self.eidx.subindex(key)
+        subdomain = self.__class__(subeidx, self.etype)
+        # Handle faces
+        if self.etype.btype is not None:
+            # global conec for domain faces
+            fconec0 = self.faces.eidx.conec_g
+            # global conec for subdomain faces
+            fconec1 = subdomain.eidx.conec_g[:, self.etype.faces]
+            fconec1 = fconec1.reshape(-1, fconec1.shape[-1])
+            # find which subdomain faces are in domain faces
+            mask = tools.in2d(fconec0, fconec1, sort=True)
+            subfidx = self.faces.eidx.subindex(mask)
+#            print 'subdomain fconec', fconec.shape
+#            print 'domain fconec', self.faces.eidx.conec_g.shape
+#            from tools import find_faces
+#            fbool = find_faces(self.faces.eidx.conec_g, fconec)  # , sort=True)
+#            print 'fbool', fbool.shape, fbool.sum()
+#            subfidx = self.faces.eidx.subindex(fbool)
+            #bbool = tools.unique_rows(subfidx.conec, sort=True)
+            bbool = tools.unique_rows(fconec1, sort=True)
+            bconec_g = fconec1[bbool]
+            bbool = tools.in2d(subfidx.conec_g, bconec_g)  # no sort
+            # local boundary masks
+            subfidx.set_local_mask('boundary', bbool)
+            subfidx.set_local_mask('CUT', subfidx['boundary-BOUNDARY'])
+            subeidx.nidx.set_local_mask('boundary', subfidx.conec[bbool])
+            subeidx.nidx.set_local_mask('CUT', subfidx.conec[subfidx['CUT']])
+#             subfaces = self.btype(subfidx, self.etype.btype)
+            subfaces = self.faces.__class__(subfidx, self.faces.etype)
+            subdomain._faces = subfaces
+        return subdomain  # self.__class__(subeidx, self.etype)
 
     @property
     def nlist(self):
@@ -256,7 +290,6 @@ class BaseDomain(object):
 
     @property
     def egn(self):
-        # TODO: use strides here
         e = np.ones(len(self.conec))
         gshp = np.einsum('e, gn -> egn', e, self.etype.gshp)
         return gshp

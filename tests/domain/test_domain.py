@@ -200,18 +200,23 @@ class TestSimpleDomain2D(Simple2D):
         assert d.eidx.nidx.g is d['q2'].eidx.nidx.g
         assert d.eidx.g is d['q2'].eidx.g
 
-#    def test_subdomain(self):
-#        allc = np.allclose
-#        nnz = np.nonzero
-#        d = self.domain2D
-#        d.faces.egroups['left'] = [1, 3, 4]
-#        q4 = d['q4']
-#        assert d.faces.eidx.g is q4.faces.eidx.g
-#        assert allc(nnz(q4.eidx.msk), [6, 7])
-#        assert allc(nnz(q4.eidx.nidx.msk), [4, 5, 7, 8])
-#        assert allc(q4.eidx.lst[q4.egroups['boundary']], [6, 7])
-#        assert allc(q4.eidx.lst[q4.egroups['BOUNDARY']], [7])
-#        assert allc(q4.eidx.lst[q4.egroups['CUT']], [6])
+    def test_subdomain(self):
+        allc = np.allclose
+        nnz = np.nonzero
+        d = self.domain2D
+        d.faces.egroups['left'] = [1, 3, 4]
+        q4 = d['q4']
+        assert d.faces.eidx.g is q4.faces.eidx.g
+        assert allc(nnz(q4.eidx.msk), [6, 7])
+        assert allc(nnz(q4.eidx.nidx.msk), [4, 5, 7, 8])
+        assert allc(q4.eidx.lst[q4.egroups['boundary']], [6, 7])
+        assert allc(q4.eidx.lst[q4.egroups['BOUNDARY']], [7])
+        assert allc(q4.eidx.lst[q4.egroups['CUT']], [6])
+        assert allc(q4.faces.coors['left'], d.coors['left*q4'])
+        assert allc(q4.boundary.coors['left'], d.coors['left*q4'])
+        assert allc(q4.coors['q2'], d.coors['q2*q4'])
+        assert allc(q4.boundary.vol, 4.)
+        assert allc(q4.vol, 1.)
 
     def test_ngroups_numbers(self):
         from fempy.fields.nfields import nScalar
