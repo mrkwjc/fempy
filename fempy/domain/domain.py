@@ -104,6 +104,9 @@ class BaseDomain(object):
             fconec1 = fconec1.reshape(-1, fconec1.shape[-1])
             # find which subdomain faces are in domain faces
             mask = tools.in2d(fconec0, fconec1)  # no sort!
+            # be sure only one occurence of each face is taken
+            mask2 = tools.unique_rows(fconec0[mask], strict=False)
+            mask[mask] = mask2
             # create subindex
             subfidx = self.faces.eidx.subindex(mask)
             # now we will identify boundary elements
@@ -343,7 +346,25 @@ class Surface3D(Surface):
             t = np.einsum('eni, bgnj -> ebgij',
                           self.ecoors, self.etype.bgshpd)
             n = normalize(np.cross(t[..., 0], t[..., 1]))
-            faces.orientation[:] = n.reshape(faces.orientation.shape)
+            # Agree rows, might be necessary if domain is a subdomain
+            #
+            # TODO This is a mess which should not be here. Currently this
+            # agreement is necessary only here so maybe this is not big deal
+            # however this might arise also in other places too. The general
+            # problem is that domain faces elements can be given in any
+            # order when subdomain is created (faces are also subdomains),
+            # but here we need a specific order related to domain conec.
+            # It seems there's no obvious way to assure globally that
+            # domain.faces.eidx.conec_g is always coincident with
+            # domain.eidx.conec_g[:, self.etype.faces]
+            # Maybe didx, fidx should be computed when subdomain is created?
+            fconecd = self.eidx.conec_g[:, self.etype.faces]
+            fconecd = fconecd.reshape(-1, fconecd.shape[-1])
+            fconecf = faces.eidx.conec_g
+            didx, fidx = tools.agree_rows(fconecd, fconecf)
+            # Assign orientarion to faces
+            # faces.orientation[:] = n.reshape(faces.orientation.shape)
+            faces.orientation[fidx] = n.reshape(faces.orientation.shape)[didx]
         return faces
 
     @property
