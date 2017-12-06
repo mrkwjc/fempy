@@ -633,6 +633,8 @@ def prepare_time_model_data(m, what, time, data=None):
 
 
 def _dump(fname, points, cells, point_data, cell_data, ascii=False):
+    if len(points) == 0:
+        raise ValueError("Sorry, no data to be processed. Empty domain?")
     write(fname, points, cells,
           point_data=point_data, cell_data=cell_data,
           is_ascii=ascii)
