@@ -165,6 +165,24 @@ def in2d(a, b, sort=False):
 
 find_faces = in2d
 
+
+def agree_rows(a, b):
+    """
+    Agree indices of same rows in a and b (which are 2D arrays).
+
+    For a given 'a' and 'b' computes index arrays 'aidx', 'bidx', such that
+    a[aidx] == b[bidx]. Input arrays must be of the same lengts and all 'a'
+    rows must be present in 'b' otherwise ValueError is raised
+
+    Returns tuple (aidx, bidx)
+    """
+    aidx = np.lexsort(a.T)
+    bidx = np.lexsort(b.T)
+    if np.allclose(a[aidx], b[bidx]):
+        return aidx, bidx
+    else:
+        raise ValueError("Rows indices cannot be agreed")
+
 # def find_faces(fconec1, fconec2, edges=None, sort=False):
 #    """
 #    Finds positions of faces2 in faces1 as boolean array
@@ -207,6 +225,7 @@ def create_faces(domain):
     # Create all faces conec
     fconec0 = d.eidx.conec_g[:, d.etype.faces]         # global fconec
     fconec = fconec0.reshape(-1, fconec0.shape[-1])    # reshape to 2D
+    # fconec = fconec[unique_rows(fconec, strict=False)]
     # Create faces index
     from index import EIndex
     fidx = EIndex(fconec, nidx=d.eidx.nidx)  # should fconec be unique?

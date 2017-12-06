@@ -68,6 +68,14 @@ class TestTools(object):
         res = np.array([True, True, True, False, True, True, True, True])
         assert np.allclose(res, uneven_sum(arr, mask, keepshape=True))
 
+    def test_agree_rows(self):
+        a = np.arange(12).reshape(4, 3)
+        b = np.arange(12)[::-1].reshape(4, 3)
+        aidx, bidx = agree_rows(a, a[::-1])
+        assert np.allclose(a[aidx], a[::-1][bidx])
+        with pytest.raises(ValueError):
+            aidx, bidx = agree_rows(a, b)
+
     def test_create_faces(self):
         d = testing.common.SquareWithCircle()
         f = create_faces(d)
