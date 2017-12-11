@@ -116,7 +116,7 @@ class Mlm(test_linear.Mlm):
 class Test_Ivp_Solvers(test_linear.Solver_Test):
     def test_ivp_solvers(self, capsys):
         N = 1  # NUMBER OF SOLVER PASSAGES FOR EVERY MODEL
-        models = [M, Mbcs, Mlm]  # Mbcseq, [Mscipy]
+        models = [M, Mbcs, Mlm, Mbcseq]  # , [Mscipy]
 
         with capsys.disabled():
             print "\n"
@@ -127,15 +127,15 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
             solvers = [ivp.BDFSolver]
             methods = mc
             preconditioners = pc + [None]
-            #self.iterate_solvers(models, solvers, methods, preconditioners, N,)
+            self.iterate_solvers(models, solvers, methods, preconditioners, N,)
                                  # verbose=True)
 
             # And then test the rest with default methods and preconditioners
             _, _, solvers = get_solvers()
             methods = []
             preconditioners = []
-            self.iterate_solvers(models+[Mbcseq], solvers, methods, preconditioners, N)
-                                 #verbose=True)
+            self.iterate_solvers(models, solvers, methods, preconditioners, N)
+                                 # verbose=True)
 
     def test_compare_BDF_bcseq(self):
         import numpy as np
@@ -143,43 +143,38 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         s1 = ivp.BDFSolverDS(m)
         s1.update()
         s2 = ivp.BDFSolver(m)
-        s2._verbose=False
+        s2._verbose = False
         s2.update()
         s2.update_c(0.1)
-        
+
         Js1 = s1.Jsparse
         I = np.eye(10)
         Js1 = I - 0.1 * s1.Jsparse
         Js2 = s2.Jsparse.toarray()
-                
+
         assert np.allclose(Js1, Js2)
-        
+
         x = np.random.rand(10)
-        print s2.J*x
-        print s2.Jsparse*x
         assert np.allclose(s2.J*x, s2.Jsparse*x)
-        
+
     def test_compare_BDF_bcs(self):
         import numpy as np
         m = Mbcs()
         s1 = ivp.BDFSolverDS(m)
         s1.update()
         s2 = ivp.BDFSolver(m)
-        s2._verbose=False
+        s2._verbose = False
         s2.update()
         s2.update_c(0.1)
-        
+
         Js1 = s1.Jsparse
         I = np.eye(10)
         Js1 = I - 0.1 * s1.Jsparse
         Js2 = s2.Jsparse.toarray()
-        
-        print Js1 - Js2
+
         assert np.allclose(Js1, Js2)
-        
+
         x = np.random.rand(10)
-        print s2.J*x
-        print s2.Jsparse*x
         assert np.allclose(s2.J*x, s2.Jsparse*x)
 
     def test_compare_BDF_lm(self):
@@ -188,7 +183,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         s1 = ivp.BDFSolverDS(m)
         s1.update()
         s2 = ivp.BDFSolver(m)
-        s2._verbose=False
+        s2._verbose = False
         s2.update()
         s2.update_c(0.1)
         

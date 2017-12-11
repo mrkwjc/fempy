@@ -175,7 +175,7 @@ class BDFSolver(ODESolver):
         self.BT0 = self.BT
         self.I = _identity_like(self.K0)
         if self.nlm:
-            self.Ilm = _identity_like(self.B, n=len(self.B))
+            self.Ilm = _identity_like(self.B, n=len(self.B)) 
         if self.K is None:
             self.t0 = self.model.time
             self.y0 = self.x0
@@ -196,6 +196,10 @@ class BDFSolver(ODESolver):
                 self.Klm -= self.Ilm  # take Ilm into account
             self._update_Mlm()
 
+    # Unfortunately ne need to hack update_P.
+    # This is because our jacobian is now not K, but I - c*K and changes are
+    # needed to properly handle bcs and bcseq. Possibly this could be
+    # better done (but not here i think, in linear solver rather).
     def _update_P(self):
         K = self.K
         nbcs = self.nbcs
@@ -205,96 +209,41 @@ class BDFSolver(ODESolver):
             self.P = None
             return
         if not nbcs and not nbcseq:
-            #K = self.I - self.c * K
             P = pre(K)  # LOP or sp matrix
         else:
             bcsr = self.bcsr.copy()
+            c = self.c
             if nbcseq:
                 K = K.copy()  # this is safe but this is a copy...
                 # TODO: K should not be copied here at all
                 c0, c1, c2 = self.bcseqc
                 bcseq0 = self.bcseq0
                 bcseq1 = self.bcseq1
-                c01 = c0/c1
+                c01 = c0/c1 * (-c / (1. - c))  # WE HACK HERE ...
                 K[bcseq0] += K[bcseq1]
-                K[bcseq0, bcseq1] -= 1.
-                K[:, bcseq0] -= linear._multiply(K[:, bcseq1], -self.c*c01/(1.-self.c))  # elementwise
+                K[bcseq0, bcseq1] -= 1.  # ... AND HERE ...
+                K[:, bcseq0] -= linear._multiply(K[:, bcseq1], c01)
                 bcsr[bcseq1] = True
-            #K = self.I - self.c * K
             K0 = K[~bcsr]
             K0 = K0[:, ~bcsr]
             Kbcs = K[:, bcsr]
             P0 = pre(K0)  # LOP or sp matrix
-            
-            MK0 = np.linalg.inv(K0.toarray())
-            J0 = self.Jsparse[~bcsr]
-            J0 = J0[:, ~bcsr]
-            MJ0 = np.linalg.inv(J0.toarray())
-            
-            #print K.toarray() - self.Jsparse[:self.nlhs, :self.nlhs].toarray()
-            #print MK0 - MJ0[:self.nlhs, :self.nlhs]
-
 
             def matvec(b):
-                b = b.copy()  # why do i need copy?
-                b[bcsr] /= (1. - self.c)
-#                if nbcseq:
-#                    b[bcseq1] *= (1. - self.c)
-#                    b[bcseq1] /= (1./c1 - self.c)
-#                    Kbcs.toarray()[bcseq0] -= 1
+                b = b.copy()  # need a copy, to not alter original b
+                b[bcsr] /= (1. - self.c)  # ... AND HERE
                 bbcs = (Kbcs.dot(b[bcsr]))[~bcsr]  # b carries x at bcsr
                 b0 = b[~bcsr] - bbcs
                 x0 = P0.dot(b0)
                 x = b.copy()                     # copies also x at bcsr
-                # x[bcsr] = bbcsr
                 x[~bcsr] = x0
-                # x[bcsr] /= (1 - self.c)
                 if nbcseq:
-                    x[bcseq1] += c01 * x[bcseq0] * self.c / (1. - self.c)
+                    x[bcseq1] -= c01 * x[bcseq0]
                 return x
             P = linear.LOP(K.shape, dtype=K.dtype, matvec=matvec)  # LOP
         self.P = P
-#
-#    def _update_Klm(self):
-#        P = self.P
-#        if P is None:
-#            self.Klm = None
-#            return
-#        B = self.B
-#        BT = self.BT
-#        if B is None:
-#            self.Klm = None
-#            return
-#        B = -self.c * B
-#        BT = -self.c * BT
-#        self.Klm = B.dot(P.dot(BT))      # Use preconditioner to inverse?
-#
-#    def _update_Mlm(self):
-#        Klm = self.Klm
-#        if Klm is None:
-#            self.Mlm = None
-#            return
-#        if scipy.sparse.issparse(Klm):   # Efficiency for many lms??
-#            Mlm = scipy.sparse.linalg.inv(Klm)
-#        else:
-#            Mlm = np.linalg.inv(Klm)
-#        self.Mlm = Mlm
-#
-#    def _matvecM(self, b):
-#        P = self.P
-#        if not self.nlm:
-#            x = P.dot(b)
-#            lm = None
-#        else:
-#            bx, blm = b[:self.nlhs], b[self.nlhs:]
-#            B = self.B
-#            BT = self.BT
-#            Mlm = self.Mlm
-#            x, lm = linear._solvelm(P, B, BT, Mlm, bx, blm)
-##        if self.nbcs:  # This is done in P and Mlm already...
-##            x[self.bcsr] = b[self.bcsr]
-#        return linear._append(x, lm)
 
+    # Get also consistent J (for I - c*K)
     def _matvecJ(self, x):
         ll = super(self.__class__, self)._matvecJ(x)
         if self.nlm:
@@ -305,8 +254,9 @@ class BDFSolver(ODESolver):
             ll[:self.nlhs][self.bcseq1] *= -self.c
             ll[:self.nlhs][self.bcseq1] += x[self.bcseq1]
             ll[:self.nlhs][self.bcseq0] -= x[self.bcseq1]
-        return ll  # self.Jsparse*x
+        return ll
 
+    # and Jsparse ...
     @property
     def Jsparse(self):
         Js = super(self.__class__, self).Jsparse.tocsc()
@@ -321,24 +271,7 @@ class BDFSolver(ODESolver):
             Js[self.bcseq0, self.bcseq1] -= 1.
         return Js
 
-#    def _matvecJ(self, x):
-#        ll = super(self.__class__, self)._matvecJ(x)
-#        ll = x - self.c * ll
-#        return ll # self.Jsparse*x
-#
-#    @property
-#    def Jsparse(self):
-#        Js = super(self.__class__, self).Jsparse.tocsc()
-#        if self.nlm:
-#            I = scipy.sparse.bmat([[self.I, None], [None, self.Ilm]])
-#        else:
-#            I = self.I
-#        Js = I - self.c*Js
-#        return Js
-
     def step_solve(self, db):
-        #db = db.copy()
-        #db[self.nlhs][self.bcsr] = db[self.nlhs][self.bcsr]/(1. - self.c)
         if self.K is None:  # use KrylovJacobian
             def res(dy):
                 c = -self.c

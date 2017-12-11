@@ -355,8 +355,8 @@ class LinearSolver(Solver):
                 bcseq0 = self.bcseq0
                 bcseq1 = self.bcseq1
                 c01 = c0/c1
-                K[:, bcseq0] -= _multiply(K[:, bcseq1], c01)  # elementwise
                 K[bcseq0] += K[bcseq1]
+                K[:, bcseq0] -= _multiply(K[:, bcseq1], c01)  # elementwise
                 bcsr[bcseq1] = True
             K0 = K[~bcsr]
             K0 = K0[:, ~bcsr]

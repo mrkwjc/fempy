@@ -464,7 +464,6 @@ class Test_Linear_Solvers(Solver_Test):
             m.update()
             x = np.random.rand(m.nlhs+m.nlm)
             assert np.allclose(m.J*x, m.Jsparse*x)
-            # assert np.allclose(m.Jsparse*(m.M*b), b)
 
 
 class Test_Basic(Solver_Test):
