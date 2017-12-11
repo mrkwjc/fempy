@@ -450,6 +450,22 @@ class Test_Linear_Solvers(Solver_Test):
             self.iterate_solvers(models, solvers, methods, preconditioners, N,
                                  tol=1e-8)
 
+    def test_direct_J_M(self):
+        for model in [M, Mbcs, Mbcseq, Mlm]:
+            m = linear.DirectSolver(model)
+            m.update()
+            b = np.random.rand(m.nlhs+m.nlm)
+            assert np.allclose(m.J*(m.M*b), b)
+            assert np.allclose(m.Jsparse*(m.M*b), b)
+
+    def test_direct_J_Jsparse(self):
+        for model in [M, Mbcs, Mbcseq, Mlm]:
+            m = linear.DirectSolver(model)
+            m.update()
+            x = np.random.rand(m.nlhs+m.nlm)
+            assert np.allclose(m.J*x, m.Jsparse*x)
+            # assert np.allclose(m.Jsparse*(m.M*b), b)
+
 
 class Test_Basic(Solver_Test):
     def test_empty_model(self):

@@ -515,7 +515,8 @@ class LinearSolver(Solver):
         attrs = ['nlhs', 'shape_lhs', 'dtype', 'nlm', 'nbcs', 'bcsr', 'x_bcsr',
                  'n', 'shape', 'x0', 'bcseq0', 'bcseq1', 'bcseqc', 'nbcseq',
                  'x_bcseq0', 'x_bcseq1',
-                 'K', 'P', 'B', 'BT', 'Klm', 'Mlm']
+                 'K', 'P', 'B', 'BT', 'Klm', 'Mlm',
+                 'c', 'K0', 'B0', 'BT0', 'I', 'Ilm', 't0', 'y0', 'f0']
         for a in attrs:
             if hasattr(self, a):
                 delattr(self, a)
