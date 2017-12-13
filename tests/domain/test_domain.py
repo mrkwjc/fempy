@@ -290,6 +290,47 @@ class TestSimpleDomain2D(Simple2D):
         disp = np.random.rand(*coors.shape)*0.01
         d.update(disp)
         assert np.allclose(d.coors, coors+disp)
+        d.update(-disp)  # recover original coors
+
+    def test_axisymmetry(self):
+        allc = np.allclose
+        nnz = np.nonzero
+        d = self.domain2D
+        b = d.boundary
+
+        d.axis = 'auto'
+        assert allc(d.axis, 0.)
+        assert allc(d.radius, d.gcoors[..., 0])
+        assert allc(d.radiusn, d.coors[..., 0])
+        assert allc(d.gvol, 2*np.pi*d.radius*(0.5*1*1))
+        assert allc(nnz(d.ngroups['axis']), [0, 3, 6])
+        assert allc(b.axis, 0.)
+        assert allc(b.radius, b.gcoors[..., 0])
+        assert allc(b.radiusn, b.coors[..., 0])
+        assert allc(b.gvol, 2*np.pi*b.radius*(1))
+        assert allc(nnz(b.eidx.nidx.g['axis']), [0, 3, 6])
+
+        d.axis = -1.
+        assert allc(d.axis, -1.)
+        assert allc(d.radius, d.gcoors[..., 0]+1.)
+        assert allc(d.radiusn, d.coors[..., 0]+1.)
+        assert allc(d.gvol, 2*np.pi*d.radius*(0.5*1*1))
+        assert allc(d.ngroups['axis'], False)
+        assert allc(b.axis, -1)
+        assert allc(b.radius, b.gcoors[..., 0]+1)
+        assert allc(b.radiusn, b.coors[..., 0]+1)
+        assert allc(b.gvol, 2*np.pi*b.radius*(1))
+        assert allc(b.eidx.nidx.g['axis'], False)
+
+        d.axis = None
+        assert d.axis is None
+        assert d.radius is None
+        assert d.radiusn is None
+        assert allc(d.gvol, (0.5*1*1))
+        with pytest.raises(KeyError):
+            d.ngroups['axis']
+        with pytest.raises(AssertionError):
+            d.axis = 1.
 
 
 class TestSimple3D(Simple3D):

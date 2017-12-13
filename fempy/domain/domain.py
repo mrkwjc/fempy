@@ -11,6 +11,7 @@ from fempy.fields.algebra import normalize
 from elems import guess_etype
 from index import EIndex, EGroups, NGroups
 import tools
+import __builtin__
 
 # We will use cached property throughout domains
 property = tools.cached_property
@@ -219,7 +220,7 @@ class BaseDomain(object):
 #        return nvol
 #
 #    @property
-#    def nvol2(self):
+#    def nvolu(self):
 #        nvol = np.zeros((self.nelem, self.etype.nnode))
 #        nvol[:] = self.evol[:, None]/self.etype.nnode
 #        F = nScalar(self)
@@ -269,6 +270,58 @@ class BaseDomain(object):
             self.eidx.nidx.g.coors[self.eidx.nidx.lst] += disp
         self.invalidate_caches()
 
+    # ### Axisymmetry specific code
+    # TODO: the below attributes should not be visible in 3D
+    @__builtin__.property
+    def axis(self):
+        if not hasattr(self, '_axis'):
+            self._axis = None
+        return self._axis
+
+    @axis.setter
+    def axis(self, ax):
+        if self.ndime > 2 and ax is not None:
+            raise AttributeError("Can't set 'axis' attribute for 3D domains")
+        # If ax is None (back to plane surface)
+        if ax is None:
+            self._axis = None
+            self.ngroups.pop('axis', None)  # removes 'axis' group if exists
+            self.invalidate_caches()
+            return
+        # Otherwise (if 'auto' set minimum x coordinate).
+        x = self.coors[..., 0]
+        if ax in ['auto', 'minx']:
+            ax = x.min()
+        assert isinstance(ax, (np.float, np.int)), "Axis must be a number" \
+                                                   " (x coordinate)"
+        assert (x >= ax).all(), "All x coordinates must be greater than axis"
+        self._axis = float(ax)
+        # when axis is changed other things change
+        self.invalidate_caches()
+        # set the same axis to the faces and boundary
+        if self.faces is not None:
+            self.faces.axis = ax
+        if self.boundary is not None:
+            self.boundary.axis = ax
+        # Set 'axis' ngroup
+        rn = self.radiusn  # always > 0
+        self.ngroups['axis'] = rn < np.spacing(rn)*2
+
+    @property
+    def radius(self):
+        if self.axis is None:
+            return None
+        radius = self.gcoors[..., 0] - self.axis
+        return gScalar(self, radius)
+    radiusg = radius
+
+    @property
+    def radiusn(self):
+        if self.axis is None:
+            return None
+        radiusn = self.coors[..., 0] - self.axis
+        return nScalar(self, radiusn)
+
 
 class Volume(BaseDomain):
     """
@@ -283,11 +336,15 @@ class Surface(BaseDomain):
     def __getitem__(self, key):
         subdomain = BaseDomain.__getitem__(self, key)
         subdomain.thickness[:] = self.thickness[key]
-        # TODO: make a special function to get data only # .getdata(key)
+        subdomain.axis = self.axis
+        # TODO: how to properly inherit data in subdomain? Question relevant
+        # also for Curve and Points
         return subdomain
 
     @property
     def thickness(self):
+        if self.axis is not None:
+            return 2*np.pi * self.radius
         if not hasattr(self, '_thickness'):
             self._thickness = gScalar(self, 1.)
         return self._thickness
@@ -304,11 +361,13 @@ class Curve(BaseDomain):
     def __getitem__(self, key):
         subdomain = BaseDomain.__getitem__(self, key)
         subdomain.cross[:] = self.cross[key]
-        # TODO: make a special function to get data only # .getdata(key)
+        subdomain.axis = self.axis
         return subdomain
 
     @property
     def cross(self):
+        if self.axis is not None:
+            return 2*np.pi * self.radius
         if not hasattr(self, '_cross'):
             self._cross = gScalar(self, 1.)
         return self._cross
@@ -325,11 +384,13 @@ class Points(BaseDomain):
     def __getitem__(self, key):
         subdomain = BaseDomain.__getitem__(self, key)
         subdomain.gvol[:] = self.gvol[key]
-        # TODO: make a special function to get data only # .getdata(key)
+        subdomain.axis = self.axis
         return subdomain
 
     @property
     def gvol(self):
+        if self.axis is not None:
+            return 2*np.pi * self.radius
         if not hasattr(self, '_gvol'):
             self._gvol = gScalar(self, 1.)
         return self._gvol
