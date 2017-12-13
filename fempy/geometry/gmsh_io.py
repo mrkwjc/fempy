@@ -477,25 +477,30 @@ def prepare_domain_data(d, add_normals=True):
     coors = tools.add_dimensions(d.coors)
     conec = d.conec
     etype = _fempy_to_meshio_type[d.etype.name]
-    # PLEASE DO SOMETHING WITH THIS MESS
-    lst = d.boundary.eidx.nidx.lst
-    pos = d.eidx.nidx.pos[lst]
-    bconec = pos[d.boundary.conec]
-    # PLEASE
-    betype = _fempy_to_meshio_type[d.boundary.etype.name]
 
     # Meshio data
     points = coors
-    cells = {etype: conec, betype: bconec}
+    cells = {etype: conec}  # , betype: bconec}
     point_data = {}
     cell_data = {}
     data = (points, cells, point_data, cell_data)
     if hasattr(d, 'normal') and add_normals:
         data = prepare_field_data(d.normal, 'domain_normals',
                                   d, data)
-    if hasattr(d.boundary, 'normal') and add_normals:
-        data = prepare_field_data(d.boundary.normal, 'boundary_normals',
-                                  d.boundary, data)
+    # Handle boundary  (some recurrency?)
+    if d.boundary is not None:
+        if d.boundary.nelem > 0:
+            # PLEASE DO SOMETHING WITH THIS MESS
+            lst = d.boundary.eidx.nidx.lst
+            pos = d.eidx.nidx.pos[lst]
+            bconec = pos[d.boundary.conec]
+            # PLEASE
+            betype = _fempy_to_meshio_type[d.boundary.etype.name]
+            cells[betype] = bconec
+            if hasattr(d.boundary, 'normal') and add_normals:
+                data = prepare_field_data(d.boundary.normal,
+                                          'boundary_normals',
+                                          d.boundary, data)
     return data
 
 
