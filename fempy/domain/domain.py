@@ -407,6 +407,7 @@ class Surface3D(Surface):
             t = np.einsum('eni, bgnj -> ebgij',
                           self.ecoors, self.etype.bgshpd)
             n = normalize(np.cross(t[..., 0], t[..., 1]))
+            n = n.reshape(-1, *n.shape[2:])
             # Agree rows, might be necessary if domain is a subdomain
             #
             # TODO This is a mess which should not be here. Currently this
@@ -421,8 +422,13 @@ class Surface3D(Surface):
             # Maybe didx, fidx should be computed when subdomain is created?
             fconecd = self.eidx.conec_g[:, self.etype.faces]
             fconecd = fconecd.reshape(-1, fconecd.shape[-1])
+            uidx = tools.unique_rows(fconecd, strict=False)
+            fconecd = fconecd[uidx]
+            n = n[uidx]
             fconecf = faces.eidx.conec_g
+            # ## is this really necesary ??
             didx, fidx = tools.agree_rows(fconecd, fconecf)
+            # ##
             # Assign orientarion to faces
             # faces.orientation[:] = n.reshape(faces.orientation.shape)
             faces.orientation[fidx] = n.reshape(faces.orientation.shape)[didx]

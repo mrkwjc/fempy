@@ -225,7 +225,7 @@ def create_faces(domain):
     # Create all faces conec
     fconec0 = d.eidx.conec_g[:, d.etype.faces]         # global fconec
     fconec = fconec0.reshape(-1, fconec0.shape[-1])    # reshape to 2D
-    # fconec = fconec[unique_rows(fconec, strict=False)]
+    fconec = fconec[unique_rows(fconec, strict=False)]
     # Create faces index
     from index import EIndex
     fidx = EIndex(fconec, nidx=d.eidx.nidx)  # should fconec be unique?
