@@ -50,45 +50,40 @@ class LinearElastic(Model):
         d = self.domain
         b = self.domain.boundary
         # on domain nodes
-        self.u = nVector(d)           # unknown displacements
-        self.f = nVector(d)           # right hand side forces
-        self.bc = nVector(d, False)  # Dirichlet boundary conditions
+        self.u = nVector(d)           # displacement
+        self.f = nVector(d)           # explicit right hand side forces
+        self.bcs = nVector(d, False)  # Dirichlet boundary conditions
         # on domain integration points
-        self.cijkl = gTensor4(d)      # material tensor
+        self._cijkl = gTensor4(d)     # material tensor
         self.rho = gScalar(d)         # material density
         self.gravity = gVector(d)     # gravity vector
         # on boundary integration points
-        if b is not None:
-            self.p = gScalar(b)           # normal pressures on boundary
-            self.t = gScalar(b)           # tangential pressures on boundary
-            if d.ndime == 3:
-                self.t = gField(b, [0, 0.])
-            self.q = gVector(b)           # pressures on global coordinates
-        # change default solver to direct solver
-        # from fempy.solvers.linear import DirectSolver
-        # self.lsolver = DirectSolver(self)
+        self.p = gScalar(b)           # normal pressures on boundary
+        self.t = gScalar(b)           # tangential pressures on boundary
+        if d.ndime == 3:
+            self.t = gField(b, [0, 0.])
+        self.q = gVector(b)           # pressures on global coordinates
+
+        # displacement is our unknown
+        self.lhs = self.u
 
     def lame(self, lam, mu, egroups=None):
         cijkl = lame2cijkl(lam, mu, ndime=self.domain.ndime)
         if egroups is None:
-            self.cijkl[:] = cijkl
+            self._cijkl[:] = cijkl
         else:
-            self.cijkl[egroups] = cijkl
+            self._cijkl[egroups] = cijkl
 
     def ev(self, E, v, egroups=None):
         cijkl = ev2cijkl(E, v, ndime=self.domain.ndime)
         if egroups is None:
-            self.cijkl[:] = cijkl
+            self._cijkl[:] = cijkl
         else:
-            self.cijkl[egroups] = cijkl
+            self._cijkl[egroups] = cijkl
 
     @property
-    def lhs(self):
-        return self.u
-
-    @property
-    def bcs(self):
-        return self.bc
+    def cijkl(self):
+        return self._cijkl
 
     @property
     def rhs(self):
@@ -166,29 +161,16 @@ class PlaneStrain(LinearElastic2D):
 
 class PlaneStress(LinearElastic2D):
     @property
-    def cijkl2(self):
-        cijkl2 = self.cijkl.copy()
-        c0011 = cijkl2[..., 0, 0, 1, 1]
-        c0000 = cijkl2[..., 0, 0, 0, 0]
+    def cijkl(self):
+        cijkl = self._cijkl.copy()
+        c0011 = cijkl[..., 0, 0, 1, 1]
+        c0000 = cijkl[..., 0, 0, 0, 0]
         corr = (c0011**2)/c0000
-        cijkl2[..., 0, 0, 0, 0] -= corr
-        cijkl2[..., 0, 0, 1, 1] -= corr
-        cijkl2[..., 1, 1, 0, 0] -= corr
-        cijkl2[..., 1, 1, 1, 1] -= corr
-        return cijkl2
-
-    @property
-    def jac(self):
-        # Assemble stiffness matrix
-        u = self.lhs
-        nu = nabla(u)
-        bu = 0.5*(nu + transpose(nu))      # small strain operator
-        return qform(self.cijkl2, bu, bu)  # the same trial and test
-
-    @property
-    def sigma(self):
-        sigma = tensordot(self.cijkl2, self.eps)
-        return sigma
+        cijkl[..., 0, 0, 0, 0] -= corr
+        cijkl[..., 0, 0, 1, 1] -= corr
+        cijkl[..., 1, 1, 0, 0] -= corr
+        cijkl[..., 1, 1, 1, 1] -= corr
+        return cijkl
 
     @property
     def epsz(self):
@@ -204,25 +186,15 @@ class PlaneStress(LinearElastic2D):
 class Axisymmetry(PlaneStrain):
     def init(self, *args, **kwargs):
         PlaneStrain.init(self, **kwargs)
-        # Set axis of symmetry as minimum x coordinate
-        self.axis = self.domain.coors[..., 0].min()
-        # Set domain thickness for integration integration
-        self.domain.thickness[:] = 2 * np.pi * self.radius  # This can evolve?
-        # Fix axis of symmetry horizontally if necessary
-        dx = self.domain.coors[..., 0] - self.axis
-        tol = np.spacing(dx)*2
-        self.domain.ngroups['axis'] = dx < tol
-        self.bcs[dx < tol, 0] = True
-        # Prepare boundary
-        # if domain.boundary is not None:
-        radiusb = self.domain.boundary.gcoors[..., 0] - self.axis
-        self.domain.boundary.cross[:] = 2 * np.pi * radiusb
-        self.radiusn = nScalar(self.domain, dx)
+        axis = kwargs.pop('axis', 'auto')
+        self.domain.axis = axis
+        self.bcs['axis', 0] = True  # fix horizontal disp
 
     @property
     def radius(self):
-        radius = self.domain.gcoors[..., 0] - self.axis
-        return gScalar(self.domain, radius)
+        return self.domain.radius
+        #radius = self.domain.gcoors[..., 0] - self.axis
+        #return gScalar(self.domain, radius)
 
     @property
     def epsz(self):
