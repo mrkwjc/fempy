@@ -4,7 +4,7 @@ Created on Wed May 18 12:07:58 2016
 
 @author: mwojc
 """
-from fempy.models.models import Model
+from fempy.models.model import Model
 from fempy.fields.nfields import nScalar
 from fempy.fields.gfields import gScalar, gTensor
 from fempy.fields.operators import dot, grad, operator, onboundary, nabla

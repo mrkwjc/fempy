@@ -146,7 +146,7 @@ class Test_Elastic(object):
         m.bcs['bottom*left'] = True
         m.p['right'] = 5.
         m.solve()
-        m.preview()
+#        m.preview()
         assert np.allclose(m.lhs, sol, atol=1e-7)
         assert np.allclose(m.jac_times_lhs, m.lop)
         model_test(m, x0=sol)

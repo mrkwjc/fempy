@@ -6,7 +6,7 @@ Created on Fri Jun 27 21:30:46 2014
 """
 
 from fempy.geometry import Rectangle
-from fempy.physics import LinearElastic
+from fempy.models.elastic import ev2cijkl
 from fempy.fields.nfields import nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gTensor4
 from fempy.fields.operators import dot, grad, nabla
@@ -21,7 +21,7 @@ d = Rectangle(elsize=0.05).gmsh.domain(2)
 u = nVector(d)
 nu = nabla(u)
 bu = 0.5*(nu + transpose(nu))  # small strain operator
-cijkl = gTensor4(d, LinearElastic(20000., 0.3).c(2))
+cijkl = gTensor4(d, ev2cijkl(20000., 0.3, ndime=2))  # material tensor
 K = qform(cijkl, bu)  # the same trial and test
 
 # Assemble body forces - weight

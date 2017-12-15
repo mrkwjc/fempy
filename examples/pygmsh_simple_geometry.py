@@ -1,11 +1,14 @@
-from pygmsh import Geometry
+# -*- coding: utf-8 -*-
+"""
+Created on Fri Jun 27 21:30:46 2014
 
+@author: mwojc
+"""
+import pygmsh
 from fempy.geometry import Gmsh
-from fempy.models.elastic import LinearElastic
-from fempy.geometry.gmsh_io import preview_fields
 
 # Geometry and domain
-pg = Geometry()
+pg = pygmsh.built_in.Geometry()
 c1 = pg.add_circle([0., 0., 0.], 1., 0.25)
 c2 = pg.add_circle([0., 0., 0.], 5., 1, holes=[c1])
 t1, v1, l1 = pg.extrude(c1.plane_surface, [0, 0, 3.])
@@ -26,29 +29,3 @@ g = Gmsh(pg, entities={3: {1: 'c1',
                        }
          )
 g.preview()
-
-#d = g.domain(1)
-
-## Model
-#m = LinearElastic(d)
-#m.ev(20000., 0.3)
-
-## Dirichlet boundary conditions
-#m.bcs['c1_bottom + c2_bottom'] = True
-## m.bcs['c2_side'] = True
-
-## Thermal load
-#from fempy.fields.algebra import tensordot
-#from fempy.fields.gfields import gTensor
-#from fempy.fields.operators import lform, small_strain
-#alpha = 1e-4 * gTensor(d, [[1., 0, 0], [0, 1, 0], [0, 0, 1]])
-#dT = 3.
-#eps_dT = alpha * dT
-#sigma_dT = tensordot(m.cijkl, eps_dT)
-#m.f[:] += lform(sigma_dT, small_strain(m.u))
-
-## Solve
-#m.solve()
-
-## Preview
-#preview_fields([m.u, m.sigma], ['u [m]', 'stress [kPa]'])
