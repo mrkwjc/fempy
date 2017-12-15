@@ -13,6 +13,9 @@ import linear
 import _bdf
 
 
+hasattr = linear.hasattr
+
+
 def _identity_like(A, n=None):
     if A is None:
         return
