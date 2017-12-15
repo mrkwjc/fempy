@@ -342,16 +342,22 @@ class Surface(BaseDomain):
         return subdomain
 
     @property
+    def _gvol(self):
+        return super(Surface, self).gvol
+
+    @property
     def thickness(self):
+        # TODO: we should keep the boundary thickness always compatibile
+        # superdomain concept is necessary here!
         if self.axis is not None:
             return 2*np.pi * self.radius
         if not hasattr(self, '_thickness'):
             self._thickness = gScalar(self, 1.)
         return self._thickness
 
-    @property
+    @__builtin__.property
     def gvol(self):
-        return super(Surface, self).gvol * self.thickness
+        return self._gvol * self.thickness
 
 
 class Curve(BaseDomain):
@@ -365,16 +371,30 @@ class Curve(BaseDomain):
         return subdomain
 
     @property
-    def cross(self):
-        if self.axis is not None:
-            return 2*np.pi * self.radius
-        if not hasattr(self, '_cross'):
-            self._cross = gScalar(self, 1.)
-        return self._cross
+    def _gvol(self):
+        return super(Curve, self).gvol
 
     @property
+    def thickness(self):
+        if self.axis is not None:
+            return 2*np.pi * self.radius
+        if not hasattr(self, '_thickness'):
+            self._thickness = gScalar(self, 1.)
+        return self._thickness
+
+    @property
+    def width(self):
+        if not hasattr(self, '_width'):
+            self._width = gScalar(self, 1.)
+        return self._width
+
+    @__builtin__.property
+    def cross(self):
+        return self.thickness * self.width
+
+    @__builtin__.property
     def gvol(self):
-        return super(Curve, self).gvol * self.cross
+        return self._gvol * self.cross
 
 
 class Points(BaseDomain):

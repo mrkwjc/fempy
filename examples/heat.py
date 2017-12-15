@@ -178,6 +178,7 @@ def test_p2_time():
             m.time0 = 0.
             m.time1 = 120*60.
             self.bcs['left'] = True
+            #self.bcseq = [['bottom_right', 'top_right']]
 
         def kij_update(self):
             T = ongauss(self.T)

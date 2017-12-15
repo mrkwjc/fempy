@@ -211,7 +211,7 @@ def lform(f, v=None):
 def lformu(f):
     d = f.domain
     gf = ongauss(f)
-    gvals = gf * d.gvol
+    gvals = np.einsum('eg...,eg->eg...', gf, d.gvol)
     evals = gvals.sum(1)
     envals = np.zeros((d.nelem, d.etype.nnode)+f.sshape)
     envals[:] = evals[:, None]/d.etype.nnode

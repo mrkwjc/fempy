@@ -272,13 +272,13 @@ class TestSimpleDomain2D(Simple2D):
         d.gvol
         d.boundary.normal
         assert d.coors is d.__dict__['coors']
-        assert d.gvol is d.__dict__['gvol']
+        assert d.gijac is d.__dict__['gijac']
         assert d.boundary.normal is d.boundary.__dict__['normal']
         d.invalidate_caches()
         with pytest.raises(KeyError):
             d.__dict__['coors']
         with pytest.raises(KeyError):
-            d.__dict__['gvol']
+            d.__dict__['gijac']
         with pytest.raises(KeyError):
             d.boundary.__dict__['normal']
         assert f is d.faces
@@ -331,6 +331,21 @@ class TestSimpleDomain2D(Simple2D):
             d.ngroups['axis']
         with pytest.raises(AssertionError):
             d.axis = 1.
+
+    def test_thickness(self):
+        d = self.domain2D
+        gvol = d.gvol
+        d.thickness[:] = 0.1
+        assert np.allclose(gvol, 10*d.gvol)
+        # assert np.allclose(d.boundary.thickness, 0.1)
+
+        d = self.domain1D
+        gvol = d.gvol
+        d.thickness[:] = 0.1
+        assert np.allclose(gvol, 10*d.gvol)
+        d.width[:] = 0.1
+        assert np.allclose(gvol, 100*d.gvol)
+        # assert np.allclose(d.boundary.thickness, 0.1)
 
 
 class TestSimple3D(Simple3D):
