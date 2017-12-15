@@ -85,7 +85,7 @@ class Simple2D(object):
                    ngroups=self.ngroups)
         f = d.faces
         for k, v in self.egroups0D.iteritems():
-            f.egroups.set_group_by_conec(k, self.conec1D[v], glob=True)
+            f.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
             # d.ngroups.update_global([(k, self.conec0D[v])])
         return d
 
@@ -147,8 +147,18 @@ class Simple3D(object):
 
     @property
     def domain3D(self):
-        return Domain(self.coors, self.conec3D, egroups=self.egroups3D,
-                      ngroups=self.ngroups)
+        d = Domain(self.coors.copy(), self.conec3D, egroups=self.egroups3D,
+                   ngroups=self.ngroups)
+        f = d.faces
+        ff = f.faces
+        fff = ff.faces
+        for k, v in self.egroups2D.iteritems():
+            f.egroups.set_group_by_conec(k, self.conec2D[v], glob=True)
+        for k, v in self.egroups1D.iteritems():
+            ff.egroups.set_group_by_conec(k, self.conec1D[v], glob=True)
+        for k, v in self.egroups0D.iteritems():
+            fff.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
+        return d
 
     @property
     def domain2D(self):
