@@ -67,26 +67,38 @@ class Simple2D(object):
 
     @property
     def domain2D(self):
-        d = Domain(self.coors, self.conec2D, egroups=self.egroups2D,
+        d = Domain(self.coors.copy(), self.conec2D, egroups=self.egroups2D,
                    ngroups=self.ngroups)
+        f = d.faces
+        ff = d.faces.faces
         for k, v in self.egroups1D.iteritems():
-            d.ngroups.update_global([(k, self.conec1D[v])])
+            f.egroups.set_group_by_conec(k, self.conec1D[v], glob=True)
+            # d.ngroups.update_global([(k, self.conec1D[v])])
         for k, v in self.egroups0D.iteritems():
-            d.ngroups.update_global([(k, self.conec0D[v])])
+            ff.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
+            # d.ngroups.update_global([(k, self.conec0D[v])])
         return d
 
     @property
     def domain1D(self):
-        d = Domain(self.coors, self.conec1D, egroups=self.egroups1D,
+        d = Domain(self.coors.copy(), self.conec1D, egroups=self.egroups1D,
                    ngroups=self.ngroups)
+        f = d.faces
         for k, v in self.egroups0D.iteritems():
-            d.ngroups.update_global([(k, self.conec0D[v])])
+            f.egroups.set_group_by_conec(k, self.conec1D[v], glob=True)
+            # d.ngroups.update_global([(k, self.conec0D[v])])
         return d
 
     @property
     def domain0D(self):
-        return Domain(self.coors, self.conec0D, egroups=self.egroups0D,
+        return Domain(self.coors.copy(), self.conec0D, egroups=self.egroups0D,
                       ngroups=self.ngroups)
+
+    def domain2Dmv(self, v=[0, 0]):
+        self.coors[4] += v  # move center point
+        d = self.domain2D
+        self.coors[4] -= v  # restore center point
+        return d
 
 
 class Simple3D(object):

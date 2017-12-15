@@ -10,6 +10,7 @@ from fempy.fields.gfields import gField, gScalar, gVector
 from fempy.fields.gfields import gTensor, gTensor3, gTensor4
 from fempy.fields.operators import dot, grad, operator, onboundary, nabla
 from fempy.fields.operators import qform, lform, integrate, ongauss
+from fempy.fields.operators import BaseOperator
 from fempy.fields.algebra import transpose, tensordot
 import fempy.solvers.linear as linear
 import numpy as np
@@ -193,8 +194,6 @@ class Axisymmetry(PlaneStrain):
     @property
     def radius(self):
         return self.domain.radius
-        #radius = self.domain.gcoors[..., 0] - self.axis
-        #return gScalar(self.domain, radius)
 
     @property
     def epsz(self):
@@ -231,44 +230,29 @@ class Axisymmetry(PlaneStrain):
 
     @property
     def jac(self):
-        # This is rather tricky (multi-physics like) part :)
-        u = self.u
-        ou = operator(u)[..., 0]  # u_0 operator
+        # Plane strain part (non-linar solver works with this part only :))
+        u = self.lhs
         nu = nabla(u)
-        bu = 0.5*(nu + transpose(nu))
-        gvol = self.domain.gvol
-        radius = self.radius
-        # Plane strain part
-        k1 = np.einsum('egmaij, egijkl, egnbkl, eg -> emanb',
-                       bu, self.cijkl, bu, gvol)
-        # Sigmaz contribution
-        c0011 = self.cijkl[..., 0, 0, 1, 1]/radius
-        # contribution of epsz on sigmax and sigmay
-        ctheta = gTensor(self.domain)
-        ctheta[..., 0, 0] = c0011
-        ctheta[..., 1, 1] = c0011
-        k2 = qform(ctheta, bu, ou)
-        k3 = qform(ctheta, ou, bu)
-#        k2 = np.einsum('egmaij, egij, egnb, eg -> emanb',
-#                       bu, ctheta, ou, gvol)
-#        # contribution of epsx and epsy on sigmz
-#        k3 = np.einsum('egma, egij, egnbij, eg -> emanb',
-#                       ou, ctheta, bu, gvol)
-        # diagonal part of epsz contribution (epsz on sigz)
-        ctheta = gScalar(self.domain)
-        ctheta[:] = self.cijkl[..., 1, 1, 1, 1]/radius**2
-        # qform(ctheta, ou, ou)
-        k4 = np.einsum('egma, eg, egnb, eg -> emanb',
-                       ou, ctheta, ou, gvol)
-        # Assemble matrix
-        i, j = u.eij
-        shape = (u.nsize, u.nsize)
-        k = (k1+k4).ravel()
-        i = i.ravel()
-        j = j.ravel()
-        from scipy import sparse
-        K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsc()
-        return K + k2 + k3
+        bu = 0.5*(nu + transpose(nu))     # small strain operator
+        K1 = qform(self.cijkl, bu, bu)
+        # Contribution of epsz on sigmax and sigmay and symmetrically
+        # contribution of epsx and epsy on sigmaz
+        r = self.radius
+        ou = operator(u)[..., 0]  # radial displacement operator (u_0)
+        ou = BaseOperator(u, ou)  # TODO: rethink general operator creation
+        c0011 = self.cijkl[..., 0, 0, 1, 1]/r     # lambda/r
+        dij = gTensor(self.domain)
+        dij[..., 0, 0] = c0011
+        dij[..., 1, 1] = c0011
+        K2 = qform(dij, bu, ou)
+        K3 = qform(dij, ou, bu)
+        # Contribution of eps22 on sigma22
+        c1111 = self.cijkl[..., 1, 1, 1, 1]/r**2  # (lambda + 2*mu)/r**2
+        h = gScalar(self.domain, c1111)
+        K4 = qform(h, ou, ou)
+        # Sum and return
+        # Note: resulting jacobian is not symmetric anymore...
+        return K1 + K2 + K3 + K4
 
 
 if __name__ == '__main__':

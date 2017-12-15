@@ -8,16 +8,17 @@ from fempy.domain import Domain
 import fempy.models.elastic as elastic
 from fempy.solvers.tools import model_test
 from fempy.testing import testdata
+import common
 import numpy as np
 # import cPickle as pickle
 
 
 class Test_Elastic(object):
-    def test_plane_strain_1(self):
-        coors = np.loadtxt(testdata + '/elastic/plane_strain_1.coors')
-        conec = np.loadtxt(testdata + '/elastic/plane_strain_1.conec',
+    def test_mesh1_strain(self):
+        coors = np.loadtxt(testdata + '/elastic/mesh1.coors')
+        conec = np.loadtxt(testdata + '/elastic/mesh1.conec',
                            dtype=int)
-        sol = np.loadtxt(testdata + '/elastic/plane_strain_1.sol')
+        sol = np.loadtxt(testdata + '/elastic/mesh1.pstrain.sol')
 
         d = Domain(coors, conec)
         d.eidx.nidx.g._vars['tol'] = 1e-7
@@ -37,13 +38,14 @@ class Test_Elastic(object):
         # m.preview()
 
         assert np.allclose(m.lhs, sol)
+        assert np.allclose(m.jac_times_lhs, m.lop)
         model_test(m, x0=sol)
 
-    def test_axisymmetry_1(self):
-        coors = np.loadtxt(testdata + '/elastic/axisymmetry_1.coors')
-        conec = np.loadtxt(testdata + '/elastic/axisymmetry_1.conec',
+    def test_mesh1_axisym(self):
+        coors = np.loadtxt(testdata + '/elastic/mesh1.coors')
+        conec = np.loadtxt(testdata + '/elastic/mesh1.conec',
                            dtype=int)
-        sol = np.loadtxt(testdata + '/elastic/axisymmetry_1.sol')
+        sol = np.loadtxt(testdata + '/elastic/mesh1.axisym.sol')
 
         d = Domain(coors, conec)
         d.eidx.nidx.g._vars['tol'] = 1e-7
@@ -63,6 +65,76 @@ class Test_Elastic(object):
         # m.preview()
 
         assert np.allclose(m.lhs, sol)
+        assert np.allclose(m.jac_times_lhs, m.lop)
+        model_test(m, x0=sol)
+
+    def test_mesh2_pstrain(self):
+        coors = np.loadtxt(testdata + '/elastic/mesh2.coors')
+        conec = np.loadtxt(testdata + '/elastic/mesh2.conec',
+                           dtype=int)
+        sol = np.loadtxt(testdata + '/elastic/mesh2.pstrain.sol')
+
+        d = Domain(coors, conec)
+        d.eidx.nidx.g._vars['tol'] = 1e-7
+        d.eidx.nidx.g._vars['r'] = 2./2.
+        m = elastic.PlaneStrain(d)
+        m.ev(30000, 0.2)
+        # boundary conditions
+        m.bcs['(np.abs(x)<tol)*(np.abs(y)<r+tol)', 0] = True
+        m.bcs['(np.abs(y)<tol)*(np.abs(x)<r+tol)', 1] = True
+        # load
+        m.p['(x<x.min()+tol)'] = 100.  # bottom
+        m.p['(x>x.max()-tol)'] = 100.  # top
+
+        m.solve()
+        # m.preview()
+
+        assert np.allclose(m.lhs, sol)
+        assert np.allclose(m.jac_times_lhs, m.lop)
+        model_test(m, x0=sol)
+
+    def test_simple_pstrain(self):
+        sol = np.loadtxt(testdata + '/elastic/simple.pstrain.sol')
+        d = common.Simple2D().domain2Dmv([0.1, 0.1])
+        m = elastic.PlaneStrain(d)
+        m.ev(1000., 0.25)
+        m.bcs['l', 0] = True
+        m.bcs['c1'] = True
+        m.p['r'] = 5.
+        m.solve()
+        # m.preview()
+        assert np.allclose(m.lhs, sol, atol=1e-7)
+        assert np.allclose(m.jac_times_lhs, m.lop)
+        model_test(m, x0=sol)
+
+    def test_simple_pstress(self):
+        sol = np.loadtxt(testdata + '/elastic/simple.pstress.sol')
+        d = common.Simple2D().domain2Dmv([0.1, 0.1])
+        m = elastic.PlaneStress(d)
+        m.domain.thickness[:] = 0.1
+        m.domain.boundary.thickness[:] = 0.1
+        m.ev(1000., 0.25)
+        m.bcs['l', 0] = True
+        m.bcs['c1'] = True
+        m.p['r'] = 5.
+        m.solve()
+        # m.preview()
+        assert np.allclose(m.lhs, sol)
+        assert np.allclose(m.jac_times_lhs, m.lop)
+        model_test(m, x0=sol)
+
+    def test_simple_axisym(self):
+        sol = np.loadtxt(testdata + '/elastic/simple.axisym.sol')
+        d = common.Simple2D().domain2Dmv([0.1, 0.1])
+        m = elastic.Axisymmetry(d)
+        m.ev(1000., 0.25)
+        m.bcs['l', 0] = True
+        m.bcs['c1'] = True
+        m.p['r'] = 5.
+        m.solve()
+        # m.preview()
+        assert np.allclose(m.lhs, sol)
+        assert np.allclose(m.jac_times_lhs, m.lop)
         model_test(m, x0=sol)
 
 
