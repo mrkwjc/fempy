@@ -63,9 +63,9 @@ class Model(object):
         from fempy.geometry import gmsh_io
         gmsh_io.preview_model(self, what, time)
 
-    def preview_dump(self, fname, what='lhs', ascii=False):
+    def preview_dump(self, fname, what='lhs', time=(), ascii=False):
         from fempy.geometry import gmsh_io
-        gmsh_io.dump_model(fname, self, what, ascii=ascii)
+        gmsh_io.dump_model(fname, self, what, time, ascii)
 
     @property
     def solver(self):

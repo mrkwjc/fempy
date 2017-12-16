@@ -487,7 +487,7 @@ def prepare_domain_data(d, add_normals=True):
     if hasattr(d, 'normal') and add_normals:
         data = prepare_field_data(d.normal, 'domain_normals',
                                   d, data)
-    # Handle boundary  (some recurrency?)
+    # Handle boundary  (use recurency here?)
     if d.boundary is not None:
         if d.boundary.nelem > 0:
             # PLEASE DO SOMETHING WITH THIS MESS
@@ -610,7 +610,7 @@ def _get_times(m, time):
         else:
             raise ValueError("Provide empty tuple () or (t0, t1, n)")
     else:
-        raise ValueError("Time specification not recognized")
+        raise ValueError("Time specification not recognized.")
     return t
 
 
