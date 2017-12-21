@@ -60,6 +60,14 @@ class Test_Preconditioners:
         x2 = p(self.As)*self.b
         assert np.allclose(x1, x2)
 
+    # @pytest.mark.skipif('AmgPrecondtioner' not in pn, reason='no pyamg')
+    def test_amgcl_preconditioner(self):
+        pytest.importorskip('pyamgcl')
+        p = precon.amgcl_cg()
+        x1 = p(self.Ad)*self.b
+        x2 = p(self.As)*self.b
+        assert np.allclose(x1, x2)
+
     def test_superilu_preconditioner(self):
         p = precon.ilu()
         x1 = p(self.Ad)*self.b

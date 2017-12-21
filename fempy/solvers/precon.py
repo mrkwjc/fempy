@@ -45,13 +45,12 @@ class diag(inexact):
         iA.setdiag(1./A.diagonal())
         return iA
 
+
 # if pyamg is present
 try:
     from pyamg import smoothed_aggregation_solver as sas
 
     class amg_sas(inexact):
-        exact = False
-
         def method(self, A, **options):
             return sas(A, **options).aspreconditioner()
 except ImportError:
@@ -67,6 +66,7 @@ class exact(preconditioner):
 class lu(exact):
     pass
 
+
 # if umfpack is present
 try:
     from scikits import umfpack as umf
@@ -80,6 +80,27 @@ try:
             return umf.splu(A, **options)
 except ImportError:
     pass
+
+
+# if pyamgcl is present
+try:
+    import pyamgcl
+
+    class amgcl_cg(exact):  # We create pyamg solver actually here
+        def method(self, A, **options):
+            options = self.getopts(options)
+            options['type'] = 'cg'
+            if not sparse.issparse(A):
+                A = sparse.csr_matrix(A)
+            S = pyamgcl.solver(pyamgcl.amg(A), prm=options)
+
+            def matvec(b):
+                x = S(b.ravel())
+                return x.reshape(b.shape)  # necesacry for matmat
+            return LOP(A.shape, dtype=A.dtype, matvec=matvec)
+except ImportError:
+    pass
+
 
 # lu_default_opts = {'perm_spec': None,
 #                    'diag_pivot_tresh': None,

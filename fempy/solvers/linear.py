@@ -538,7 +538,14 @@ class LUSolver(LinearSolver):
 try:
     class UmfpackSolver(DirectSolver):
         default_preconditioner = precon.umfpack
-except:
+except AttributeError:
+    pass
+
+
+try:
+    class AmgclCGSolver(DirectSolver):
+        default_preconditioner = precon.amgcl_cg  # exact...
+except AttributeError:
     pass
 
 

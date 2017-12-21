@@ -54,7 +54,6 @@ class bicgstab(iterative):
 # if pyamg is present
 try:
     from pyamg import krylov
-
 # Seems to not work if the system is not positively defined
 #    class AmgCg(IterativeSolver):
 #        method = staticmethod(krylov.cg)
@@ -80,6 +79,21 @@ try:
 #        method = staticmethod(krylov.gmres)
 except ImportError:
     pass
+
+
+## if pyamgcl is present
+#try:
+#    from pyamgcl import solver
+#
+#    class cg_amgcl(iterative):        
+#        def method(self, A, b, x0=None, M=None, **options):
+#            options = self.getopts(options)
+#            options['type'] = 'cg'
+#            S = solver(M, options)   # Would be inefficient to create solver
+#            x = S(b)
+#            return x, S.error
+#except ImportError:
+#    pass
 
 
 # DIRECT SOLVER

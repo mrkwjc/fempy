@@ -117,7 +117,7 @@ def polar(F):
     W, S, V = np.linalg.svd(F)
     R = dot(W, V)
     VS = np.einsum('...ij, ...i->...ij', V, S)  # S is diagonal
-    U = dot(V.T, VS)
+    U = dot(V, VS)
     return F.factory(R), F.factory(U)
 
 
