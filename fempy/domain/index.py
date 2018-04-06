@@ -20,7 +20,7 @@ def is_valid_variable_name(name):
 
 
 def get_names_from_expression(expr):
-    symbols = ['+', '-', '*', '/',
+    symbols = ['+', '-', '*', '/', '^',
                '**',
                '~',
                '==', '!=', '<', '<=', '>', '>=',
@@ -64,6 +64,7 @@ class Index(collections.MutableMapping):
         return mask
 
     def _expr(self, key):
+        key = key.replace('-', '^')  # from numpy 1.14 '-' does not work
         names = get_names_from_expression(key)
         vdict = {'np': np}
         for n in names:
