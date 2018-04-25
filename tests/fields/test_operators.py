@@ -21,7 +21,7 @@ from common import Simple2D
 class Test_Operators_nField:
     coors = np.loadtxt(testdata + 'paraboloid6n.coors')
     conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
-    from fempy.domain import Surface3D
+    from fempy.domain.domain import Surface3D
     domain = Surface3D((coors, conec), 'tria6')
 
     def get_fields(self):
@@ -271,7 +271,7 @@ class Test_Operators_nField:
 class Test_Operators_gField:
     coors = np.loadtxt(testdata + 'paraboloid6n.coors')
     conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
-    from fempy.domain import Surface3D
+    from fempy.domain.domain import Surface3D
     domain = Surface3D((coors, conec), 'tria6')
 
     def get_fields(self):
@@ -400,7 +400,7 @@ class Test_Operators_gField:
     def test_assemble_subdomain(self):
         d = Simple2D().domain2D
         dt = d['q3+q4']
-        from fempy.domain import Domain
+        from fempy.domain.domain import Domain
         # CHANGE SUPERDOMAIN AGINST WHICH THINGS ARE ASSEMBLED
         dt2 = Domain(dt.coors, dt.conec, etype=dt.etype, egroups=dt.egroups,
                      ngroups=dt.ngroups)
@@ -416,7 +416,7 @@ class Test_Operators_gField:
     def test_assemble_orphaned_point(self):
         s = Simple2D()
         from fempy.domain.index import NIndex, EIndex
-        from fempy.domain import Surface
+        from fempy.domain.domain import Surface
         nidx = NIndex(s.coors)
         eidx = EIndex(s.conec2D, nidx=nidx)
         sd = Surface(eidx)

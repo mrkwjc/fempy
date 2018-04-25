@@ -6,8 +6,8 @@ Created on Sat Nov 22 22:47:46 2014
 """
 
 import numpy as np
-from fempy.domain import Domain
-from fempy.domain import Volume, Surface, Curve, Curve2D, Surface3D, Curve3D
+from fempy.domain.domain import Domain
+from fempy.domain.domain import Volume, Surface, Curve, Curve2D, Surface3D, Curve3D
 from fempy.testing import testdata
 from common import Simple2D, Simple3D
 import pytest

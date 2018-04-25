@@ -4,7 +4,7 @@ Created on Tue Jun 28 11:17:33 2016
 
 @author: mwojc
 """
-from fempy.domain import Domain
+from fempy.domain.domain import Domain
 import fempy.models.elastic as elastic
 from fempy.solvers.tools import model_test
 from fempy.testing import testdata

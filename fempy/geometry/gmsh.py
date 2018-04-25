@@ -117,7 +117,7 @@ class Gmsh(object):
         self.verbose = verbose
         # Create fempy domain
         coors, conecs, etypes, egroups = self.__parse_msh()
-        from fempy.domain import Domain, tools
+        from fempy.domain.domain import Domain, tools
         from fempy.domain.index import EIndex
         dim = max(conecs.keys())
         etype = list(set(etypes[dim]))
