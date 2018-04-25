@@ -28,14 +28,14 @@ class cached_property(object):
         return value
 
 
-def invalidate_caches(obj):
+def invalidate_caches(obj, names=None):
     """
     Searches for cached_properties in 'obj' and resets them.
     """
     # get all names in model class and object
     c = obj.__class__
     d = obj.__dict__
-    cdir = dir(c)
+    cdir = dir(c) if names is None else names
     dkeys = d.keys()
     for n in cdir:
         # invalidate cached_properties if they have been used...
