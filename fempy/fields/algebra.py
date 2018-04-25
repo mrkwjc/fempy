@@ -6,6 +6,7 @@ Created on Tue Nov 18 23:24:04 2014
 """
 import numpy as np
 import tools
+from fempy.domain.tools import cached_property, invalidate_caches
 from fempy.fields.fields import Field
 
 
@@ -94,14 +95,6 @@ def flatten(a):
     return a.reshape(a.pshape + (np.prod(a.sshape, dtype=int),))
 
 
-def trace(a):
-    return np.trace(a, axis1=-2, axis2=-1)  # Valid for 2D arrays
-
-
-def diagonal(a):  # Valid for 2D arrays
-    return np.diagonal(a, axis1=-2, axis2=-1)
-
-
 def identity_like(a):  # Valid for 2D fields
     n = a.sshape[-1]
     i = np.identity(n, dtype=a.dtype)
@@ -113,51 +106,187 @@ def eye_like(a, k=0):  # Valid for 2D fields
     return np.zeros_like(a) + i
 
 
-def polar(F):
-    W, S, V = np.linalg.svd(F)
-    R = dot(W, V)
-    VS = np.einsum('...ij, ...i->...ij', V, S)  # S is diagonal
-    U = dot(V, VS)
-    return F.factory(R), F.factory(U)
+def psort(pvals, pvecs):
+    M = np.prod(pvals.shape[:-1])
+    N = pvals.shape[-1]
+    ishape = pvals.shape[:-1] + (1,)
+    #
+    idx = np.argsort(-pvals)  # '-' is for descending order
+    idx += np.arange(M).reshape(ishape)*N  # for sorting flattened array
+    pvals = pvals.ravel()[idx]
+    # pvecs = pvecs.reshape(M*N, -1)[idx]
+    swap = np.swapaxes
+    pvecs = swap(swap(pvecs, -1, -2).reshape(M*N, -1)[idx], -1, -2)
+    return pvals, pvecs
 
 
-def principal(S):  # for tensors
-    evals, evecs = np.linalg.eig(S)
-    return S.factory(evals), S.factory(evecs)
+class TensorCalc(object):
+    def __init__(self, tensor=None):
+        self.tensor = tensor
 
+    @property
+    def tensor(self):
+        if not hasattr(self, '_tensor'):
+            self._tensor = None
+        if self._tensor is None:
+            raise AttributeError("Set tensor first...")
+        return self._tensor
 
-def meandev(S):  # for tensors
-    n = S.sshape[-1]
-    mean = trace(S)/n
-    dev = S.copy()
-    for i in range(n):
-        dev[..., i, i] -= mean
-    return mean, dev
+    @tensor.setter
+    def tensor(self, t):
+        if t is not None:
+            if not isinstance(t, Field):
+                t = Field(t, len(t.shape) - 2)
+            assert t.sufix == 2, 'Second rank tensor needed'
+            assert t.shape[-2] == t.shape[-1], 'Second rank tensor needed'
+            assert t.shape[-1] in (2, 3), '2D or 3D second rank tensor needed'
+        self._tensor = t
+        invalidate_caches(self)
 
+    @cached_property
+    def shape(self):
+        return self.tensor.sshape
 
-def inv1(S):
-    return trace(S)
+    @cached_property
+    def T(self):
+        return transpose(self.tensor)
 
+    @cached_property
+    def sym(self):
+        return 0.5*(self.tensor + self.T)
 
-def inv2(S):
-    return 0.5*(trace(S)**2 - tensordot(S, transpose(S)))
+    @cached_property
+    def skew(self):
+        return 0.5*(self.tensor - self.T)
 
+    @cached_property
+    def diag(self):
+        t = self.tensor
+        return np.diagonal(t, axis1=-2, axis2=-1)
 
-def inv3(S):
-    return np.linalg.det(S)
+    @cached_property
+    def trace(self):
+        t = self.tensor
+        return np.trace(t, axis1=-2, axis2=-1)
 
+    @cached_property
+    def mean(self):
+        trace = self.trace
+        n = self.shape[-1]
+        return trace/n
 
-def invariants(S, dev=False):  # for tensors
-    # in 2D case: I2 == I3
-    I1 = trace(S)
-    I2 = 0.5*(I1**2 - tensordot(S, transpose(S)))  # - trace(dot(S, S)))
-    I3 = np.linalg.det(S)
-    if not dev:
-        return I1, I2, I3
-    else:
-        mean, D = meandev(S)
-        J1, J2, J3 = invariants(D)
-        return I1, I2, I3, J1, J2, J3
+    @cached_property
+    def dev(self):
+        mean = self.mean
+        dev = self.tensor.copy()
+        n = self.shape[-1]
+        for i in range(n):
+            dev[..., i, i] -= mean
+        return dev
+
+    @cached_property
+    def pvals(self):
+        return self.eig[0]
+
+    @cached_property
+    def pvecs(self):
+        return self.eig[1]
+
+    @cached_property
+    def kron(self):
+        return eye_like(self.tensor)
+
+    @cached_property
+    def ptensor(self):
+        pv = self.pvals
+        pt = np.zeros_like(self.tensor)
+        n = self.shape[-1]
+        for i in range(n):
+            pt[..., i, i] = pv[..., i]
+        return pt
+
+    @cached_property
+    def polar(self):
+        W, S, V = self.svd
+        R = dot(W, V)
+        VS = np.einsum('...ij,...i->...ij', V, S)  # S is diagonal
+        U = dot(V, VS)
+        return R, U
+
+    @cached_property
+    def svd(self):
+        return np.linalg.svd(self.tensor)
+
+    @cached_property
+    def eig(self):
+        return psort(*np.linalg.eig(self.tensor))
+
+    @cached_property
+    def inv(self):
+        return np.linalg.inv(self.tensor)
+
+    @cached_property
+    def det(self):
+        return np.linalg.det(self.tensor)
+
+    @cached_property
+    def I1(self):
+        return self.trace
+
+    @cached_property
+    def I2(self):
+        return 0.5*(self.trace**2 - self.tensordot(self.T))
+
+    @cached_property
+    def I3(self):
+        return self.det
+
+    @cached_property
+    def _dev(self):
+        return TensorCalc(self.dev)
+
+    @cached_property
+    def J2(self):
+        return -self._dev.I2
+
+    @cached_property
+    def J3(self):
+        return self._dev.I3
+
+    @cached_property
+    def sqrtJ2(self):
+        return np.sqrt(self.J2)
+
+    @cached_property
+    def p(self):
+        P = self.pvals
+        return 0.5*(P[..., 0] + P[..., -1])
+
+    @cached_property
+    def q(self):
+        P = self.pvals
+        return 0.5*np.abs((P[..., 0] - P[..., -1]))
+
+    @cached_property
+    def b(self):
+        P = self.pvals
+        if self.shape[0] == 2:
+            return 0.5
+        return (P[..., 0] - P[..., 1])/(P[..., 0] - P[..., 2])
+
+    @cached_property
+    def a(self):
+        return 2*self.b - 1.
+
+    @cached_property
+    def theta(self):
+        return np.arctan(self.a/np.sqrt(3))
+
+    def tensordot(self, other):
+        return tensordot(self.tensor, other)
+
+    def dot(self, other):
+        return dot(self.tensor, other)
 
 
 if __name__ == '__main__':

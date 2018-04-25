@@ -6,7 +6,7 @@ Created on Wed Nov 19 10:49:39 2014
 """
 import numpy as np
 from fempy.fields.fields import Field
-from fempy.fields.algebra import transpose, tensordot, dot
+from fempy.fields.algebra import transpose, tensordot, dot, TensorCalc
 import pytest
 
 
@@ -75,6 +75,49 @@ class Test_Algebra:
         assert np.allclose(f(self.fv, self.v), f(self.v, self.fv))
         assert np.allclose(f(self.fs, self.v)[0, 0],
                            npf(self.v, self.fs[0, 0]))
+
+
+class TestTensorCalc:
+    t3 = Field(np.random.rand(20, 10, 3, 3), 2)
+    t2 = Field(np.random.rand(20, 10, 2, 2), 2)
+
+    def call_calc(self, calc):
+        calc.tensor
+        calc.shape
+        calc.T
+        calc.sym
+        calc.skew
+        calc.diag
+        calc.trace
+        calc.mean
+        calc.dev
+        calc.pvals
+        calc.pvecs
+        calc.ptensor
+        calc.polar
+        calc.svd
+        calc.eig
+        calc.inv
+        calc.det
+        calc.I1
+        calc.I2
+        calc.I3
+        calc.J2
+        calc.J3
+        calc.sqrtJ2
+        calc.p
+        calc.q
+        calc.a
+        calc.b
+        calc.theta
+
+    def test_call_t2(self):
+        calc = TensorCalc(self.t2)
+        self.call_calc(calc)
+
+    def test_call_t3(self):
+        calc = TensorCalc(self.t3)
+        self.call_calc(calc)
 
 
 if __name__ == '__main__':
