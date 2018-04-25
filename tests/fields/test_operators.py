@@ -6,9 +6,9 @@ Created on Wed Nov 19 11:15:18 2014
 """
 import numpy as np
 from fempy.fields.operators import onnodes, onelems, ongauss, onboundary
-from fempy.fields.operators import grad, integrate, lform, qform
+from fempy.fields.operators import grad, div, integrate, lform, qform
 from fempy.fields.operators import operator, nabla
-from fempy.fields.operators import small_strain, small_rotation
+from fempy.fields.operators import small_strain, small_rotation, divergence
 from fempy.fields.algebra import transpose
 from fempy.fields.nfields import nField, nScalar, nVector, nList
 from fempy.fields.nfields import nTensor, nMatrix, nTensor3, nTensor4
@@ -109,6 +109,27 @@ class Test_Operators_nField:
 
         assert np.allclose(t4, 0.)
 
+    def test_div(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4, gf = self.get_fields()
+        v, t, t3, t4 = [div(f) for f in v, t, t3, t4]
+
+        assert v.shape == (ne, ng)
+        assert t.shape == (ne, ng, nd)
+        assert t3.shape == (ne, ng, nd, nd)
+        assert t4.shape == (ne, ng, nd, nd, nd)
+        assert type(v) == gScalar
+        assert type(t) == gVector
+        assert type(t3) == gTensor
+        assert type(t4) == gTensor3
+
+        import pytest
+        for f in s, l, m:
+            with pytest.raises(AssertionError):
+                div(f)
+
+        assert np.allclose(t4, 0.)
+
     def test_integrate(self):
         nn, nd, ne, ng = self.get_dims()
         fields = self.get_fields()
@@ -159,6 +180,7 @@ class Test_Operators_nField:
         nn, nd, ne, ng = self.get_dims()
         s, v, l, t, m, t3, t4, gf = self.get_fields()
 
+        v[:] = np.random.rand(*v.shape)
         g = grad(v)
         ss1 = 0.5*(g + transpose(g))
         ss2 = small_strain(v).gfield
@@ -173,6 +195,7 @@ class Test_Operators_nField:
         nn, nd, ne, ng = self.get_dims()
         s, v, l, t, m, t3, t4, gf = self.get_fields()
 
+        v[:] = np.random.rand(*v.shape)
         g = grad(v)
         ss1 = 0.5*(g - transpose(g))
         ss2 = small_rotation(v).gfield
@@ -182,6 +205,21 @@ class Test_Operators_nField:
         for f in s, l, t, m, t3, t4:
             with pytest.raises(AssertionError):
                 small_rotation(f)
+
+    def test_divergence(self):
+        nn, nd, ne, ng = self.get_dims()
+        s, v, l, t, m, t3, t4, gf = self.get_fields()
+
+        for f in v, t, t3, t4:
+            f[:] = np.random.rand(*f.shape)
+            d1 = div(f)
+            d2 = divergence(f).gfield
+            assert np.allclose(d1, d2)
+
+        import pytest
+        for f in s, l, m:
+            with pytest.raises(AssertionError):
+                divergence(f)
 
     def test_lform(self):
         nn, nd, ne, ng = self.get_dims()

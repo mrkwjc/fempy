@@ -9,8 +9,10 @@ import numpy as np
 from scipy import sparse
 from fempy.fields.algebra import dot, transpose
 from fempy.fields.fields import Field
-from fempy.fields.nfields import nField, nVector
-from fempy.fields.gfields import gField
+from fempy.fields.nfields import nField, nScalar, nVector, nTensor, nTensor3, \
+                                 nTensor4
+from fempy.fields.gfields import gField, gScalar, gVector, gTensor, gTensor3, \
+                                 gTensor4
 
 
 class BaseOperator(Field):
@@ -121,6 +123,20 @@ class SmallRotation(BaseOperator):
 small_rotation = SmallRotation
 
 
+class Divergence(BaseOperator):
+    def __new__(cls, field):
+        assert isinstance(field, (nVector, nTensor, nTensor3, nTensor4) +
+                                 (gVector, gTensor, gTensor3, gTensor4)), \
+            "Divergence can be computed for vectors and tensors only"
+        nbl = Nabla(field)
+        # dv = div(nbl)
+        dv = np.einsum('egn...ii->egn...', nbl)  # just like in div
+        dv = BaseOperator(field, dv)
+        dv = dv.view(cls)
+        return dv
+divergence = Divergence
+
+
 def onnodes(f, order=0, power=0):
     if isinstance(f, nField):
         return f
@@ -180,6 +196,17 @@ def grad(f):
     return gField(f.domain, egk)
 
 
+def div(f):
+    # assert f.sufix and f.shape[-1] == f.domain.ndime, \
+    #     "Last field axis must be equal to the domain dimension."
+    assert isinstance(f, (nVector, nTensor, nTensor3, nTensor4) +
+                         (gVector, gTensor, gTensor3, gTensor4)), \
+        "Divergence can be computed for vectors and tensors only"
+    g = grad(f)
+    d = np.einsum('eg...ii->eg...', g)
+    return gField(f.domain, d)
+
+
 def integrate(f):
     d = f.domain
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
@@ -234,7 +261,7 @@ def qform(A, u=None, v=None):
         u = BaseOperator(v.nfield, u)
     if not isinstance(v, BaseOperator):
         v = BaseOperator(u.nfield, v)
-    assert u.nfield is v.nfield
+    # assert u.nfield is v.nfield
     # We are ready to integrate and assemble
     A = dot(ongauss(A), d.gvol)  # to gauss points and multiply by volumes
     # TODO: checks for A, u, v shapes
