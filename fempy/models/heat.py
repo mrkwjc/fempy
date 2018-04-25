@@ -26,7 +26,7 @@ class Heat(Model):
         self.kij = gTensor(d)           # heat conductivity        [W/m*K]
         self.cp = gScalar(d, 1.)        # heat capacity (isobaric) [J/kg*K]
         self.rho = gScalar(d, 1.)       # material density         [kg/m**3]
-        self.h = gScalar(d)             # heat source
+        self.h = gScalar(d)             # heat source              [W/kg]
         # on boundary
         self.q = gScalar(b)             # right hand side explicit flux
         self.Text = gScalar(b, 273.15)  # external temperature on boundary [K]
