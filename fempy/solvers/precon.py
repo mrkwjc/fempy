@@ -90,6 +90,7 @@ try:
         def method(self, A, **options):
             options = self.getopts(options)
             options['type'] = 'cg'
+            options['maxiter'] = 1000
             if not sparse.issparse(A):
                 A = sparse.csr_matrix(A)
             S = pyamgcl.solver(pyamgcl.amg(A), prm=options)
@@ -97,7 +98,8 @@ try:
             def matvec(b):
                 x = S(b.ravel())
                 return x.reshape(b.shape)  # necesacry for matmat
-            return LOP(A.shape, dtype=A.dtype, matvec=matvec)
+            #return LOP(A.shape, dtype=A.dtype, matvec=matvec)
+            return pyamgcl.amg(A)
 except ImportError:
     pass
 

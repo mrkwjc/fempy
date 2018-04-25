@@ -542,13 +542,6 @@ except AttributeError:
     pass
 
 
-try:
-    class AmgclCGSolver(DirectSolver):
-        default_preconditioner = precon.amgcl_cg  # exact...
-except AttributeError:
-    pass
-
-
 class IterativeSolver(LinearSolver):
     default_preconditioner = precon.inexact
     default_method = methods.iterative
@@ -573,6 +566,14 @@ class BicgstabSolver(LinearSolver):
     default_preconditioner = precon.inexact
     default_method = methods.bicgstab
 
+
+try:
+    class AmgclCGSolver(IterativeSolver):
+        default_preconditioner = precon.amgcl_cg
+        # default_method = methods.direct
+
+except AttributeError:
+    pass
 
 # if pyamg is present
 try:
