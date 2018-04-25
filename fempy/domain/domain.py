@@ -114,7 +114,7 @@ class BaseDomain(object):
             bbool = tools.unique_rows(subfidx.conec, sort=True)
             # and we apply local boundary masks
             subfidx.set_local_mask('boundary', bbool)
-            subfidx.set_local_mask('CUT', subfidx['boundary-BOUNDARY'])
+            subfidx.set_local_mask('CUT', subfidx['boundary^BOUNDARY'])
             # TODO this below hack is needed to recover proper node indices
             subeidx.nidx.set_local_mask('boundary', subfidx.conec[bbool])
             subeidx.nidx.set_local_mask('CUT', subfidx.conec[subfidx['CUT']])

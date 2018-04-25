@@ -32,7 +32,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(gi['cline*cpoint']), [4])
         assert allc(nnz(gi['~(cline*cpoint)']), [0, 1, 2, 3, 5, 6, 7, 8, 9])
         assert allc(nnz(gi['cpoint+opoint']), [4, 9])
-        assert allc(nnz(gi['cline-cpoint']), [3, 5])
+        assert allc(nnz(gi['cline^cpoint']), [3, 5])
         assert allc(nnz(gi['x>1.01']), [2, 5, 8, 9])
         assert allc(nnz(gi['(x>1.01) * (y>1.01)']), [8])
         with pytest.raises(KeyError):
@@ -55,7 +55,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(gi['cline*cpoint']), [4])
         assert allc(nnz(gi['~(cline*cpoint)']), [0, 1, 2, 3, 5, 6, 7, 8])
         assert allc(nnz(gi['cpoint+opoint']), [4])
-        assert allc(nnz(gi['cline-cpoint']), [3, 5])
+        assert allc(nnz(gi['cline^cpoint']), [3, 5])
         assert allc(nnz(gi['x>1.01']), [2, 5, 8])
         assert allc(nnz(gi['(x>1.01) * (y>1.01)']), [8])
 
@@ -71,7 +71,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(gi['cline*cpoint']), [])
         assert allc(nnz(gi['~(cline*cpoint)']), [0, 1, 2, 3, 5, 6, 7, 8, 9])
         assert allc(nnz(gi['cpoint+opoint']), [9])
-        assert allc(nnz(gi['cline-cpoint']), [3, 5])
+        assert allc(nnz(gi['cline^cpoint']), [3, 5])
         assert allc(nnz(gi['x>1.01']), [2, 5, 8, 9])
         assert allc(nnz(gi['(x>1.01) * (y>1.01)']), [8])
 
@@ -87,7 +87,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(gi['cline*cpoint']), [])
         assert allc(nnz(gi['~(cline*cpoint)']), [0, 2, 6, 8, 9])
         assert allc(nnz(gi['cpoint+opoint']), [9])
-        assert allc(nnz(gi['cline-cpoint']), [])
+        assert allc(nnz(gi['cline^cpoint']), [])
         assert allc(nnz(gi['x>1.01']), [2, 8, 9])
         assert allc(nnz(gi['(x>1.01) * (y>1.01)']), [8])
 
@@ -149,7 +149,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(ni['cline*cpoint']), [4])
         assert allc(nnz(ni['~(cline*cpoint)']), [0, 1, 2, 3, 5, 6, 7, 8])
         assert allc(nnz(ni['cpoint+opoint']), [4])
-        assert allc(nnz(ni['cline-cpoint']), [3, 5])
+        assert allc(nnz(ni['cline^cpoint']), [3, 5])
         assert allc(nnz(ni['x>1.01']), [2, 5, 8])
         assert allc(nnz(ni['(x>1.01) * (y>1.01)']), [8])
 
@@ -167,7 +167,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(ni['cline*cpoint']), [])
         assert allc(nnz(ni['~(cline*cpoint)']), [0, 1, 2, 3, 4, 5, 6, 7, 8])
         assert allc(nnz(ni['cpoint+opoint']), [8])
-        assert allc(nnz(ni['cline-cpoint']), [3, 4])
+        assert allc(nnz(ni['cline^cpoint']), [3, 4])
         assert allc(nnz(ni['x>1.01']), [2, 4, 7, 8])
         assert allc(nnz(ni['(x>1.01) * (y>1.01)']), [7])
 
@@ -186,7 +186,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(ni['cline*cpoint']), [])
         assert allc(nnz(ni['~(cline*cpoint)']), [0, 1, 2, 3, 4, 5, 6, 7, 8])
         assert allc(nnz(ni['cpoint+opoint']), [8])
-        assert allc(nnz(ni['cline-cpoint']), [3, 4])
+        assert allc(nnz(ni['cline^cpoint']), [3, 4])
         assert allc(nnz(ni['x>1.01']), [2, 4, 7, 8])
         assert allc(nnz(ni['(x>1.01) * (y>1.01)']), [7])
 
@@ -203,7 +203,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(ni['cline*cpoint']), [])
         assert allc(nnz(ni['~(cline*cpoint)']), [0, 1, 2, 3, 4])
         assert allc(nnz(ni['cpoint+opoint']), [4])
-        assert allc(nnz(ni['cline-cpoint']), [])
+        assert allc(nnz(ni['cline^cpoint']), [])
         assert allc(nnz(ni['x>1.01']), [1, 3, 4])
         assert allc(nnz(ni['(x>1.01) * (y>1.01)']), [3])
 
@@ -321,7 +321,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(gi['c5']), [4])
         assert allc(nnz(gi['c1+c5']), [0, 4])
         assert allc(nnz(gi['c2+c3+c4']), [1, 2, 3])
-        assert allc(nnz(gi['~(c2+c3+c4)-c5']), [0])
+        assert allc(nnz(gi['~(c2+c3+c4)^c5']), [0])
         assert allc(nnz(gi['c5*opoint']), [4])     # do we really need this?
         gi.nidx.g['conec2D'] = self.conec2D
         assert allc(nnz(gi['conec2D']), [0, 1, 2, 3])  # do we need this?
@@ -502,7 +502,7 @@ class TestSimple2DIndex(Simple2D):
         assert allc(nnz(ei['c5']), [3])
         assert allc(nnz(ei['c1+c5']), [0, 3])
         assert allc(nnz(ei['c2+c3+c4']), [1, 2])
-        assert allc(nnz(ei['~(c2+c3+c4)-c5']), [0])
+        assert allc(nnz(ei['~(c2+c3+c4)^c5']), [0])
         assert allc(nnz(ei['c5*opoint']), [3])     # do we really need this?
         ei.nidx.g['conec2D'] = self.conec2D
         assert allc(nnz(ei['conec2D']), [0, 1, 2])  # do we need this?
