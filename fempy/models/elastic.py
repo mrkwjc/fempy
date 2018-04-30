@@ -51,13 +51,16 @@ class LinearElastic(Model):
         d = self.domain
         b = self.domain.boundary
         # on domain nodes
-        self.u = nVector(d)           # displacement
-        self.f = nVector(d)           # explicit right hand side forces
-        self.bcs = nVector(d, False)  # Dirichlet boundary conditions
+        self.u = nVector(d)             # displacement
+        self.f = nVector(d)             # explicit right hand side forces
+        self.bcs = nVector(d, False)    # Dirichlet boundary conditions
         # on domain integration points
-        self._cijkl = gTensor4(d)     # material tensor
-        self.rho = gScalar(d)         # material density
-        self.gravity = gVector(d)     # gravity vector
+        self._cijkl = gTensor4(d)       # material tensor
+        self.rho = gScalar(d)           # material density
+        self.gravity = gVector(d)       # gravity vector
+        self.alpha = gTensor(d)         # thermal expansion [1/K]
+        self.Tref = gScalar(d, 293.15)  # reference temperature
+        self.T = gScalar(d, 293.15)     # current temperature
         # on boundary integration points
         self.p = gScalar(b)           # normal pressures on boundary
         self.t = gScalar(b)           # tangential pressures on boundary
@@ -101,7 +104,9 @@ class LinearElastic(Model):
         ft = lform(tpress, operator(onboundary(u)))
         # Assemble surface pressures defined directly on Cartesian coordinates
         fq = lform(self.q, operator(onboundary(u)))
-        return self.f + fw + fn + ft + fq
+        # Assemble thermal load
+        fdT = integrate(self.sigma_dT)  # should be lform(sigma_dT, bu)
+        return self.f + fw + fn + ft + fq + fdT
 
     @property
     def jac(self):
@@ -118,6 +123,14 @@ class LinearElastic(Model):
         return eps
 
     @property
+    def dT(self):
+        return self.T - self.Tref
+
+    @property
+    def eps_dT(self):
+        return dot(self.alpha, self.dT)
+
+    @property
     def rot(self):
         du = grad(self.u)
         rot = 0.5*(du - transpose(du))
@@ -125,8 +138,13 @@ class LinearElastic(Model):
 
     @property
     def sigma(self):
-        sigma = tensordot(self.cijkl, self.eps)
+        sigma = tensordot(self.cijkl, self.eps - self.eps_dT)
         return sigma
+
+    @property
+    def sigma_dT(self):
+        sigma_dT = tensordot(self.cijkl, self.eps_dT)
+        return sigma_dT
 
     @property
     def lop(self):
@@ -152,7 +170,7 @@ class LinearElastic2D(LinearElastic):
 class PlaneStrain(LinearElastic2D):
     @property
     def sigmaz(self):
-        eps = self.eps
+        eps = self.eps - self.eps_dT
         c0011 = self.cijkl[..., 0, 0, 1, 1]
         eps00 = eps[..., 0, 0]
         eps11 = eps[..., 1, 1]
@@ -175,12 +193,13 @@ class PlaneStress(LinearElastic2D):
 
     @property
     def epsz(self):
-        eps = self.eps
+        eps_dT = self.eps_dT
+        eps = self.eps - eps_dT
         c0000 = self.cijkl[..., 0, 0, 0, 0]
         c0011 = self.cijkl[..., 0, 0, 1, 1]
         eps00 = eps[..., 0, 0]
         eps11 = eps[..., 1, 1]
-        eps33 = -(c0011/c0000) * (eps00 + eps11)
+        eps33 = -(c0011/c0000) * (eps00 + eps11) + eps_dT[0, 0]  # isotropic
         return gScalar(self.domain, eps33)
 
 

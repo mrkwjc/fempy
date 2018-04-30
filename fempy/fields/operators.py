@@ -208,6 +208,8 @@ def div(f):
 
 
 def integrate(f):
+    # TODO: This function should be removed or renamed because its name is
+    #       misleading. It actually assembles divergence of the field.
     d = f.domain
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     en = np.einsum('eg...k,egn...k->en...', eg, d.egnk)
