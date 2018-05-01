@@ -151,6 +151,92 @@ class Test_Elastic(object):
         assert np.allclose(m.jac_times_lhs, m.lop)
         model_test(m, x0=sol)
 
+    def test_thermal_plane_strain(self):
+        class Thermal3D(elastic.LinearElastic3D):
+            def setup_domain(self):
+                from fempy.geometry.shapes import Box
+                self.geometry = Box(10, 1, 10, elsize=0.5)
+                self.domain = self.geometry.gmsh.domain()
+
+            def setup_model(self):
+                self.bcs['left'] = [False, True, False]
+                self.bcs['right'] = [False, True, False]
+                self.bcs['origin'] = [True, True, True]
+                self.ev(20000., 0.3)
+                self.alpha[:] = 1e-4 * np.array([[1, 0, 0], [0, 1, 0],
+                                                 [0, 0, 1]])
+                self.T[:] += 3.
+
+        class Thermal2DPlaneStrain(elastic.PlaneStrain):
+            def setup_domain(self):
+                from fempy.geometry.shapes import Rectangle
+                self.geometry = Rectangle(10, 10, lb=(0, 0), elsize=0.5)
+                self.domain = self.geometry.gmsh.domain()
+
+            def setup_model(self):
+                self.bcs['bottom_left'] = [True, True]
+                self.bcs['bottom_right'] = [False, True]
+                self.ev(20000., 0.3)
+                self.alpha[:] = 1e-4 * np.array([[1, 0], [0, 1]])
+                self.T[:] += 3.
+
+        m3D = Thermal3D()
+        m3D.solve()
+        # from fempy.geometry.gmsh_io import preview_field
+        # preview_field(m3D.sigma[..., 1, 1], name='sigmaz', d=m3D.domain)
+        assert np.allclose(m3D.sigma[..., 1, 1], -6.)
+
+        m2D = Thermal2DPlaneStrain()
+        m2D.solve()
+        # from fempy.geometry.gmsh_io import preview_field
+        # preview_field(m2D.sigmaz, name='sigmaz', d=m2D.domain)
+        assert np.allclose(m2D.sigmaz, -6.)
+
+    def test_thermal_plane_stress(self):
+        class Thermal3D(elastic.LinearElastic3D):
+            def setup_domain(self):
+                from fempy.geometry.shapes import Box
+                self.geometry = Box(10, 1, 10, elsize=0.5)
+                self.domain = self.geometry.gmsh.domain()
+
+            def setup_model(self):
+                # self.bcs['left'] = [False, True, False]
+                # self.bcs['right'] = [False, True, False]
+                self.bcs['back*left*bottom'] = [True, True, True]
+                self.bcs['front*left*bottom'] = [False, False, True]
+                self.bcs['back*right*bottom'] = [True, False, False]
+                self.bcs['back*left*top'] = [False, True, False]
+                # self.bcs['abc'] = [True, True, True]
+                self.ev(20000., 0.3)
+                self.alpha[:] = 1e-4 * np.array([[1, 0, 0], [0, 1, 0],
+                                                 [0, 0, 1]])
+                self.T[:] += 3.
+
+        class Thermal2DPlaneStress(elastic.PlaneStress):
+            def setup_domain(self):
+                from fempy.geometry.shapes import Rectangle
+                self.geometry = Rectangle(10, 10, lb=(0, 0), elsize=0.5)
+                self.domain = self.geometry.gmsh.domain()
+
+            def setup_model(self):
+                self.bcs['bottom_left'] = [True, True]
+                self.bcs['bottom_right'] = [False, True]
+                self.ev(20000., 0.3)
+                self.alpha[:] = 1e-4 * np.array([[1, 0], [0, 1]])
+                self.T[:] += 3.
+
+        m3D = Thermal3D()
+        m3D.solve()
+#        from fempy.geometry.gmsh_io import preview_field
+#        preview_field(m3D.eps[..., 1, 1], name='epsz', d=m3D.domain)
+        assert np.allclose(m3D.eps[..., 1, 1], 0.0003)
+
+        m2D = Thermal2DPlaneStress()
+        m2D.solve()
+#        from fempy.geometry.gmsh_io import preview_field
+#        preview_field(m2D.epsz, name='epsz', d=m2D.domain)
+        assert np.allclose(m2D.epsz, 0.0003)
+
 
 if __name__ == '__main__':
     import pytest

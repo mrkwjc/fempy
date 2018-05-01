@@ -169,12 +169,21 @@ class LinearElastic2D(LinearElastic):
 
 class PlaneStrain(LinearElastic2D):
     @property
+    def sigma_dT(self):
+        sigma_dT = super(PlaneStrain, self).sigma_dT
+        dsigma = self.cijkl[..., 0, 0, 1, 1] * self.eps_dT[..., 0, 0]
+        sigma_dT[..., 0, 0] += dsigma
+        sigma_dT[..., 1, 1] += dsigma
+        return sigma_dT
+
+    @property
     def sigmaz(self):
         eps = self.eps - self.eps_dT
         c0011 = self.cijkl[..., 0, 0, 1, 1]
+        c0000 = self.cijkl[..., 0, 0, 0, 0]
         eps00 = eps[..., 0, 0]
         eps11 = eps[..., 1, 1]
-        sig33 = c0011 * (eps00 + eps11)
+        sig33 = c0011 * (eps00 + eps11) - c0000*self.eps_dT[..., 0, 0]
         return gScalar(self.domain, sig33)
 
 
@@ -199,7 +208,7 @@ class PlaneStress(LinearElastic2D):
         c0011 = self.cijkl[..., 0, 0, 1, 1]
         eps00 = eps[..., 0, 0]
         eps11 = eps[..., 1, 1]
-        eps33 = -(c0011/c0000) * (eps00 + eps11) + eps_dT[0, 0]  # isotropic
+        eps33 = -(c0011/c0000) * (eps00 + eps11) + eps_dT[..., 0, 0]  # isotropic
         return gScalar(self.domain, eps33)
 
 
