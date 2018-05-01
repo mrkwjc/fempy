@@ -361,7 +361,66 @@ def FlowRVE(r=1., h=0.1, elsize_factor=1., **kwargs):
     return srf
 
 
+def Box(a=1., b=1., c=1., origin=(0., 0., 0.), elsize=None, elsize_factor=1.,
+        group='', periodic=False, **kwargs):
+    from fempy.geometry import Gmsh
+    elsize = min((a, b, c))/5. if elsize is None else elsize
+    elsize *= elsize_factor
+    code = \
+"""
+SetFactory("OpenCASCADE");
+v0 = newv;
+Box(v0) = {{{}}};
+pts_v0[] = PointsOf{{Volume{{v0}};}};
+Characteristic Length{{pts_v0[]}} = {};
+""".format(str(origin+(a, b, c))[1:-1], elsize)
+    geometry = Gmsh(code, entities={3: {1: 'domain'},
+                                    2: {1: 'back', 2: 'front',
+                                        3: 'left', 4: 'right',
+                                        5: 'bottom', 6: 'top'},
+                                    0: {2: 'origin', 7: 'abc'}
+                                        })
+    return geometry
+
+
 # Tests
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
+
+#    from fempy.models.elastic import LinearElastic3D, PlaneStrain
+#    from fempy.geometry.gmsh_io import preview_field
+#
+#    class Thermal3D(LinearElastic3D):
+#        def setup_domain(self):
+#            self.geometry = Box(10, 1, 10, elsize=0.3)
+#            self.domain = self.geometry.gmsh.domain()
+#
+#        def setup_model(self):
+#            self.bcs['left'] = [False, True, False]
+#            self.bcs['right'] = [False, True, False]
+#            self.bcs['origin'] = [True, True, True]
+#            self.ev(20000., 0.3)
+#            self.alpha[:] = 1e-4 * np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
+#            self.T[:] += 3.
+#
+#    m3D = Thermal3D()
+#    m3D.solve()
+#    preview_field(m3D.sigma[..., 1, 1], name='sigma33', d=m3D.domain)
+#
+#
+#    class Thermal2DPlaneStrain(PlaneStrain):
+#        def setup_domain(self):
+#            self.geometry = Rectangle(10, 10, lb=(0, 0), elsize=0.3)
+#            self.domain = self.geometry.gmsh.domain()
+#
+#        def setup_model(self):
+#            self.bcs['bottom_left'] = [True, True]
+#            self.bcs['bottom_right'] = [False, True]
+#            self.ev(20000., 0.3)
+#            self.alpha[:] = 1e-4 * np.array([[1, 0], [0, 1]])
+#            self.T[:] += 3.
+#
+#    m2D = Thermal2DPlaneStrain()
+#    m2D.solve()
+#    preview_field(m2D.sigmaz, name='sigma33',d=m2D.domain)

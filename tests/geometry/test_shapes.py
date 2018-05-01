@@ -53,6 +53,10 @@ class TestShapes:
         FlowRVE().gmsh.msh
         #FlowRVE().gmsh.preview()
 
+    def test_box(self):
+        Box().gmsh.msh
+        # Box().gmsh.preview()
+
     def test_multipy(self):
         R1 = Rectangle()
         R2 = R1.copy()

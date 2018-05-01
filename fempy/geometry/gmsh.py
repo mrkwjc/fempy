@@ -63,43 +63,54 @@ class Gmsh(object):
         self.custom = custom
 #        if geometry is None:  # create temporary geo file
 #            geometry = self.__write_tempfile('', suffix='.geo')
-        if isinstance(geometry, str):
+        if isinstance(geometry, str):  # filename or .geo code
             try:
                 open(os.path.realpath(geometry), 'r')
-                geometry = os.path.realpath(geometry)
-                name, ext = os.path.splitext(geometry)
-                if ext in ['.geo', '.msh']:
-                    pass
-                elif ext in gext:  # create temporary geo file
-                    txt = 'Merge "%s";' % geometry
-                    geometry = self.__write_tempfile(txt, suffix='.geo')
-                elif ext in mext:  # Convert meshes to msh
-                    sb = subprocess
-                    try:
-                        output = sb.check_output(['gmsh', '-3', geometry],
-                                                 stderr=sb.STDOUT)
-                    except sb.CalledProcessError, err:
-                        if verbose:
-                            print err.output
-                        raise Exception("Unknown mesh type: %s" % ext)
-                    geometry = name + '.msh'
-                else:
-                    raise ValueError("Unknown geometry type: %s" % ext)
-            except IOError:
-                from fempy.geometry import Geometry as FempyGeometry
-                geometries = [FempyGeometry]
+            except IOError:  # .geo code is assumed
+                geometry = self.__write_tempfile(geometry, suffix='.geo')
+            geometry = os.path.realpath(geometry)
+            name, ext = os.path.splitext(geometry)
+            if ext in ['.geo', '.msh']:
+                pass
+            elif ext in gext:  # create temporary geo file
+                txt = 'Merge "%s";' % geometry
+                geometry = self.__write_tempfile(txt, suffix='.geo')
+            elif ext in mext:  # Convert meshes to msh
+                sb = subprocess
                 try:
-                    from pygmsh.built_in import Geometry as PygmshGeometry
-                    geometries.append(PygmshGeometry)
-                except:
-                    pass
-                if not isinstance(geometry, geometries):
-                    raise ValueError("Unknown geometry type: %s" % geometry)
+                    output = sb.check_output(['gmsh', '-3', geometry],
+                                             stderr=sb.STDOUT)
+                except sb.CalledProcessError, err:
+                    if verbose:
+                        print err.output
+                    raise Exception("Unknown mesh type: %s" % ext)
+                geometry = name + '.msh'
+            else:
+                raise ValueError("Unknown geometry type: %s" % ext)
+#            except IOError:
+#                pass
+#        elif isinstance(geometry, (tuple, list)):  # .geo and .msh files
+#            pass
+#        else:  # Geometry or Pygmsh objects
+#            from fempy.geometry import Geometry as FempyGeometry
+#            geometries = (FempyGeometry,)
+#            try:
+#                from pygmsh.built_in import Geometry as PygmshGeometry
+#                geometries = geometries + (PygmshGeometry, )
+#                # geometries.append(PygmshGeometry)
+#            except:
+#                pass
+#            if not isinstance(geometry, geometries):
+#                raise ValueError("Unknown geometry type: %s" % geometry)
         self.geometry = geometry
         self.verbose = verbose
         self.options = GmshOptions()
         self.options_append = True
         self.custom_append = True
+
+    @property
+    def gmsh(self):
+        return self
 
     def add_custom_line(self, line):
         line = str(line).strip()
