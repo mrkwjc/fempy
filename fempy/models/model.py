@@ -20,9 +20,6 @@ class Model(object):
             self.domain = domain
         if hasattr(self, 'init'):
             self.init(*args, **kwargs)
-        if hasattr(self, 'setup'):
-            self.setup(*args, **kwargs)
-        self.setup_model(*args, **kwargs)
         # now set solver...
         if 'solver' in kwargs:
             solver = kwargs['solver']
@@ -30,6 +27,10 @@ class Model(object):
         else:
             solver = self.default_solver
         self.solver = solver
+        # and make setups
+        if hasattr(self, 'setup'):
+            self.setup(*args, **kwargs)
+        self.setup_model(*args, **kwargs)
 
     def setup_domain(self, *args, **kwargs):
         raise TypeError("Provide a domain or define 'setup_domain' method!")
