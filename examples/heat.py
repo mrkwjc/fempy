@@ -214,10 +214,10 @@ def test_p2_time():
     return m
 
 
-test_s1()
-test_p2()
-test_s1_3D()
-test_p2_3D()
-test_3D()
-test_1D()
-test_p2_time()
+#test_s1()
+#test_p2()
+#test_s1_3D()
+#test_p2_3D()
+#test_3D()
+#test_1D()
+m = test_p2_time()

@@ -62,11 +62,11 @@ class LinearElastic(Model):
         self.Tref = gScalar(d, 293.15)  # reference temperature
         self.T = gScalar(d, 293.15)     # current temperature
         # on boundary integration points
-        self.p = gScalar(b)           # normal pressures on boundary
-        self.t = gScalar(b)           # tangential pressures on boundary
+        self.p = gScalar(b)             # normal pressures on boundary
+        self.t = gScalar(b)             # tangential pressures on boundary
         if d.ndime == 3:
             self.t = gField(b, [0, 0.])
-        self.q = gVector(b)           # pressures on global coordinates
+        self.q = gVector(b)             # pressures on global coordinates
 
         # displacement is our unknown
         self.lhs = self.u
@@ -148,7 +148,7 @@ class LinearElastic(Model):
 
     @property
     def lop(self):
-        return integrate(self.sigma)
+        return integrate(self.sigma + self.sigma_dT)
 
 
 class LinearElastic3D(LinearElastic):
@@ -185,6 +185,12 @@ class PlaneStrain(LinearElastic2D):
         eps11 = eps[..., 1, 1]
         sig33 = c0011 * (eps00 + eps11) - c0000*self.eps_dT[..., 0, 0]
         return gScalar(self.domain, sig33)
+
+    @property
+    def lop(self):
+        # lop = super(PlaneStrain, self).lop
+        lop = integrate(tensordot(self.cijkl, self.eps))
+        return lop
 
 
 class PlaneStress(LinearElastic2D):
