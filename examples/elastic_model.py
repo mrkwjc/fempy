@@ -18,8 +18,13 @@ m.rho[:] = 2.
 m.gravity[:] = [0., -9.81]
 
 # pressures
-m.q['right'] = [-10, 0.]
-m.p['left'] = -10.
+m.p['right'] = -10.
+m.qi['left'] = [10, 0.]
+
+# temperature
+m.alpha = [[1e-4, 0], [0, 1e-4]]
+m.T += 3.
+dT = 3.
 
 # dirichlet bcs
 m.u['top', 1] = -0.0005

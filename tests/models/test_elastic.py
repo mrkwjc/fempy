@@ -230,14 +230,14 @@ class Test_Elastic(object):
         m3D = Thermal3D()
         m3D.solve()
 #        from fempy.geometry.gmsh_io import preview_field
-#        preview_field(m3D.u, name='sigmaz', d=m3D.domain)
+#        preview_field(m3D.sigma[..., 1, 1], name='sigmaz', d=m3D.domain)
         assert np.allclose(m3D.res.sum(), 0.)
         assert np.allclose(m3D.res['~(left+right)'], 0.)
 
         m2D = Thermal2DPlaneStrain()
         m2D.solve()
 #        from fempy.geometry.gmsh_io import preview_field
-#        preview_field(m2D.u, name='sigmaz', d=m2D.domain)
+#        preview_field(m2D.sigmaz, name='sigmaz', d=m2D.domain)
         assert np.allclose(m2D.res.sum(), 0.)
         assert np.allclose(m2D.res['~(bottom_left+bottom_right)'], 0.)
 

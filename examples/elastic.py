@@ -33,12 +33,12 @@ F += lform(weight)
 
 # Assemble boundary pressures (given vector)
 q = gVector(d.boundary)
-q['right'] = [-20, 0.]
+q['left'] = [10, 0.]
 F += lform(q)  # operator(onboundary(u)))
 
 # Assemble boundary pressures (given scalar normal pressure)
 p = gScalar(d.boundary)
-p['left'] = -20.
+p['right'] = -10.
 n = d.boundary.normal
 f = dot(p, n)
 F += lform(f)  # operator(onboundary(u)))
@@ -47,7 +47,7 @@ F += lform(f)  # operator(onboundary(u)))
 alpha = 1e-4 * gTensor(d, [[1., 0], [0, 1]])
 dT = 3.
 eps_dT = alpha * dT
-sigma_dT = tensordot(cijkl, eps_dT)
+sigma_dT = (1 + 0.3)*tensordot(cijkl, eps_dT)  # 0.3 is Poisson coefficient
 F += lform(sigma_dT, bu)
 
 # Dirichlet BC's

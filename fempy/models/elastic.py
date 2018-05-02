@@ -66,7 +66,9 @@ class LinearElastic(Model):
         self.t = gScalar(b)             # tangential pressures on boundary
         if d.ndime == 3:
             self.t = gField(b, [0, 0.])
-        self.q = gVector(b)             # pressures on global coordinates
+        self.pij = gTensor(b)           # boundary stresses - element CS
+        self.pi = gVector(b)            # boundary surface forces - elemet CS
+        self.qi = gVector(b)            # boundary surface forces - global CS
 
         # displacement is our unknown
         self.lhs = self.u
@@ -96,17 +98,16 @@ class LinearElastic(Model):
         # Assemble body forces - weight
         weight = dot(self.rho, self.gravity)
         fw = lform(weight, operator(u))
-        # Assemble normal boundary pressures
-        npress = dot(b.normal, self.p)
-        fn = lform(npress, operator(onboundary(u)))
-        # Assemble tangential boundary pressures
-        tpress = dot(b.tangent, self.t)
-        ft = lform(tpress, operator(onboundary(u)))
-        # Assemble surface pressures defined directly on Cartesian coordinates
-        fq = lform(self.q, operator(onboundary(u)))
+        # Assemble boundary surface forces
+        qi = dot(self.pij, b.normal)
+        qi += dot(b.normal, self.p)
+        qi += dot(b.tangent, self.t)
+        qi += dot(transpose(b.uvw), self.pi)
+        qi += self.qi
+        fb = lform(qi, operator(onboundary(u)))
         # Assemble thermal load
         fdT = integrate(self.sigma_dT)  # should be lform(sigma_dT, bu)
-        return self.f + fw + fn + ft + fq + fdT
+        return self.f + fw + fb + fdT
 
     @property
     def jac(self):
