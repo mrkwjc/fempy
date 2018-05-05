@@ -13,7 +13,11 @@ from fempy.domain.tools import cached_property
 class Model(object):
     default_solver = nonlin.NewtonKrylovSolver
 
-    def __init__(self, domain=None, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
+        domain = kwargs.pop('domain', None)
+        if len(args) and args[0].nnode:
+            domain = args[0]
+            args = args[1:]
         if domain is None:
             self.setup_domain(*args, **kwargs)
         else:
@@ -33,7 +37,7 @@ class Model(object):
         self.setup_model(*args, **kwargs)
 
     def setup_domain(self, *args, **kwargs):
-        raise TypeError("Provide a domain or define 'setup_domain' method!")
+        raise TypeError("Provide a domain or define 'setup_domain' method")
 
     def setup_model(self, *args, **kwargs):
         pass
