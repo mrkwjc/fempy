@@ -12,19 +12,15 @@ m = PlaneStrain(d)
 
 # material properties
 m.ev(20000, 0.3)
-
-# gravity
+m.alpha(1e-4)
 m.rho[:] = 2.
-m.gravity[:] = [0., -9.81]
 
-# pressures
+# loads
 m.p['right'] = -10.
 m.qi['left'] = [10, 0.]
 
-# temperature
-m.alpha = [[1e-4, 0], [0, 1e-4]]
+# temperature increase
 m.T += 3.
-dT = 3.
 
 # dirichlet bcs
 m.u['top', 1] = -0.0005

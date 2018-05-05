@@ -55,10 +55,11 @@ class LinearElastic(Model):
         self.f = nVector(d)             # explicit right hand side forces
         self.bcs = nVector(d, False)    # Dirichlet boundary conditions
         # on domain integration points
-        self._cijkl = gTensor4(d)       # material tensor
+        self.cijkl3D = gTensor4(d)      # material tensor
+        self.aij3D = gTensor(d)         # thermal expansion [1/K]
         self.rho = gScalar(d)           # material density
         self.gravity = gVector(d)       # gravity vector
-        self.alpha = gTensor(d)         # thermal expansion [1/K]
+        self.gravity[..., -1] = -9.80655
         self.Tref = gScalar(d, 293.15)  # reference temperature
         self.T = gScalar(d, 293.15)     # current temperature
         # on boundary integration points
@@ -74,22 +75,33 @@ class LinearElastic(Model):
         self.lhs = self.u
 
     def lame(self, lam, mu, egroups=None):
-        cijkl = lame2cijkl(lam, mu, ndime=self.domain.ndime)
+        cijkl = lame2cijkl(lam, mu)
         if egroups is None:
-            self._cijkl[:] = cijkl
+            self.cijkl3D[:] = cijkl
         else:
-            self._cijkl[egroups] = cijkl
+            self.cijkl3D[egroups] = cijkl
 
     def ev(self, E, v, egroups=None):
-        cijkl = ev2cijkl(E, v, ndime=self.domain.ndime)
+        cijkl = ev2cijkl(E, v)
         if egroups is None:
-            self._cijkl[:] = cijkl
+            self.cijkl3D[:] = cijkl
         else:
-            self._cijkl[egroups] = cijkl
+            self.cijkl3D[egroups] = cijkl
+
+    def alpha(self, alpha, egroups=None):
+        aij = np.eye(3) * alpha
+        if egroups is None:
+            self.aij3D[:] = aij
+        else:
+            self.aij3D[egroups] = aij
 
     @property
     def cijkl(self):
-        return self._cijkl
+        return self.cijkl3D
+
+    @property
+    def aij(self):
+        return self.aij3D
 
     @property
     def rhs(self):
@@ -124,23 +136,18 @@ class LinearElastic(Model):
         return eps
 
     @property
-    def dT(self):
-        return self.T - self.Tref
-
-    @property
-    def eps_dT(self):
-        return dot(self.alpha, self.dT)
-
-    @property
     def rot(self):
         du = grad(self.u)
         rot = 0.5*(du - transpose(du))
         return rot
 
     @property
-    def sigma(self):
-        sigma = tensordot(self.cijkl, self.eps - self.eps_dT)
-        return sigma
+    def dT(self):
+        return self.T - self.Tref
+
+    @property
+    def eps_dT(self):
+        return dot(self.aij, self.dT)
 
     @property
     def sigma_dT(self):
@@ -148,8 +155,14 @@ class LinearElastic(Model):
         return sigma_dT
 
     @property
+    def sigma(self):
+        sigma = tensordot(self.cijkl, self.eps - self.eps_dT)
+        return sigma
+
+    @property
     def lop(self):
-        return integrate(self.sigma + self.sigma_dT)
+        sigma_tot = tensordot(self.cijkl, self.eps)
+        return integrate(sigma_tot)
 
 
 class LinearElastic3D(LinearElastic):
@@ -166,15 +179,40 @@ class LinearElastic2D(LinearElastic):
         ed = self.domain.etype.ndime
         assert nd == 2 and ed == 2, "2D domain is required"
         LinearElastic.init(self, **kwargs)
+        self.cijkl3D = gField(self.domain, np.zeros((3, 3, 3, 3)))
+        self.aij3D = gField(self.domain, np.zeros((3, 3)))
+
+    @property
+    def cijkl(self):
+        return gTensor4(self.domain, self.cijkl3D[..., :2, :2, :2, :2])
+
+    @property
+    def aij(self):
+        return gTensor(self.domain, self.aij3D[..., :2, :2])
+
+    @property
+    def c2222(self):
+        return gScalar(self.domain, self.cijkl3D[..., 2, 2, 2, 2])
+
+    @property
+    def c0022(self):
+        return gScalar(self.domain, self.cijkl3D[..., 0, 0, 2, 2])
+
+    @property
+    def c1122(self):
+        return gScalar(self.domain, self.cijkl3D[..., 1, 1, 2, 2])
+
+    @property
+    def aij22(self):
+        return gScalar(self.domain, self.aij3D[..., 2, 2])
 
 
 class PlaneStrain(LinearElastic2D):
     @property
     def sigma_dT(self):
         sigma_dT = super(PlaneStrain, self).sigma_dT
-        dsigma = self.cijkl[..., 0, 0, 1, 1] * self.eps_dT[..., 0, 0]
-        sigma_dT[..., 0, 0] += dsigma
-        sigma_dT[..., 1, 1] += dsigma
+        sigma_dT[..., 0, 0] += self.c0022 * self.aij22 * self.dT
+        sigma_dT[..., 1, 1] += self.c1122 * self.aij22 * self.dT
         return sigma_dT
 
     @property
@@ -187,17 +225,11 @@ class PlaneStrain(LinearElastic2D):
         sig33 = c0011 * (eps00 + eps11) - c0000*self.eps_dT[..., 0, 0]
         return gScalar(self.domain, sig33)
 
-    @property
-    def lop(self):
-        # lop = super(PlaneStrain, self).lop
-        lop = integrate(tensordot(self.cijkl, self.eps))
-        return lop
-
 
 class PlaneStress(LinearElastic2D):
     @property
     def cijkl(self):
-        cijkl = self._cijkl.copy()
+        cijkl = gTensor4(self.domain, self.cijkl3D[..., :2, :2, :2, :2].copy())
         c0011 = cijkl[..., 0, 0, 1, 1]
         c0000 = cijkl[..., 0, 0, 0, 0]
         corr = (c0011**2)/c0000

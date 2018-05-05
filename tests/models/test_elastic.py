@@ -164,8 +164,7 @@ class Test_Elastic(object):
                 self.bcs['back*left*bottom'] = [True, True, True]
                 self.bcs['front*left*bottom'] = [False, True, True]
                 self.ev(20000., 0.3)
-                self.alpha[:] = 1e-4 * np.array([[1, 0, 0], [0, 1, 0],
-                                                 [0, 0, 1]])
+                self.alpha(1e-4)
                 self.T[:] += 3.
 
         class Thermal2DPlaneStrain(elastic.PlaneStrain):
@@ -178,7 +177,7 @@ class Test_Elastic(object):
                 self.bcs['bottom_left'] = [True, True]
                 self.bcs['bottom_right'] = [False, True]
                 self.ev(20000., 0.3)
-                self.alpha[:] = 1e-4 * np.array([[1, 0], [0, 1]])
+                self.alpha(1e-4)
                 self.T[:] += 3.
 
         m3D = Thermal3D()
@@ -210,8 +209,7 @@ class Test_Elastic(object):
                 self.bcs['back*left*bottom'] = [True, True, True]
                 self.bcs['front*left*bottom'] = [False, True, True]
                 self.ev(20000., 0.3)
-                self.alpha[:] = 1e-4 * np.array([[1, 0, 0], [0, 1, 0],
-                                                 [0, 0, 1]])
+                self.alpha(1e-4)
                 self.T[:] += 1*self.domain.gcoors[..., 0]
 
         class Thermal2DPlaneStrain(elastic.PlaneStrain):
@@ -224,7 +222,7 @@ class Test_Elastic(object):
                 self.bcs['bottom_left'] = [True, True]
                 self.bcs['bottom_right'] = [False, True]
                 self.ev(20000., 0.3)
-                self.alpha[:] = 1e-4 * np.array([[1, 0], [0, 1]])
+                self.alpha(1e-4)
                 self.T[:] += 1*self.domain.gcoors[..., 0]
 
         m3D = Thermal3D()
@@ -260,8 +258,7 @@ class Test_Elastic(object):
                 self.bcs['back*left*top'] = [False, True, False]
                 # self.bcs['abc'] = [True, True, True]
                 self.ev(20000., 0.3)
-                self.alpha[:] = 1e-4 * np.array([[1, 0, 0], [0, 1, 0],
-                                                 [0, 0, 1]])
+                self.alpha(1e-4)
                 self.T[:] += 3.
 
         class Thermal2DPlaneStress(elastic.PlaneStress):
@@ -274,7 +271,7 @@ class Test_Elastic(object):
                 self.bcs['bottom_left'] = [True, True]
                 self.bcs['bottom_right'] = [False, True]
                 self.ev(20000., 0.3)
-                self.alpha[:] = 1e-4 * np.array([[1, 0], [0, 1]])
+                self.alpha(1e-4)
                 self.T[:] += 3.
 
         m3D = Thermal3D()
