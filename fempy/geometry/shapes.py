@@ -379,7 +379,23 @@ Characteristic Length{{pts_v0[]}} = {};
                                         3: 'left', 4: 'right',
                                         5: 'bottom', 6: 'top'},
                                     0: {2: 'origin', 7: 'abc'}
-                                        })
+                                    })
+    return geometry
+
+
+def Cylinder(x0=(0, 0, 0.), axis=(0, 0, 1.), radius=0.5, angle=None,
+             elsize=None, elsize_factor=1., **kwargs):
+    import pygmsh
+    from fempy.geometry import Gmsh
+    elsize = 0.2 * radius * elsize_factor if elsize is None else elsize
+    g = pygmsh.opencascade.Geometry()
+    g.add_cylinder(x0, axis, radius, angle=angle, char_length=elsize)
+    geometry = Gmsh(g, entities={3: {1: 'domain'},
+                                 2: {1: 'side', 2: 'top', 3: 'bottom'},
+                                 1: {1: 'top_egde', 2: 'side_edge',
+                                     3: 'bottom_egde'},
+                                 0: {1: 'top_point', 2: 'bottom_point'},
+                                 })
     return geometry
 
 
@@ -388,20 +404,60 @@ if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
 
-#    from fempy.models.elastic import LinearElastic3D, PlaneStrain
+#    def rigid_bcs(d):
+#        # Discover points for fixing rigid body movement
+#        b = d.boundary
+#        bcoors = b.coors
+#        tol = abs(bcoors.max()-bcoors.min()) * 1e-14
+#        X, Y, Z = bcoors.T
+#        # first point - for all dofs fixing
+#        idx = np.nonzero(np.abs(X - X.min()) < tol)[0]
+#        if len(idx) > 1:
+#            idx = idx[np.abs(Y[idx] - Y[idx].min()) < tol]
+#        if len(idx) > 1:
+#            idx = idx[np.abs(Z[idx] - Z[idx].min()) < tol]
+#        b.ngroups['fix0'] = idx
+#        # second point for fixing second dof
+#        idx = np.nonzero(np.abs(Y - Y.min()) < tol)[0]
+#        if len(idx) > 1:
+#            idx = idx[np.abs(X[idx] - X[idx].max()) < tol]
+#        if len(idx) > 1:
+#            idx = idx[np.abs(Z[idx] - Z[idx].min()) < tol]
+#        b.ngroups['fix1'] = idx
+#        # other points are necessary only for 3D
+#        if d.ndime == 3:
+#            # third point for fixing third dof
+#            idx = np.nonzero(np.abs(Y - Y.max()) < tol)[0]
+#            if len(idx) > 1:
+#                idx = idx[np.abs(X[idx] - X[idx].min()) < tol]
+#            if len(idx) > 1:
+#                idx = idx[np.abs(Z[idx] - Z[idx].min()) < tol]
+#            b.ngroups['fix2'] = idx
+#            # fourth point for fixing first dof
+#            idx = np.nonzero(np.abs(Z - Z.max()) < tol)[0]
+#            if len(idx) > 1:
+#                idx = idx[np.abs(X[idx] - X[idx].max()) < tol]
+#            if len(idx) > 1:
+#                idx = idx[np.abs(Y[idx] - Y[idx].max()) < tol]
+#            b.ngroups['fix3'] = idx
+#
+#
+#    from fempy.models.elastic import LinearElastic3D, Axisymmetry
 #    from fempy.geometry.gmsh_io import preview_field
 #
 #    class Thermal3D(LinearElastic3D):
 #        def setup_domain(self):
-#            self.geometry = Box(10, 1, 10, elsize=0.3)
+#            self.geometry = Cylinder(elsize=0.2)
 #            self.domain = self.geometry.gmsh.domain()
 #
 #        def setup_model(self):
-#            self.bcs['left'] = [False, True, False]
-#            self.bcs['right'] = [False, True, False]
-#            self.bcs['origin'] = [True, True, True]
+#            rigid_bcs(self.domain)
+#            self.bcs['fix0'] = [True, True, True]
+#            self.bcs['fix1'] = [False, True, False]
+#            self.bcs['fix2'] = [False, False, True]
+#            self.bcs['fix3'] = [True, False, False]
 #            self.ev(20000., 0.3)
-#            self.alpha[:] = 1e-4 * np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
+#            self.alpha(1e-4)
 #            self.T[:] += 3.
 #
 #    m3D = Thermal3D()

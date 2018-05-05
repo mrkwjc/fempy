@@ -7,7 +7,7 @@ class TestShapes:
     def test_rectangle(self):
         R = Rectangle()
         R.gmsh.msh
-        R.gmsh.options.Mesh.CharacteristicLengthFactor = 0.5
+        R.gmsh.options.Mesh.CharacteristicLengthFactor = 1
 #        R.gmsh.preview()
 
     def test_rectangle_periodic(self):
@@ -56,6 +56,12 @@ class TestShapes:
     def test_box(self):
         Box().gmsh.msh
         # Box().gmsh.preview()
+        
+    def test_cylinder(self):
+        g = Cylinder()
+        g.gmsh.msh
+        g.gmsh.domain()
+#        g.preview()
 
     def test_multipy(self):
         R1 = Rectangle()
