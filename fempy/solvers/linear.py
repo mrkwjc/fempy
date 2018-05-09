@@ -160,6 +160,7 @@ class LinearSolver(Solver):
                 else:
                     jac = m.jac
                     m.lhs = np.zeros((jac.shape[0],), jac.dtype)
+        self.nlhs = m.lhs.size
         # now jac and lop
         if not hasattr(m, 'lop'):   # only jac is given
             m.__class__.lop = property(_get_jac_times_lhs)
@@ -183,6 +184,9 @@ class LinearSolver(Solver):
                 m.lhslm = np.zeros(len(m.jaclm))
             if not hasattr(m, 'loplm'):
                 m.__class__.loplm = property(_get_loplm)
+            self.nlm = len(m.lhslm)
+        else:
+            self.nlm = 0
         # create also residuals, this will be a tuple if Lagrange
         # multipliers are defined
         if not hasattr(m, 'res'):
