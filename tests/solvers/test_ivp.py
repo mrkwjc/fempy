@@ -60,10 +60,6 @@ class Mbcs(test_linear.Mbcs):
         self.lhs[self.bcs] = self.time*self.lhs_bcs_tot/10000000000000.
 
 
-# TODO: Mbcseq desn't work with BDFSolver probably because I - c*K
-# is done on unaltered K - first K should be modified for handling bcseq, when
-# doing _update_K i think. This is quite big change because it will
-# affect also linear and non-linear solvers
 class Mbcseq(test_linear.Mbcseq):
     pblacklist = {'gmres': 'diag'}
 
@@ -98,19 +94,6 @@ class Mlm(test_linear.Mlm):
         self.rhs[:] = self.time*self.rhs_tot/10000000000000.
         self.lhs[self.bcs] = self.time*self.lhs_bcs_tot/10000000000000.
         self.rhslm[:] = self.time*self.rhslm_tot/10000000000000.
-
-
-#import test_nonlin
-#import numpy as np
-#class Mscipy(test_nonlin.Mscipy):
-#    time = 0.
-#    time0 = 0.
-#    time1 = 1000000000.
-#
-#    @property
-#    def lop(self):
-#        lop = super(Mscipy, self).lop
-#        return self.time*lop/1000000000.
 
 
 class Test_Ivp_Solvers(test_linear.Solver_Test):

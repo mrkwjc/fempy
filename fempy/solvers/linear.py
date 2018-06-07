@@ -16,13 +16,21 @@ from _solver import Solver
 LOP = scipy.sparse.linalg.LinearOperator
 
 
-def hasattr(obj, name):
-    # first test for class properties...
+def hasprop(obj, name):
     if __builtin__.hasattr(obj.__class__, name):
         if isinstance(getattr(obj.__class__, name), property):
             return True
-    # and then test object...
-    return __builtin__.hasattr(obj, name)
+    return False
+
+
+def hasattr(obj, name):
+#    # first test for class properties...
+#    if __builtin__.hasattr(obj.__class__, name):
+#        if isinstance(getattr(obj.__class__, name), property):
+#            return True
+#    # and then test object...
+#    return __builtin__.hasattr(obj, name)
+    return hasprop(obj, name) or __builtin__.hasattr(obj, name)
 
 
 def _append(*args):
@@ -283,11 +291,18 @@ class LinearSolver(Solver):
     def x(self, x):
         if x is None:
             return
-        if not self.nlm:
-            self.model.lhs[:] = x.reshape(self.shape_lhs)
+        if hasprop(self.model, 'lhs'):
+            if not self.nlm:
+                self.model.lhs = x.reshape(self.shape_lhs)
+            else:
+                self.model.lhs = x[:self.nlhs].reshape(self.shape_lhs)
+                self.model.lhslm = x[self.nlhs:]  # FIXME
         else:
-            self.model.lhs[:] = x[:self.nlhs].reshape(self.shape_lhs)
-            self.model.lhslm[:] = x[self.nlhs:]
+            if not self.nlm:
+                self.model.lhs[:] = x.reshape(self.shape_lhs)
+            else:
+                self.model.lhs[:] = x[:self.nlhs].reshape(self.shape_lhs)
+                self.model.lhslm[:] = x[self.nlhs:]
 
     @property
     def b(self):

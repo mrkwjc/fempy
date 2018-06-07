@@ -48,7 +48,7 @@ def _set_solution_at_time(m, t=None):
     if hasattr(m, 'update'):
         m.update()
         # m.lhs[:] = x.reshape(m.lhs.shape)
-    # return m.lhs.copy()
+    return m.lhs.copy()
 
 
 class ODESolver(linear.LinearSolver):
