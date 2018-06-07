@@ -249,6 +249,19 @@ def lformu(f):
     return F
 
 
+def eij(u, v):
+    as_strided = np.lib.stride_tricks.as_strided
+    eipos1 = u.nfield.eipos
+    m1, n1 = eipos1.shape
+    sz = eipos1.itemsize
+    eipos2 = v.nfield.eipos
+    m2, n2 = eipos2.shape
+    sz = eipos2.itemsize
+    ei = as_strided(eipos1, shape=(m1, n1, n2), strides=(n1*sz, sz, 0))
+    ej = as_strided(eipos2, shape=(m2, n1, n2), strides=(n2*sz, 0, sz))
+    return ei, ej
+
+
 def qform(A, u=None, v=None):
     d = A.domain
     # Use 'nabla' by default
@@ -271,9 +284,11 @@ def qform(A, u=None, v=None):
     j = 'fhyz'[:v.nfield.sufix]
     pq = 'ijklopq'[:u.sufix]
     rs = 'rstuvwx'[:v.sufix]
+#    k = np.einsum('eg%s%s, egm%s%s, egn%s%s -> em%sn%s'
+#                  % (pq, rs, i, pq, j, rs, i, j), A, u, v)  # SLOW!!!
     A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
     k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
-    i, j = u.nfield.eij
+    i, j = eij(u, v)  # u.nfield.eij
     shape = (u.nfield.nsize, v.nfield.nsize)
     k = k.ravel()
     i = i.ravel()
