@@ -15,7 +15,7 @@ class Model(object):
 
     def __init__(self, *args, **kwargs):
         domain = kwargs.pop('domain', None)
-        if len(args) and args[0].nnode:
+        if len(args) and hasattr(args[0], 'nnode'):
             domain = args[0]
             args = args[1:]
         if domain is None:
