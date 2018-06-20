@@ -152,22 +152,28 @@ def Polygon(coors, group='', close=True, surface=True, **kwargs):
         return geo
 
 
-def Layers2D(H=[1.], L=[1.], firstL=True, elsize=None):
-    # H = [0.] + list(H)
-    # L = [0.] + list(L)
+def Layers2D(H=[1.], L=[1.], firstL=True, elsize=None, elsize_factor=1.):
     points = []
     lines = []
     left = []
     right = []
     layers = []
-    # htot = 0.
+    if elsize is None:
+        def elsize(x, y):
+            He = np.array(H)
+            He = np.abs(He)
+            He = He[He > 1e-15]
+            return min(min(He)/3., sum(He)/20.)
+    if isinstance(elsize, (int, float)):
+        def elsize(x, y):
+            return float(elsize)
     for i, h in enumerate(H):
         if i > 0 and firstL and len(L) > 2:
             L = [L[0], L[-1]]
-        # htot += h
         pts = []
         for j, l in enumerate(L):
-            pts.append(g.Point([l, h], groups='p%s%s' % (i, j)))
+            els = elsize(l, h) * elsize_factor
+            pts.append(g.Point([l, h], groups='p%s%s' % (i, j), elsize=els))
         lin = [g.Line(p0, p1) for p0, p1 in zip(pts[:-1], pts[1:])]
         for k, l in enumerate(lin):
             l.add_to_groups(['line%s%s' % (i, k), 'line%s' % i])
@@ -175,7 +181,6 @@ def Layers2D(H=[1.], L=[1.], firstL=True, elsize=None):
                 l.add_to_groups('top')
             if i == len(H)-1:
                 l.add_to_groups('bottom')
-        # lin = g.Line(*pts)
         if i > 0:
             pts0 = points[i-1]
             lin0 = lines[i-1]
@@ -188,12 +193,12 @@ def Layers2D(H=[1.], L=[1.], firstL=True, elsize=None):
             layers.append(layer)
         points.append(pts)
         lines.append(lin)
-    if elsize is None:
-        H = np.array(H)
-        H = np.abs(H)
-        H = H[H > 1e-15]
-        elsize = min(min(H)/3., sum(H)/20.)
-    geo = g.Geometry(layers, elsize=elsize)
+#    if elsize is None:
+#        H = np.array(H)
+#        H = np.abs(H)
+#        H = H[H > 1e-15]
+#        elsize = min(min(H)/3., sum(H)/20.)*elsize_factor
+    geo = g.Geometry(layers) #, elsize=elsize)
     geo.layers = layers
     geo.lines = lines
     geo.right = right
