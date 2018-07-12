@@ -118,7 +118,7 @@ class Gmsh(object):
             line = line + ';'
         self.custom += line + os.linesep
 
-    def domain(self, order=None, verbose=False):
+    def domain(self, order=None, etype=None, verbose=False):
         # Set options
         if order:
             if order in [1, 2]:
@@ -131,11 +131,15 @@ class Gmsh(object):
         from fempy.domain.domain import Domain, tools
         from fempy.domain.index import EIndex
         dim = max(conecs.keys())
+        etype_user = etype
         etype = list(set(etypes[dim]))
         if len(etype) > 1:
             raise TypeError("Mixed element types not supported: %s" % etype)
         else:
             etype = etype[0]
+        # Enforce user element type if given
+        etype = etype_user if etype_user is not None else etype
+        #
         conec = np.asarray(conecs[dim], dtype=int)
         conec = conec.reshape(conec.shape[-2:])  # for _parse_msh, _parse_msh_meshio compat
         lst = tools.unique_rows(conec, sort=True, strict=False)
