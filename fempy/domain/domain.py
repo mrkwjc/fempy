@@ -270,6 +270,10 @@ class BaseDomain(object):
             self.eidx.nidx.g.coors[self.eidx.nidx.lst] += disp
         self.invalidate_caches()
 
+    def preview(self):
+        from fempy.geometry import gmsh_io
+        gmsh_io.preview_domain(self)
+
     # ### Axisymmetry specific code
     # TODO: the below attributes should not be visible in 3D
     @__builtin__.property
