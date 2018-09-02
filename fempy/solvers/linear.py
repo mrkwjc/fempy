@@ -17,8 +17,9 @@ LOP = scipy.sparse.linalg.LinearOperator
 
 
 def hasprop(obj, name):
-    if __builtin__.hasattr(obj.__class__, name):
-        if isinstance(getattr(obj.__class__, name), property):
+    obj = obj.__class__ if not inspect.isclass(obj) else obj
+    if __builtin__.hasattr(obj, name):
+        if isinstance(getattr(obj, name), property):
             return True
     return False
 
@@ -115,22 +116,40 @@ def _unroll_bcseq(m):
         bcseqs += [sv]
         bcseqc += [np.tile(coeffs, (len(mr), 1))]
     npc = np.concatenate
-    return npc(bcseqm), npc(bcseqs), npc(bcseqc).T
-    # TODO: Some rules for resolving mixed (and possibly conflicting)
-    # bcs and bcseq definitions should be implemented. A starting
-    # point is below
-#    if hasattr(m, 'bcseq'):
-#        bcseq0, bcseq1, bcseqc = _unroll_bcseq(m)
-#        # print bcseq0.shape, bcseqc.shape
-#        toskip = self.bcsr[bcseq0] + self.bcsr[bcseq1]
-#        self.bcseq0 = bcseq0[~toskip]
-#        self.bcseq1 = bcseq1[~toskip]
-#        self.bcseqc = bcseqc[:, ~toskip]
-#        self.x_bcseq0 = lhs[self.bcseq0].copy()
-#        self.x_bcseq1 = lhs[self.bcseq1].copy()
-#        self.nbcseq = len(self.bcseq0)
-#    else:
-#        self.nbcseq = 0
+    bcseq0, bcseq1, bcseqc = npc(bcseqm), npc(bcseqs), npc(bcseqc).T
+#    return npc(bcseqm), npc(bcseqs), npc(bcseqc).T
+    # Perform some tests for duplicated constraints
+    # find conflicting bcs and bcseq constraints
+    if hasattr(m, 'bcs'):
+        bcsr = m.bcs.ravel()
+        lhsr = m.lhs.ravel()
+        # 'slave' unknown is prescribed - reverse order
+        b0 = bcsr[bcseq0]
+        b1 = bcsr[bcseq1]
+        ib = ~b0 * b1
+        bcseq0[ib], bcseq1[ib] = bcseq1[ib], bcseq0[ib]
+        bcseqc[0, ib], bcseqc[1, ib] = bcseqc[1, ib], bcseqc[0, ib]
+        # 'master' unknown is prescribed
+        b0 = bcsr[bcseq0]
+        b1 = bcsr[bcseq1]
+        ib = b0 * ~b1
+        bcseqc[2, ib] = (bcseqc[2, ib] -
+                         bcseqc[0, ib] * lhsr[bcseq0[ib]]) / bcseqc[1, ib]
+        bcseqc[0, ib] = 0.
+        # both unknowns are prescribed
+        ib = b0 * b1
+        bcseq0 = bcseq0[~ib]
+        bcseq1 = bcseq1[~ib]
+        bcseqc = bcseqc[..., ~ib]
+    # find duplicates in bcseq - only first occurence is taken if dup
+    from fempy.domain.tools import unique_rows
+    beq = np.concatenate(([bcseq0], [bcseq1])).T
+    idx = unique_rows(beq, sort=True, strict=False)
+    idx *= ~(bcseq0 == bcseq1)  # exclude also "self-periodicity"
+    bcseq0, bcseq1 = beq[idx].T
+    bcseqc = bcseqc[..., idx]
+    
+    return bcseq0, bcseq1, bcseqc
 
 
 def _multiply(A, b):

@@ -465,6 +465,17 @@ class Test_Linear_Solvers(Solver_Test):
             x = np.random.rand(m.nlhs+m.nlm)
             assert np.allclose(m.J*x, m.Jsparse*x)
 
+    def test__bcseq_unroll(self):
+        models = [Mbcs()]  # , Mbcseq, Mlm]
+        for m in models:
+            m.bcseq = [[0, 1], [-2, -1], [2, 3], [1, 0], [4, 4], [0, -1]]
+            bcseq0, bcseq1, bcseqc = linear._unroll_bcseq(m)
+            assert np.allclose(bcseq0, [0, -1, 2])
+            assert np.allclose(bcseq1, [1, -2, 3])
+            assert np.allclose(bcseqc.T[0], [0., -1., 0.])
+            assert np.allclose(bcseqc.T[1], [0.,  1., 1.])
+            assert np.allclose(bcseqc.T[2], [1., -1., 0.])
+
 
 class Test_Basic(Solver_Test):
     def test_empty_model(self):
