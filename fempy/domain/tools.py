@@ -102,6 +102,7 @@ def unique_rows_lex(a, sort=False, strict=True):
     """
     if len(a) == 0:
         return np.array([], dtype=np.int), np.array([], dtype=np.bool)
+    a = np.asarray(a)
     if sort:
         a = np.sort(a)      # sort rows
     idx = np.lexsort(a.T)   # find indices which sort along last axis
