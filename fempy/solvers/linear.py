@@ -99,8 +99,8 @@ def _unroll_bcseq(m):
     for eq in bcseq:
         n = len(eq)
         coeffs = (1., -1., 0.) if n < 3 else eq[2]
-        sv = eq[1]  # slave
         mr = eq[0]  # master
+        sv = eq[1]  # slave
         mr = list(mr) if not isinstance(mr, (int, str)) else [mr]
         sv = list(sv) if not isinstance(sv, (int, str)) else [sv]
         if hasattr(m, 'domain'):
@@ -111,10 +111,19 @@ def _unroll_bcseq(m):
             # get global numbers
             mr = m.lhs.nipos[mr].ravel()
             sv = m.lhs.nipos[sv].ravel()
-        assert len(mr) == len(sv)
+        N = len(mr)
+        assert N == len(sv)
         bcseqm += [mr]
         bcseqs += [sv]
-        bcseqc += [np.tile(coeffs, (len(mr), 1))]
+#        bcseqc += [np.tile(coeffs, (len(mr), 1))]
+        c0, c1, c2 = coeffs
+        c0 = np.zeros(N)+c0 if isinstance(c0, (float, int)) else \
+            np.asarray(c0).ravel()
+        c1 = np.zeros(N)+c1 if isinstance(c1, (float, int)) else \
+            np.asarray(c1).ravel()
+        c2 = np.zeros(N)+c2 if isinstance(c2, (float, int)) else \
+            np.asarray(c2).ravel()
+        bcseqc += [np.asarray([c0, c1, c2]).T]
     npc = np.concatenate
     bcseq0, bcseq1, bcseqc = npc(bcseqm), npc(bcseqs), npc(bcseqc).T
 #    return npc(bcseqm), npc(bcseqs), npc(bcseqc).T
@@ -133,8 +142,7 @@ def _unroll_bcseq(m):
         b0 = bcsr[bcseq0]
         b1 = bcsr[bcseq1]
         ib = b0 * ~b1
-        bcseqc[2, ib] = (bcseqc[2, ib] -
-                         bcseqc[0, ib] * lhsr[bcseq0[ib]]) / bcseqc[1, ib]
+        bcseqc[2, ib] = bcseqc[2, ib] - bcseqc[0, ib] * lhsr[bcseq0[ib]]
         bcseqc[0, ib] = 0.
         # both unknowns are prescribed
         ib = b0 * b1
@@ -148,7 +156,7 @@ def _unroll_bcseq(m):
     idx *= ~(bcseq0 == bcseq1)  # exclude also "self-periodicity"
     bcseq0, bcseq1 = beq[idx].T
     bcseqc = bcseqc[..., idx]
-    
+    #
     return bcseq0, bcseq1, bcseqc
 
 
@@ -527,6 +535,7 @@ class LinearSolver(Solver):
         return self.r
 
     def lsolve(self, **options):
+        # self.update_model()
         if not hasattr(self, 'K'):  # not initialized yet?
             self.update()
         x0 = self.x
