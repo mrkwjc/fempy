@@ -436,8 +436,9 @@ class NGroups(collections.MutableMapping):
         self.domain = domain
 
     def __getitem__(self, key):
-        if 'boundary' in key or 'BOUNDARY' in key or 'CUT' in key:
-            self.domain.boundary  # creates boundary if possible and necessary
+        if isinstance(key, str):
+            if 'boundary' in key or 'BOUNDARY' in key or 'CUT' in key:
+                self.domain.boundary  # creates boundary if not exists...
         return self.domain.eidx.nidx[key]
 
     def __setitem__(self, key, value):
@@ -463,7 +464,16 @@ class NGroups(collections.MutableMapping):
             # self[k] = v  # set again, but face groups are also set now
 
     def nums(self, key, sortby=None, reverse=False):
-        idx = np.nonzero(self[key])[0]
+        # Valid keys are: str and array-like of bool or int type
+        # idx = np.nonzero(self[key])[0]
+        if isinstance(key, str):
+            idx = np.nonzero(self[key])[0]
+        else:
+            key = np.asarray(key)
+            if key.dtype == np.bool:
+                idx = np.nonzero(self[key])[0]
+            else:  # integer array
+                idx = key
         if sortby is not None:
             coors = self.domain.coors[idx]
             for sc in sortby:
