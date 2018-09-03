@@ -535,7 +535,7 @@ class LinearSolver(Solver):
         return self.r
 
     def lsolve(self, **options):
-        # self.update_model()
+        self.update_model()
         if not hasattr(self, 'K'):  # not initialized yet?
             self.update()
         x0 = self.x
@@ -548,7 +548,7 @@ class LinearSolver(Solver):
 
     def update(self, x=None, f=None):  # f is here for scipy compatibility
         # assign x to model and call its update if it exists
-        self.update_model(x)
+        # self.update_model(x)
         # clear current data grab new data from model
         self.clear()
         self.x0 = self.x  # here we set also all shaping data
