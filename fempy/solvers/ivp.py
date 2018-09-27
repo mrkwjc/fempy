@@ -40,14 +40,9 @@ def _set_solution_at_time(m, t=None):
     m.time = t
     # get solution from dense output
     x = m._sol.sol(t)
-    if hasattr(m, 'lhslm'):
-        nlm = len(m.lhslm)
-        m.lhslm[:] = x[-nlm:]
-        x = x[:-nlm]
-    m.lhs[:] = x.reshape(m.lhs.shape)
-    if hasattr(m, 'update'):
-        m.update()
-        # m.lhs[:] = x.reshape(m.lhs.shape)
+    # set solution and update
+    linear._set_solution(m, x)
+    m.update()
     return m.lhs.copy()
 
 

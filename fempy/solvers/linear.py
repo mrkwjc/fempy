@@ -42,9 +42,24 @@ def _initialize(obj, msg='obj'):
     if inspect.isclass(obj):
         try:
             obj = obj()
-        except:
+        except Exception:
             raise TypeError("Please, initialize {}...".format(msg))
     return obj
+
+
+def _set_solution(m, x):
+    if hasattr(m, 'lhslm'):
+        nlm = m.lhslm.size
+        xlm = x[-nlm:]
+        if hasprop(m, 'lhslm'):
+            m.lhslm = xlm
+        else:
+            m.lhslm[:] = xlm
+        x = x[:-nlm]
+    if hasprop(m, 'lhs'):
+        m.lhs = x
+    else:
+        m.lhs[:] = x.reshape(m.lhs.shape)
 
 
 def _get_jac_times_lhs(model):
@@ -318,18 +333,7 @@ class LinearSolver(Solver):
     def x(self, x):
         if x is None:
             return
-        if hasprop(self.model, 'lhs'):
-            if not self.nlm:
-                self.model.lhs = x.reshape(self.shape_lhs)
-            else:
-                self.model.lhs = x[:self.nlhs].reshape(self.shape_lhs)
-                self.model.lhslm = x[self.nlhs:]  # FIXME
-        else:
-            if not self.nlm:
-                self.model.lhs[:] = x.reshape(self.shape_lhs)
-            else:
-                self.model.lhs[:] = x[:self.nlhs].reshape(self.shape_lhs)
-                self.model.lhslm[:] = x[self.nlhs:]
+        _set_solution(self.model, x)
 
     @property
     def b(self):
