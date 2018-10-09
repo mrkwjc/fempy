@@ -120,6 +120,25 @@ def psort(pvals, pvecs):
     return pvals, pvecs
 
 
+def rotate(a, r):
+    r = a.factory(r)
+    n = len(a.sshape)
+    if n == 0:  # scalar
+        return a
+    if n == 1:
+        aprim = np.einsum('...ls,...s->...l', r, a)
+    if n == 2:
+        aprim = np.einsum('...kr,...ls,...rs->...kl',
+                          r, r, a, optimize=True)
+    if n == 3:
+        aprim = np.einsum('...jq,...kr,...ls,...qrs->...jkl',
+                          r, r, r, a, optimize=True)
+    if n == 4:
+        aprim = np.einsum('...ip,...jq,...kr,...ls,...pqrs->...ijkl',
+                          r, r, r, r, a, optimize=True)
+    return a.factory(aprim)
+
+
 class TensorCalc(object):
     def __init__(self, tensor=None):
         self.tensor = tensor
