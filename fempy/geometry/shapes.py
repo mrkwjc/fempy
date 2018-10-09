@@ -319,7 +319,7 @@ def RandomHull(r=1., n=10, center=(0, 0), res=200, clcurve=0, group='',
     return surface
 
 
-def FlowRVE(r=1., h=0.1, elsize_factor=1., **kwargs):
+def FlowRVE(r=1., h=0.1, elsize_factor=1., full=False):
     #ri = -0.585786437626905*h + 0.414213562373095*r
     h = h/2.
     ri = np.sqrt(2)*(r+h)-r-2*h
@@ -357,13 +357,28 @@ def FlowRVE(r=1., h=0.1, elsize_factor=1., **kwargs):
     c7 = g.Line(p3, p4, 'outer_boundary, flow, right', elsize=h/3.)
 
     srf = g.PlaneSurface([c0, c0x, c5, c1, c1x, c6, c2, c2x, c7, c3, c3x, c4],
-                         'domain')
+                         'domain, matrix_domain')
 
     hole = Circle(ri, group='inner')
     srf.add_hole(hole)
     srf.elsize_factor = elsize_factor
 
-    return srf
+    if not full:
+        return srf
+
+    l0 = g.Line(p6, p11, 'outer_boundary, fixed, top')
+    l0x = g.Line(p11, p7, 'outer_boundary, fixed, left')
+    srf1 = g.PlaneSurface([l0, l0x, c0, c0x], 'outer_void')
+    l1 = g.Line(p0, p8, 'outer_boundary, fixed, left')
+    l1x = g.Line(p8, p1, 'outer_boundary, fixed, bottom')
+    srf2 = g.PlaneSurface([l1, l1x, c1, c1x], 'outer_void')
+    l2 = g.Line(p2, p9, 'outer_boundary, fixed, bottom')
+    l2x = g.Line(p9, p3, 'outer_boundary, fixed, right')
+    srf3 = g.PlaneSurface([l2, l2x, c2, c2x], 'outer_void')
+    l3 = g.Line(p4, p10, 'outer_boundary, fixed, right')
+    l3x = g.Line(p10, p5, 'outer_boundary, fixed, top')
+    srf4 = g.PlaneSurface([l3, l3x, c3, c3x], 'outer_void')
+    return srf+srf1+srf2+srf3+srf4
 
 
 def Box(a=1., b=1., c=1., origin=(0., 0., 0.), elsize=None, elsize_factor=1.,
@@ -408,6 +423,9 @@ def Cylinder(x0=(0, 0, 0.), axis=(0, 0, 1.), radius=0.5, angle=None,
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')
+
+#    g = FlowRVE(full=True)
+#    g.gmsh.preview()
 
 #    def rigid_bcs(d):
 #        # Discover points for fixing rigid body movement
