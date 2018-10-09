@@ -156,6 +156,14 @@ class RadauSolverDS(ODESolver):
     ode_solver = 'Radau'
 
 
+# class LSODASolverDS(ODESolver):  # NOT WORKING CURRENTLY...
+#    ode_solver = 'LSODA'
+#
+#    def jacobian(self, t, x):
+#        jac = super(LSODASolverDS, self).jacobian(t, x)
+#        return jac.toarray()
+
+
 class BDFSolver(ODESolver):
     ode_solver = _bdf.FempyBDF
 
