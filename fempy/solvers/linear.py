@@ -116,16 +116,22 @@ def _unroll_bcseq(m):
         coeffs = (1., -1., 0.) if n < 3 else eq[2]
         mr = eq[0]  # master
         sv = eq[1]  # slave
-        mr = list(mr) if not isinstance(mr, (int, str)) else [mr]
-        sv = list(sv) if not isinstance(sv, (int, str)) else [sv]
+        mr = (mr,) if not isinstance(mr, tuple) else mr
+        sv = (sv,) if not isinstance(sv, tuple) else sv
+        # mr = list(mr) if not isinstance(mr, (int, str)) else [mr]
+        # sv = list(sv) if not isinstance(sv, (int, str)) else [sv]
         if hasattr(m, 'domain'):
             sort = None if n < 4 else eq[3]
             # get properly sorted indices
-            mr[0] = m.domain.ngroups.nums(mr[0], sortby=sort)
-            sv[0] = m.domain.ngroups.nums(sv[0], sortby=sort)
-            # get global numbers
+            if isinstance(mr[0], str):
+                mr = (m.domain.ngroups.nums(mr[0], sortby=sort),) + mr[1:]
+            if isinstance(sv[0], str):
+                sv = (m.domain.ngroups.nums(sv[0], sortby=sort),) + sv[1:]
+            # get global numbers of dofs
             mr = m.lhs.nipos[mr].ravel()
             sv = m.lhs.nipos[sv].ravel()
+            mr = np.asarray([mr]) if isinstance(mr, int) else mr
+            sv = np.asarray([sv]) if isinstance(sv, int) else sv
         N = len(mr)
         assert N == len(sv)
         bcseqm += [mr]
@@ -142,7 +148,16 @@ def _unroll_bcseq(m):
     npc = np.concatenate
     bcseq0, bcseq1, bcseqc = npc(bcseqm), npc(bcseqs), npc(bcseqc).T
 #    return npc(bcseqm), npc(bcseqs), npc(bcseqc).T
-    # Perform some tests for duplicated constraints
+#    # Perform some tests for duplicated constraints
+#    # find duplicates in bcseq - only first occurence is left, master nodes
+#    # are considered first, prescribed msters are protected
+#    from fempy.domain.tools import unique_rows
+#    nb = len(bcseq0)
+#    uidx = unique_rows(npc((bcseq0, bcseq1))[:, None], strict=False)
+#    uidx = uidx[:nb]*uidx[nb:] #+ ibm  # protect prescribed nodes
+#    bcseq0 = bcseq0[uidx]
+#    bcseq1 = bcseq1[uidx]
+#    bcseqc = bcseqc[:, uidx]
     # find conflicting bcs and bcseq constraints
     if hasattr(m, 'bcs'):
         bcsr = m.bcs.ravel()
@@ -150,20 +165,21 @@ def _unroll_bcseq(m):
         # 'slave' unknown is prescribed - reverse order
         b0 = bcsr[bcseq0]
         b1 = bcsr[bcseq1]
-        ib = ~b0 * b1
-        bcseq0[ib], bcseq1[ib] = bcseq1[ib], bcseq0[ib]
-        bcseqc[0, ib], bcseqc[1, ib] = bcseqc[1, ib], bcseqc[0, ib]
-        # 'master' unknown is prescribed
+        ibs = ~b0 * b1
+        bcseq0[ibs], bcseq1[ibs] = bcseq1[ibs], bcseq0[ibs]
+        bcseqc[0, ibs], bcseqc[1, ibs] = bcseqc[1, ibs], bcseqc[0, ibs]
+        # 'master' unknown is prescribed, TODO: remove from bcseq ???
         b0 = bcsr[bcseq0]
         b1 = bcsr[bcseq1]
-        ib = b0 * ~b1
-        bcseqc[2, ib] = bcseqc[2, ib] - bcseqc[0, ib] * lhsr[bcseq0[ib]]
-        bcseqc[0, ib] = 0.
+        ibm = b0 * ~b1
+        bcseqc[2, ibm] = bcseqc[2, ibm] - bcseqc[0, ibm] * lhsr[bcseq0[ibm]]
+        bcseqc[0, ibm] = 0.
         # both unknowns are prescribed
         ib = b0 * b1
         bcseq0 = bcseq0[~ib]
         bcseq1 = bcseq1[~ib]
         bcseqc = bcseqc[..., ~ib]
+        ibm = ibm[~ib]
     # find duplicates in bcseq - only first occurence is taken if dup
     from fempy.domain.tools import unique_rows
     beq = np.concatenate(([bcseq0], [bcseq1])).T
@@ -171,7 +187,24 @@ def _unroll_bcseq(m):
     idx *= ~(bcseq0 == bcseq1)  # exclude also "self-periodicity"
     bcseq0, bcseq1 = beq[idx].T
     bcseqc = bcseqc[..., idx]
-    #
+    # Masters cannot be duplicated (unless they are prescribed)
+    ibm = ibm[idx]
+    midx = unique_rows(bcseq0[:, None], strict=False) + ibm
+    bcseq0 = bcseq0[midx]
+    bcseq1 = bcseq1[midx]
+    bcseqc = bcseqc[:, midx]
+    # Slaves cannot be duplicated
+    ibm = ibm[midx]
+    sidx = unique_rows(bcseq1[:, None], strict=False)
+    bcseq0 = bcseq0[sidx]
+    bcseq1 = bcseq1[sidx]
+    bcseqc = bcseqc[:, sidx]
+#    # Slaves cannot be masters (unless corresponding masters are prescribed)
+    ibm = ibm[sidx]
+    sidx = ~np.isin(bcseq1, bcseq0) + ibm
+    bcseq0 = bcseq0[sidx]
+    bcseq1 = bcseq1[sidx]
+    bcseqc = bcseqc[:, sidx]
     return bcseq0, bcseq1, bcseqc
 
 
