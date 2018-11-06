@@ -205,7 +205,7 @@ def Layers2D(H=[1.], L=[1.], firstL=True, elsize=None, elsize_factor=1.):
     return geo
 
 
-def Circle(r=1., center=(0, 0), group='', **kwargs):
+def Circle(r=1., center=(0., 0.), group='', **kwargs):
     xc, yc = center
     group, prefix = _group_prefix(group)  # default group is 'domain'
     O = g.Point(center)

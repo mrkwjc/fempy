@@ -64,6 +64,8 @@ class Geometry(object):
             # set via __dict__ to avoid recurrency
             for e in self.points + self.curves + self.surfaces + self.volumes:
                 e.__dict__['elsize'] = value
+                if not hasattr(e, 'elsize_factor'):
+                    e.__dict__['elsize_factor'] = 1.0
                 if e.elsize_factor is None:
                     e.__dict__['elsize_factor'] = 1.0
         elif name == 'elsize_factor':

@@ -552,7 +552,7 @@ def prepare_field_data(f, name, d=None, data=None, time=0.):
                 fz[..., :d.ndime, :d.ndime] = f1
                 f1 = fz
         else:
-            raise "Field shape '%s' not supported" % str(f.sshape)
+            raise TypeError("Field shape '%s' not supported" % str(f.sshape))
         etype = _fempy_to_meshio_type[d.etype.name]
         if etype not in data[3]:
             data[3][etype] = {name: [(time, f1)]}

@@ -105,6 +105,7 @@ class Gmsh(object):
         self.geometry = geometry
         self.verbose = verbose
         self.options = GmshOptions()
+        self.options.factory = None  # or 'built-in' or 'opencascade'
         self.options_append = True
         self.custom_append = True
 
@@ -116,7 +117,9 @@ class Gmsh(object):
         line = str(line).strip()
         if not line.endswith(';'):
             line = line + ';'
-        self.custom += line + os.linesep
+        if not line.endswith(os.linesep):
+            line = line + os.linesep
+        self.custom += line
 
     def domain(self, order=None, etype=None, verbose=False):
         # Set options
@@ -601,6 +604,8 @@ class GmshOptions(object):
         ColorCarousel = 2
         # Display faces of surface mesh?
         SurfaceFaces = 1
+        # Use vesion 2 of msh file format
+        MshFileVersion = 2
 
         class __Color(object):
             # write Mesh.Color options here
@@ -633,6 +638,9 @@ class GmshOptions(object):
         for group in ['General', 'Print', 'Geometry', 'Mesh',
                       'Solver', 'PostProcessing', 'View']:
             string += self.__write_options(group)
+        # Apply built-in factory
+        if self.factory is not None:
+            string += 'SetFactory("%s");\n' % self.factory
         return string
 
     def __get_options(self, obj):
