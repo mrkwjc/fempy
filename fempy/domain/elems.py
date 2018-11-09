@@ -170,6 +170,43 @@ class Line32(Element):
         return dshp2
 
 
+class Line32a(Element):
+    """
+    3-noded line with 2 Gauss points
+    """
+    # Name used throughout fempy
+    name = 'line3a'
+    # Coordinates of nodes
+    ncoors = np.array([[-1.], [1.], [0.]])
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[-0.577350269189626], [0.577350269189626]])
+    gweights = np.array([1., 1.])
+    # Face ordering
+    faces = np.array([[0], [1]])
+    # Face element type
+    btype = Point10
+    # Element segments (specific for 1D elements only)
+    segments = [[0, 2], [2, 1]]
+
+    # Shape functions...
+    def shp(self, xloc):
+        xi, = xloc
+        shp = np.zeros(3)
+        shp[0] = 0.5*(1.0-xi)
+        shp[1] = 0.5*(1.0+xi)
+        shp[2] = 0.
+        return shp
+
+    # ...and their derivatives
+    def shpd(self, xloc):
+        xi, = xloc
+        dshp = np.zeros((3, 1))
+        dshp[0, 0] = -0.5
+        dshp[1, 0] = 0.5
+        dshp[2, 0] = 0.
+        return dshp
+
+
 class Tria31(Element):
     """
     3-noded triangle with 1 Gauss point
@@ -286,6 +323,56 @@ class Tria63(Element):
         dshp2[4, 1, 1] = 0.
         dshp2[5, 1, 1] = -8.
         return dshp2
+
+
+class Tria63a(Element):
+    """
+    6-noded triangle with 3 Gauss points
+    """
+    # Name used throughout fempy
+    name = 'tria6a'
+    ncoors = np.array([[0., 0.], [1., 0.], [0., 1.],
+                       [.5, 0.], [.5, .5], [0., .5]])
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[0.166666666666667, 0.166666666666667],
+                       [0.666666666666667, 0.166666666666667],
+                       [0.166666666666667, 0.666666666666667]])
+    gweights = np.array([0.166666666666666, 0.166666666666666,
+                         0.166666666666666])
+    # Face ordering
+    faces = np.array([[0, 1, 3], [1, 2, 4], [2, 0, 5]])
+    # Face element type
+    btype = Line32a
+
+    # Shape functions...
+    def shp(self, xloc):
+        xi, et = xloc
+        shp = np.zeros(6)
+        shp[0] = 1.-xi-et
+        shp[1] = xi
+        shp[2] = et
+        shp[3] = 0.
+        shp[4] = 0.
+        shp[5] = 0.
+        return shp
+
+    # ...and their derivatives
+    def shpd(self, xloc):
+        xi, et = xloc
+        dshp = np.zeros((6, 2))
+        dshp[0, 0] = -1.
+        dshp[1, 0] = 1.
+        dshp[2, 0] = 0.
+        dshp[3, 0] = 0.
+        dshp[4, 0] = 0.
+        dshp[5, 0] = 0.
+        dshp[0, 1] = -1.
+        dshp[1, 1] = 0.
+        dshp[2, 1] = 1.
+        dshp[3, 1] = 0.
+        dshp[4, 1] = 0.
+        dshp[5, 1] = 0.
+        return dshp
 
 
 class Tetr41(Element):
