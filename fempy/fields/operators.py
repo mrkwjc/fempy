@@ -209,16 +209,34 @@ def div(f):
 
 def integrate(f):
     # TODO: This function should be removed or renamed because its name is
-    #       misleading. It actually assembles divergence of the field.
+    #       misleading. It actually assembles divergence of the field,
+    #       equivalent to:
+    #       lform(f, v=nabla(f))
     d = f.domain
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     en = np.einsum('eg...k,egn...k->en...', eg, d.egnk)
     F = nField(d, np.zeros(f.sshape[:-1]))
     np.add.at(F, d.conec, en)  # assemble
+#    if isinstance(f, gField):
+#        print 'aaa'
+#        fn = nField(f.domain, np.zeros(f.sshape))
+#        print fn.shape
+#    else:
+#        fn = f
+#    F = lform(f, nabla(fn))
     return F
 
 
+def integrate2(f):
+    f = ongauss(f)
+    v = f.domain.gvol
+    return np.einsum('eg...,eg->...', f, v)
+
+
 def lform(f, v=None):
+    # R_enA = F_egBA * N_egnAB
+    # A = i_1 ... i_n
+    # B = j_1 ... j_n
     d = f.domain
     # Use 'operator' by default
     if v is None:
