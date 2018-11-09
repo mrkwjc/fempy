@@ -463,10 +463,12 @@ class NGroups(collections.MutableMapping):
             # v = self.domain.egroups[k]     # get local
             # self[k] = v  # set again, but face groups are also set now
 
-    def nums(self, key, sortby=None, reverse=False):
+    def nums(self, key=None, sortby=None, reverse=False):
         # Valid keys are: str and array-like of bool or int type
         # idx = np.nonzero(self[key])[0]
-        if isinstance(key, str):
+        if key is None:
+            idx = np.arange(self.domain.nnode)
+        elif isinstance(key, str):
             idx = np.nonzero(self[key])[0]
         else:
             key = np.asarray(key)
