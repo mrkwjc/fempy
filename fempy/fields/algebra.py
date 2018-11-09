@@ -121,8 +121,11 @@ def psort(pvals, pvecs):
 
 
 def rotate(a, r):
-    r = a.factory(r)
-    n = len(a.sshape)
+    if isinstance(a, Field):
+        r = a.factory(r)
+        n = len(a.sshape)
+    else:
+        n = len(a.shape)
     if n == 0:  # scalar
         return a
     if n == 1:
@@ -136,7 +139,10 @@ def rotate(a, r):
     if n == 4:
         aprim = np.einsum('...ip,...jq,...kr,...ls,...pqrs->...ijkl',
                           r, r, r, r, a, optimize=True)
-    return a.factory(aprim)
+    if isinstance(a, Field):
+        return a.factory(aprim)
+    else:
+        return a
 
 
 class TensorCalc(object):
