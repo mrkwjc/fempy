@@ -132,7 +132,7 @@ class ODESolver(linear.LinearSolver):
     def update_model(self, t=None, x=None):
         if t is not None:
             self.model.time = t
-        linear.LinearSolver.update_model(self, x)
+        super(ODESolver, self).update_model(x)
 
     def update(self, t=None, x=None, f=None):
         # assign x to model and call its update if it exists
