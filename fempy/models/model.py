@@ -14,16 +14,30 @@ class Model(object):
     default_solver = nonlin.NewtonKrylovSolver
 
     def __init__(self, *args, **kwargs):
+        """
+        Model initialization sequence:
+        1. Look for domain in args (first argument) or kwargs
+        2. If domain is not found: try to call domain_setup which should
+           set self.domain atribute, It is called *without* arguments
+        2. If domain is found just set self.domain
+        3. Call init - init is called *without* arguments!
+        4. Look for solver in kwargs
+        5. If solver not found set self.solver = self.default_solver
+        6. If solver is found set it as self.solver
+        7. Finally call self.setup method with unmodified *args and **kwargs
+        """
+        # Try to discover domain
         domain = kwargs.pop('domain', None)
         if len(args) and hasattr(args[0], 'nnode'):
             domain = args[0]
             args = args[1:]
+            kwargs.pop('domain', None)  # remove domain from kwargs
         if domain is None:
-            self.setup_domain(*args, **kwargs)
+            self.setup_domain()
         else:
             self.domain = domain
         if hasattr(self, 'init'):
-            self.init(*args, **kwargs)
+            self.init(**kwargs)
         # now set solver...
         if 'solver' in kwargs:
             solver = kwargs['solver']

@@ -47,7 +47,7 @@ def ev2cijkl(E, v, ndime=3):
 class LinearElastic(Model):
     default_solver = linear.DirectSolver
 
-    def init(self, *args, **kwargs):
+    def init(self, **kwargs):
         d = self.domain
         b = self.domain.boundary
         # on domain nodes
@@ -124,7 +124,7 @@ class LinearElastic(Model):
     @property
     def jac(self):
         # Assemble stiffness matrix
-        u = self.lhs
+        u = self.u
         nu = nabla(u)
         bu = 0.5*(nu + transpose(nu))     # small strain operator
         return qform(self.cijkl, bu, bu)  # the same trial and test
@@ -252,7 +252,7 @@ class PlaneStress(LinearElastic2D):
 
 
 class Axisymmetry(PlaneStrain):
-    def init(self, *args, **kwargs):
+    def init(self, **kwargs):
         PlaneStrain.init(self, **kwargs)
         axis = kwargs.pop('axis', 'auto')
         self.domain.axis = axis

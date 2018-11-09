@@ -16,7 +16,7 @@ from fempy.fields.operators import qform, lform, integrate, ongauss, lformu
 
 
 class Heat(Model):
-    def init(self, *args, **kwargs):
+    def init(self, **kwargs):
         d = self.domain
         b = self.domain.boundary
         # on domain nodes
@@ -28,7 +28,7 @@ class Heat(Model):
         self.rho = gScalar(d, 1.)       # material density         [kg/m**3]
         self.h = gScalar(d)             # heat source              [W/kg]
         # on boundary
-        self.q = gScalar(b)             # right hand side explicit flux
+        self.q = gScalar(b)             # RHS explicit flux        [W/m**2]
         self.Text = gScalar(b, 273.15)  # external temperature on boundary [K]
         self.alpha = gScalar(b)         # heat transfer coefficient [W/m**2*K]
         self.beta = 5.67036713131e-8    # W/(m**2 * K**4) - Stefan-Boltzmann
