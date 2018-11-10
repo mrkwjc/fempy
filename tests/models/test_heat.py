@@ -4,11 +4,11 @@ Created on Tue Jun 28 11:17:33 2016
 
 @author: mwojc
 """
+from fempy.compat import pickle
 from fempy.models.heat import Heat
 from fempy.solvers.tools import model_test
 from fempy.testing import testdata
 import numpy as np
-import cPickle as pickle
 
 
 class Test_Heat(object):
@@ -26,7 +26,7 @@ class Test_Heat(object):
         m.epsilon['right + top'] = 0.85
         m.Text['right + top'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/2D_p2.sol'))
+        model_test(m, x0=np.loadtxt(testdata + '/heat/2D_p2.sol'), strict=True)
 
     def test_heat_2D_s1(self):
         d = pickle.load(open(testdata + '/heat/2D_s1.dom', 'rb'))
@@ -42,7 +42,7 @@ class Test_Heat(object):
         m.epsilon['right'] = 0.85
         m.Text['right'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/2D_s1.sol'))
+        model_test(m, x0=np.loadtxt(testdata + '/heat/2D_s1.sol'), strict=True)
 
     def test_heat_3D_p2(self):
         d = pickle.load(open(testdata + '/heat/3D_p2.dom', 'rb'))
@@ -58,7 +58,7 @@ class Test_Heat(object):
         m.epsilon['right+top'] = 0.85
         m.Text['right+top'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/3D_p2.sol'))
+        model_test(m, x0=np.loadtxt(testdata + '/heat/3D_p2.sol'), strict=True)
 
     def test_heat_3D_s1(self):
         d = pickle.load(open(testdata + '/heat/3D_s1.dom', 'rb'))
@@ -74,7 +74,7 @@ class Test_Heat(object):
         m.epsilon['right'] = 0.85
         m.Text['right'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/3D_s1.sol'))
+        model_test(m, x0=np.loadtxt(testdata + '/heat/3D_s1.sol'), strict=True)
 
     def test_heat_3D(self):
         d = pickle.load(open(testdata + '/heat/3D.dom', 'rb'))
@@ -90,7 +90,7 @@ class Test_Heat(object):
         m.epsilon['right+top+back'] = 0.85
         m.Text['right+top+back'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/3D.sol'))
+        model_test(m, x0=np.loadtxt(testdata + '/heat/3D.sol'), strict=True)
 
     def test_heat_1D(self):
         d = pickle.load(open(testdata + '/heat/1D.dom', 'rb'))
@@ -106,7 +106,8 @@ class Test_Heat(object):
         m.epsilon['right'] = 0.85
         m.Text['right'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/1D.sol'))
+        model_test(m, x0=np.loadtxt(testdata + '/heat/1D.sol'), strict=True)
+
 
 if __name__ == '__main__':
     import pytest

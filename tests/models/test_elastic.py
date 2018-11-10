@@ -10,7 +10,6 @@ from fempy.solvers.tools import model_test
 from fempy.testing import testdata
 import common
 import numpy as np
-# import cPickle as pickle
 
 
 class Test_Elastic(object):

@@ -4,14 +4,14 @@ Created on Tue Jun  3 12:35:53 2014
 
 @author: mwojc
 """
+from fempy.compat import builtins
 import numpy as np
 from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 from fempy.fields.algebra import normalize
-from elems import guess_etype
-from index import EIndex, EGroups, NGroups
-import tools
-import __builtin__
+from fempy.domain.elems import guess_etype
+from fempy.domain.index import EIndex, EGroups, NGroups
+import fempy.domain.tools as tools
 
 # We will use cached property throughout domains
 property = tools.cached_property
@@ -276,7 +276,7 @@ class BaseDomain(object):
 
     # ### Axisymmetry specific code
     # TODO: the below attributes should not be visible in 3D
-    @__builtin__.property
+    @builtins.property
     def axis(self):
         if not hasattr(self, '_axis'):
             self._axis = None
@@ -359,7 +359,7 @@ class Surface(BaseDomain):
             self._thickness = gScalar(self, 1.)
         return self._thickness
 
-    @__builtin__.property
+    @builtins.property
     def gvol(self):
         return self._gvol * self.thickness
 
@@ -392,11 +392,11 @@ class Curve(BaseDomain):
             self._width = gScalar(self, 1.)
         return self._width
 
-    @__builtin__.property
+    @builtins.property
     def cross(self):
         return self.thickness * self.width
 
-    @__builtin__.property
+    @builtins.property
     def gvol(self):
         return self._gvol * self.cross
 

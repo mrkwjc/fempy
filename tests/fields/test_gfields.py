@@ -21,7 +21,7 @@ class Test_gField(Simple3D):
     def test_getitem(self):
         d = self.domain
         f = gTensor(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
-        for k, v in d.egroups.iteritems():
+        for k, v in d.egroups.items():
             assert (v == f.groups[k]).all()
         d.egroups['test2'] = slice(1, 6, 2)
         assert (f['test2'] == f[1:6:2]).all()
@@ -59,7 +59,7 @@ class Test_gField(Simple3D):
         with pytest.raises(AssertionError):
             f = gScalar(d, [[2.], [1]])
         f = gScalar(d, 'test')
-        assert f.dtype == 'S4'
+        assert f.dtype in ('S4', '<U4')
 
     def test_vector_field_creation(self):
         d = self.domain
@@ -93,7 +93,7 @@ class Test_gField(Simple3D):
         with pytest.raises(AssertionError):
             f = gVector(d, [[2.], [1]])
         f = gVector(d, 'test')
-        assert f.dtype == 'S4'
+        assert f.dtype in ('S4', '<U4')
 
     def test_tensor_field_creation(self):
         d = self.domain

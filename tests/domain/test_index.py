@@ -491,7 +491,6 @@ class TestSimple2DIndex(Simple2D):
         ei.g.update(self.egroups0D)
         ei = ei.subindex([0, 1, 2, 4])
         self.test_global_eidx_conec0D(ei.g)
-        print ei.nidx.lst, ei.nidx.g.lst
         assert allc(nnz(ei.nidx.g['c5*opoint']), [9])
         assert allc(nnz(ei.nidx['c5*opoint']), [3])
         assert len(ei[:]) == 4
@@ -563,8 +562,6 @@ class TestSimple2DIndex(Simple2D):
         i = GlobalNIndex(self.coors, self.conec2D)
         i['aaa'] = [0, 1]
         i['bbb'] = np.ones(i.n, dtype=np.bool)
-        print i['aaa']
-        print i['bbb']
 
 
 if __name__ == '__main__':

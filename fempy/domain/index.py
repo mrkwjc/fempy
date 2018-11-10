@@ -75,7 +75,7 @@ class Index(collections.MutableMapping):
             value = eval(key, vdict)
         except Exception as e:
             raise KeyError("Processing key '%s' returned the following error: "
-                           "%s: %s" % (key, type(e).__name__, e.message))
+                           "%s: %s" % (key, type(e).__name__, e.args[0]))
         if not isinstance(value, np.ndarray) or \
             not value.dtype == np.bool or \
                 not value.shape == (self.n,):
@@ -296,7 +296,7 @@ class EIndex(NIndex):
         self.lst, self.pos, self.msk = masked_index(self.g.ng, lst)
         self.nidx = self.g.nidx.subindex(gkey=g.conec[self.lst])
         self.n = len(self.lst)
-        #self.n = self.nd
+        # self.n = self.nd
         self._masks = {}
         self._vars = {}
 
@@ -319,10 +319,10 @@ class EIndex(NIndex):
             pass
 
     def __iter__(self):
-        return iter(set(self.g._masks.keys() + self.nidx.keys()))
+        return iter(set(self.g._masks.keys()).union(self.nidx.keys()))
 
     def __len__(self):
-        return len(set(self.g._masks.keys() + self.nidx.keys()))
+        return len(set(self.g._masks.keys()).union(self.nidx.keys()))
 
     def _get_value_from_masks(self, key):
         if (key in self.g._masks) or (key in self._masks):
@@ -389,7 +389,7 @@ class EGroups(collections.MutableMapping):
             ef = d.etype.faces
             fconec1 = f.conec
             fconec2 = d.conec[v][:, ef].reshape(-1, ef.shape[1])
-            from tools import find_faces
+            from fempy.domain.tools import find_faces
             fvalue = find_faces(fconec1, fconec2, sort=True)
             f.egroups[key] = fvalue  # recurrence
         d.eidx[key] = value     # TODO: recovers ngroups overwritten in faces
@@ -418,7 +418,7 @@ class EGroups(collections.MutableMapping):
             self[k] = v  # set again, but face groups are also set now
 
     def set_group_by_conec(self, key, conec, glob=False):
-        from tools import find_faces
+        from fempy.domain.tools import find_faces
         d = self.domain
         if glob is False:
             dconec = d.eidx.conec

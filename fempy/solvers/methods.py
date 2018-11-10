@@ -6,7 +6,7 @@ Created on Fri Apr  8 11:51:44 2016
 """
 import scipy.sparse as sparse
 import scipy.sparse.linalg
-from _solver import Solver
+from fempy.solvers._solver import Solver
 
 
 class linear(Solver):

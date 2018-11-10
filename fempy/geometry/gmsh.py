@@ -80,9 +80,9 @@ class Gmsh(object):
                 try:
                     output = sb.check_output(['gmsh', '-3', geometry],
                                              stderr=sb.STDOUT)
-                except sb.CalledProcessError, err:
-                    if verbose:
-                        print err.output
+                except sb.CalledProcessError as err:
+                    # if verbose:
+                        # print err.output
                     raise Exception("Unknown mesh type: %s" % ext)
                 geometry = name + '.msh'
             else:
@@ -168,12 +168,12 @@ class Gmsh(object):
 #            conecs[i] = iperm[np.asarray(conecs[i], dtype=np.int)]
 #        # END RENUMBERING NODES
         dom = Domain(coors, eidx, etype)  # , egroups[dim])
-        for key, gpos in egroups[dim].iteritems():
+        for key, gpos in egroups[dim].items():
             dom.egroups.set_group_by_conec(key, conec[gpos], glob=True)
         faces = dom.faces
         for i in range(dim-1, -1, -1):
             if i in egroups:
-                for key, gpos in egroups[i].iteritems():
+                for key, gpos in egroups[i].items():
                     fconec = np.asarray(conecs[i], dtype=np.int)
                     fconec = fconec.reshape(fconec.shape[-2:])[gpos] # compat
                     faces.egroups.set_group_by_conec(key, fconec, glob=True)
@@ -233,9 +233,9 @@ class Gmsh(object):
         try:
             output = subprocess.check_output(['gmsh', '-3', gfn],
                                              stderr=subprocess.STDOUT)
-        except subprocess.CalledProcessError, err:
-            if self.verbose:
-                print err.output
+        except subprocess.CalledProcessError as err:
+#            if self.verbose:
+#                print err.output
                 #print err.returncode
             raise Exception('Mesh cannot be generated because of errors.')
 #        if self.verbose:
@@ -286,7 +286,7 @@ class Gmsh(object):
         return out
 
     def __write_tempfile(self, txt, suffix=''):
-        f = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
+        f = tempfile.NamedTemporaryFile(mode='w', suffix=suffix, delete=False)
         f.write(txt)
         name = f.name
         f.close()
@@ -307,7 +307,7 @@ class Gmsh(object):
         coors = []
         line = msh.pop()
         while(line != '$EndNodes'):     # Read nodes
-            coors += [map(float, line.split()[1:])]
+            coors += [list(map(float, line.split()[1:]))]
             line = msh.pop()
         while(line != '$Elements'):     # Read until we find elements
             line = msh.pop()
@@ -315,7 +315,7 @@ class Gmsh(object):
         elinfo = []
         line = msh.pop()
         while(line != '$EndElements'):  # Read elements
-            elinfo += [map(int, line.split()[1:])]
+            elinfo += [list(map(int, line.split()[1:]))]
             line = msh.pop()
         # End read file
         # Coordinates - remove unnecessary dimensions (3D --> 2D mostly)
@@ -384,7 +384,7 @@ class Gmsh(object):
         return coors, conecs, etypes, egroups
 
     def _parse_msh_meshio(self):
-        import gmsh_io
+        from fempy.geometry import gmsh_io
         msh = self.msh
         mfn = self.__write_tempfile(msh, suffix='.msh')
         points, cells, point_data, cell_data, field_data = gmsh_io.read(mfn)
@@ -395,7 +395,7 @@ class Gmsh(object):
         conecs = {}
         etypes = {}
         egroups = {}
-        for k, v in cells.iteritems():
+        for k, v in cells.items():
             n = self.__meshio_eltypes[k]
             dim, etype = self.__eltypes[n]
             if dim not in conecs:
@@ -497,7 +497,7 @@ class Gmsh(object):
                 raise TypeError('Unknown curve type')
             # Handle periodic slaves
             if curve.slaves is not None:
-                for slave, sign in curve.slaves.iteritems():
+                for slave, sign in curve.slaves.items():
                     n = (curves.index(slave)+1) # * np.sign(sign)
                     ni = (i+1) * np.sign(sign)
                     periodic += 'Periodic Line {%i} = {%i};\n' % (n, ni)

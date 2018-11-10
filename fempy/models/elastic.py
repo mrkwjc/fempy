@@ -24,8 +24,8 @@ def lame2cijkl(lam, mu, ndime=3):
     mu = np.asarray(mu, dtype=np.float)
     assert lam.shape == mu.shape
     cijkl = np.zeros(lam.shape + (ndime,)*4)
-    for i in xrange(ndime):
-        for j in xrange(ndime):
+    for i in range(ndime):
+        for j in range(ndime):
             cijkl[..., i, i, j, j] += lam
             cijkl[..., j, i, j, i] += mu
             cijkl[..., j, i, i, j] += mu

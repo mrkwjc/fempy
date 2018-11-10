@@ -112,7 +112,7 @@ class Test_Operators_nField:
     def test_div(self):
         nn, nd, ne, ng = self.get_dims()
         s, v, l, t, m, t3, t4, gf = self.get_fields()
-        v, t, t3, t4 = [div(f) for f in v, t, t3, t4]
+        v, t, t3, t4 = [div(f) for f in (v, t, t3, t4)]
 
         assert v.shape == (ne, ng)
         assert t.shape == (ne, ng, nd)

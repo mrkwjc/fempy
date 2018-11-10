@@ -4,7 +4,8 @@ Created on Tue Jun 28 12:54:09 2016
 
 @author: mwojc
 """
-
+from __future__ import print_function
+from fempy.compat import reload
 import pytest
 import inspect
 import numpy as np
@@ -12,7 +13,7 @@ import fempy.solvers.methods as methods
 import fempy.solvers.precon as precon
 import fempy.solvers.nonlin as nonlin
 from fempy.testing import testdata
-import test_linear
+from solvers import test_linear
 
 
 def get_solvers():
@@ -83,7 +84,7 @@ class Test_NonLinear_Solvers(test_linear.Solver_Test):
         models = [test_linear.M, test_linear.Mbcs, test_linear.Mbcseq,
                   test_linear.Mlm, Mscipy]
         with capsys.disabled():
-            print "\n"
+            print("\n")
 
             # First test NonLinearSolver against all available methods
             # and precons

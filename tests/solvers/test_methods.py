@@ -4,7 +4,7 @@ Created on Tue Jun 28 12:54:09 2016
 
 @author: mwojc
 """
-
+from __future__ import print_function
 import pytest
 import inspect
 import numpy as np
@@ -30,9 +30,9 @@ class Test_Linear_Methods:
         b = np.random.rand(n)
         x0 = np.linalg.solve(Ad, b)
         with capsys.disabled():
-            print "\n"
+            print("\n")
             for ls in methods:
-                print "Testing {} method".format(ls.__name__)
+                print("Testing {} method".format(ls.__name__))
                 ls = ls()
                 if not ls.direct:  # iterative
                     x, _ = ls.solve(Ad, b, M=precon.ilu()(Ad), tol=tol)

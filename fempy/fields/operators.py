@@ -64,7 +64,7 @@ class Operator(BaseOperator):
             pss = np.prod(ss, dtype=int)
             op = np.zeros((pss, pss) + egn.shape)
             op[range(pss), range(pss)] = egn
-            ax = range(len(op.shape))
+            ax = list(range(len(op.shape)))
             op = op.transpose(ax[2:] + [0, 1])
             op = op.reshape(op.shape[:-2] + ss*2)
             egn = op
@@ -86,7 +86,7 @@ class Nabla(BaseOperator):
             pss = np.prod(ss, dtype=int)
             op = np.zeros((pss, pss) + egnk.shape)
             op[range(pss), range(pss)] = egnk
-            ax = range(len(op.shape))
+            ax = list(range(len(op.shape)))
             op = op.transpose(ax[2:-1] + [0, 1, -1])
             op = op.reshape(op.shape[:-3] + ss*2 + (op.shape[-1],))
             egnk = op
@@ -286,7 +286,7 @@ def qform(A, u=None, v=None):
     if u is None:
         An = A
         if isinstance(A, gField):
-            An = nField(A.domain, np.zeros(A.sshape[A.sufix/2+1:]))
+            An = nField(A.domain, np.zeros(A.sshape[A.sufix//2+1:]))
         u = nabla(An)
     if v is None:
         v = u

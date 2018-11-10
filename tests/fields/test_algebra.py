@@ -119,6 +119,16 @@ class TestTensorCalc:
         calc = TensorCalc(self.t3)
         self.call_calc(calc)
 
+    def test_call_t2sym(self):
+        t2 = self.t2 + transpose(self.t2)
+        calc = TensorCalc(t2)
+        self.call_calc(calc)
+
+    def test_call_t3sym(self):
+        t3 = self.t3 + transpose(self.t3)
+        calc = TensorCalc(t3)
+        self.call_calc(calc)
+
 
 if __name__ == '__main__':
     pytest.main([str(__file__), '-v'])  # Run tests from current file

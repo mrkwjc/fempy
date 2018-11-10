@@ -5,7 +5,8 @@ Created on Fri Apr  8 11:51:44 2016
 @author: mwojc
 """
 import scipy.sparse as sparse
-from _solver import Solver
+import scipy.sparse.linalg
+from fempy.solvers._solver import Solver
 
 LOP = sparse.linalg.LinearOperator
 

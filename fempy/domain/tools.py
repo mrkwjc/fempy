@@ -228,10 +228,10 @@ def create_faces(domain):
     fconec = fconec0.reshape(-1, fconec0.shape[-1])    # reshape to 2D
     fconec = fconec[unique_rows(fconec, strict=False)]
     # Create faces index
-    from index import EIndex
+    from fempy.domain.index import EIndex
     fidx = EIndex(fconec, nidx=d.eidx.nidx)  # should fconec be unique?
     # Add the groups to the index
-    for k, v in d.eidx.iteritems():
+    for k, v in d.eidx.items():
         vcon = fconec0[v].reshape(-1, fconec0.shape[-1])  #
         vbool = find_faces(fconec, vcon, sort=True)
         # TODO: below, nvbool recovers ngroups overwritten by setting fidx[k]

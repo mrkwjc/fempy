@@ -1,8 +1,14 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Fri Jun 10 19:09:58 2016
+
+@author: mwojc
+"""
+from __future__ import print_function
 import numpy as np
 import scipy.sparse
 from scipy.integrate import BDF
-from scipy.integrate._ivp import bdf as bdf_module
-
+# from scipy.integrate._ivp import bdf as bdf_module
 # bdf_module.NEWTON_MAXITER = 10
 
 
@@ -52,5 +58,5 @@ class FempyBDF(BDF):
 #        ybcsr = self.fempy_jac.x_bcsr
 #        self.y[:nlhs][bcsr] = ybcsr
         if self.fempy_jac._verbose:
-            print '{:10f}: TIME STEP ACCEPTED'.format(self.t)
+            print('{:10f}: TIME STEP ACCEPTED'.format(self.t))
         return toreturn

@@ -5,7 +5,7 @@ Created on Tue Nov 18 23:24:04 2014
 @author: mwojc
 """
 import numpy as np
-import tools
+from fempy.fields import tools
 from fempy.domain.tools import cached_property, invalidate_caches
 from fempy.fields.fields import Field
 
@@ -81,7 +81,7 @@ def norm(a, ord=None, axis=None, keepdims=False):
     ax = a.saxes
     if axis is not None:
         ax = np.asarray(ax)[axis]
-        if not isinstance(ax, int):
+        if not isinstance(ax, (int, np.int, np.int64, np.int32, np.int8)):
             ax = tuple(ax)
     norm = np.linalg.norm(a, ord=ord, axis=ax, keepdims=keepdims)
     return a.factory(norm)
@@ -223,8 +223,8 @@ class TensorCalc(object):
 
     @cached_property
     def ptensor(self):
-        pv = self.pvals
-        pt = np.zeros_like(self.tensor)
+        pv = self.pvals  # possibly imaginary
+        pt = np.zeros_like(self.tensor, dtype=pv.dtype)
         n = self.shape[-1]
         for i in range(n):
             pt[..., i, i] = pv[..., i]

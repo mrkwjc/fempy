@@ -4,12 +4,14 @@ Created on Fri Oct 13 09:20:09 2017
 
 @author: mwojc
 """
+from __future__ import print_function
+from fempy.compat import reload
 import inspect
 import numpy as np
-import linear
-import nonlin
-import precon
-import methods
+from fempy.solvers import linear
+from fempy.solvers import nonlin
+from fempy.solvers import precon
+from fempy.solvers import methods
 
 
 def _get_solvers():
@@ -56,8 +58,8 @@ def _solver_test(solver, model, n=1, x0=None, **opts):
             lname = ls.method.__class__.__name__
             pname = ls.preconditioner.__class__.__name__ \
                 if ls.preconditioner is not None else 'none'
-            print "Testing %s model against %s with %s method and" \
-                " %s preconditioner" % (mname, nname, lname, pname)
+            print("Testing %s model against %s with %s method and"
+                  " %s preconditioner" % (mname, nname, lname, pname))
             import sys
             sys.stdout.flush()
 
@@ -70,19 +72,19 @@ def _solver_test(solver, model, n=1, x0=None, **opts):
         # x0 = m.x0 if hasattr(m, 'x0') else x0
         if x0 is not None:
             if not np.allclose(x, x0.ravel()):
-                print "    Solver did not reach the reference solution..."
-                print "    Average x error: %s" % np.mean(abs(x - x0.ravel()))
+                print("    Solver did not reach the reference solution...")
+                print("    Average x error: %s" % np.mean(abs(x - x0.ravel())))
                 err = 1
     m.lhs[:] = lhs_init
     if hasattr(model, 'lhslm'):
         m.lhslm[:] = lhslm_init
     T = T/float(n)
-    print "    Time spent in solver: %s\n" % T
+    print("    Time spent in solver: %s\n" % T)
     return T, err
 
 
 def model_test(model, solver=None, method=None, preconditioner=None,
-               n=1, x0=None, **options):
+               n=1, x0=None, strict=False, **options):
     mc, pc, lsc, nsc = _get_solvers()
     # Choose solvers
     if solver is None or len(solver) == 0:
@@ -114,7 +116,7 @@ def model_test(model, solver=None, method=None, preconditioner=None,
 
     name = model.__class__.__name__
     if hasattr(model, 'info'):
-        print model.info
+        print(model.info)
     Tl = 100000000.
     bs = ''
     bm = ''
@@ -138,13 +140,20 @@ def model_test(model, solver=None, method=None, preconditioner=None,
                          pname in model.pblacklist[mname]):
                     continue
                 sol.default_preconditioner = p
-                # print name, sname, mname, pname
+                # print(name, sname, mname, pname)
                 tl, err = _solver_test(sol, model, n=n, x0=x0, **options)
                 if tl < Tl and not err:
                     Tl = tl
                     bs = sname
                     bm = mname
                     bp = pname
-    print 'Best time for model %s: %s s' % (name, Tl)
-    print 'Best solver: %s with %s method and %s preconditioner' \
-        % (bs, bm, bp)
+                if err and strict:
+                    raise Exception('Solutions do not match')
+    print('Best time for model %s: %s s' % (name, Tl))
+    print('Best solver: %s with %s method and %s preconditioner'
+          % (bs, bm, bp))
+
+
+if __name__ == '__main__':
+    from fempy.testing import testmodule
+    testmodule(__file__, '-v')

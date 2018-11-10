@@ -1,3 +1,4 @@
+from fempy import compat
 #import domain
 #import fields
 #import geometry

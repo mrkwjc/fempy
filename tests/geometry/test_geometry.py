@@ -140,7 +140,6 @@ class TestLine(TestPrimitivies):
 
     def test_poly(self):
         np.testing.assert_almost_equal(self.AB.poly(), self.AB.coors)
-        print self.AB.poly()
         #assert self.ABCD.poly(resolution=12).shape[0] == 12
 
 

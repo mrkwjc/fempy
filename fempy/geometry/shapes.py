@@ -5,7 +5,7 @@ Created on Wed Feb 19 07:14:03 2014
 @author: mwojc
 """
 import numpy as np
-import geometry as g
+from fempy.geometry import geometry as g
 
 
 def _group_prefix(group):

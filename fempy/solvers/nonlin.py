@@ -4,11 +4,12 @@ Created on Fri Jun 10 19:09:58 2016
 
 @author: mwojc
 """
+from __future__ import print_function
 import numpy as np
 from scipy.optimize import newton_krylov
 from scipy.interpolate import interp1d
-import linear
-import ivp
+from fempy.solvers import linear
+from fempy.solvers import ivp
 
 
 class NonLinearSolver(linear.IterativeSolver):
@@ -44,7 +45,7 @@ class NonLinearSolver(linear.IterativeSolver):
             assert np.all(np.diff(steps) >= 0)
         x = []
         for step in steps:
-            print "Step: {}".format(step)
+            print("Step: {}".format(step))
             m.time = step
             self.nsolve(**options)
             x.append(self.x)
@@ -68,7 +69,7 @@ class SimpleIterationSolver(NonLinearSolver):
                **options):
         options = self.getopts(options)
         opts = {}
-        for k, v in options.iteritems():
+        for k, v in options.items():
             if 'inner_' in k:
                 opts[k[6:]] = v
         self.lsolve(**opts)
@@ -79,7 +80,7 @@ class SimpleIterationSolver(NonLinearSolver):
             x = self.x.copy()
             dxnorm = np.linalg.norm(np.abs(x - x0))
             if verbose:
-                print '{}:   xtol: {}'.format(i, dxnorm)
+                print('{}:   xtol: {}'.format(i, dxnorm))
             if np.allclose(x, x0, rtol=xtol):
                 return
             x0 = x.copy()

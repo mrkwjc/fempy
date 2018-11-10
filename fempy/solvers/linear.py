@@ -4,21 +4,21 @@ Created on Sat Oct  7 10:44:36 2017
 
 @author: mwojc
 """
-import __builtin__
+from fempy.compat import builtins
 import inspect
 import numpy as np
 import scipy.sparse
 import scipy.optimize
-import precon
-import methods
-from _solver import Solver
+from fempy.solvers import precon
+from fempy.solvers import methods
+from fempy.solvers._solver import Solver
 
 LOP = scipy.sparse.linalg.LinearOperator
 
 
 def hasprop(obj, name):
     obj = obj.__class__ if not inspect.isclass(obj) else obj
-    if __builtin__.hasattr(obj, name):
+    if builtins.hasattr(obj, name):
         if isinstance(getattr(obj, name), property):
             return True
     return False
@@ -31,7 +31,7 @@ def hasattr(obj, name):
 #            return True
 #    # and then test object...
 #    return __builtin__.hasattr(obj, name)
-    return hasprop(obj, name) or __builtin__.hasattr(obj, name)
+    return hasprop(obj, name) or builtins.hasattr(obj, name)
 
 
 def _append(*args):

@@ -29,7 +29,8 @@ because the reduced problem is first smaller, secondly usually symmetric.
 The problem is possibly the longer run whem lm are present...
 
 """
-
+from __future__ import print_function
+from fempy.compat import reload
 import pytest
 import inspect
 import numpy as np
@@ -304,11 +305,11 @@ class Solver_Test:
     blacklisted, against linear models - non symmetric, non positive definite
     """
     def solver_test(self, solver, model, kind='', n=1, **opts):
-        import time, types
+        import time, inspect
         T = 0.
         for i in range(n):
             m = model
-            if not isinstance(model, (types.TypeType, types.ClassType)):
+            if not inspect.isclass(m):  # isinstance(model, (types.TypeType, types.ClassType)):
                 m = model.__class__  # Always initialize model
             try:
                 m = m(kind)
@@ -327,8 +328,8 @@ class Solver_Test:
                 lname = ls.method.__class__.__name__
                 pname = ls.preconditioner.__class__.__name__ \
                     if ls.preconditioner is not None else 'none'
-                print "    Testing %s model against %s with %s method and" \
-                    " %s preconditioner" % (mname, nname, lname, pname)
+                print("    Testing %s model against %s with %s method and"
+                      " %s preconditioner" % (mname, nname, lname, pname))
                 import sys
                 sys.stdout.flush()
 
@@ -339,7 +340,7 @@ class Solver_Test:
             # Test solution
             if hasattr(m, 'lhs0'):
                 x = ls.x
-                # print x, m.lhs0
+                # print(x, m.lhs0)
                 # Test if solution is as expected
                 assert np.allclose(x, m.lhs0)
             if hasattr(m, 'rhs0'):  # does not work with current ode solvers
@@ -364,7 +365,7 @@ class Solver_Test:
         for model in models:
             name = model.__name__
             if hasattr(model, 'info'):
-                print model.info
+                print(model.info)
             Tl = 100000000.
             bs = ''
             bm = ''
@@ -385,7 +386,7 @@ class Solver_Test:
                     for p in preconditioners:
                         pname = p.__name__ if p is not None else 'none'
                         # skip direct methods when preconditioner is inexact
-                        # print name, sname, mname, pname
+                        # print(name, sname, mname, pname)
                         if solver.default_method.direct:
                             if p is None or not p.exact:
                                 continue
@@ -398,7 +399,7 @@ class Solver_Test:
                                  pname in model.pblacklist[mname]):
                             continue
                         solver.default_preconditioner = p
-                        # print name, sname, mname, pname
+                        # print(name, sname, mname, pname)
                         tl, err = self.solver_test(solver, model,
                                                    kind='', n=N,
                                                    **options
@@ -408,9 +409,9 @@ class Solver_Test:
                             bs = sname
                             bm = mname
                             bp = pname
-            print 'Best time for model %s: %s s' % (name, Tl)
-            print 'Best solver: %s with %s method and %s preconditioner' \
-                % (bs, bm, bp)
+            print('Best time for model %s: %s s' % (name, Tl))
+            print('Best solver: %s with %s method and %s preconditioner'
+                  % (bs, bm, bp))
 
 
 class Test_Linear_Solvers(Solver_Test):
@@ -431,7 +432,7 @@ class Test_Linear_Solvers(Solver_Test):
         N = 1  # NUMBER OF SOLVER PASSAGES FOR EVERY MODEL
         models = [M, Mbcs, Mbcseq, Mlm]
         with capsys.disabled():
-            print "\n"
+            print("\n")
 
             # First test Linear Solver against all available methods
             # and precons

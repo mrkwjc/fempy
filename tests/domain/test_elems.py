@@ -12,7 +12,7 @@ from fempy.domain.domain import Domain
 
 class TestElements(object):
     def test_attributes(self):
-        for k, v in elems.__dict__.iteritems():
+        for k, v in elems.__dict__.items():
             if isinstance(v, type) and issubclass(v, elems.Element) and \
                     v is not elems.Element:
                 e = v()

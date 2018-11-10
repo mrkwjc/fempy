@@ -4,13 +4,14 @@ Created on Tue Jun 28 12:54:09 2016
 
 @author: mwojc
 """
-
+from __future__ import print_function
+from fempy.compat import reload
 import pytest
 import inspect
 import fempy.solvers.methods as methods
 import fempy.solvers.precon as precon
 import fempy.solvers.ivp as ivp
-import test_linear
+from solvers import test_linear
 
 
 def get_solvers():
@@ -102,7 +103,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         models = [M, Mbcs, Mlm, Mbcseq]  # , [Mscipy]
 
         with capsys.disabled():
-            print "\n"
+            print("\n")
 
             # First test solvers capable to use fempy linear methods
             # against all available methods and precons
@@ -175,12 +176,12 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         Js1 = I - 0.1 * s1.Jsparse
         Js2 = s2.Jsparse.toarray()
         
-        print Js1 - Js2
+        # print(Js1 - Js2)
         assert np.allclose(Js1, Js2)
         
         x = np.random.rand(13)
-        print s2.J*x
-        print s2.Jsparse*x
+        # print(s2.J*x)
+        # print(s2.Jsparse*x)
         assert np.allclose(s2.J*x, s2.Jsparse*x)
 
     def test_compare_BDF(self):
@@ -198,12 +199,12 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         Js1 = I - 0.1 * s1.Jsparse
         Js2 = s2.Jsparse.toarray()
         
-        print Js1 - Js2
+        # print(Js1 - Js2)
         assert np.allclose(Js1, Js2)
         
         x = np.random.rand(10)
-        print s2.J*x
-        print s2.Jsparse*x
+        # print(s2.J*x)
+        # print(s2.Jsparse*x)
         assert np.allclose(s2.J*x, s2.Jsparse*x)
 
     def test_M_J_bcseq(self):
@@ -213,15 +214,15 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         m.update()
         m.update_c(0.1)
         b = np.random.rand(10)
-#        print m.J*(m.M*b) - b
-#        print m.Jsparse*(m.M*b)
-#        print b
-        print m.M*b
+        # print(m.J*(m.M*b) - b)
+        # print(m.Jsparse*(m.M*b))
+        # print(b)
+        # print(m.M*b)
         Js = m.Jsparse
         from scipy.sparse import linalg
         splu = linalg.splu(Js)
-        print splu.solve(b)
-        print m.M*b - splu.solve(b)
+        # print(splu.solve(b))
+        # print(m.M*b - splu.solve(b))
         # print Js[0]
         assert np.allclose(m.J*(m.M*b), b)
         assert np.allclose(m.Jsparse*(m.M*b), b)
@@ -233,15 +234,16 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         m.update()
         m.update_c(0.1)
         b = np.random.rand(10)
-        #print m.J*(m.M*b) - b
-        #print m.Jsparse*(m.M*b)
-        #print b
-        print m.M*b
-        Js = m.Jsparse
-        from scipy.sparse import linalg
-        splu = linalg.splu(Js)
-        print splu.solve(b)
-        #print Js.toarray() - (m.I - m.c*m.K)
+        # print(m.J*(m.M*b) - b)
+        # print(m.Jsparse*(m.M*b))
+        # print(b)
+        # print(m.M*b)
+        #
+        # Js = m.Jsparse
+        # from scipy.sparse import linalg
+        # splu = linalg.splu(Js)
+        # print(splu.solve(b))
+        # print(Js.toarray() - (m.I - m.c*m.K))
         assert np.allclose(m.J*(m.M*b), b)
         assert np.allclose(m.Jsparse*(m.M*b), b)
 
@@ -252,7 +254,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         m.update()
         m.update_c(0.1)
         b = np.random.rand(13)
-        print m.J*(m.M*b) - b
+        # print(m.J*(m.M*b) - b)
         assert np.allclose(m.J*(m.M*b), b)
         assert np.allclose(m.Jsparse*(m.M*b), b)
 

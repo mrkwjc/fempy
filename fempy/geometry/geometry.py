@@ -7,8 +7,8 @@ Created on Sat Oct  5 10:31:10 2013
 
 import numpy as np
 import networkx as nx
-from gmsh import Gmsh
-import tools
+from fempy.geometry.gmsh import Gmsh
+from fempy.geometry import tools
 import copy
 
 
@@ -47,7 +47,7 @@ class Geometry(object):
             self.__dict__['elsize'] = None
         if 'elsize_factor' not in kwargs:
             self.__dict__['elsize_factor'] = None
-        for (k, v) in kwargs.iteritems():
+        for (k, v) in kwargs.items():
             setattr(self, k, v)
 
     def __repr__(self):
@@ -788,8 +788,8 @@ class PlaneSurface(Surface):
             raise ValueError('No line loops found')
         if len(cycles) > 1:
             degree = g.degree()
-            if hasattr(degree, 'iteritems'):  # in networkx-2.0 degree is not
-                degree = degree.iteritems()   # a dict any more ...
+            if hasattr(degree, 'items'):  # in networkx-2.0 degree is not
+                degree = degree.items()   # a dict any more ...
             for n, deg in degree:
                 if deg > 2:
                     raise ValueError("To many lines in point: %s" % n)

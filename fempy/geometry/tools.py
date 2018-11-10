@@ -5,7 +5,6 @@ Created on Fri Feb 21 18:08:22 2014
 @author: mwojc
 """
 import numpy as np
-import cPickle
 
 
 def norm(vec):
@@ -107,7 +106,7 @@ def colinear(coors, tol=1e-7):
 
 
 def contains(polygon, points, tol=1e-7):
-    ### polygon should be counterclockwise as matplotlib tests works better
+    # polygon should be counterclockwise as matplotlib tests works better
     polygon = coors3D(polygon)
     points = coors3D(points)
     if coplanar(np.vstack((polygon, points))):
@@ -122,7 +121,7 @@ def contains(polygon, points, tol=1e-7):
 
 
 def disjoint(polygon, points, tol=1e-7):
-    ### polygon should be counterclockwise as matplotlib tests works better
+    # polygon should be counterclockwise as matplotlib tests works better
     polygon = coors3D(polygon)
     points = coors3D(points)
     if coplanar(np.vstack((polygon, points))):
@@ -204,6 +203,7 @@ def uniquify(seq, idfun=None):
 #            useq.append(i)
 #    return useq
 
+
 def tmpfname(ext=''):
     from tempfile import NamedTemporaryFile
     f = NamedTemporaryFile()
@@ -212,26 +212,28 @@ def tmpfname(ext=''):
     return fname
 
 
-def saveobj(obj, fname, ext='', protocol=2):
+def saveobj(obj, fname, ext=''):
+    from fempy.compat import pickle
     if ext:
         if not ext.startswith('.') and not fname.endswith('.'):
             ext = '.' + ext
         if not fname.endswith(ext):
             fname = fname + ext
     f = open(fname, 'wb')
-    cPickle.dump(obj, f, protocol=protocol)
+    pickle.dump(obj, f)
     f.close()
     return
 
 
 def loadobj(fname, ext=''):
+    from fempy.compat import pickle
     if ext:
         if not ext.startswith('.') and not fname.endswith('.'):
             ext = '.' + ext
         if not fname.endswith(ext):
             fname = fname + ext
     f = open(fname, 'rb')
-    obj = cPickle.load(f)
+    obj = pickle.load(f)
     f.close()
     return obj
 

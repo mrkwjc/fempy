@@ -71,10 +71,10 @@ class Simple2D(object):
                    ngroups=self.ngroups)
         f = d.faces
         ff = d.faces.faces
-        for k, v in self.egroups1D.iteritems():
+        for k, v in self.egroups1D.items():
             f.egroups.set_group_by_conec(k, self.conec1D[v], glob=True)
             # d.ngroups.update_global([(k, self.conec1D[v])])
-        for k, v in self.egroups0D.iteritems():
+        for k, v in self.egroups0D.items():
             ff.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
             # d.ngroups.update_global([(k, self.conec0D[v])])
         return d
@@ -84,7 +84,7 @@ class Simple2D(object):
         d = Domain(self.coors.copy(), self.conec1D, egroups=self.egroups1D,
                    ngroups=self.ngroups)
         f = d.faces
-        for k, v in self.egroups0D.iteritems():
+        for k, v in self.egroups0D.items():
             f.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
             # d.ngroups.update_global([(k, self.conec0D[v])])
         return d
@@ -152,11 +152,11 @@ class Simple3D(object):
         f = d.faces
         ff = f.faces
         fff = ff.faces
-        for k, v in self.egroups2D.iteritems():
+        for k, v in self.egroups2D.items():
             f.egroups.set_group_by_conec(k, self.conec2D[v], glob=True)
-        for k, v in self.egroups1D.iteritems():
+        for k, v in self.egroups1D.items():
             ff.egroups.set_group_by_conec(k, self.conec1D[v], glob=True)
-        for k, v in self.egroups0D.iteritems():
+        for k, v in self.egroups0D.items():
             fff.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
         return d
 

@@ -302,8 +302,11 @@ def write(
 #                    'Binary Gmsh needs 32-bit integers. Converting.'
 #                    )
                 cells[key] = numpy.array(cells[key], dtype=numpy.int32)
+    mode = 'wb'    
+    if is_ascii:
+        mode = 'w'
 
-    with open(filename, 'wb') as fh:
+    with open(filename, mode) as fh:
         mode_idx = 0 if is_ascii else 1
         size_of_double = 8
         fh.write((
@@ -408,14 +411,14 @@ def write(
                 assert n == num_nodes
                 assert f in (1, 3, 9)
                 fh.write('$NodeData\n'.encode('utf-8'))
-                fh.write('{}\n'.format('1'.encode('utf-8')))
-                fh.write('"'+data_name+'"\n'.encode('utf-8'))
-                fh.write('{}\n'.format('1'.encode('utf-8')))
-                fh.write('{}\n'.format(str(float(time)).encode('utf-8')))
-                fh.write('{}\n'.format('3'.encode('utf-8')))
-                fh.write('{}\n'.format(str(i).encode('utf-8')))
-                fh.write('{}\n'.format(str(f).encode('utf-8')))
-                fh.write('{}\n'.format(str(n).encode('utf-8')))
+                fh.write('{}\n'.format('1').encode('utf-8'))
+                fh.write(('"'+data_name+'"\n').encode('utf-8'))
+                fh.write('{}\n'.format('1').encode('utf-8'))
+                fh.write('{}\n'.format(str(float(time))).encode('utf-8'))
+                fh.write('{}\n'.format('3').encode('utf-8'))
+                fh.write('{}\n'.format(str(i)).encode('utf-8'))
+                fh.write('{}\n'.format(str(f)).encode('utf-8'))
+                fh.write('{}\n'.format(str(n)).encode('utf-8'))
                 if not is_ascii:
                     dtype = [('index', numpy.int32),
                              ('field', numpy.float64, (f,))]
@@ -444,14 +447,14 @@ def write(
                     assert n == num_cells
                     assert f in (1, 3, 9)
                     fh.write('$ElementData\n'.encode('utf-8'))
-                    fh.write('{}\n'.format('1'.encode('utf-8')))
-                    fh.write('"'+data_name+'"\n'.encode('utf-8'))
-                    fh.write('{}\n'.format('1'.encode('utf-8')))
-                    fh.write('{}\n'.format(str(float(time)).encode('utf-8')))
-                    fh.write('{}\n'.format('3'.encode('utf-8')))
-                    fh.write('{}\n'.format(str(i).encode('utf-8')))
-                    fh.write('{}\n'.format(str(f).encode('utf-8')))
-                    fh.write('{}\n'.format(str(n).encode('utf-8')))
+                    fh.write('{}\n'.format('1').encode('utf-8'))
+                    fh.write(('"'+data_name+'"\n').encode('utf-8'))
+                    fh.write('{}\n'.format('1').encode('utf-8'))
+                    fh.write('{}\n'.format(str(float(time))).encode('utf-8'))
+                    fh.write('{}\n'.format('3').encode('utf-8'))
+                    fh.write('{}\n'.format(str(i)).encode('utf-8'))
+                    fh.write('{}\n'.format(str(f)).encode('utf-8'))
+                    fh.write('{}\n'.format(str(n)).encode('utf-8'))
                     if not is_ascii:
                         dtype = [('index', numpy.int32),
                                  ('field', numpy.float64, (f,))]
@@ -470,7 +473,8 @@ def write(
 
 
 # Fempy previewing and dumping functions
-import tools, subprocess, os, inspect
+from fempy.geometry import tools
+import subprocess, os, inspect
 
 
 def prepare_domain_data(d, add_normals=True):

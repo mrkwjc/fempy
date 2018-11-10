@@ -67,13 +67,13 @@ class TestTools:
         s = Spline(pts, order=2)
         S = PlaneSurface([s, Line(pts[0], pts[-1])], 'srf', elsize=0.1)
 
-        x, y = zip(*coors)
+        x, y = list(zip(*coors))
         sx = NaturalSpline(x)
         sy = NaturalSpline(y)
         ti = np.linspace(0, 1, 200)
         xi = sx.eval(ti)
         yi = sy.eval(ti)
-        poly = zip(xi, yi)
+        poly = list(zip(xi, yi))
         P = Polygon(poly)
 #        (P+S).gmsh.preview()
 
@@ -86,13 +86,13 @@ class TestTools:
         s = Spline(pts, order=2)
         S = PlaneSurface([s], 'srf', elsize=0.1)
 
-        x, y = zip(*coors)
+        x, y = list(zip(*coors))
         sx = NaturalSpline(x, closed=True)
         sy = NaturalSpline(y, closed=True)
         ti = np.linspace(0, 1, 200)
         xi = sx.eval(ti)
         yi = sy.eval(ti)
-        poly = zip(xi, yi)
+        poly = list(zip(xi, yi))
         P = Polygon(poly)
 #        (P+S).gmsh.preview()
 
@@ -104,13 +104,13 @@ class TestTools:
         s = Spline(pts, order=2)
         S = PlaneSurface([s, Line(pts[0], pts[-1])], 'srf', elsize=0.1)
 
-        x, y = zip(*coors)
+        x, y = list(zip(*coors))
         sx = GmshSpline(x)
         sy = GmshSpline(y)
         ti = np.linspace(0, 1, 200)
         xi = sx.eval(ti)
         yi = sy.eval(ti)
-        poly = zip(xi, yi)
+        poly = list(zip(xi, yi))
         P = Polygon(poly)
 #        (P+S).gmsh.preview()
 
@@ -123,13 +123,13 @@ class TestTools:
         s = Spline(pts, order=2)
         S = PlaneSurface([s], 'srf', elsize=0.1)
 
-        x, y = zip(*coors)
+        x, y = list(zip(*coors))
         sx = GmshSpline(x, closed=True)
         sy = GmshSpline(y, closed=True)
         ti = np.linspace(0, 1, 200)
         xi = sx.eval(ti)
         yi = sy.eval(ti)
-        poly = zip(xi, yi)
+        poly = list(zip(xi, yi))
         P = Polygon(poly)
 #        (P+S).gmsh.preview()
 

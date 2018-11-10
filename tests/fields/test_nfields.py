@@ -25,7 +25,7 @@ class Test_nField(Simple3D):
     def test_getitem(self):
         d = self.domain
         f = nTensor(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
-        for k, v in d.ngroups.iteritems():
+        for k, v in d.ngroups.items():
             assert (v == f.groups[k]).all()
         d.ngroups['test2'] = slice(1, 6, 2)
         assert (f['test2'] == f[1:6:2]).all()
@@ -64,7 +64,7 @@ class Test_nField(Simple3D):
         with pytest.raises(AssertionError):
             f = nScalar(d, [[2.], [1]])
         f = nScalar(d, 'test')
-        assert f.dtype == 'S4'
+        assert f.dtype in ('S4', '<U4')
 
     def test_vector_field_creation(self):
         d = self.domain
@@ -97,7 +97,7 @@ class Test_nField(Simple3D):
         with pytest.raises(AssertionError):
             f = nVector(d, [[2.], [1]])
         f = nVector(d, 'test')
-        assert f.dtype == 'S4'
+        assert f.dtype in ('S4', '<U4')
 
     def test_tensor_field_creation(self):
         d = self.domain

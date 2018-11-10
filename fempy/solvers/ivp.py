@@ -4,14 +4,14 @@ Created on Fri Jun 10 19:09:58 2016
 
 @author: mwojc
 """
+from __future__ import print_function
 import warnings
 import scipy.sparse
 from scipy.integrate import solve_ivp
 from scipy.optimize.nonlin import KrylovJacobian
 import numpy as np
-import linear
-import _bdf
-
+from fempy.solvers import linear
+from fempy.solvers import _bdf
 
 hasattr = linear.hasattr
 
@@ -97,7 +97,7 @@ class ODESolver(linear.LinearSolver):
         self.x
         r = -self.r
         if self._verbose and verbose:
-            print '{:10f}: residual called'.format(t)
+            print('{:10f}: residual called'.format(t))
         return r
 
     def jacobian(self, t, x):
@@ -107,7 +107,7 @@ class ODESolver(linear.LinearSolver):
         if jac is None:
             raise ValueError("'%s' solver needs jacobian" % (self.ode_solver))
         if self._verbose:
-            print '{:10f}: jacobian updated'.format(t)
+            print('{:10f}: jacobian updated'.format(t))
         return -jac
 
     def getopts(self, options):
@@ -187,7 +187,7 @@ class BDFSolver(ODESolver):
             self.y0 = self.x0
             self.f0 = self.residual(self.t0, self.y0)
         if self._verbose:
-            print '{:10f}: jacobian updated'.format(self.model.time)
+            print('{:10f}: jacobian updated'.format(self.model.time))
 
     def update_c(self, c):
         self.c = c
