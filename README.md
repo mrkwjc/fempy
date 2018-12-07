@@ -1,5 +1,4 @@
-
-# Welcome to fempy!
+## Welcome to fempy!
 Fempy is a pure python cross platform package for solving systems of PDEs by finite element method. It provides abstractions for dealing with discretized domains, fields on these domains, weak forms constructed with the fields and for solving the resulting systems of equations. Linear, non linear and time dependent problems can be solved with fempy.
 
 ## Installation
@@ -27,5 +26,3 @@ python -m fempy.examples.elastic
 ```
 Note, that most examples need gmsh and a running display.
 
-<!-- ## Usage
-to be written ... -->

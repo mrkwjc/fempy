@@ -9,8 +9,12 @@ import sys
 import pytest
 
 filedir = os.path.dirname(__file__)
-testdir = os.path.realpath(filedir + '/../tests') + '/'
-testdata = os.path.realpath(filedir + '/../tests/data') + '/'
+if os.path.isdir(os.path.join(filedir, 'tests')):
+    testdir = os.path.realpath(filedir + '/tests') + '/'
+    testdata = os.path.realpath(filedir + '/tests/data') + '/'
+else:
+    testdir = os.path.realpath(filedir + '/../tests') + '/'
+    testdata = os.path.realpath(filedir + '/../tests/data') + '/'
 sys.path.append(testdir)
 # imports from testdir
 import common

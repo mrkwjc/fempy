@@ -8,8 +8,8 @@ from setuptools import setup, find_packages
 
 if __name__ == "__main__":
     setup(name              = 'fempy',
-          version           = '0.3.0',
-          description       = 'Fempy - finite element method in python',
+          version           = '0.3.1.8',
+          description       = 'Finite element method in python',
           long_description  = open('README.md', 'r').read(),
           long_description_content_type='text/markdown',
           keywords          = ['FEM, fem, finite element method'],
@@ -47,7 +47,7 @@ if __name__ == "__main__":
           package_data      = {'fempy.tests': ['data/*']},
           #packages = find_packages(),
           #package_data      = {'tests': ['tests/data/*']},
-          install_requires  = ['numpy', 'scipy', 'gmsh-sdk', 'pygmsh'],
+          install_requires  = ['numpy', 'scipy'],
           classifiers       = ['Development Status :: 4 - Beta',
                                'Intended Audience :: Education',
                                'Intended Audience :: Science/Research',
