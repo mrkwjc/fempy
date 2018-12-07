@@ -1,14 +1,14 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 #try:
-from setuptools import setup, find_packages
+from setuptools import setup, findall
 #except ImportError:
     #from distutils.core import setup
 
 
 if __name__ == "__main__":
     setup(name              = 'fempy',
-          version           = '0.3.1.8',
+          version           = '0.3.1',
           description       = 'Finite element method in python',
           long_description  = open('README.md', 'r').read(),
           long_description_content_type='text/markdown',
@@ -44,7 +44,10 @@ if __name__ == "__main__":
                                'fempy.tests.models',
                                'fempy.tests.solvers',
                                'fempy.examples'],
-          package_data      = {'fempy.tests': ['data/*']},
+          package_data      = {'fempy.tests': ['data/*',
+                                               'data/gmsh/*',
+                                               'data/elastic/*',
+                                               'data/heat/*']},
           #packages = find_packages(),
           #package_data      = {'tests': ['tests/data/*']},
           install_requires  = ['numpy', 'scipy'],
