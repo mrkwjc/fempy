@@ -6,429 +6,544 @@ Created on Fri Feb 10 11:07:43 2017
 """
 import numpy as np
 import collections
-import ast
+import fempy.domain.tools as tools
 
 
-def is_valid_variable_name(name):
-    if '.' in name:  # or name.startswith('__'):  # or name in banned_keys:
-        return False
-    try:
-        ast.parse('{} = None'.format(name))
-        return True
-    except:
-        return False
+class LocalIndex(collections.MutableMapping):
+    def __init__(self, n):
+        self.n = n
+        self.loc = {}
+        self.glb = None
 
-
-def get_names_from_expression(expr):
-    symbols = ['+', '-', '*', '/', '^',
-               '**',
-               '~',
-               '==', '!=', '<', '<=', '>', '>=',
-               '(', ')']
-    for s in symbols:
-        expr = expr.replace(s, ' ')
-    evars = []
-    for ev in expr.split():
-        ev = ev.strip()
-        if is_valid_variable_name(ev):
-            evars.append(ev)
-    return evars
-
-
-def masked_index(n=None, lst=None):
-    assert n is not None or lst is not None, "Please, give me 'n' or 'lst'"
-    # Compute nlist, npos, nmask
-    if lst is None:
-        lst = np.arange(n)
-    else:
-        if isinstance(lst, np.ndarray):
-            lst = [lst]
-        lst = [np.asarray(l).ravel() for l in lst]
-        lst = np.unique(np.concatenate(lst))
-        if n is None:
-            n = max(lst) + 1  # len(lst)
-    pos = np.zeros(n, dtype=np.int) - 1
-    pos[lst] = np.arange(lst.shape[0])
-    mask = pos >= 0
-    return lst, pos, mask
-
-
-class Index(collections.MutableMapping):
-    def _bool(self, value):
-        mask = np.zeros(self.n, dtype=bool)
-        if not isinstance(value, slice):
-            value = np.asarray(value)
-            if value.dtype != np.bool and value.dtype != np.int:
-                value = value.astype(np.int)
-        mask[value] = True
-        return mask
-
-    def _expr(self, key):
-        # key = key.replace('-', '^')  # from numpy 1.14 '-' does not work
-        names = get_names_from_expression(key)
-        vdict = {'np': np}
-        for n in names:
-            v = self._get_value(n)
-            if v is not None:
-                vdict[n] = v
-        try:
-            value = eval(key, vdict)
-        except Exception as e:
-            raise KeyError("Processing key '%s' returned the following error: "
-                           "%s: %s" % (key, type(e).__name__, e.args[0]))
-        if not isinstance(value, np.ndarray) or \
-            not value.dtype == np.bool or \
-                not value.shape == (self.n,):
-            raise KeyError("Key expression does not evaluate "
-                           "to proper boolean mask: '%s, %s'" % (key, value))
-        return value
-
-    def _get_value_from_masks(self, key):
-        if key in self._masks:
-            return self._masks[key] * self.msk  # else None
-
-    def _get_value_from_vars(self, key):
-        if key in self._vars:
-            return self._vars[key]  # else None
-
-    def _get_value(self, key):
-        # key is assumed to be a variable name
-        value = self._get_value_from_masks(key)
-        if value is None:
-            value = self._get_value_from_vars(key)
-        return value
+    def __setitem__(self, key, value):
+        if not tools.is_valid_variable_name(key):
+            raise KeyError("Key not allowed: '%s'" % key)
+        self.loc[key] = self._nums(value)
+        if self.glb is not None:
+            self.glb.clear_caches(key, loc=True)
 
     def __getitem__(self, key):
         if not isinstance(key, str):
-            value = self._bool(key)
-        else:
-            value = self._get_value_from_masks(key)
-            if value is None:
-                value = self._expr(key)
-        if len(value) == len(self.msk):  # TODO: only in global index
-            value = value * self.msk
-        return value
-
-    def update(self, *E, **F):
-        if len(E) and E[0] is None:
-            return
-        else:
-            super(Index, self).update(*E, **F)
-
-
-class GlobalNIndex(Index):
-    def __init__(self, coors, lst=None):
-        self.coors = coors
-        self.lst, self.pos, self.msk = masked_index(len(coors), lst)
-        self._masks = {}
-        self._vars = {}
-        for i in range(coors.shape[1]):
-            self._vars['xyz'[i]] = coors[:, i]
-        self.ng = len(coors)
-        self.na = len(self.lst)
-        self.n = self.ng
-
-    def __setitem__(self, key, value):
-        if not is_valid_variable_name(key):
-            raise KeyError("Key not allowed: '%s'" % key)
-        self._masks[key] = self._bool(value)
-
-    # __getitem__ is defined in super class
+            return self._bool(key)
+        return self._bool(self.loc[key])
 
     def __delitem__(self, key):
-        del self._masks[key]
+        del self.loc[key]
 
     def __iter__(self):
-        return iter(self._masks)
+        return iter(self.loc)
 
     def __len__(self):
-        return len(self._masks)
+        return len(self.loc)
+
+    def _bool(self, value):
+        # if isinstance(value, np.ndarray) and value.dtype == np.bool and \
+        #         len(value) == self.n and len(value.shape) == 1:
+        #     return value
+        msk = np.zeros(self.n, dtype=bool)
+        if not isinstance(value, slice):
+            value = np.asarray(value).ravel()
+            if value.dtype != np.bool and value.dtype != np.int:
+                value = value.astype(np.int)
+        msk[value] = True
+        return msk
+
+    def _nums(self, value):
+        nums = np.nonzero(self._bool(value))[0]
+        return nums
 
 
-class NIndex(Index):
-    def __init__(self, g, lst=None):  # lst is global!
-        """
-        Local node index
-        """
-        if isinstance(g, NIndex):
-            raise ValueError("Sorry, you must use 'subindex' method "
-                             "for creating NIndex from another one.")
-        if isinstance(g, np.ndarray):
-            g = GlobalNIndex(g, lst)
-        self.g = g
-        if lst is None:
-            lst = self.g.lst
-        lst = np.nonzero(self.g[lst])[0]  # ensures global msk is applied
-        self.lst, self.pos, self.msk = masked_index(self.g.ng, lst)
-        self.n = len(self.lst)
-        # self.n = self.nd
-        self._masks = {}
-        self._vars = {}
+class HierarchicalIndex(LocalIndex):
+    """ Hierarchical index """
+    def __init__(self, parent, lst=None, **kwargs):
+        if isinstance(parent, int):
+            N = parent
+            n, lst, pos, msk = tools.renumbering_data(N, lst)
+            self.root = self
+            is_superroot = kwargs.get('is_superroot', False)
+            if n == N and is_superroot:
+                parent = LocalIndex(n)
+                parent.childs = []
+                self.superroot = self
+            else:
+                kwargs['is_superroot'] = True
+                parent = self.__class__(N, **kwargs)
+                parent.root = self.root
+                self.superroot = parent.superroot
+        else:
+            n, lst, pos, msk = tools.renumbering_data(parent.n, lst)
+            self.root = parent.root
+            self.superroot = parent.superroot
+        self.parent = parent
+        self.childs = []
+        self.parent.childs += [self]
+        self.local = LocalIndex(n)
+        self.n, self.lst, self.pos, self.msk = n, lst, pos, msk
+        self.N = len(msk)
+        self.cache = {}
+
+    def clear_caches(self, key=None, loc=False):
+        base = self.superroot if not loc else self
+        for child in base.childs_walk(include_self=True):
+            if key is None:
+                child.cache.clear()
+            else:
+                knames = tools.get_names_from_expression(key)
+                cachenames = [(k, tools.get_names_from_expression(k))
+                              for k in child.cache.keys()]
+                for kname in knames:
+                    if kname not in child.local:
+                        for k, cnames in cachenames:
+                            if kname in cnames:
+                                child.cache.pop(k)  # remove
+                                break
+                    else:
+                        if loc and child is self:
+                            child.cache.pop(k)  # remove
+                            break
+
+    def childs_walk(self, include_self=False):
+        childs = [self] if include_self else self.childs
+        for child in childs:
+            for c in child.childs_walk():
+                yield c
+            else:
+                yield child
+
+    def parents_walk(self):
+        parent = self
+        while parent is not parent.superroot:
+            parent = parent.parent
+            yield parent
+
+    @property
+    def hierarchy(self):
+        h = [self]
+        while not h[0] is h[0].superroot:
+            h = [h[0].parent] + h
+        return h
+
+    @property
+    def is_superroot(self):
+        return self is self.superroot
+
+    @property
+    def is_root(self):
+        return self is self.root
 
     def __setitem__(self, key, value):
-        self.g[key] = self.lst[value]
-
-    def __delitem__(self, key):
-        del self.g[key]
-
-    def __iter__(self):
-        return iter(self.g._masks)
-
-    def __len__(self):
-        return len(self.g._masks)
-
-    def _get_value_from_masks(self, key):
-        if key in self._masks:
-            return self._masks[key]
-        else:
-            if key in self.g._masks:
-                return self.g[key][self.msk]
-        # return self.g._get_value_from_masks(key)[self.msk]
-
-    def _get_value_from_vars(self, key):
-        if key in self._vars:
-            return self._vars[key]
-        else:
-            if key in self.g._vars:
-                value = self.g._vars[key]
-                if isinstance(value, np.ndarray):
-                    value = value[self.msk]
-                return value
-
-    def set_local_mask(self, key, value):
-        self._masks[key] = self._bool(value)
-
-    def subindex(self, key=None, gkey=None):
-        if key is None:  # if key is None returns a copy
-            lst = self.lst
-        else:
-            lst = self.lst[self[key]]
-        if gkey is not None:
-            glst = np.nonzero(self.g[gkey])[0]
-            lst = np.intersect1d(lst, glst, assume_unique=True)
-        return self.__class__(self.g, lst)
-
-
-class GlobalEIndex(GlobalNIndex):
-    def __init__(self, conec, nidx, lst=None):
-        self.conec = conec
-        lst, pos, msk = masked_index(len(conec), lst)
-        # but something can be shadowed by nidx
-        if isinstance(nidx, NIndex):
-            nidx = nidx.subindex(gkey=conec[lst])
-        else:
-            nidx = NIndex(nidx, conec[lst])
-        lst = np.nonzero(nidx.msk[conec].all(1))[0]
-        # ok, now we can assign
-        self.lst, self.pos, self.msk = masked_index(len(conec), lst)
-        self.nidx = nidx.subindex(gkey=conec[self.lst])
-        self._masks = {}
-        self._vars = {}
-        self.ng = len(conec)
-        self.na = len(lst)
-        self.n = self.ng
-
-    def __setitem__(self, key, value):
-        super(GlobalEIndex, self).__setitem__(key, value)
-        self.nidx.g[key] = self.conec[self._masks[key] * self.msk]
+        self.parent[key] = self.lst[self._bool(value)]
+        # self.clear_caches(key)
 
     def __getitem__(self, key):
-        try:
-            value = super(GlobalEIndex, self).__getitem__(key)
-        except KeyError as e:
-            try:  # this can potentially lead to unexpected results!
-                value = self.nidx.g[key] * self.nidx.msk
-                value = value[self.conec].all(1)
-            except KeyError:
-                raise e
-        return value
+        v = None
+        if isinstance(key, str):
+            v = self.cache.get(key, None)
+        v = self.local.get(key, None) if v is None else v
+        return self.parent[key][self.msk] if v is None else v
 
     def __delitem__(self, key):
-        del self._masks[key]
-        try:
-            del self.nidx[key]
-        except KeyError:
-            pass
+        self.local.pop(key, None)
+        self.parent.pop(key, None)
 
     def __iter__(self):
-        return iter(set(self._masks.keys() + self.nidx.keys()))
+        return iter(self.keys())
 
     def __len__(self):
-        return len(set(self._masks.keys() + self.nidx.keys()))
+        return len(self.keys())
 
-    def _get_value_from_masks(self, key):
-        if key in self._masks:
-            return super(GlobalEIndex, self)._get_value_from_masks(key)
+#    def __del__(self):
+#        print 'aaa'
+#        try:
+#            super(self.__class__, self).__del__()
+#        except AttributeError:
+#            pass
+
+#    def cleanup(self):
+#        # Clean up in childs
+#        for c in self.childs_walk():
+#            c.parent = None
+#            if self.is_root:
+#                c.root = None
+#            if self.is_superroot:
+#                c.root = None
+#                c.superroot = None
+#            c.childs = []
+#        # Clean in self and parents
+#        self.childs = []
+#        self.parent.childs.remove(self)
+#        if self.is_root:
+#            self.root = None
+#            for p in self.parents_walk():
+#                p.root = None
+#        if self.is_superroot:
+#            self.root = None
+#            self.superroot = None
+
+#    def __repr__(self):
+#        return dict(self.items()).__repr__()
+
+    def keys(self):
+        return list(set(list(self.local.keys()) + list(self.parent.keys())))
+
+    def subindex(self, key=None):
+        lst = np.nonzero(self[key])[0] if key is not None else None
+        return self.__class__(self, lst)
+
+    def onroot(self, lst=None, superroot=False):
+        root = self.root if not superroot else self.superroot
+        lst = np.arange(self.n) if lst is None else lst
+        self['__tmp__'] = lst
+        v = root['__tmp__']
+        del root['__tmp__']
+        return v
+
+    def onloc(self, lst, superroot=False):
+        root = self.root if not superroot else self.superroot
+        root['__tmp__'] = lst
+        v = self['__tmp__']
+        del root['__tmp__']
+        return v
+
+    def onsuperroot(self, lst=None):
+        return self.onroot(lst, superroot=True)
+
+    def onsuperloc(self, lst=None):
+        return self.onloc(lst, superroot=True)
+
+    def on(self, other):
+        assert self.superroot is other.superroot
+        return other.onsuperloc(self.onsuperroot())
+
+    def key_levels(self, key):
+        """Returns list which is True if key is set on the hierarchy level"""
+        klst = []
+        for i, h in enumerate(self.hierarchy):
+            if i == 0:
+                torf = (key in h.local) or (key in h.parent)
+            else:
+                torf = key in h.local
+            klst += [torf]
+        return klst
+
+
+class NIndex(HierarchicalIndex):
+    def __init__(self, coors, conec=None, domain=None, **kwargs):
+        if isinstance(coors, (NIndex, int, np.int)):
+            super(NIndex, self).__init__(coors, conec, **kwargs)
         else:
-            if key in self.nidx.g._masks:
-                return self.nidx.g[key][self.conec].all(1) * self.msk
-
-    @property
-    def nelem(self):
-        return self.n
-
-    @property
-    def nenod(self):
-        return self.conec.shape[1]
-
-
-class EIndex(NIndex):
-    """
-    Local element index
-    g       - GlobalEIndex instance or conec array
-    lst     - list of elements from global index to be used
-    nidx    - global or local node index, used only when 'g' is given as
-              conec array (must be not None then)
-    """
-    def __init__(self, g, lst=None, nidx=None):
-        # lst global!
-        if isinstance(g, EIndex):
-            raise ValueError("Sorry, use 'subindex' method "
-                             "for creating EIndex from another one.")
-        if isinstance(g, np.ndarray):
-            if nidx is None:
-                raise ValueError("'nidx' cannot be None if 'g' is a conec")
-            g = GlobalEIndex(g, nidx, lst)
-        self.g = g
-        if lst is None:
-            lst = self.g.lst
-        lst = np.nonzero(self.g[lst])[0]  # ensures global msk is applied
-        self.lst, self.pos, self.msk = masked_index(self.g.ng, lst)
-        self.nidx = self.g.nidx.subindex(gkey=g.conec[self.lst])
-        self.n = len(self.lst)
-        # self.n = self.nd
-        self._masks = {}
-        self._vars = {}
-
-    def __getitem__(self, key):
-        try:
-            value = super(EIndex, self).__getitem__(key)
-        except KeyError as e:
-            try:  # this can potentially lead to unexpected results!
-                value = self.nidx.g[key] * self.nidx.msk
-                value = value[self.g.conec[self.msk]].all(1)
-            except KeyError:
-                raise e
-        return value
-
-    def __delitem__(self, key):
-        del self.g._masks[key]
-        try:
-            del self.nidx[key]
-        except KeyError:
-            pass
-
-    def __iter__(self):
-        return iter(set(self.g._masks.keys()).union(self.nidx.keys()))
-
-    def __len__(self):
-        return len(set(self.g._masks.keys()).union(self.nidx.keys()))
-
-    def _get_value_from_masks(self, key):
-        if (key in self.g._masks) or (key in self._masks):
-            return super(EIndex, self)._get_value_from_masks(key)
-        else:
-            if (key in self.nidx.g._masks) or (key in self.nidx._masks):
-                return self.nidx[key][self.conec].all(1)
-
-    def set_local_mask(self, key, value):
-        self._masks[key] = self._bool(value)
-        # self.nidx[key] = self.conec[self._masks[key] * self.msk]
-        self.nidx.set_local_mask(key, self.conec[self[key]])
-        # .conec[self._masks[key] * self.msk])
-
-    @property
-    def conec_g(self):
-        return self.g.conec[self.msk]
-
-    @property
-    def conec_a(self):
-        return self.g.nidx.pos[self.conec_g]
-
-    @property
-    def conec(self):
-        return self.nidx.pos[self.conec_g]
-
-    @property
-    def coors_g(self):
-        return self.nidx.g.coors
-
-    @property
-    def coors_a(self):
-        return self.nidx.g.coors[self.nidx.g.lst]
+            super(NIndex, self).__init__(len(coors), conec, **kwargs)
+            self.superroot._coors = np.asarray(coors, dtype=float)
+        self.domain = domain
+        self.cache = {}
 
     @property
     def coors(self):
-        return self.nidx.g.coors[self.nidx.lst]
+        if self.is_superroot:
+            return self._coors
+        return self.parent.coors[self.msk]  # get it from root directly?
 
-    @property
-    def nelem(self):
-        return self.g.nelem
-
-    @property
-    def nenod(self):
-        return self.g.nenod
+    def coors_update(self, disp):
+        self.superroot.coors[self.onsuperroot()] += disp
 
 
-class EGroups(collections.MutableMapping):
-    def __init__(self, domain):
-        self.domain = domain
-
-    def __getitem__(self, key):
-        if 'boundary' in key or 'BOUNDARY' in key or 'CUT' in key:
-            self.domain.boundary  # creates boundary if possible and necessary
-        group = self.domain.eidx[key]
-        return group
-
-    def __setitem__(self, key, value):
-        d = self.domain
-        d.eidx[key] = value
-        f = d._faces
-        if f is not None:  # and d.etype.ndime >= 2:
-            v = d.eidx[key]
-            ef = d.etype.faces
-            fconec1 = f.conec
-            fconec2 = d.conec[v][:, ef].reshape(-1, ef.shape[1])
-            from fempy.domain.tools import find_faces
-            fvalue = find_faces(fconec1, fconec2, sort=True)
-            f.egroups[key] = fvalue  # recurrence
-        d.eidx[key] = value     # TODO: recovers ngroups overwritten in faces
-
-    def __delitem__(self, key):
-        d = self.domain
-        del d.eidx[key]
-        f = d._faces
-        if f is not None:
-            del f.egroups[key]  # recurrence
-
-    def __iter__(self):
-        return iter(self.domain.eidx)
-
-    def __len__(self):
-        return len(self.domain.eidx)
-
-    def update_global(self, *E, **F):
-        if len(E) and E[0] is None:
-            return
-        EF = {}
-        EF.update(*E, **F)
-        for k, v in EF.iteritems():
-            self.domain.eidx.g[k] = v  # set global eindex
-            v = self.domain.egroups[k]     # get local
-            self[k] = v  # set again, but face groups are also set now
-
-    def set_group_by_conec(self, key, conec, glob=False):
-        from fempy.domain.tools import find_faces
-        d = self.domain
-        if glob is False:
-            dconec = d.eidx.conec
-            vbool = find_faces(dconec, conec, sort=True)
-            self[key] = vbool
+class EIndex(HierarchicalIndex):
+    def __init__(self, conec, lst=None, **kwargs):
+        if isinstance(conec, (EIndex, int, np.int)):
+            super(EIndex, self).__init__(conec, lst, **kwargs)
         else:
-            dconec = d.eidx.conec_g
-            vbool = find_faces(dconec, conec, sort=True)
-            self[key] = vbool
-            # self.update_global({key: vbool})
+            # lst = tools.unique_rows(conec, sort=True, strict=False)
+            super(EIndex, self).__init__(len(conec), lst, **kwargs)
+            self.superroot._conec = conec
+        # self.cache = {}
+
+    @property
+    def conec(self):
+        if self.is_superroot:
+            return self._conec
+        gconec = self.parent.conec[self.msk]
+        nods = np.unique(gconec)
+        npos = np.zeros(nods.max()+1, dtype=int)
+        npos[nods] = np.arange(len(nods))
+        return npos[gconec]
+
+    @property
+    def conec_root(self):
+        return self.root.conec[self.onroot()]
+
+    @property
+    def conec_superroot(self):
+        return self.superroot.conec[self.onsuperroot()]
+
+    @property
+    def conec_g(self):
+        return self.conec_superroot
+
+    def set_value_by_conec(self, key, conec, sort=True):
+        value = tools.in2d(self.conec, conec, sort=sort)
+        self[key] = value
+
+    def update_by_conec(self, ceidx, sort=True):
+        for k, v in ceidx.items():
+            self.set_value_by_conec(k, v, sort=sort)
+
+
+def create_faces(domain):
+    if domain.etype.btype is None:
+        return None
+    if domain.parent is None:
+        # create new faces
+        fconec = domain.conec[:, domain.etype.faces]
+        fconec = fconec.reshape(-1, fconec.shape[-1])  # reshape to 2D
+        faces = domain.btype(domain.nidx.subindex(), fconec, domain.etype.btype)
+        faces.domain = domain  # only in root faces ther is domain
+        # handle boundary
+        cbool = tools.unique_rows(faces.conec, sort=True, strict=True)
+        faces.eidx['BOUNDARY'] = cbool
+        faces.eidx.local['boundary'] = cbool
+        faces.eidx.local['cut'] = []
+        faces.eidx.local['CUT'] = []
+    else:
+        # create subfaces
+        lst = domain.eidx.lst
+        fconec = domain.parent.conec[lst][:, domain.parent.etype.faces]
+        fconec = fconec.reshape(-1, fconec.shape[-1])  # reshape to 2D
+        flst = tools.in2d(domain.parent.faces.conec, fconec)
+        faces = domain.parent.faces.subdomain(flst)
+        # handle boundary
+        rbool = faces.eidx['BOUNDARY']  # root boundary
+        pbool = faces.eidx['boundary']  # previous boundary
+        cbool = tools.unique_rows(faces.conec, sort=True, strict=True)
+        faces.eidx.local['boundary'] = cbool
+        faces.eidx.local['cut'] = cbool ^ pbool
+        faces.eidx.local['CUT'] = cbool ^ rbool
+    return faces
+
+
+def search_nodes_in_nidx(domain, key):
+    return domain.nidx.get(key, None)
+
+
+def search_nodes_in_eidx(domain, key):
+    # test eidx (at the level where key is defined)
+    b = None
+    klevels = np.asarray(domain.eidx.key_levels(key))
+    if klevels.sum():  # same effect as with key in eidx.keys()
+        level = np.nonzero(klevels)[0][-1]  # last level with key
+        leidx = domain.eidx.hierarchy[level]
+        b = leidx[key]
+        b = leidx.conec_root[b].ravel()
+#        lnidx = domain.nidx.hierarchy[level+1]  
+#        b = lnidx.onroot(b)
+        b = domain.nidx.onloc(b)
+#    b = domain.eidx.get(key, None)  # check locally only
+#    if b is not None:
+#        b = domain.eidx.conec[b]
+#        b = domain.nidx[b]
+    return b
+
+
+def search_nodes_in_faces_domain(domain, key):
+    # if domain is a faces domain than search also in its domain
+    b = None
+    if hasattr(domain.root, 'domain'):  # this is faces domain
+        faces = domain
+        klevels = np.asarray(faces.root.domain.eidx.key_levels(key))
+        if klevels.sum():  # same effect as with key in eidx.keys()
+            level = np.nonzero(klevels)[0][-1]  # last level with key
+            leidx = faces.root.domain.eidx.hierarchy[level]
+            b = leidx[key]
+            b = leidx.conec_root[b].ravel()
+            b = domain.nidx.onloc(b)
+    return b
+
+
+def search_nodes_in_faces(domain, key):
+    b = None
+    if domain.faces is not None:
+        b = search_nodes_in_nidx(domain.faces, key)
+        b = search_nodes_in_eidx(domain.faces, key) if b is None else b
+    return b
+
+
+def nbool(domain, key):
+    b = search_nodes_in_nidx(domain, key)
+    b = search_nodes_in_eidx(domain, key) if b is None else b
+    b = search_nodes_in_faces_domain(domain, key) if b is None else b
+    b = search_nodes_in_faces(domain, key) if b is None else b
+    while domain.faces is not None and b is None:
+        b = search_nodes_in_faces(domain.faces, key)
+        domain = domain.faces
+    return b
+
+
+def nvar(domain, key):
+    # if hasattr(domain, 'nvar') and key in domain.nvar:
+    #     return domain.nvar[key]
+    if key in 'xyzXYZ':
+        coorsT = domain.coors.T
+        if key in 'xX' and len(coorsT) >= 1:
+            return coorsT[0]
+        if key in 'yY' and len(coorsT) >= 2:
+            return coorsT[1]
+        if key in 'zZ' and len(coorsT) >= 3:
+            return coorsT[2]
+
+
+def nvalue(domain, key):
+    v = nbool(domain, key)
+    if v is None:
+        v = nvar(domain, key)
+    return v
+
+
+def nexpr(domain, key):
+    if not isinstance(key, str):
+        value = nbool(domain, key)
+    else:
+        value = tools._expr(lambda x: nvalue(domain, x), key)
+    if not isinstance(value, np.ndarray) or \
+        not value.dtype == np.bool or \
+            not value.shape == (domain.nidx.n,):
+        raise KeyError("Key expression does not evaluate "
+                       "to proper boolean mask: '%s, %s'" % (key, value))
+    return value
+
+
+#def nexpr(domain, key):
+#    if not isinstance(key, str):
+#        return domain.nidx[key]
+#    try:
+#        return domain.nidx.cache[key]
+#    except KeyError:
+#        value = tools._expr(lambda x: nvalue(domain, x), key)
+#        if not isinstance(value, np.ndarray) or \
+#            not value.dtype == np.bool or \
+#                not value.shape == (domain.nidx.n,):
+#            raise KeyError("Key expression does not evaluate "
+#                           "to proper boolean mask: '%s, %s'" % (key, value))
+#        domain.nidx.cache[key] = value
+#        return value
+
+
+def search_elems_in_eidx(domain, key):
+    return domain.eidx.get(key, None)
+
+
+def search_elems_in_faces_domain(domain, key, sort=True):
+    b = None
+    if hasattr(domain.root, 'domain'):  # domain is a face domain
+        faces = domain
+        klevels = np.asarray(faces.root.domain.eidx.key_levels(key))
+        if klevels.sum():  # same effect as with key in eidx.keys()
+            level = np.nonzero(klevels)[0][-1]  # last level with key
+            leidx = faces.root.domain.eidx.hierarchy[level]
+            db = leidx[key]
+            dfconec = faces.root.domain.eidx.conec_root[db]
+            dfconec = dfconec[:, faces.root.domain.etype.faces]
+            dfconec = dfconec.reshape(-1, dfconec.shape[-1])  # reshape to 2D
+            fconec = faces.eidx.conec_root
+            b = tools.in2d(fconec, dfconec, sort=sort)
+    return b
+
+
+def search_elems_in_faces(domain, key):
+    b = None
+    if domain.faces is not None:
+        faces = domain.faces
+        fb = faces.eidx.get(key, None)
+        if fb is None:
+            fb = search_elems_in_faces(domain.faces, key)
+        else:
+            fbr = faces.eidx.onroot(fb)
+            fbr = fbr.reshape(-1, len(domain.etype.faces))
+            dbr = fbr.all(1)
+            b = domain.eidx.onloc(dbr)
+    return b
+
+
+def search_elems_in_nodes(domain, key):
+    b = nbool(domain, key)
+    b = search_nodes_in_nidx(domain, key)
+    while domain.faces is not None and b is None:
+        b = search_nodes_in_nidx(domain.faces, key)
+        domain = domain.faces
+    if b is not None:
+        b = b[domain.eidx.conec].all(1)
+    return b
+
+
+def ebool(domain, key):
+    b = search_elems_in_eidx(domain, key)
+    b = search_elems_in_faces_domain(domain, key) if b is None else b
+    b = search_elems_in_faces(domain, key) if b is None else b
+    b = search_elems_in_nodes(domain, key) if b is None else b
+    return b
+
+
+def evar(domain, key):
+    # if hasattr(domain, 'evar') and key in domain.evar:
+    #     return domain.evar[key]
+    if key in 'xyzXYZ' or key in ['xmin', 'xmax',
+                                  'ymin', 'ymax',
+                                  'zmin', 'zmax',
+                                  'xmean', 'ymean', 'zmean']:
+        coors = domain.coors
+        ecoors = coors[domain.conec]
+        if key in ['x', 'X', 'xmean'] and coors.shape[1] >= 1:
+            return ecoors.mean(1)[:, 0]
+        if key in ['y', 'Y', 'ymean'] and coors.shape[1] >= 2:
+            return ecoors.mean(1)[:, 1]
+        if key in ['z', 'Z', 'zmean'] and coors.shape[1] >= 3:
+            return ecoors.mean(1)[:, 2]
+        if key == 'xmin' and coors.shape[1] >= 1:
+            return ecoors.min(1)[:, 0]
+        if key == 'xmax' and coors.shape[1] >= 1:
+            return ecoors.max(1)[:, 0]
+        if key == 'ymin' and coors.shape[1] >= 2:
+            return ecoors.min(1)[:, 1]
+        if key == 'ymax' and coors.shape[1] >= 2:
+            return ecoors.max(1)[:, 1]
+        if key == 'zmin' and coors.shape[1] >= 3:
+            return ecoors.min(1)[:, 2]
+        if key == 'zmax' and coors.shape[1] >= 3:
+            return ecoors.max(1)[:, 2]
+
+
+def evalue(domain, key):
+    v = ebool(domain, key)
+    if v is None:
+        v = evar(domain, key)
+    return v
+
+
+def eexpr(domain, key):
+    if not isinstance(key, str):
+        value = ebool(domain, key)
+    else:
+        value = tools._expr(lambda x: evalue(domain, x), key)
+    if not isinstance(value, np.ndarray) or \
+        not value.dtype == np.bool or \
+            not value.shape == (domain.eidx.n,):
+        raise KeyError("Key does not evaluate "
+                       "to proper boolean mask: '%s, %s'" % (key, value))
+    return value
+
+
+#def eexpr(domain, key):
+#    if not isinstance(key, str):
+#        return domain.eidx[key]
+#    try:
+#        return domain.eidx.cache[key]
+#    except KeyError:
+#        value = tools._expr(lambda x: evalue(domain, x), key)
+#        if not isinstance(value, np.ndarray) or \
+#            not value.dtype == np.bool or \
+#                not value.shape == (domain.eidx.n,):
+#            raise KeyError("Key does not evaluate "
+#                           "to proper boolean mask: '%s, %s'" % (key, value))
+#        domain.eidx.cache[key] = value
+#        return value
 
 
 class NGroups(collections.MutableMapping):
@@ -436,32 +551,19 @@ class NGroups(collections.MutableMapping):
         self.domain = domain
 
     def __getitem__(self, key):
-        if isinstance(key, str):
-            if 'boundary' in key or 'BOUNDARY' in key or 'CUT' in key:
-                self.domain.boundary  # creates boundary if not exists...
-        return self.domain.eidx.nidx[key]
+        return nexpr(self.domain, key)
 
     def __setitem__(self, key, value):
-        self.domain.eidx.nidx[key] = value
+        self.domain.nidx[key] = value
 
     def __delitem__(self, key):
-        del self.domain.eidx.nidx[key]
+        del self.domain.nidx[key]
 
     def __iter__(self):
-        return iter(self.domain.eidx.nidx)
+        return iter(self.domain.nidx)
 
     def __len__(self):
-        return len(self.domain.eidx.nidx)
-
-    def update_global(self, *E, **F):
-        if len(E) and E[0] is None:
-            return
-        EF = {}
-        EF.update(*E, **F)
-        for k, v in EF.iteritems():
-            self.domain.eidx.nidx.g[k] = v  # set global eindex
-            # v = self.domain.egroups[k]     # get local
-            # self[k] = v  # set again, but face groups are also set now
+        return len(self.domain.nidx.keys())
 
     def nums(self, key=None, sortby=None, reverse=False):
         # Valid keys are: str and array-like of bool or int type
@@ -493,6 +595,27 @@ class NGroups(collections.MutableMapping):
         return idx
 
 
+class EGroups(collections.MutableMapping):
+    def __init__(self, domain):
+        self.domain = domain
+
+    def __getitem__(self, key):
+        return eexpr(self.domain, key)
+
+    def __setitem__(self, key, value):
+        self.domain.eidx[key] = value
+
+    def __delitem__(self, key):
+        del self.domain.eidx[key]
+
+    def __iter__(self):
+        return iter(self.domain.eidx)
+
+    def __len__(self):
+        return len(self.domain.eidx.keys())
+
+
+# Tests
 if __name__ == '__main__':
     from fempy.testing import testmodule
     testmodule(__file__, '-v')

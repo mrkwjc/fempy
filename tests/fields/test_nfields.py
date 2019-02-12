@@ -29,7 +29,7 @@ class Test_nField(Simple3D):
             assert (v == f.groups[k]).all()
         d.ngroups['test2'] = slice(1, 6, 2)
         assert (f['test2'] == f[1:6:2]).all()
-        assert np.allclose(f['tope'], f[d.eidx.nidx['tope']])
+        assert np.allclose(f['tope'], f[d.ngroups['tope']])
 
         with pytest.raises(AttributeError):
             f.groups = {}

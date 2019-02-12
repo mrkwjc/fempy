@@ -10,8 +10,8 @@ from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 from fempy.fields.algebra import normalize
 from fempy.domain.elems import guess_etype
-from fempy.domain.index import EIndex, EGroups, NGroups
 import fempy.domain.tools as tools
+import fempy.domain.index as index
 
 # We will use cached property throughout domains
 property = tools.cached_property
@@ -35,39 +35,63 @@ def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
     FEM domain, one of: Volume, Surface, Surface3D, Curve, Curve2D, Curve3D,
     Points
     """
-    eidx = conec if isinstance(conec, EIndex) else EIndex(conec, nidx=coors)
-    eidx.g.update(egroups)
-    eidx.nidx.g.update(ngroups)
-    etype = guess_etype(eidx.nidx.g.coors, eidx.g.conec, etype)
-    dtype = guess_dtype(eidx.nidx.g.coors.shape[1], etype.ndime)
-    return dtype(eidx, etype)
+#    eidx = conec if isinstance(conec, EIndex) else EIndex(conec, nidx=coors)
+#    eidx.g.update(egroups)
+#    eidx.nidx.g.update(ngroups)
+    etype = guess_etype(coors, conec, etype)
+    dtype = guess_dtype(coors.shape[1], etype.ndime)
+    d = dtype(coors, conec, etype)
+    if egroups is not None:
+#        if isinstance(egroups.keys()[0], int):
+#            dims = d.dims
+#            for k, eg in egroups.items():
+#                dims[k].eidx.root.update(eg)
+#        else:
+        d.eidx.superroot.update(egroups)
+    if ngroups is not None:
+#        if isinstance(ngroups.keys()[0], int):
+#            dims = d.dims
+#            for k, ng in ngroups.items():
+#                dims[k].nidx.root.update(ng)
+#        else:
+#            d.nidx.root.update(ngroups)
+        d.nidx.superroot.update(ngroups)
+    return d
 
 
 class BaseDomain(object):
     """
     Base FEM domain consisting in elements of the same type.
     """
-    def __init__(self, eidx, etype=None):
-        """
-        Create FEM domain.
-
-        eidx  - element index (EIndex object)
-        etype - element type
-        """
-        if not isinstance(eidx, EIndex):  # assume eidx is coors and conec
-            eidx = EIndex(eidx[1], nidx=eidx[0])
-        self.eidx = eidx
-        self.etype = guess_etype(eidx.nidx.g.coors, eidx.g.conec, etype)
-        self.egroups = EGroups(self)
-        self.ngroups = NGroups(self)
+    def __init__(self, coors, conec, etype=None):
+        if not isinstance(coors, self.__class__):  # Create new root domain
+            self.parent = None
+            self.etype = guess_etype(coors, conec, etype)
+            self.eidx = index.EIndex(conec)
+            self.nidx = coors if isinstance(coors, index.NIndex) else \
+                index.NIndex(coors, conec)
+        else:  # Create a subdomain
+            parent = coors
+            lst = conec
+            nlst = parent.conec[lst].ravel()
+            self.parent = parent
+            self.etype = parent.etype
+            self.eidx = parent.eidx.subindex(lst)
+            self.nidx = parent.nidx.subindex(nlst)
+            # TODO: register childs also
+        self.egroups = index.EGroups(self)  # to be removed
+        self.ngroups = index.NGroups(self)  # to be removed
+        # self.faces, self.boundary = index.create_faces(self)
         self._faces = None
         self._boundary = None
+        self._difference = None
+        self._complement = None
         self.geometry = None
 
     @property
     def faces(self):
         if self._faces is None:
-            self._faces = tools.create_faces(self)
+            self._faces = index.create_faces(self)
         return self._faces
 
     @property
@@ -79,61 +103,87 @@ class BaseDomain(object):
         return self._boundary
 
     @property
-    def segments(self):
-        if self.ndime == 0:
-            return None
-        elif self.ndime == 1:
-            edges = self
-        elif self.ndime == 2:
-            edges = self.faces
-        else:
-            edges = self.faces.faces
-        return edges.conec[:, edges.etype.segments].reshape(-1, 2)
-
-    def __getitem__(self, key):
-        self.faces  # creates boundary if possible and necessary
-        subeidx = self.eidx.subindex(key)
-        subdomain = self.__class__(subeidx, self.etype)
-        # Handle faces
-        # This cannot be as simple as tools.create_faces because also
-        # for faces we want to have subdomian not the new faces domain
-        if self.etype.btype is not None:
-            # global conec for domain faces
-            fconec0 = self.faces.eidx.conec_g
-            # global conec for subdomain faces
-            fconec1 = subdomain.eidx.conec_g[:, self.etype.faces]
-            fconec1 = fconec1.reshape(-1, fconec1.shape[-1])
-            # find which subdomain faces are in domain faces
-            mask = tools.in2d(fconec0, fconec1)  # no sort!
-            # be sure only one occurence of each face is taken
-            mask2 = tools.unique_rows(fconec0[mask], strict=False)
-            mask[mask] = mask2
-            # create subindex
-            subfidx = self.faces.eidx.subindex(mask)
-            # now we will identify boundary elements
-            bbool = tools.unique_rows(subfidx.conec, sort=True)
-            # and we apply local boundary masks
-            subfidx.set_local_mask('boundary', bbool)
-            subfidx.set_local_mask('CUT', subfidx['boundary^BOUNDARY'])
-            # TODO this below hack is needed to recover proper node indices
-            subeidx.nidx.set_local_mask('boundary', subfidx.conec[bbool])
-            subeidx.nidx.set_local_mask('CUT', subfidx.conec[subfidx['CUT']])
-            # create and assign subfaces
-            subfaces = self.faces.__class__(subfidx, self.faces.etype)
-            subdomain._faces = subfaces
-        return subdomain
+    def difference(self):
+        if self._difference is None:
+            self._difference = self.parent[~self.eidx.msk]
+        return self._difference
 
     @property
-    def nlist(self):
-        return self.eidx.nidx.g.pos[self.eidx.nidx.lst]
+    def complement(self):
+        if self._complement is None:
+            self._complement = self.root[~self.eidx.onroot()]
+        return self._complement
+
+    def __getitem__(self, key):
+        return self.subdomain(key)
+
+    def egroup(self, key):
+        return index.eexpr(self, key)
+
+    def ngroup(self, key):
+        return index.nexpr(self, key)
+
+    def subdomain(self, key):
+        ebool = self.egroup(key)
+        return self.__class__(self, ebool)
+
+    @property
+    def dims(self):
+        d = [self]
+        while d[0].faces is not None:
+            d = [d[0].faces] + d
+        return d
+
+    @property
+    def hierarchy(self):
+        h = [self]
+        while not h[0].parent is None:
+            h = [h[0].parent] + h
+        return h
+
+    @property
+    def root(self):
+        return self.hierarchy[0]
+
+#    @property
+#    def segments(self):
+#        if self.ndime == 0:
+#            return None
+#        elif self.ndime == 1:
+#            edges = self
+#        elif self.ndime == 2:
+#            edges = self.faces
+#        else:
+#            edges = self.faces.faces
+#        return edges.conec[:, edges.etype.segments].reshape(-1, 2)
+#
+    @property
+    def rnmsk(self):
+        return self.nidx.on(self.root.nidx)
+
+    @property
+    def rnlst(self):
+        return np.nonzero(self.rnmsk)[0]
+
+    @property
+    def rconec(self):
+        return self.rnlst[self.conec]
+
+    @property
+    def remsk(self):
+        return self.eidx.on(self.root.eidx)
+
+    @property
+    def relst(self):
+        return np.nonzero(self.remsk)[0]
 
     @property
     def ndime(self):
-        return self.eidx.nidx.g.coors.shape[1]
+        return self.nidx.root.coors.shape[1]
 
     @property
     def nnode(self):
-        return self.eidx.nidx.n
+        return self.nidx.n
 
     @property
     def nedim(self):
@@ -153,13 +203,11 @@ class BaseDomain(object):
 
     @property
     def coors(self):
-        coors = self.eidx.nidx.g.coors
-        idx = self.eidx.nidx.msk
-        return nVector(self, coors[idx])
+        return nVector(self, self.nidx.coors)
 
     @property
     def conec(self):
-        return self.eidx.nidx.pos[self.eidx.conec_g]
+        return self.eidx.conec
 
     @property
     def ndeg(self):
@@ -168,9 +216,7 @@ class BaseDomain(object):
 
     @property
     def ecoors(self):
-        coors = self.eidx.nidx.g.coors
-        conec = self.eidx.conec_g
-        return coors[conec]
+        return self.coors[self.conec]
 
     @property
     def ecoors_mean(self):
@@ -260,14 +306,14 @@ class BaseDomain(object):
     def invalidate_caches(self):
         tools.invalidate_caches(self)
         # invalidate reccurently at boundary...
-        if self.faces is not None:
+        if self._faces is not None:
             self.faces.invalidate_caches()
-        if self.boundary is not None:
+        if self._boundary is not None:
             self.boundary.invalidate_caches()
 
     def update(self, disp=None):
         if disp is not None:
-            self.eidx.nidx.g.coors[self.eidx.nidx.lst] += disp
+            self.nidx.coors_update(disp)
         self.invalidate_caches()
 
     def preview(self):
@@ -289,7 +335,7 @@ class BaseDomain(object):
         # If ax is None (back to plane surface)
         if ax is None:
             self._axis = None
-            self.ngroups.pop('axis', None)  # removes 'axis' group if exists
+            self.nidx.pop('axis', None)  # removes 'axis' group if exists
             self.invalidate_caches()
             return
         # Otherwise (if 'auto' set minimum x coordinate).
@@ -338,7 +384,7 @@ class Surface(BaseDomain):
     2D surface
     """
     def __getitem__(self, key):
-        subdomain = BaseDomain.__getitem__(self, key)
+        subdomain = super(Surface, self).__getitem__(key)
         subdomain.thickness[:] = self.thickness[key]
         subdomain.axis = self.axis
         # TODO: how to properly inherit data in subdomain? Question relevant
@@ -428,34 +474,40 @@ class Surface3D(Surface):
     def faces(self):
         faces = super(Surface3D, self).faces
         if faces is not None:
-            t = np.einsum('eni, bgnj -> ebgij',
-                          self.ecoors, self.etype.bgshpd)
-            n = normalize(np.cross(t[..., 0], t[..., 1]))
-            n = n.reshape(-1, *n.shape[2:])
-            # Agree rows, might be necessary if domain is a subdomain
-            #
-            # TODO This is a mess which should not be here. Currently this
-            # agreement is necessary only here so maybe this is not big deal
-            # however this might arise also in other places too. The general
-            # problem is that domain faces elements can be given in any
-            # order when subdomain is created (faces are also subdomains),
-            # but here we need a specific order related to domain conec.
-            # It seems there's no obvious way to assure globally that
-            # domain.faces.eidx.conec_g is always coincident with
-            # domain.eidx.conec_g[:, self.etype.faces]
-            # Maybe didx, fidx should be computed when subdomain is created?
-            fconecd = self.eidx.conec_g[:, self.etype.faces]
-            fconecd = fconecd.reshape(-1, fconecd.shape[-1])
-            uidx = tools.unique_rows(fconecd, strict=False)
-            fconecd = fconecd[uidx]
-            n = n[uidx]
-            fconecf = faces.eidx.conec_g
-            # ## is this really necesary ??
-            didx, fidx = tools.agree_rows(fconecd, fconecf)
-            # ##
-            # Assign orientarion to faces
-            # faces.orientation[:] = n.reshape(faces.orientation.shape)
-            faces.orientation[fidx] = n.reshape(faces.orientation.shape)[didx]
+            if faces.parent is None:
+                t = np.einsum('eni, bgnj -> ebgij',
+                              self.ecoors, self.etype.bgshpd)
+                n = normalize(np.cross(t[..., 0], t[..., 1]))
+                n = n.reshape(-1, *n.shape[2:])
+                faces.orientation[:] = n.reshape(faces.orientation.shape)
+            else:
+                # OK! This is the way of inheriting parent values
+                faces.orientation[:] = faces.parent.orientation[faces.eidx.lst]
+                # idx = faces.remsk
+                # faces.orientation[:] = faces.root.orientation[idx]
+#            # Agree rows, might be necessary if domain is a subdomain
+#            #
+#            # TODO This is a mess which should not be here. Currently this
+#            # agreement is necessary only here so maybe this is not big deal
+#            # however this might arise also in other places too. The general
+#            # problem is that domain faces elements can be given in any
+#            # order when subdomain is created (faces are also subdomains),
+#            # but here we need a specific order related to domain conec.
+#            # It seems there's no obvious way to assure globally that
+#            # domain.faces.eidx.conec_g is always coincident with
+#            # domain.eidx.conec_g[:, self.etype.faces]
+#            # Maybe didx, fidx should be computed when subdomain is created?
+#            fconecd = self.eidx.conec_root[:, self.etype.faces]
+#            fconecd = fconecd.reshape(-1, fconecd.shape[-1])
+#            uidx = tools.unique_rows(fconecd, strict=False)
+#            fconecd = fconecd[uidx]
+#            n = n[uidx]
+#            fconecf = faces.eidx.conec_root
+#            # ## is this really necesary ??
+#            didx, fidx = tools.agree_rows(fconecd, fconecf)
+#            # ##
+#            # Assign orientarion to faces
+#            faces.orientation[fidx] = n.reshape(faces.orientation.shape)[didx]
         return faces
 
     @property

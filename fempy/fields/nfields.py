@@ -59,11 +59,13 @@ class nField(Field):
 
     @property
     def nsize(self):
-        return self.domain.eidx.nidx.g.na * self.ndofs
+        # return self.domain.eidx.nidx.g.na * self.ndofs
+        return self.domain.root.nnode * self.ndofs
 
     @property
     def _nipos(self):
-        idx = self.domain.nlist
+        idx = self.domain.rnmsk
+        # idx = self.domain.root.nidx.onloc(self.domain.nidx.onroot())
         return np.arange(self.nsize).reshape(-1, self.ndofs)[idx]
 
     @property
@@ -92,30 +94,38 @@ class nField(Field):
         if isinstance(other, nField):
             sd = self.domain
             od = other.domain
-            if sd.eidx.nidx.g is od.eidx.nidx.g:  # the same space
-                nlist = np.intersect1d(sd.eidx.nidx.lst,
-                                       od.eidx.nidx.lst, assume_unique=True)
-                sidx = sd.eidx.nidx.pos[nlist]
-                oidx = od.eidx.nidx.pos[nlist]
+            if sd is od:  # the same domains
+                return Field.__add__(self, other)
+            elif sd.nidx.root is od.nidx.root:  # the same root domain
+                # sidx = sd.nidx.onloc(od.nidx.onroot())
+                # oidx = od.nidx.onloc(sd.nidx.onroot())
+                nlist = np.intersect1d(sd.rnlst, od.rnlst, assume_unique=True)
+                sidx = sd.nidx.onloc(nlist)
+                oidx = od.nidx.onloc(nlist)
                 res = self.copy()
                 res[sidx] += other[oidx]
                 return res
-            raise ValueError("Fields are defined of different point spaces")
+            else:
+                raise ValueError("Fields are defined of different domains")
         return Field.__add__(self, other)
 
     def __iadd__(self, other):
         if isinstance(other, nField):
             sd = self.domain
             od = other.domain
-            if sd.eidx.nidx.g is od.eidx.nidx.g:  # the same space
-                nlist = np.intersect1d(sd.eidx.nidx.lst,
-                                       od.eidx.nidx.lst, assume_unique=True)
-                sidx = sd.eidx.nidx.pos[nlist]
-                oidx = od.eidx.nidx.pos[nlist]
+            if sd is od:  # the same domains
+                return Field.__add__(self, other)
+            elif sd.nidx.root is od.nidx.root:  # the same root domain
+                # sidx = sd.nidx.onloc(od.nidx.onroot())
+                # oidx = od.nidx.onloc(sd.nidx.onroot())
+                nlist = np.intersect1d(sd.rnlst, od.rnlst, assume_unique=True)
+                sidx = sd.nidx.onloc(nlist)
+                oidx = od.nidx.onloc(nlist)
                 res = self
                 res[sidx] += other[oidx]
                 return res
-            raise ValueError("Fields are defined of different point spaces")
+            else:
+                raise ValueError("Fields are defined of different domains")
         return Field.__add__(self, other)
 
     def factory(self, data=None, superdomain=False):

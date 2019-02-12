@@ -5,6 +5,7 @@ Created on Tue Jun 28 11:17:33 2016
 @author: mwojc
 """
 from fempy.compat import pickle
+from fempy.domain.domain import Domain
 from fempy.models.heat import Heat
 from fempy.solvers.tools import model_test
 from fempy.testing import testdata
@@ -13,7 +14,13 @@ import numpy as np
 
 class Test_Heat(object):
     def test_heat_2D_p2(self):
-        d = pickle.load(open(testdata + '/heat/2D_p2.dom', 'rb'))
+        coors = np.loadtxt(testdata + '/heat/2D_p2.coors')
+        conec = np.loadtxt(testdata + '/heat/2D_p2.conec', dtype=int)
+        d = Domain(coors, conec)
+        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
+        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
+        d.nidx['bottom'] = d.ngroup('y < y.min()+1e-7')
+        d.nidx['top'] = d.ngroup('y > y.max()-1e-7')
         m = Heat(d)
 
         m.kij[:] = [[1., 0], [0, 1.]]
@@ -29,7 +36,11 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt(testdata + '/heat/2D_p2.sol'), strict=True)
 
     def test_heat_2D_s1(self):
-        d = pickle.load(open(testdata + '/heat/2D_s1.dom', 'rb'))
+        coors = np.loadtxt(testdata + '/heat/2D_s1.coors')
+        conec = np.loadtxt(testdata + '/heat/2D_s1.conec', dtype=int)
+        d = Domain(coors, conec)
+        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
+        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
         m = Heat(d)
 
         m.kij[:] = [[1., 0], [0, 1.]]
@@ -45,7 +56,13 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt(testdata + '/heat/2D_s1.sol'), strict=True)
 
     def test_heat_3D_p2(self):
-        d = pickle.load(open(testdata + '/heat/3D_p2.dom', 'rb'))
+        coors = np.loadtxt(testdata + '/heat/3D_p2.coors')
+        conec = np.loadtxt(testdata + '/heat/3D_p2.conec', dtype=int)
+        d = Domain(coors, conec)
+        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
+        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
+        d.nidx['bottom'] = d.ngroup('y < y.min()+1e-7')
+        d.nidx['top'] = d.ngroup('y > y.max()-1e-7')
         m = Heat(d)
 
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -61,7 +78,11 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt(testdata + '/heat/3D_p2.sol'), strict=True)
 
     def test_heat_3D_s1(self):
-        d = pickle.load(open(testdata + '/heat/3D_s1.dom', 'rb'))
+        coors = np.loadtxt(testdata + '/heat/3D_s1.coors')
+        conec = np.loadtxt(testdata + '/heat/3D_s1.conec', dtype=int)
+        d = Domain(coors, conec)
+        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
+        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
         m = Heat(d)
 
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -77,7 +98,15 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt(testdata + '/heat/3D_s1.sol'), strict=True)
 
     def test_heat_3D(self):
-        d = pickle.load(open(testdata + '/heat/3D.dom', 'rb'))
+        coors = np.loadtxt(testdata + '/heat/3D.coors')
+        conec = np.loadtxt(testdata + '/heat/3D.conec', dtype=int)
+        d = Domain(coors, conec)
+        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
+        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
+        d.nidx['bottom'] = d.ngroup('y < y.min()+1e-7')
+        d.nidx['top'] = d.ngroup('y > y.max()-1e-7')
+        d.nidx['back'] = d.ngroup('z < z.min()+1e-7')
+        d.nidx['front'] = d.ngroup('z > z.max()-1e-7')
         m = Heat(d)
 
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -93,7 +122,11 @@ class Test_Heat(object):
         model_test(m, x0=np.loadtxt(testdata + '/heat/3D.sol'), strict=True)
 
     def test_heat_1D(self):
-        d = pickle.load(open(testdata + '/heat/1D.dom', 'rb'))
+        coors = np.loadtxt(testdata + '/heat/1D.coors')[:, None]
+        conec = np.loadtxt(testdata + '/heat/1D.conec', dtype=int)
+        d = Domain(coors, conec)
+        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
+        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
         m = Heat(d)
 
         m.kij[:] = [[1.]]

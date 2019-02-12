@@ -64,18 +64,27 @@ class Simple2D(object):
     egroups0D = {'c1': [0], 'c2': [1], 'c3': [2], 'c4': [3], 'c5': [4]}
     ngroups = {'cline': [[3, 4], [4, 5]], 'cpoint': [4], 'opoint': [9],
                'cross': [6, 4, 2]}
+    cegroups1D = {}
+    for k, v in egroups1D.items():
+        cegroups1D[k] = conec1D[v]
+    cegroups0D = {}
+    for k, v in egroups0D.items():
+        cegroups0D[k] = conec0D[v]
 
     @property
     def domain2D(self):
         d = Domain(self.coors.copy(), self.conec2D, egroups=self.egroups2D,
                    ngroups=self.ngroups)
-        f = d.faces
-        ff = d.faces.faces
-        for k, v in self.egroups1D.items():
-            f.egroups.set_group_by_conec(k, self.conec1D[v], glob=True)
-            # d.ngroups.update_global([(k, self.conec1D[v])])
-        for k, v in self.egroups0D.items():
-            ff.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
+        d.faces.eidx.superroot.update_by_conec(self.cegroups1D)
+        d.faces.faces.eidx.superroot.update_by_conec(self.cegroups0D)
+#        ff = d.faces.faces
+#        for k, v in self.egroups1D.items():
+#            f.eidx.root.set_value_by_conec(k, self.conec1D[v])
+#            # f.egroups.set_group_by_conec(k, self.conec1D[v], glob=True)
+#            # d.ngroups.update_global([(k, self.conec1D[v])])
+#        for k, v in self.egroups0D.items():
+#            ff.eidx.root.set_value_by_conec(k, self.conec1D[v])
+#            ff.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
             # d.ngroups.update_global([(k, self.conec0D[v])])
         return d
 
@@ -83,10 +92,11 @@ class Simple2D(object):
     def domain1D(self):
         d = Domain(self.coors.copy(), self.conec1D, egroups=self.egroups1D,
                    ngroups=self.ngroups)
-        f = d.faces
-        for k, v in self.egroups0D.items():
-            f.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
-            # d.ngroups.update_global([(k, self.conec0D[v])])
+        d.faces.eidx.superroot.update_by_conec(self.cegroups0D)
+#        f = d.faces
+#        for k, v in self.egroups0D.items():
+#            f.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
+#            # d.ngroups.update_global([(k, self.conec0D[v])])
         return d
 
     @property
@@ -145,20 +155,35 @@ class Simple3D(object):
     ngroups = {'corners': [0, 1, 2, 3, 4, 5, 6, 7],
                'centers': [8, 9, 10, 11, 12, 13]}
 
+    cegroups2D = {}
+    for k, v in egroups2D.items():
+        cegroups2D[k] = conec2D[v]
+    cegroups1D = {}
+    for k, v in egroups1D.items():
+        cegroups1D[k] = conec1D[v]
+    cegroups0D = {}
+    for k, v in egroups0D.items():
+        cegroups0D[k] = conec0D[v]
+
     @property
     def domain3D(self):
         d = Domain(self.coors.copy(), self.conec3D, egroups=self.egroups3D,
                    ngroups=self.ngroups)
-        f = d.faces
-        ff = f.faces
-        fff = ff.faces
-        for k, v in self.egroups2D.items():
-            f.egroups.set_group_by_conec(k, self.conec2D[v], glob=True)
-        for k, v in self.egroups1D.items():
-            ff.egroups.set_group_by_conec(k, self.conec1D[v], glob=True)
-        for k, v in self.egroups0D.items():
-            fff.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
+        d.faces.eidx.root.update_by_conec(self.cegroups2D)
+        d.faces.faces.eidx.superroot.update_by_conec(self.cegroups1D)
+        d.faces.faces.faces.eidx.superroot.update_by_conec(self.cegroups0D)
         return d
+#
+#        f = d.faces
+#        ff = f.faces
+#        fff = ff.faces
+#        for k, v in self.egroups2D.items():
+#            f.egroups.set_group_by_conec(k, self.conec2D[v], glob=True)
+#        for k, v in self.egroups1D.items():
+#            ff.egroups.set_group_by_conec(k, self.conec1D[v], glob=True)
+#        for k, v in self.egroups0D.items():
+#            fff.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
+#        return d
 
     @property
     def domain2D(self):

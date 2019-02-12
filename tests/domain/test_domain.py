@@ -7,7 +7,8 @@ Created on Sat Nov 22 22:47:46 2014
 
 import numpy as np
 from fempy.domain.domain import Domain
-from fempy.domain.domain import Volume, Surface, Curve, Curve2D, Surface3D, Curve3D
+from fempy.domain.domain import (Volume, Surface, Curve, Curve2D,
+                                 Surface3D, Curve3D)
 from fempy.testing import testdata
 from common import Simple2D, Simple3D
 import pytest
@@ -41,7 +42,7 @@ class TestVolume(TestDomain):
     def test_tetr4(self):
         coors = np.loadtxt(testdata + 'cylinder4n.coors')
         conec = np.loadtxt(testdata + 'cylinder4n.conec', dtype=int)
-        c = Volume((coors, conec))  # , 'tetr4')
+        c = Volume(coors, conec)  # , 'tetr4')
         self.call_attributes(c)
         d = Domain(coors, conec)
         assert isinstance(d, Volume)
@@ -50,7 +51,7 @@ class TestVolume(TestDomain):
     def test_tetr10(self):
         coors = np.loadtxt(testdata + 'cylinder10n.coors')
         conec = np.loadtxt(testdata + 'cylinder10n.conec', dtype=int)
-        c = Volume((coors, conec), 'tetr10')
+        c = Volume(coors, conec, 'tetr10')
         self.call_attributes(c)
         d = Domain(coors, conec)
         assert isinstance(d, Volume)
@@ -61,7 +62,7 @@ class TestSurface(TestDomain):
     def test_tria3(self):
         coors = np.loadtxt(testdata + 'circle3n.coors')
         conec = np.loadtxt(testdata + 'circle3n.conec', dtype=int)
-        c = Surface((coors, conec), 'tria3')
+        c = Surface(coors, conec, 'tria3')
         self.call_attributes(c)
         d = Domain(coors, conec)
         assert isinstance(d, Surface)
@@ -70,7 +71,7 @@ class TestSurface(TestDomain):
     def test_tria6(self):
         coors = np.loadtxt(testdata + 'circle6n.coors')
         conec = np.loadtxt(testdata + 'circle6n.conec', dtype=int)
-        c = Surface((coors, conec), 'tria6')
+        c = Surface(coors, conec, 'tria6')
         self.call_attributes(c)
         d = Domain(coors, conec)
         assert isinstance(d, Surface)
@@ -82,7 +83,7 @@ class TestCurve(TestDomain):
         coors = np.loadtxt(testdata + 'line2n.coors')
         coors.shape += (1,)
         conec = np.loadtxt(testdata + 'line2n.conec', dtype=int)
-        c = Curve((coors, conec), 'line2')
+        c = Curve(coors, conec, 'line2')
         self.call_attributes(c)
         d = Domain(coors, conec)
         assert isinstance(d, Curve)
@@ -92,7 +93,7 @@ class TestCurve(TestDomain):
         coors = np.loadtxt(testdata + 'line3n.coors')
         coors.shape += (1,)
         conec = np.loadtxt(testdata + 'line3n.conec', dtype=int)
-        c = Curve((coors, conec), 'line3')
+        c = Curve(coors, conec, 'line3')
         self.call_attributes(c)
         d = Domain(coors, conec)
         assert isinstance(d, Curve)
@@ -103,7 +104,7 @@ class TestCurve2D(TestDomain):
     def test_line2(self):
         coors = np.loadtxt(testdata + 'circum2n.coors')
         conec = np.loadtxt(testdata + 'circum2n.conec', dtype=int)
-        c = Curve2D((coors, conec), 'line2')
+        c = Curve2D(coors, conec, 'line2')
         self.call_attributes(c)
         # More attributes
         c.tangent
@@ -116,7 +117,7 @@ class TestCurve2D(TestDomain):
     def test_line3(self):
         coors = np.loadtxt(testdata + 'circum3n.coors')
         conec = np.loadtxt(testdata + 'circum3n.conec', dtype=int)
-        c = Curve2D((coors, conec), 'line3')
+        c = Curve2D(coors, conec, 'line3')
         self.call_attributes(c)
         c.tangent
         c.normal
@@ -130,7 +131,7 @@ class TestSurface3D(TestDomain):
     def test_tria3(self):
         coors = np.loadtxt(testdata + 'paraboloid3n.coors')
         conec = np.loadtxt(testdata + 'paraboloid3n.conec', dtype=int)
-        c = Surface3D((coors, conec), 'tria3')
+        c = Surface3D(coors, conec, 'tria3')
         self.call_attributes(c)
         c.tangent
         c.normal
@@ -142,7 +143,7 @@ class TestSurface3D(TestDomain):
     def test_tria6(self):
         coors = np.loadtxt(testdata + 'paraboloid6n.coors')
         conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
-        c = Surface3D((coors, conec), 'tria6')
+        c = Surface3D(coors, conec, 'tria6')
         self.call_attributes(c)
         c.tangent
         c.normal
@@ -156,7 +157,7 @@ class TestCurve3D(TestDomain):
     def test_line2(self):
         coors = np.loadtxt(testdata + 'spiral2n.coors')
         conec = np.loadtxt(testdata + 'spiral2n.conec', dtype=int)
-        c = Curve3D((coors, conec), 'line2')
+        c = Curve3D(coors, conec, 'line2')
         self.call_attributes(c)
         c.tangent
         c.normal
@@ -169,7 +170,7 @@ class TestCurve3D(TestDomain):
     def test_line3(self):
         coors = np.loadtxt(testdata + 'spiral3n.coors')
         conec = np.loadtxt(testdata + 'spiral3n.conec', dtype=int)
-        c = Curve3D((coors, conec), 'line3')
+        c = Curve3D(coors, conec, 'line3')
         self.call_attributes(c)
         c.tangent
         c.normal
@@ -193,12 +194,12 @@ class TestSimpleDomain2D(Simple2D):
         nnz = np.nonzero
         d = self.domain2D
         # b = self.boundary
-        assert allc(nnz(d.eidx['q2']), [2, 3])
-        assert allc(nnz(d.eidx.nidx['q2']), [1, 2, 4, 5])
+        assert allc(nnz(d.egroup('q2')), [2, 3])
+        assert allc(nnz(d.ngroup('q2')), [1, 2, 4, 5])
         assert allc(d['q2'].eidx.lst, [2, 3])
-        assert allc(d['q2'].eidx.nidx.lst, [1, 2, 4, 5])
-        assert d.eidx.nidx.g is d['q2'].eidx.nidx.g
-        assert d.eidx.g is d['q2'].eidx.g
+        assert allc(d['q2'].nidx.lst, [1, 2, 4, 5])
+        assert d.nidx.root is d['q2'].nidx.root
+        assert d.eidx.root is d['q2'].eidx.root
 
     def test_subdomain(self):
         allc = np.allclose
@@ -206,15 +207,18 @@ class TestSimpleDomain2D(Simple2D):
         d = self.domain2D
         d.faces.egroups['left'] = [1, 3, 4]
         q4 = d['q4']
-        assert d.faces.eidx.g is q4.faces.eidx.g
+        assert d.faces.eidx.root is q4.faces.eidx.root
         assert allc(nnz(q4.eidx.msk), [6, 7])
-        assert allc(nnz(q4.eidx.nidx.msk), [4, 5, 7, 8])
-        assert allc(q4.eidx.lst[q4.egroups['boundary']], [6, 7])
-        assert allc(q4.eidx.lst[q4.egroups['BOUNDARY']], [7])
-        assert allc(q4.eidx.lst[q4.egroups['CUT']], [6])
+        assert allc(nnz(q4.nidx.msk), [4, 5, 7, 8])
+        assert allc(len(q4.eidx.lst[q4.egroups['boundary']]), 0)
+        assert allc(len(q4.eidx.lst[q4.egroups['BOUNDARY']]), 0)
+        assert allc(len(q4.eidx.lst[q4.egroups['CUT']]), 0)
+#         assert allc(q4.eidx.lst[q4.egroups['boundary']], [6, 7])
+#         assert allc(q4.eidx.lst[q4.egroups['BOUNDARY']], [7])
+#         assert allc(q4.eidx.lst[q4.egroups['CUT']], [6])
         assert allc(q4.faces.coors['left'], d.coors['left*q4'])
         assert allc(q4.boundary.coors['left'], d.coors['left*q4'])
-        assert allc(q4.coors['q2'], d.coors['q2*q4'])
+        assert allc(d.coors['q2*q4'], q4.coors['q2'])
         assert allc(q4.boundary.vol, 4.)
         assert allc(q4.vol, 1.)
         assert allc(q4.boundary['q2*q4'].conec.shape[0], 1)
@@ -308,7 +312,7 @@ class TestSimpleDomain2D(Simple2D):
         assert allc(b.radius, b.gcoors[..., 0])
         assert allc(b.radiusn, b.coors[..., 0])
         assert allc(b.gvol, 2*np.pi*b.radius*(1))
-        assert allc(nnz(b.eidx.nidx.g['axis']), [0, 3, 6])
+        assert allc(nnz(b.nidx.root['axis']), [0, 3, 6])
 
         d.axis = -1.
         assert allc(d.axis, -1.)
@@ -320,7 +324,7 @@ class TestSimpleDomain2D(Simple2D):
         assert allc(b.radius, b.gcoors[..., 0]+1)
         assert allc(b.radiusn, b.coors[..., 0]+1)
         assert allc(b.gvol, 2*np.pi*b.radius*(1))
-        assert allc(b.eidx.nidx.g['axis'], False)
+        assert allc(b.nidx.root['axis'], False)
 
         d.axis = None
         assert d.axis is None

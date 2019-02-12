@@ -250,8 +250,14 @@ def lform(f, v=None):
     subscripts = 'eg%s...,egn...%s->en...' % (j, j)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
     # Assemble
-    F = np.zeros((d.eidx.nidx.g.na,) + en.shape[2:])
-    np.add.at(F, d.eidx.conec_a, en)
+#    F = np.zeros((d.eidx.nidx.g.na,) + en.shape[2:])
+#    np.add.at(F, d.eidx.conec_a, en)
+    root = d.root
+    root = root.domain if hasattr(root, 'domain') else root
+    F = nField(root, np.zeros(en.shape[2:]))  #
+    np.add.at(F, d.rconec, en)
+#    F = nField(d, np.zeros(f.sshape))
+#    np.add.at(F, d.conec, en)
     return F  # TODO: we should return nfield here
 
 
@@ -262,8 +268,12 @@ def lformu(f):
     evals = gvals.sum(1)
     envals = np.zeros((d.nelem, d.etype.nnode)+f.sshape)
     envals[:] = evals[:, None]/d.etype.nnode
-    F = np.zeros((d.eidx.nidx.g.na,) + f.sshape)
-    np.add.at(F, d.eidx.conec_a, envals)
+#    F = np.zeros((d.eidx.nidx.g.na,) + f.sshape)
+#    np.add.at(F, d.eidx.conec_a, envals)
+    root = d.root
+    root = root.domain if hasattr(root, 'domain') else root
+    F = nField(root, np.zeros(f.sshape))  #
+    np.add.at(F, d.rconec, envals)
     return F
 
 

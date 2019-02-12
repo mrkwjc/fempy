@@ -22,7 +22,7 @@ class Test_Operators_nField:
     coors = np.loadtxt(testdata + 'paraboloid6n.coors')
     conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain.domain import Surface3D
-    domain = Surface3D((coors, conec), 'tria6')
+    domain = Surface3D(coors, conec, 'tria6')
 
     def get_fields(self):
         d = self.domain
@@ -272,7 +272,7 @@ class Test_Operators_gField:
     coors = np.loadtxt(testdata + 'paraboloid6n.coors')
     conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain.domain import Surface3D
-    domain = Surface3D((coors, conec), 'tria6')
+    domain = Surface3D(coors, conec, 'tria6')
 
     def get_fields(self):
         d = self.domain
@@ -414,21 +414,25 @@ class Test_Operators_gField:
         assert K.shape == (12, 12)
 
     def test_assemble_orphaned_point(self):
-        s = Simple2D()
-        from fempy.domain.index import NIndex, EIndex
-        from fempy.domain.domain import Surface
-        nidx = NIndex(s.coors)
-        eidx = EIndex(s.conec2D, nidx=nidx)
-        sd = Surface(eidx)
-        # sd = Simple2D().domain2D
-        # sd.coors = np.concatenate((sd.domain.coors, [[3, 3]]))  # add point
-        u = nVector(sd)
+        # this test does not make sense i think
+        sd = Simple2D().domain1D
+        sd.nidx = sd.nidx.superroot  # the orphaned point is the last
+        u = nVector(sd, 3.)
         cijkl = gTensor4(sd, 1.)
         K1 = qform(cijkl, nabla(u))
         assert K1.shape == (20, 20)
-
         L1 = lform(u)
         assert L1.shape == (10, 2)
+
+    def test_assemble_part_domain(self):
+        from fempy.domain.domain import Domain
+        simple = Simple2D()
+        d = Domain(simple.coors, simple.conec1D[::2])
+        assert tuple(d.nidx.root.lst) == (0, 1, 2, 3, 5, 6, 7, 8, 9)
+        f = gVector(d, 3.)
+        F = lform(f)
+        assert F.shape == (9, 2)
+
 
 
 if __name__ == '__main__':

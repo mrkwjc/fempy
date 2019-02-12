@@ -131,8 +131,11 @@ class Gmsh(object):
         self.verbose = verbose
         # Create fempy domain
         coors, conecs, etypes, egroups = self.__parse_msh()
+        for i, c in conecs.items():
+            c = np.asarray(c, dtype=int)
+            conecs[i] = c.reshape(c.shape[-2:])  # parse_msh_meshio compat
         from fempy.domain.domain import Domain, tools
-        from fempy.domain.index import EIndex
+        # from fempy.domain.index import EIndex
         dim = max(conecs.keys())
         etype_user = etype
         etype = list(set(etypes[dim]))
@@ -144,42 +147,50 @@ class Gmsh(object):
         etype = etype_user if etype_user is not None else etype
         #
         conec = np.asarray(conecs[dim], dtype=int)
-        conec = conec.reshape(conec.shape[-2:])  # for _parse_msh, _parse_msh_meshio compat
+        # conec = conec.reshape(conec.shape[-2:])  # for _parse_msh, _parse_msh_meshio compat
         lst = tools.unique_rows(conec, sort=True, strict=False)
         lst = np.nonzero(lst)[0]
-        eidx = EIndex(conec, lst, coors)
-#        # RENUMBER NODES - seems to not help...
-#        dom = Domain(coors, conec, etype)
-#        segments = dom.segments
-#        segments = dom.eidx.nidx.g.lst[segments]
-#        v = np.ones(len(segments), dtype=int)
-#        from scipy import sparse
-#        M = sparse.coo_matrix((v, segments.T), dtype=int).tocsr()
-#        perm = sparse.csgraph.reverse_cuthill_mckee(M, symmetric_mode=True)
-##        import pylab
-##        M = M[perm]
-##        M = M[:, perm]
-##        pylab.spy(M, markersize=2)
-#        coors = coors[perm]
-#        iperm = np.zeros(len(perm), dtype=int)
-#        iperm[perm] = np.arange(len(perm), dtype=int)
-#        conec = iperm[conec]
-#        for i in range(dim-1, -1, -1):
-#            conecs[i] = iperm[np.asarray(conecs[i], dtype=np.int)]
-#        # END RENUMBERING NODES
-        dom = Domain(coors, eidx, etype)  # , egroups[dim])
-        for key, gpos in egroups[dim].items():
-            dom.egroups.set_group_by_conec(key, conec[gpos], glob=True)
-        faces = dom.faces
-        for i in range(dim-1, -1, -1):
-            if i in egroups:
-                for key, gpos in egroups[i].items():
-                    fconec = np.asarray(conecs[i], dtype=np.int)
-                    fconec = fconec.reshape(fconec.shape[-2:])[gpos] # compat
-                    faces.egroups.set_group_by_conec(key, fconec, glob=True)
-            faces = faces.faces
+        # NEW
+        dom = Domain(coors, conec[lst], etype)
+        for i, d in enumerate(dom.dims):
+            for e, j in egroups[i].items():
+                d.eidx.superroot.set_value_by_conec(e, conecs[i][j], sort=True)
         dom.geometry = self.geometry
         return dom
+        # END NEW
+#        eidx = EIndex(conec, lst, coors)
+##        # RENUMBER NODES - seems to not help...
+##        dom = Domain(coors, conec, etype)
+##        segments = dom.segments
+##        segments = dom.eidx.nidx.g.lst[segments]
+##        v = np.ones(len(segments), dtype=int)
+##        from scipy import sparse
+##        M = sparse.coo_matrix((v, segments.T), dtype=int).tocsr()
+##        perm = sparse.csgraph.reverse_cuthill_mckee(M, symmetric_mode=True)
+###        import pylab
+###        M = M[perm]
+###        M = M[:, perm]
+###        pylab.spy(M, markersize=2)
+##        coors = coors[perm]
+##        iperm = np.zeros(len(perm), dtype=int)
+##        iperm[perm] = np.arange(len(perm), dtype=int)
+##        conec = iperm[conec]
+##        for i in range(dim-1, -1, -1):
+##            conecs[i] = iperm[np.asarray(conecs[i], dtype=np.int)]
+##        # END RENUMBERING NODES
+#        dom = Domain(coors, eidx, etype)  # , egroups[dim])
+#        for key, gpos in egroups[dim].items():
+#            dom.egroups.set_group_by_conec(key, conec[gpos], glob=True)
+#        faces = dom.faces
+#        for i in range(dim-1, -1, -1):
+#            if i in egroups:
+#                for key, gpos in egroups[i].items():
+#                    fconec = np.asarray(conecs[i], dtype=np.int)
+#                    fconec = fconec.reshape(fconec.shape[-2:])[gpos] # compat
+#                    faces.egroups.set_group_by_conec(key, fconec, glob=True)
+#            faces = faces.faces
+#        dom.geometry = self.geometry
+#        return dom
 
     @property
     def geo(self):

@@ -20,18 +20,17 @@ class Test_Elastic(object):
         sol = np.loadtxt(testdata + '/elastic/mesh1.pstrain.sol')
 
         d = Domain(coors, conec)
-        d.eidx.nidx.g._vars['tol'] = 1e-7
         m = elastic.PlaneStrain(d)
         # material
         m.ev(30000., 0.2)
         m.gravity[:] = [0., -9.80665]
         m.rho[:] = 20./9.80665
         # boundary conditions
-        m.bcs['x<tol', 0] = True       # left
-        m.bcs['x>2-tol', 0] = True     # right
-        m.bcs['y<tol'] = True          # bottom
+        m.bcs['x<1e-7', 0] = True       # left
+        m.bcs['x>2-1e-7', 0] = True     # right
+        m.bcs['y<1e-7'] = True          # bottom
         # load
-        m.p['(y>1-tol)*(x>1-tol)'] = -100.
+        m.p['(y>1-1e-7)*(x>1-1e-7)'] = -100.
 
         m.solve()
         # m.preview()
@@ -47,18 +46,17 @@ class Test_Elastic(object):
         sol = np.loadtxt(testdata + '/elastic/mesh1.axisym.sol')
 
         d = Domain(coors, conec)
-        d.eidx.nidx.g._vars['tol'] = 1e-7
         m = elastic.Axisymmetry(d)
         # material
         m.ev(30000., 0.2)
         m.gravity[:] = [0., -9.80665]
         m.rho[:] = 20./9.80665
         # boundary conditions
-        m.bcs['x<tol', 0] = True       # left
-        m.bcs['x>2-tol', 0] = True     # right
-        m.bcs['y<tol'] = True          # bottom
+        m.bcs['x<1e-7', 0] = True       # left
+        m.bcs['x>2-1e-7', 0] = True     # right
+        m.bcs['y<1e-7'] = True          # bottom
         # load
-        m.p['(y>1-tol)*(x>1-tol)'] = -100.
+        m.p['(y>1-1e-7)*(x>1-1e-7)'] = -100.
 
         m.solve()
         # m.preview()
@@ -74,16 +72,16 @@ class Test_Elastic(object):
         sol = np.loadtxt(testdata + '/elastic/mesh2.pstrain.sol')
 
         d = Domain(coors, conec)
-        d.eidx.nidx.g._vars['tol'] = 1e-7
-        d.eidx.nidx.g._vars['r'] = 2./2.
+        # tol = 1e-7
+        # r = 2./2.
         m = elastic.PlaneStrain(d)
         m.ev(30000, 0.2)
         # boundary conditions
-        m.bcs['(np.abs(x)<tol)*(np.abs(y)<r+tol)', 0] = True
-        m.bcs['(np.abs(y)<tol)*(np.abs(x)<r+tol)', 1] = True
+        m.bcs['(np.abs(x)<1e-7)*(np.abs(y)<1.+1e-7)', 0] = True
+        m.bcs['(np.abs(y)<1e-7)*(np.abs(x)<1.+1e-7)', 1] = True
         # load
-        m.p['(x<x.min()+tol)'] = 100.  # bottom
-        m.p['(x>x.max()-tol)'] = 100.  # top
+        m.p['(x<x.min()+1e-7)'] = 100.  # bottom
+        m.p['(x>x.max()-1e-7)'] = 100.  # top
 
         m.solve()
         # m.preview()

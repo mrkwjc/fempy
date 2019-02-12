@@ -5,6 +5,7 @@ Created on Mon Jun  5 15:03:58 2017
 @author: mwojc
 """
 import numpy as np
+import ast
 
 
 class cached_property(object):
@@ -44,6 +45,26 @@ def invalidate_caches(obj, names=None):
             del d[n]
 
 
+def renumbering_data(n, lst):
+    if lst is None:
+        lst = np.arange(n)
+        pos = lst.copy()
+        msk = np.ones_like(lst, dtype=bool)
+        return len(lst), lst, pos, msk
+    if isinstance(lst, np.ndarray):
+        if lst.dtype == np.bool:
+            lst = np.nonzero(lst)[0]
+        lst = [lst]
+    lst = [np.asarray(l).ravel() for l in lst]
+    lst = np.unique(np.concatenate(lst))
+    if len(lst):
+        assert n > max(lst)
+    pos = np.zeros(n, dtype=np.int) - 1
+    pos[lst] = np.arange(lst.shape[0])
+    msk = pos >= 0
+    return len(lst), lst, pos, msk
+
+
 def renumber(coors, conec):
     """
     Checks which coors are used by conec, and then renumber conec.
@@ -54,16 +75,18 @@ def renumber(coors, conec):
         new_coors = coors[nlist]
         conec = nlist[new_conec]
     """
-    maxn = conec.max()
-    if maxn > len(coors) - 1:
-        raise ValueError("No such node: %i" % maxn)
-    nlist = np.unique(conec)
-    if len(nlist) < len(coors):
-        cnlist = np.zeros(len(coors), dtype=int) - 1
-        cnlist[nlist] = np.arange(len(nlist), dtype=int)
-        coors = coors[nlist]
-        conec = cnlist[conec]
-    return coors, conec, nlist
+    n, lst, pos, msk = renumbering_data(len(coors), conec)
+    return coors[msk], pos[conec], lst
+#    maxn = conec.max()
+#    if maxn > len(coors) - 1:
+#        raise ValueError("No such node: %i" % maxn)
+#    nlist = np.unique(conec)
+#    if len(nlist) < len(coors):
+#        cnlist = np.zeros(len(coors), dtype=int) - 1
+#        cnlist[nlist] = np.arange(len(nlist), dtype=int)
+#        coors = coors[nlist]
+#        conec = cnlist[conec]
+#    return coors, conec, nlist
 
 
 def uneven_sum(arr, mask, keepshape=False):
@@ -164,9 +187,6 @@ def in2d(a, b, sort=False):
     return np.in1d(dp[:n], dp[n:])
 
 
-find_faces = in2d
-
-
 def agree_rows(a, b):
     """
     Agree indices of same rows in a and b (which are 2D arrays).
@@ -183,21 +203,6 @@ def agree_rows(a, b):
         return aidx, bidx
     else:
         raise ValueError("Rows indices cannot be agreed")
-
-# def find_faces(fconec1, fconec2, edges=None, sort=False):
-#    """
-#    Finds positions of faces2 in faces1 as boolean array
-#    If sort is given then orientation is also unified
-#    """
-#    n = len(fconec1)
-#    join = np.concatenate
-#    if edges is None or sort is True:
-#        dp = duplicate_rows(join([fconec1, fconec2]), sort=sort)
-#        return np.in1d(dp[:n], dp[n:])
-#    e1 = fconec1[:, edges].reshape(-1, edges.shape[1])
-#    e2 = fconec2[:, edges].reshape(-1, edges.shape[1])
-#    dp = duplicate_rows(join([e1, e2]))
-#    return np.in1d(dp[:n], dp[n:]).reshape(n, -1).all(1)
 
 
 def normal_sign(domain):
@@ -218,47 +223,49 @@ def normal_sign(domain):
     return s
 
 
-def create_faces(domain):
-    d = domain
-    # Do nothing if there are no boundary elements
-    if d.etype.btype is None:
-        return
-    # Create all faces conec
-    fconec0 = d.eidx.conec_g[:, d.etype.faces]         # global fconec
-    fconec = fconec0.reshape(-1, fconec0.shape[-1])    # reshape to 2D
-    fconec = fconec[unique_rows(fconec, strict=False)]
-    # Create faces index
-    from fempy.domain.index import EIndex
-    fidx = EIndex(fconec, nidx=d.eidx.nidx)  # should fconec be unique?
-    # Add the groups to the index
-    for k, v in d.eidx.items():
-        vcon = fconec0[v].reshape(-1, fconec0.shape[-1])  #
-        vbool = find_faces(fconec, vcon, sort=True)
-        # TODO: below, nvbool recovers ngroups overwritten by setting fidx[k]
-        # they are overwritten because we use the same global node index for
-        # domain and faces and when setting element groups this global node
-        # index is also updated (in a hard way). We need a kind of dynamic
-        # __getitem__ to always compute the result when eidx.nidx[k]
-        # is called with 'k' present in eidx only
-        if k in d.eidx.nidx:
-            nvbool = d.eidx.nidx.g[k]  # [fidx.nidx.lst]
-        fidx[k] = vbool
-        if k in d.eidx.nidx:
-            fidx.nidx.g[k] = nvbool
-        # d.eidx[k] = v  # TODO: recovers ngroups overwritten in faces
-    # Now handle boundary
-    bbool = unique_rows(fconec, sort=True)
-    if 'BOUNDARY' not in fidx.g:  # add global boundary...
-        fidx['BOUNDARY'] = bbool
-    # add locally to faces domain
-    fidx.set_local_mask('boundary', bbool)
-    fidx.set_local_mask('CUT', fidx['boundary^BOUNDARY'])
-    # add locally to domain nidx
-    d.eidx.nidx.set_local_mask('boundary', fidx.conec[bbool])
-    d.eidx.nidx.set_local_mask('CUT', fidx.conec[fidx['CUT']])
-    # Create faces
-    faces = d.btype(fidx, d.etype.btype)
-    return faces
+def is_valid_variable_name(name):
+    if not isinstance(name, str):
+        return False
+    if '.' in name:  # or name.startswith('__'):  # or name in banned_keys:
+        return False
+    try:
+        ast.parse('{} = None'.format(name))
+        return True
+    except Exception:
+        return False
+
+
+def get_names_from_expression(expr):
+    symbols = ['+', '-', '*', '/', '^',
+               '**',
+               '~',
+               '==', '!=', '<', '<=', '>', '>=',
+               '(', ')']
+    for s in symbols:
+        expr = expr.replace(s, ' ')
+    evars = []
+    for ev in expr.split():
+        ev = ev.strip()
+        if is_valid_variable_name(ev):
+            evars.append(ev)
+    return evars
+
+
+def _expr(func, key, vdict=None):
+    names = get_names_from_expression(key)
+    vdict = {} if vdict is None else vdict
+    if 'np' not in vdict:
+        vdict['np'] = np
+    for name in names:
+        v = func(name)
+        if v is not None:
+            vdict[name] = v
+    try:
+        value = eval(key, vdict)
+    except Exception as e:
+        raise KeyError("Processing key '%s' returned the following error: "
+                       "%s: %s" % (key, type(e).__name__, e.args[0]))
+    return value
 
 
 # Tests

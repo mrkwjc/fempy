@@ -77,6 +77,7 @@ class TestTools(object):
             aidx, bidx = agree_rows(a, b)
 
     def test_create_faces(self):
+        from fempy.domain.index import create_faces
         d = testing.common.SquareWithCircle()
         f = create_faces(d)
         f['BOUNDARY']

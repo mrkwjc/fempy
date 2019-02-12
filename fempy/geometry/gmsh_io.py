@@ -495,12 +495,14 @@ def prepare_domain_data(d, add_normals=True):
     if d.boundary is not None:
         if d.boundary.nelem > 0:
             # PLEASE DO SOMETHING WITH THIS MESS
-            lst = d.boundary.eidx.nidx.lst
-            pos = d.eidx.nidx.pos[lst]
-            bconec = pos[d.boundary.conec]
+            # lst = d.boundary.eidx.nidx.lst
+            # pos = d.eidx.nidx.pos[lst]
+            # bconec = pos[d.boundary.conec]
             # PLEASE
             betype = _fempy_to_meshio_type[d.boundary.etype.name]
-            cells[betype] = bconec
+            # bconec = d.boundary.nidx.lst[d.boundary.conec]  # SAME AS BELOW
+            bconec = d.faces.conec[d.boundary.eidx.lst]
+            cells[betype] = bconec  # d.boundary.rconec  # bconec
             if hasattr(d.boundary, 'normal') and add_normals:
                 data = prepare_field_data(d.boundary.normal,
                                           'boundary_normals',
