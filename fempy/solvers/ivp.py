@@ -294,7 +294,8 @@ class BDFSolver(ODESolver):
         J = self.J
         M = self.M
         # opts = self.getopts()  # TODO: proper options handling
-        dx, info = self.method.method(J, db, M=M)  # , **opts)
+        # dx, info = self.method.method(J, db, M=M)  # , **opts)
+        dx, info = self.method.solve(J, db, M=M)  # , **opts)
         self.info = info
         return dx
 

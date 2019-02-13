@@ -15,6 +15,8 @@ class linear(Solver):
 
     def solve(self, A, b, x0=None, M=None, **options):
         options = self.getopts(options)
+        if 'atol' not in options:
+            options['atol'] = 0.
         x, info = self.method(A, b, x0=x0, M=M, **options)
         self.info = info
         return x, info

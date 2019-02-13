@@ -580,7 +580,8 @@ class LinearSolver(Solver):
         J = self.J
         M = self.M
         options = self.getopts(options)
-        self.x, info = self.method.method(J, b, x0, M=M, **options)
+        # self.x, info = self.method.method(J, b, x0, M=M, **options)
+        self.x, info = self.method.solve(J, b, x0, M=M, **options)
     solve = lsolve
 
     def update(self, x=None, f=None):  # f is here for scipy compatibility
