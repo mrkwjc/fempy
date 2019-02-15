@@ -13,10 +13,17 @@ class linear(Solver):
     direct = False
     method = staticmethod(sparse.linalg.lgmres)
 
+    def getopts(self, options=None):
+        options = Solver.getopts(self, options)
+        if 'atol' not in options:
+            if 'tol' in options:
+                options['atol'] = options['tol']
+            else:
+                options['atol'] = 1e-5  # default tol in lgmres
+        return options
+
     def solve(self, A, b, x0=None, M=None, **options):
         options = self.getopts(options)
-        if 'atol' not in options:
-            options['atol'] = 0.
         x, info = self.method(A, b, x0=x0, M=M, **options)
         self.info = info
         return x, info
@@ -34,6 +41,8 @@ class lgmres(iterative):
 
 class gmres(iterative):
     method = staticmethod(sparse.linalg.gmres)
+    default_options = {'atol': 'legacy'}  # old behavior
+
 
 # Seems to not work without preconditioner
 #class cg(iterative):
@@ -41,10 +50,12 @@ class gmres(iterative):
 
 
 class cgs(iterative):
+    default_options = {'atol': 'legacy'}  # old behavior
     method = staticmethod(sparse.linalg.cgs)
 
 
 class bicgstab(iterative):
+    default_options = {'atol': 'legacy'}  # old behavior
     method = staticmethod(sparse.linalg.bicgstab)
 
 

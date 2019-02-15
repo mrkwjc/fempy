@@ -59,7 +59,7 @@ class ODESolver(linear.LinearSolver):
 
     def _divide_matrix_by_jact(self, A, jact):
         if scipy.sparse.issparse(A):
-            A = A.multiply(1./jact[:, None]).tocsr()
+            A = A.multiply(1./jact[:, None]).asformat(A.format)
         else:
             A = A/jact[:, None]
         return A

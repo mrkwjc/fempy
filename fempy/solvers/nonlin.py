@@ -25,10 +25,20 @@ class NonLinearSolver(linear.IterativeSolver):
         options = self.getopts(options)
         F = self.residual
         x0 = self.x
-        method = self.method
+        # TODO: below should be simply:
+        #     method = self.method.solve
+        # but newton_krylov sets some necessary options for lgmres and others
+        # and by using 'solve' these methods are not recognized
+        method = self.method.method
+        method_options = self.method.getopts()
+        inner_options = {}
+        for k, v in method_options.items():
+            inner_options['inner_'+k] = v
+        options.update(inner_options)
+        options['inner_atol'] = 0.  # set atol explicitly
         M = self.M
 
-        x = newton_krylov(F, x0, method=method.method, inner_M=M,
+        x = newton_krylov(F, x0, method=method, inner_M=M,
                           callback=self.callback, **options)
         self.x = x
 
