@@ -26,7 +26,7 @@ class Test_Linear_Methods:
 #        Ad = Ad.dot(Ad.T)       # positively definite
 #        Ad /= Ad.max()
 #        Ad = (Ad + Ad.T)/2.     # symmetric
-        As = sparse.csr_matrix(Ad)
+        As = sparse.csc_matrix(Ad)
         b = np.random.rand(n)
         x0 = np.linalg.solve(Ad, b)
         with capsys.disabled():

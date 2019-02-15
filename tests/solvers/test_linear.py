@@ -83,7 +83,7 @@ class M:
     def __init__(self, kind=''):
         n = 10
         rhs = np.random.rand(n)
-        jac = sparse.csr_matrix(np.random.rand(n, n))
+        jac = sparse.csc_matrix(np.random.rand(n, n))
         if 'pos' in kind:
             jac = jac.dot(jac.T)       # positively definite
             jac /= jac.max()
@@ -112,7 +112,7 @@ class Mbcs:
     def __init__(self, kind=''):
         n = 10
         rhs = np.random.rand(n)
-        jac = sparse.csr_matrix(np.random.rand(n, n))
+        jac = sparse.csc_matrix(np.random.rand(n, n))
         if 'pos' in kind:
             jac = jac.dot(jac.T)       # positively definite
             jac /= jac.max()
@@ -153,7 +153,7 @@ class Mbcseq:
     def __init__(self, kind=''):
         n = 10
         rhs = np.random.rand(n)
-        jac = sparse.csr_matrix(np.random.rand(n, n))
+        jac = sparse.csc_matrix(np.random.rand(n, n))
         if 'pos' in kind:
             jac = jac.dot(jac.T)       # positively definite
             jac /= jac.max()
@@ -203,7 +203,7 @@ class Mlm:
         n = 10
         nlm = 3
         rhs = np.random.rand(n)
-        jac = sparse.csr_matrix(np.random.rand(n, n))
+        jac = sparse.csc_matrix(np.random.rand(n, n))
         if 'pos' in kind:
             jac = jac.dot(jac.T)       # positively definite
             jac /= jac.max()
@@ -278,7 +278,7 @@ class Mclass:
     n = 10
     rhs = np.random.rand(n)
     lhs = np.zeros(n)
-    jac = sparse.csr_matrix(np.random.rand(n, n))
+    jac = sparse.csc_matrix(np.random.rand(n, n))
     # lop = property(lambda x: jac1*lhs)
 
 
@@ -292,7 +292,7 @@ class Mfield:
         # domain = Simple2D().domain2D
         rhs = Field(domain, 1.)
         n = rhs.size
-        jac = sparse.csr_matrix(np.random.rand(n, n))
+        jac = sparse.csc_matrix(np.random.rand(n, n))
         # jac = np.random.rand(n, n)  # TODO: make dense to work
 
         self.rhs = rhs
@@ -589,3 +589,5 @@ class Test_Field_Solve(Solver_Test):
 if __name__ == '__main__':
     # import pytest
     pytest.main([str(__file__), '-v'])  # Run tests from current file
+    # import subprocess
+    # subprocess.call(['pytest', '-v', str(__file__)])

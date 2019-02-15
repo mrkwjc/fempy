@@ -20,7 +20,7 @@ class Test_Preconditioners:
         Ad = np.random.rand(n, n)
         if symmetric:
             Ad = (Ad + Ad.T)/2.
-        As = sparse.csr_matrix(Ad)
+        As = sparse.csc_matrix(Ad)
         return Ad, As
 
     def get_rhs(self, n):

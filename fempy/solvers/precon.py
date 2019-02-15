@@ -17,6 +17,8 @@ class preconditioner(Solver):
 
     def inverse(self, A, **options):
         options = self.getopts(options)
+        if not sparse.issparse(A):
+            A = sparse.csc_matrix(A)
         iA = self.method(A, **options)
         if hasattr(iA, 'solve'):
             iA = LOP(A.shape, dtype=A.dtype, matvec=iA.solve)
@@ -42,9 +44,7 @@ class ilu(inexact):
 
 class diag(inexact):
     def method(self, A, **options):
-        iA = sparse.csr_matrix(A.shape, dtype=A.dtype)
-        iA.setdiag(1./A.diagonal())
-        return iA
+        return sparse.diags(1./A.diagonal(), 0, format='csc')
 
 
 # if pyamg is present
@@ -53,6 +53,7 @@ try:
 
     class amg_sas(inexact):
         def method(self, A, **options):
+            A = sparse.csr_matrix(A)
             return sas(A, **options).aspreconditioner()
 except ImportError:
     pass
@@ -93,7 +94,7 @@ try:
             options['type'] = 'cg'
             options['maxiter'] = 1000
             if not sparse.issparse(A):
-                A = sparse.csr_matrix(A)
+                A = sparse.csc_matrix(A)
             S = pyamgcl.solver(pyamgcl.amg(A), prm=options)
 
             def matvec(b):

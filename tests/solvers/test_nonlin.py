@@ -93,7 +93,7 @@ class Test_NonLinear_Solvers(test_linear.Solver_Test):
             methods = mc
             preconditioners = pc + [None]
             self.iterate_solvers(models, solvers, methods, preconditioners, N,
-                                 f_tol=1e-8)
+                                 f_tol=1e-8, x_tol=1e8)
 
             # And then test the rest with default methods and preconditioners
             mc, pc, nsc = get_solvers()
@@ -101,7 +101,7 @@ class Test_NonLinear_Solvers(test_linear.Solver_Test):
             methods = []
             preconditioners = []
             self.iterate_solvers(models, solvers, methods, preconditioners, N,
-                                 f_tol=1e-8)
+                                 f_tol=1e-8, x_tol=1e8)
 
 
 if __name__ == '__main__':

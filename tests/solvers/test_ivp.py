@@ -13,6 +13,8 @@ import fempy.solvers.precon as precon
 import fempy.solvers.ivp as ivp
 from solvers import test_linear
 
+LARGE = 1e15
+
 
 def get_solvers():
     reload(methods)
@@ -38,10 +40,10 @@ class M(test_linear.M):
         self.rhs_tot = self.rhs.copy()
         self.rhs[:] = 0.
         self.time0 = 0.
-        self.time1 = 10000000000000.
+        self.time1 = LARGE
 
     def update(self):
-        self.rhs[:] = self.time*self.rhs_tot/10000000000000.
+        self.rhs[:] = self.time*self.rhs_tot/LARGE
 
 
 class Mbcs(test_linear.Mbcs):
@@ -54,11 +56,11 @@ class Mbcs(test_linear.Mbcs):
         self.lhs_bcs_tot = self.lhs[self.bcs].copy()
         self.rhs[:] = 0.
         self.time0 = 0.
-        self.time1 = 10000000000000.
+        self.time1 = LARGE
 
     def update(self):
-        self.rhs[:] = self.time*self.rhs_tot/10000000000000.
-        self.lhs[self.bcs] = self.time*self.lhs_bcs_tot/10000000000000.
+        self.rhs[:] = self.time*self.rhs_tot/LARGE
+        self.lhs[self.bcs] = self.time*self.lhs_bcs_tot/LARGE
 
 
 class Mbcseq(test_linear.Mbcseq):
@@ -71,11 +73,11 @@ class Mbcseq(test_linear.Mbcseq):
         self.delta_bcseq_tot = self.bcseq[0][2][-1]
         self.rhs[:] = 0.
         self.time0 = 0.
-        self.time1 = 10000000000000.
+        self.time1 = LARGE
 
     def update(self):
-        self.rhs[:] = self.time*self.rhs_tot/10000000000000.
-        self.bcseq[0][2][-1] = self.time*self.delta_bcseq_tot/10000000000000.
+        self.rhs[:] = self.time*self.rhs_tot/LARGE
+        self.bcseq[0][2][-1] = self.time*self.delta_bcseq_tot/LARGE
 
 
 class Mlm(test_linear.Mlm):
@@ -89,12 +91,12 @@ class Mlm(test_linear.Mlm):
         self.rhslm_tot = self.rhslm.copy()
         self.rhs[:] = 0.
         self.time0 = 0.
-        self.time1 = 10000000000000.
+        self.time1 = LARGE
 
     def update(self):
-        self.rhs[:] = self.time*self.rhs_tot/10000000000000.
-        self.lhs[self.bcs] = self.time*self.lhs_bcs_tot/10000000000000.
-        self.rhslm[:] = self.time*self.rhslm_tot/10000000000000.
+        self.rhs[:] = self.time*self.rhs_tot/LARGE
+        self.lhs[self.bcs] = self.time*self.lhs_bcs_tot/LARGE
+        self.rhslm[:] = self.time*self.rhslm_tot/LARGE
 
 
 class Test_Ivp_Solvers(test_linear.Solver_Test):
