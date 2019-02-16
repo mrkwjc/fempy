@@ -155,7 +155,7 @@ class HeatAndMoisture(Model):
         K21 = qform(self.k21, nabla(self.T))
         K22 *= self.mult
         K21 *= self.mult
-        return sparse.bmat([[K11, K12], [K21, K22]])
+        return sparse.bmat([[K11, K12], [K21, K22]]).tofile()
 
     @property
     def gradT(self):
@@ -215,6 +215,7 @@ class HeatAndMoisture(Model):
 # TESTS
 if __name__ == '__main__':
     from fempy.tests import testmodule
+    from fempy.tests import gettestfile
     testmodule(str(__file__),
                opts=[],
                append_default_opts=True)
