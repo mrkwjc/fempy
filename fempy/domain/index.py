@@ -4,12 +4,12 @@ Created on Fri Feb 10 11:07:43 2017
 
 @author: mwojc
 """
+from fempy.compat import collections
 import numpy as np
-import collections
 import fempy.domain.tools as tools
 
 
-class LocalIndex(collections.MutableMapping):
+class LocalIndex(collections.abc.MutableMapping):
     def __init__(self, n):
         self.n = n
         self.loc = {}
@@ -546,7 +546,7 @@ def eexpr(domain, key):
 #        return value
 
 
-class NGroups(collections.MutableMapping):
+class NGroups(collections.abc.MutableMapping):
     def __init__(self, domain):
         self.domain = domain
 
@@ -595,7 +595,7 @@ class NGroups(collections.MutableMapping):
         return idx
 
 
-class EGroups(collections.MutableMapping):
+class EGroups(collections.abc.MutableMapping):
     def __init__(self, domain):
         self.domain = domain
 

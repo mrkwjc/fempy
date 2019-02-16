@@ -30,6 +30,9 @@ if python == 2:
     # Reloading
     reload = builtins.reload
 
+    # Collections
+    import collections
+    collections.abc = collections
 
 if python == 3:
     # Builtins
@@ -52,3 +55,6 @@ if python == 3:
 
     # Reloading
     from importlib import reload
+
+    # Collections
+    import collections

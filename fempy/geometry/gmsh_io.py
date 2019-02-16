@@ -11,9 +11,9 @@ This module is copied form meshio project and adapted for fempy needs
 Added: dumpig $NodeData, examples
 
 '''
+from fempy.compat import collections
 import logging
 import struct
-import collections
 import numpy
 
 num_nodes_per_cell = {
@@ -608,7 +608,7 @@ def _get_times(m, time):
         t = (time,)
     elif isinstance(time, int):
         t = numpy.linspace(m.time0, m.time1, time)
-    elif isinstance(time, collections.Iterable):
+    elif isinstance(time, collections.abc.Iterable):
         if len(time) == 0:
             t = m._sol.t.copy()
         elif len(time) == 3:
@@ -723,7 +723,7 @@ def _get_fields(model, what, blacklist=()):
     elif isinstance(what, str) and what != 'all':
         what = [w.strip() for w in what.split(',')]
         fields = [(w, getattr(model, w)) for w in what]
-    elif isinstance(what, collections.Iterable):
+    elif isinstance(what, collections.abc.Iterable):
         fields = [(w, getattr(model, w)) for w in what]
     else:  # it is assumed that what is a field itself
         fields = [(None, what)]
