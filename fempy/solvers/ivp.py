@@ -262,20 +262,31 @@ class BDFSolver(ODESolver):
             ll[:self.nlhs][self.bcseq0] -= x[self.bcseq1]
         return ll
 
+    # and _Js ...
+    @property
+    def _Js(self):
+        J = super(self.__class__, self)._Js
+        if self.nbcs:
+            J[self.bcsr, self.bcsr] += -self.c  # bcsr size!
+        if self.nbcseq:
+            J[self.bcseq1] *= -self.c
+            J[self.bcseq1, self.bcseq1] += 1.
+            J[self.bcseq0, self.bcseq1] -= 1.
+        return J
+
     # and Jsparse ...
     @property
     def Jsparse(self):
-        Js = super(self.__class__, self).Jsparse.tocsc()
-        if self.nlm:
-            idx = np.arange(self.nlhs, self.nlhs + self.nlm)
-            Js[idx, idx] = 1.  # assign Ilm in place of D in Schur
-        if self.nbcs:
-            Js[self.bcsr, self.bcsr] += -self.c  # bcsr size!
-        if self.nbcseq:
-            Js[self.bcseq1] *= -self.c
-            Js[self.bcseq1, self.bcseq1] += 1.
-            Js[self.bcseq0, self.bcseq1] -= 1.
-        return Js
+        J = self._Js
+        if self.nlm:  # bcsr zeroed already in B
+            B = self.B
+            BT = self.BT
+            Ilm = scipy.sparse.eye(self.nlm)
+            J = scipy.sparse.bmat([[J, BT], [B, Ilm]]).tocsc()
+        return J
+#        if self.nlm:
+#            idx = np.arange(self.nlhs, self.nlhs + self.nlm)
+#            Js[idx, idx] = 1.  # assign Ilm in place of D in Schur
 
     def step_solve(self, db):
         if self.K is None:  # use KrylovJacobian

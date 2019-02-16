@@ -538,7 +538,7 @@ class LinearSolver(Solver):
         return LOP(self.shape, matvec=self._matvecM)
 
     @property
-    def Jsparse(self):
+    def _Js(self):
         if self.K is None:
             return
         J = self.K.copy()  # Should we copy?
@@ -556,10 +556,15 @@ class LinearSolver(Solver):
             bcsr = self.bcsr
             J[bcsr] = 0
             J[bcsr, bcsr] = 1.
+        return J
+
+    @property
+    def Jsparse(self):
+        J = self._Js
         if self.nlm:  # bcsr zeroed already in B
             B = self.B
             BT = self.BT
-            J = scipy.sparse.bmat([[J, BT], [B, None]])
+            J = scipy.sparse.bmat([[J, BT], [B, None]]).tocsc()
         return J
 
     def lop(self, x=None):
