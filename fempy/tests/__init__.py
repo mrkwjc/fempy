@@ -5,16 +5,17 @@ import subprocess
 # Setup directories
 testdir = os.path.dirname(str(__file__))
 testdata = os.path.join(testdir, 'data/')
-# 2x top level directory is a package directory
-packagedir = os.path.split(os.path.split(testdir)[0])[0]
+# Top level directory is a package directory
+packagedir = os.path.split(testdir)[0]
 
 # Setup pytest options
 pytest_default_options = ['-v', '-s',
                           '-W ignore::PendingDeprecationWarning']
 
 # Setup environment
+pathdir = os.path.split(packagedir)[0]
 subprocess_env = os.environ.copy()
-subprocess_env['PYTHONPATH'] = packagedir + ':' + subprocess_env['PYTHONPATH']
+subprocess_env['PYTHONPATH'] = pathdir + ':' + subprocess_env['PYTHONPATH']
 
 
 def _collect_opts(opts, append_default_opts):
