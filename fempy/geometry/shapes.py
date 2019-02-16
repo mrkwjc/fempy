@@ -419,10 +419,12 @@ def Cylinder(x0=(0, 0, 0.), axis=(0, 0, 1.), radius=0.5, angle=None,
     return geometry
 
 
-# Tests
+# TESTS
 if __name__ == '__main__':
-    from fempy.testing import testmodule
-    testmodule(__file__, '-v')
+    from fempy.tests import testmodule
+    testmodule(str(__file__),
+               opts=[],
+               append_default_opts=True)
 
 #    g = FlowRVE(full=True)
 #    g.gmsh.preview()

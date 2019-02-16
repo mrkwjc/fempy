@@ -87,9 +87,13 @@ class Heat(Model):
         return -dot(self.kij, self.gradT)
 
 
+# TESTS
 if __name__ == '__main__':
-    from fempy.testing import testmodule
-    testmodule(__file__, '-v')
+    from fempy.tests import testmodule
+    testmodule(str(__file__),
+               opts=[],
+               append_default_opts=True)
+
 #    from fempy.geometry import Rectangle
 #    d = Rectangle(0.3, 0.1, elsize_factor=0.5).gmsh.domain(order=1)
 #

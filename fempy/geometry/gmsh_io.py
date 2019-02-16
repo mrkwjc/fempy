@@ -742,7 +742,9 @@ def dump_model(fname, m, what='lhs', time=None, ascii=False):
     return _dump(fname, *(data + (ascii,)))
 
 
-# Tests
+# TESTS
 if __name__ == '__main__':
-    from fempy.testing import testmodule
-    testmodule(__file__, '-v')
+    from fempy.tests import testmodule
+    testmodule(str(__file__),
+               opts=[],
+               append_default_opts=True)

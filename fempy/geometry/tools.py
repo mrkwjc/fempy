@@ -352,7 +352,9 @@ class GmshSpline(CubicSpline):
         self.coeff = np.vstack((a, b, c, d)).T
 
 
-# Tests
+# TESTS
 if __name__ == '__main__':
-    from fempy.testing import testmodule
-    testmodule(__file__, '-v')
+    from fempy.tests import testmodule
+    testmodule(str(__file__),
+               opts=[],
+               append_default_opts=True)

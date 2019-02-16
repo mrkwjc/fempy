@@ -68,3 +68,11 @@ def is_broadcastable(shp1, shp2):
         else:
             return False
     return True
+
+
+# TESTS
+if __name__ == '__main__':
+    from fempy.tests import testmodule
+    testmodule(str(__file__),
+               opts=[],
+               append_default_opts=True)

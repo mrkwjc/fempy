@@ -120,9 +120,12 @@ class direct(linear):
         return x, 0
 
 
+# TESTS
 if __name__ == '__main__':
-    from fempy.testing import testmodule
-    testmodule(__file__, '-v')
+    from fempy.tests import testmodule
+    testmodule(str(__file__),
+               opts=[],
+               append_default_opts=True)
 #    import numpy as np
 #    A = np.random.rand(5,5)
 #    b = np.random.rand(5)

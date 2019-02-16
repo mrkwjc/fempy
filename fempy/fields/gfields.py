@@ -162,6 +162,9 @@ class gTensor4(gField):
         return gField.__new__(cls, domain, data)
 
 
+# TESTS
 if __name__ == '__main__':
-    from fempy.testing import testmodule
-    testmodule(__file__, '-v')
+    from fempy.tests import testmodule
+    testmodule(str(__file__),
+               opts=[],
+               append_default_opts=True)

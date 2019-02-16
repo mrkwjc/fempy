@@ -60,3 +60,11 @@ class FempyBDF(BDF):
         if self.fempy_jac._verbose:
             print('{:10f}: TIME STEP ACCEPTED'.format(self.t))
         return toreturn
+
+
+# TESTS
+if __name__ == '__main__':
+    from fempy.tests import testmodule
+    testmodule(str(__file__),
+               opts=[],
+               append_default_opts=True)

@@ -322,6 +322,9 @@ class Axisymmetry(PlaneStrain):
         return K1 + K2 + K3 + K4
 
 
+# TESTS
 if __name__ == '__main__':
-    from fempy.testing import testmodule
-    testmodule(__file__, '-v')
+    from fempy.tests import testmodule
+    testmodule(str(__file__),
+               opts=[],
+               append_default_opts=True)
