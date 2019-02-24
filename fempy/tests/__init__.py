@@ -14,8 +14,9 @@ pytest_default_options = ['-v', '-s',
 
 # Setup environment
 pathdir = os.path.split(packagedir)[0]
-subprocess_env = os.environ.copy()
-subprocess_env['PYTHONPATH'] = pathdir + ':' + subprocess_env['PYTHONPATH']
+env = os.environ.copy()
+curpath = env.get('PYTHONPATH', '')
+env['PYTHONPATH'] = pathdir + ':' + curpath
 
 
 def _collect_opts(opts, append_default_opts):
@@ -45,7 +46,7 @@ def gettestfile(module):
         else:
             testfile = ''
     elif testdir not in module and packagedir in module:
-        module = module.replace(packagedir + '/', '')
+        module = module.replace(packagedir + os.path.sep, '')
         p, s = os.path.split(module)
         testfile = os.path.join(testdir, p, 'test_' + s)
     else:
@@ -66,7 +67,7 @@ def testmodule(module, opts=None, append_default_opts=True):
     if testfile is not None:
         opts = _collect_opts(opts, append_default_opts)
         command = ['pytest'] + opts + [testfile]
-        subprocess.call(command, env=subprocess_env)
+        subprocess.call(command, env=env)
 
 
 def testpackage(subpackage=None, opts=None, append_default_opts=True):
@@ -77,4 +78,4 @@ def testpackage(subpackage=None, opts=None, append_default_opts=True):
     subpackage = subpackage.replace('.', '/')
     opts = _collect_opts(opts, append_default_opts)
     command = ['pytest'] + opts + [os.path.join(testdir, subpackage)]
-    subprocess.call(command, env=subprocess_env)
+    subprocess.call(command, env=env)

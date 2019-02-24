@@ -9,6 +9,7 @@ import numpy as np
 import subprocess
 import tempfile
 import os
+import shutil
 
 gext = ['.brep', '.brp',
         '.iges', '.igs',
@@ -242,7 +243,8 @@ class Gmsh(object):
         gfn = self.__write_tempfile(self.geo)
         mfn = gfn+'.msh'
         try:
-            output = subprocess.check_output(['gmsh', '-3', gfn],
+            gmsh = shutil.which('gmsh')
+            output = subprocess.check_output([gmsh, '-3', gfn],
                                              stderr=subprocess.STDOUT)
         except subprocess.CalledProcessError as err:
 #            if self.verbose:
@@ -684,6 +686,7 @@ class GmshOptions(object):
 # TESTS
 if __name__ == '__main__':
     from fempy.tests import testmodule
+    f = str(__file__)
     testmodule(str(__file__),
                opts=[],
                append_default_opts=True)

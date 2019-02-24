@@ -15,6 +15,7 @@ from fempy.compat import collections
 import logging
 import struct
 import numpy
+import shutil
 
 num_nodes_per_cell = {
     'vertex': 1,
@@ -654,7 +655,8 @@ def _dump(fname, points, cells, point_data, cell_data, ascii=False):
 def _preview(points, cells, point_data, cell_data, *gmsh_opts):
     fname = tools.tmpfname('.msh')
     _dump(fname, points, cells, point_data, cell_data)
-    out = subprocess.call(['gmsh', fname] + list(gmsh_opts),
+    gmsh = shutil.which('gmsh')
+    out = subprocess.call([gmsh, fname] + list(gmsh_opts),
                           stderr=subprocess.STDOUT)
     # subprocess.Popen(['gmsh', fname] + list(gmsh_opts), shell=False)
     os.remove(fname)  # remove to not clutter the system
