@@ -4,7 +4,10 @@ Created on Fri Feb 21 18:08:22 2014
 
 @author: mwojc
 """
+from fempy.compat import which
 import numpy as np
+
+GMSH_PATH = which('gmsh')
 
 
 def norm(vec):

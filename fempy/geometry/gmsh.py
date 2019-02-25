@@ -4,12 +4,11 @@ Created on Sat Oct  5 10:31:10 2013
 
 @author: mwojc
 """
-
+import fempy.geometry.tools as tools
 import numpy as np
 import subprocess
 import tempfile
 import os
-import shutil
 
 gext = ['.brep', '.brp',
         '.iges', '.igs',
@@ -79,7 +78,8 @@ class Gmsh(object):
             elif ext in mext:  # Convert meshes to msh
                 sb = subprocess
                 try:
-                    output = sb.check_output(['gmsh', '-3', geometry],
+                    gmsh = tools.GMSH_PATH
+                    output = sb.check_output([gmsh, '-3', geometry],
                                              stderr=sb.STDOUT)
                 except sb.CalledProcessError as err:
                     # if verbose:
@@ -243,7 +243,7 @@ class Gmsh(object):
         gfn = self.__write_tempfile(self.geo)
         mfn = gfn+'.msh'
         try:
-            gmsh = shutil.which('gmsh')
+            gmsh = tools.GMSH_PATH
             output = subprocess.check_output([gmsh, '-3', gfn],
                                              stderr=subprocess.STDOUT)
         except subprocess.CalledProcessError as err:

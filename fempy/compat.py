@@ -34,6 +34,9 @@ if python == 2:
     import collections
     collections.abc = collections
 
+    # Which
+    from distutils.spawn import find_executable as which
+
 if python == 3:
     # Builtins
     import builtins
@@ -58,3 +61,6 @@ if python == 3:
 
     # Collections
     import collections
+
+    # Which
+    from shutil import which

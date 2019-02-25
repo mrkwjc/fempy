@@ -64,6 +64,7 @@ def testmodule(module, opts=None, append_default_opts=True):
     If test file does not exist testing is skipped silently.
     """
     testfile = gettestfile(module)
+    os.chdir(packagedir)  # run tests in package directory
     if testfile is not None:
         opts = _collect_opts(opts, append_default_opts)
         command = ['pytest'] + opts + [testfile]
@@ -74,6 +75,7 @@ def testpackage(subpackage=None, opts=None, append_default_opts=True):
     """
     Run all tests for package.
     """
+    os.chdir(packagedir)  # run tests in package directory
     subpackage = '' if subpackage is None else subpackage
     subpackage = subpackage.replace('.', '/')
     opts = _collect_opts(opts, append_default_opts)
