@@ -12,7 +12,7 @@ Added: dumpig $NodeData, examples
 
 '''
 from fempy.compat import collections
-import fempy.geometry.tools as tools
+from fempy.geometry import tools
 import logging
 import struct
 import numpy

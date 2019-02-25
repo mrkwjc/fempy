@@ -4,7 +4,7 @@ Created on Sat Oct  5 10:31:10 2013
 
 @author: mwojc
 """
-import fempy.geometry.tools as tools
+from fempy.geometry import tools
 import numpy as np
 import subprocess
 import tempfile
