@@ -6,6 +6,7 @@ Created on Mon Jun  5 15:03:58 2017
 """
 import numpy as np
 import ast
+import uuid
 
 
 class cached_property(object):
@@ -108,7 +109,7 @@ def uneven_sum(arr, mask, keepshape=False):
     return res
 
 
-def unique_rows_lex(a, sort=False, strict=True):
+def unique_rows_lex(a, sort=False, strict=True, tol=1e-8):
     """
     Sorts lexically 2D integer array and searches for duplicate rows
 
@@ -131,7 +132,10 @@ def unique_rows_lex(a, sort=False, strict=True):
     idx = np.lexsort(a.T)   # find indices which sort along last axis
     sa = a[idx]             # get lexically sorted version of a
     # mask is False if previous entry in sa is the same
-    mask = np.append([True, ], np.any(np.diff(sa, axis=0), axis=1))
+    dsa = np.diff(sa, axis=0)
+    if a.dtype != int:  # float
+        dsa = np.abs(dsa) > tol
+    mask = np.append([True, ], np.any(dsa, axis=1))
     if strict:
         # if mask entry is False make also previous entry False
         mask[np.nonzero(~mask)[0] - 1] = False
@@ -139,7 +143,7 @@ def unique_rows_lex(a, sort=False, strict=True):
     return idx, mask
 
 
-def unique_rows(a, sort=False, strict=True):
+def unique_rows(a, sort=False, strict=True, tol=1e-8):
     """
     Compute unique rows in 2D integer array
 
@@ -147,7 +151,7 @@ def unique_rows(a, sort=False, strict=True):
 
     Returns boolean mask which points the unique rows in 'a'.
     """
-    idx, mask = unique_rows_lex(a, sort=sort, strict=strict)
+    idx, mask = unique_rows_lex(a, sort=sort, strict=strict, tol=tol)
     # recover mask for original array from its lexical sort
     idx = idx[mask]
     mask[:] = False
@@ -155,7 +159,7 @@ def unique_rows(a, sort=False, strict=True):
     return mask
 
 
-def duplicate_rows(a, sort=False):
+def duplicate_rows(a, sort=False, tol=1e-8):
     """
     Computes tags for the duplicate rows in 2D array
 
@@ -166,7 +170,7 @@ def duplicate_rows(a, sort=False):
     (possibly sorted first). The order of tags is ruled by lexical sort
     of 'a.T'
     """
-    idx, mask = unique_rows_lex(a, sort=sort, strict=False)
+    idx, mask = unique_rows_lex(a, sort=sort, strict=False, tol=tol)
     # mark duplicates with subsequent integers
     dups = np.cumsum(mask)
     d = np.zeros_like(dups)
@@ -174,7 +178,7 @@ def duplicate_rows(a, sort=False):
     return d
 
 
-def in2d(a, b, sort=False):
+def in2d(a, b, sort=False, tol=1e-8):
     """
     Test whether 'b' rows are present in 'a'.
 
@@ -183,11 +187,11 @@ def in2d(a, b, sort=False):
     first.
     """
     n = len(a)
-    dp = duplicate_rows(np.concatenate([a, b]), sort=sort)
+    dp = duplicate_rows(np.concatenate([a, b]), sort=sort, tol=tol)
     return np.in1d(dp[:n], dp[n:])
 
 
-def agree_rows(a, b):
+def agree_rows(a, b, tol=1e-8):
     """
     Agree indices of same rows in a and b (which are 2D arrays).
 
@@ -199,7 +203,7 @@ def agree_rows(a, b):
     """
     aidx = np.lexsort(a.T)
     bidx = np.lexsort(b.T)
-    if np.allclose(a[aidx], b[bidx]):
+    if np.allclose(a[aidx], b[bidx], atol=tol):
         return aidx, bidx
     else:
         raise ValueError("Rows indices cannot be agreed")
@@ -221,6 +225,24 @@ def normal_sign(domain):
     v = d.ecoors_mean                # element center point
     s = np.sign(np.einsum('ij,ij->i', n, v-p)).astype(int)  # +1 out, -1 in
     return s
+
+
+def bool_index(n, value):
+    # if isinstance(value, np.ndarray) and value.dtype == np.bool and \
+    #         len(value) == self.n and len(value.shape) == 1:
+    #     return value
+    msk = np.zeros(n, dtype=bool)
+    if not isinstance(value, slice):
+        value = np.asarray(value).ravel()
+        if value.dtype != np.bool and value.dtype != np.int:
+            value = value.astype(np.int)
+    msk[value] = True
+    return msk
+
+
+def num_index(n, value):
+    nums = np.nonzero(bool_index(n, value))[0]
+    return nums
 
 
 def is_valid_variable_name(name):
@@ -251,7 +273,7 @@ def get_names_from_expression(expr):
     return evars
 
 
-def _expr(func, key, vdict=None):
+def expr(func, key, vdict=None):
     names = get_names_from_expression(key)
     vdict = {} if vdict is None else vdict
     if 'np' not in vdict:
@@ -266,6 +288,10 @@ def _expr(func, key, vdict=None):
         raise KeyError("Processing key '%s' returned the following error: "
                        "%s: %s" % (key, type(e).__name__, e.args[0]))
     return value
+
+
+def random_string(length=8, prefix='tmp'):
+    return prefix + uuid.uuid4().hex[:length]
 
 
 # TESTS

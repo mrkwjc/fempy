@@ -12,6 +12,15 @@ class TestTools(object):
         idx, msk = unique_rows_lex(c, sort=True, strict=False)
         assert np.allclose(idx, [0, 7, 1, 6, 2, 5, 3, 4])
         assert np.allclose(msk, [1, 0, 1, 0, 1, 0, 1, 0])
+        # float
+        c = c.astype(np.float)
+        idx, msk = unique_rows_lex(c, sort=True, strict=False)
+        assert np.allclose(idx, [0, 7, 1, 6, 2, 5, 3, 4])
+        assert np.allclose(msk, [1, 0, 1, 0, 1, 0, 1, 0]) 
+        c[:4] += 1e-9
+        idx, msk = unique_rows_lex(c, sort=True, strict=False)
+        # assert np.allclose(idx, [0, 7, 1, 6, 2, 5, 3, 4])
+        assert np.allclose(msk, [1, 0, 1, 0, 1, 0, 1, 0])
 
     def test_unique_rows(self):
         a = np.arange(12).reshape(4, 3)
@@ -75,12 +84,12 @@ class TestTools(object):
         with pytest.raises(ValueError):
             aidx, bidx = agree_rows(a, b)
 
-    def test_create_faces(self):
-        from fempy.domain.index import create_faces
-        from fempy.tests.common import SquareWithCircle
-        d = SquareWithCircle()
-        f = create_faces(d)
-        f['BOUNDARY']
+#    def test_create_faces(self):
+#        from fempy.domain.index import create_faces
+#        from fempy.tests.common import SquareWithCircle
+#        d = SquareWithCircle()
+#        f = create_faces(d)
+#        f['BOUNDARY']
 
 
 if __name__ == '__main__':
