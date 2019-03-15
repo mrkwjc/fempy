@@ -191,10 +191,11 @@ class TestSimpleDomain2D(common.Simple2D):
     def test_indexing(self):
         allc = np.allclose
         nnz = np.nonzero
+        nnz2 = lambda x: x  # np.nonzero
         d = self.domain2D
         # b = self.boundary
-        assert allc(nnz(d.egroup('q2')), [2, 3])
-        assert allc(nnz(d.ngroup('q2')), [1, 2, 4, 5])
+        assert allc(nnz2(d.egroup('q2')), [2, 3])
+        assert allc(nnz2(d.ngroup('q2')), [1, 2, 4, 5])
         assert allc(d['q2'].eidx.lst, [2, 3])
         assert allc(d['q2'].nidx.lst, [1, 2, 4, 5])
         assert d.nidx.root is d['q2'].nidx.root
@@ -203,6 +204,7 @@ class TestSimpleDomain2D(common.Simple2D):
     def test_subdomain(self):
         allc = np.allclose
         nnz = np.nonzero
+        nnz2 = lambda x: x  # np.nonzero
         d = self.domain2D
         d.faces.egroups['left'] = [1, 3, 4]
         q4 = d['q4']
@@ -298,6 +300,7 @@ class TestSimpleDomain2D(common.Simple2D):
     def test_axisymmetry(self):
         allc = np.allclose
         nnz = np.nonzero
+        nnz2 = lambda x: x  # np.nonzero
         d = self.domain2D
         b = d.boundary
 
@@ -306,7 +309,7 @@ class TestSimpleDomain2D(common.Simple2D):
         assert allc(d.radius, d.gcoors[..., 0])
         assert allc(d.radiusn, d.coors[..., 0])
         assert allc(d.gvol, 2*np.pi*d.radius*(0.5*1*1))
-        assert allc(nnz(d.ngroups['axis']), [0, 3, 6])
+        assert allc(nnz2(d.ngroups['axis']), [0, 3, 6])
         assert allc(b.axis, 0.)
         assert allc(b.radius, b.gcoors[..., 0])
         assert allc(b.radiusn, b.coors[..., 0])

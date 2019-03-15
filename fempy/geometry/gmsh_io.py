@@ -502,7 +502,8 @@ def prepare_domain_data(d, add_normals=True):
             # PLEASE
             betype = _fempy_to_meshio_type[d.boundary.etype.name]
             # bconec = d.boundary.nidx.lst[d.boundary.conec]  # SAME AS BELOW
-            bconec = d.faces.conec[d.boundary.eidx.lst]
+            # bconec = d.faces.conec[d.boundary.eidx.lst]  # SAME AS BELOW
+            bconec = d.boundary.index.conec_on(d.index)
             cells[betype] = bconec  # d.boundary.rconec  # bconec
             if hasattr(d.boundary, 'normal') and add_normals:
                 data = prepare_field_data(d.boundary.normal,

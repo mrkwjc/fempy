@@ -25,14 +25,18 @@ class TestHierarchicalIndex(object):
 
     def test_index_creation(self):
         idx = index.HierarchicalIndex(10)
+        assert idx.parent is None
         assert idx.n == idx.N
         idx2 = index.HierarchicalIndex(10, [1, 2, 4])
-        assert idx2.parent.n == idx2.parent.N
+        assert idx.parent is None
+        assert idx2.n == 3
+        assert idx2.N == 10
+        assert np.allclose(idx2.lst, [1, 2, 4])
         idx3 = index.HierarchicalIndex(idx2, [1, 2])
-        assert idx3.parent.parent.n == idx3.parent.parent.N
-        assert len(idx3.hierarchy) == 3
-        assert idx3.hierarchy[0] == idx
-        assert idx3.hierarchy[-1] == idx2
+        assert idx3.parent is idx2
+        assert len(idx3.levels) == 2
+        assert idx3.levels[0] == idx
+        assert idx3.levels[-1] == idx2
 
     def test_index_masks(self):
         idx, idx2, idx3 = self.create_idx()
@@ -61,7 +65,7 @@ class TestHierarchicalIndex(object):
         with pytest.raises(KeyError):
             idx2['idx2']
         with pytest.raises(KeyError):
-            idx2['idx2']
+            idx3['idx2']
         for key in idx3.keys():
             if '_loc' in key:
                 del idx2[key]
@@ -77,26 +81,260 @@ class TestHierarchicalIndex(object):
         for key in idx2.keys():
             assert (idx2[key] == subidx[key]).all()
 
+    def test_on(self):
+        idx, idx2, idx3 = self.create_idx()
+        assert np.all(idx3.on(idx, 'idx3_loc', nums=True) == [4, 8])
+        assert np.all(idx3.on(idx, [1, 2], nums=True) == [4, 8])
+        assert np.all(idx3.on(idx, [False, True, True], nums=True) == [4, 8])
+        assert np.all(idx3.on(idx, nums=True) == [0, 4, 8])
+        assert np.all(idx.on(idx3, 'idx_loc', nums=True) == [0])
+        assert np.all(idx.on(idx3, 'idx_loc') == [True, False, False])
 
-class TestNIndex(Simple2D):
-    def test_nidx(self):
-        nidx = index.NIndex(self.coors, self.conec2D)
-        nidx.superroot.update(self.ngroups)
-        assert np.allclose(nidx.coors, self.coors[:-1])
-        assert np.allclose(nidx.superroot.coors, self.coors)
-        subnidx = nidx.subindex('cline')
-        assert np.allclose(subnidx.parent.coors, self.coors[:-1])
-        assert np.allclose(subnidx.superroot.coors, self.coors)
-        assert np.allclose(subnidx.coors, self.coors[[3, 4, 5]])
-        subnidx['empty'] = []
-        assert np.allclose(subnidx['empty'], False)
-        subnidx['full'] = subnidx[:]
-        assert np.allclose(subnidx['full'], True)
-        assert np.allclose(np.nonzero(subnidx.root['full'])[0], [3, 4, 5])
-        subnidx2 = subnidx.subindex([0, 1])
-        assert np.allclose(np.nonzero(subnidx2.onroot())[0], [3, 4])
-        assert np.allclose(subnidx2.coors, self.coors[[3, 4]])
+    def test_name_validation(self):
+        idx, idx2, idx3 = self.create_idx()
+        with pytest.raises(KeyError):
+            idx['12aaa'] = [2, 4]
+        with pytest.raises(KeyError):
+            idx[123] = [2, 4]
+        with pytest.raises(KeyError):
+            idx['a*b'] = [2, 4]
 
+
+class TestDomainIndex(Simple2D):
+    class DummyDomain(object):
+        def __init__(self, coors, conec, etype):
+            # coors is coors array or nindex or parent domain
+            # conec is conec array or lst
+            self.etype = etype
+            self.btype = self.__class__
+            self.index = index.DomainIndex(coors, conec, self)
+            #
+            self.conec = self.index.conec
+            self.faces = self.index.create_faces()
+            # self.faces.faces = self.faces.index.create_faces()
+            self.superdomain = None
+
+        def subdomain(self, kov=None):
+            lst = self.index.egroup(kov)
+            return self.__class__(self.index, lst, self.etype)
+
+    def create_index(self):
+        d = self.DummyDomain(self.coors, self.conec2D, self.etype2D)
+        # d.index.nidx.root.glob.update(self.ngroups)
+        # d.index.eidx.root.glob.update(self.egroups2D)
+        d.index.nidx.update_g(self.ngroups)
+        d.index.eidx.update_g(self.egroups2D)
+        d.faces.index.eidx.map_by_conec_g(self.egroups1D, self.conec1D)
+        d.faces.faces.index.eidx.map_by_conec_g(self.egroups0D,
+                                                self.conec0D)
+        return d
+
+    def agreed_conec(self, key, dom, con, unique=False, glob=True):
+        from fempy.domain import tools
+        if glob:
+            a = dom.subdomain(key).index.conec_g
+        else:
+            a = dom.subdomain(key).index.conec
+        # a = dom.index.subindex(key, None).conec_g
+        b = con
+        if unique:
+            a = a[tools.unique_rows(a, strict=False)]
+        tools.agree_rows(a, b)  # raises value error if not agreed
+
+    def test_domain_index(self):
+        # d = self.domain2D
+        d = self.create_index()
+
+        # DOMAIN DATA
+        assert np.allclose(d.index.coors, self.coors[:-1])
+        assert np.allclose(d.index.conec_g, self.conec2D)
+        assert np.allclose(d.index.conec_r, self.conec2D)
+        assert np.allclose(d.index.conec, self.conec2D)
+
+        # DOMAIN NGROUPS
+        # ngroup from nidx
+        assert np.allclose(d.index.ngroup('cline'), [3, 4, 5])
+        # ngroup from eidx
+        assert np.allclose(d.index.ngroup('q3'), [3, 4, 6, 7])
+        # ngroup from faces
+        assert np.allclose(d.index.ngroup('t'), [6, 7, 8])
+        # ngroup from faces faces
+        assert np.allclose(d.index.ngroup('c2'), [2])
+        # test boundary
+        assert np.allclose(d.index.ngroup('BOUNDARY'),
+                           [0, 1, 2, 3, 5, 6, 7, 8])
+        assert np.allclose(d.index.ngroup('boundary'),
+                           [0, 1, 2, 3, 5, 6, 7, 8])
+        # DOMAIN FACES NGROUPS
+        assert np.allclose(d.faces.index.ngroup('cline'), [3, 4, 5])
+        assert np.allclose(d.faces.index.ngroup('q3'), [3, 4, 6, 7])
+        assert np.allclose(d.faces.index.ngroup('t'), [6, 7, 8])
+        assert np.allclose(d.faces.index.ngroup('c2'), [2])
+        assert np.allclose(d.faces.index.ngroup('BOUNDARY'),
+                           [0, 1, 2, 3, 5, 6, 7, 8])
+        assert np.allclose(d.faces.index.ngroup('boundary'),
+                           [0, 1, 2, 3, 5, 6, 7, 8])
+        # DOMAIN FACES FACES NGROUPS
+        assert np.allclose(d.faces.faces.index.ngroup('cline'), [3, 4, 5])
+        assert np.allclose(d.faces.faces.index.ngroup('q3'), [3, 4, 6, 7])
+        assert np.allclose(d.faces.faces.index.ngroup('t'), [6, 7, 8])
+        assert np.allclose(d.faces.faces.index.ngroup('c2'), [2])
+#        assert np.allclose(d.faces.faces.index.ngroup('BOUNDARY'),
+#                           [0, 1, 2, 3, 5, 6, 7, 8])
+        assert np.allclose(len(d.faces.faces.index.ngroup('BOUNDARY')), 0)
+        assert np.allclose(len(d.faces.faces.index.ngroup('boundary')), 0)
+
+        # DOMAIN EGROUPS
+        # from eidx
+        assert np.allclose(d.index.egroup('q3'), [4, 5])
+        assert np.allclose(d.index.egroup('q3+q4'), [4, 5, 6, 7])
+        # from faces
+        d.faces.index.eidx['q3f'] = d.faces.index.egroup('q3')
+        assert np.allclose(d.index.egroup('q3f'), [4, 5])
+        d.faces.faces.index.eidx['q3ff'] = \
+            d.faces.faces.index.egroup('q3')
+        assert np.allclose(d.index.egroup('q3ff'), [4, 5])
+        # from nodes
+        d.index.nidx.setitem_g('q2n', [1, 2, 4, 5, 9])
+        assert np.allclose(d.index.egroup('q2n'), [2, 3])
+
+        # DOMAIN FACES EGROUPS
+        # assert np.allclose(d.faces.index.egroup('t'), [4, 5])
+        self.agreed_conec('t', d.faces, self.conec1D[[4, 5]])
+        self.agreed_conec('t+l', d.faces, self.conec1D[[4, 5, 6, 7]])
+        self.agreed_conec('boundary', d.faces, self.conec1D[:-1])
+        self.agreed_conec('q3', d.faces, np.asarray([[3, 4], [4, 3],
+                                                     [4, 6], [6, 4],
+                                                     [4, 7], [7, 4],
+                                                     [6, 3], [7, 6]]))  # ???
+        # What if we unsort
+        v = d.faces.index.search_elems_in_superdomain('q3', sort=False)
+        self.agreed_conec(v, d.faces, np.asarray([[3, 4],
+                                                  [4, 6], [6, 4],
+                                                  [4, 7],
+                                                  [6, 3], [7, 6]]))  # ???
+        d.index.nidx.setitem_g('q3n', [3, 4, 6, 7])
+        self.agreed_conec('q3n', d.faces, np.asarray([[3, 4], [4, 3],
+                                                      [4, 6], [6, 4],
+                                                      [4, 7], [7, 4],
+                                                      [6, 3], [7, 6]]))  # ???
+        # DOMAIN FACES FACES EGROUPS
+        # assert np.allclose(d.faces.index.egroup('t'), [4, 5])
+        self.agreed_conec('t', d.faces.faces, np.asarray([[6], [7], [8]]),
+                          unique=True)
+        self.agreed_conec('t+l', d.faces.faces,
+                          np.asarray([[0], [3], [6], [7], [8]]),
+                          unique=True)
+        assert len(d.faces.faces.index.egroup('boundary')) == 0
+        self.agreed_conec('q3', d.faces.faces,
+                          np.asarray([[3], [4], [6], [7]]),
+                          unique=True)
+        self.agreed_conec('q3n', d.faces.faces,
+                          np.asarray([[3], [4], [6], [7]]),
+                          unique=True)
+
+        ############  SUBDOMAIN
+        d = self.create_index()
+        s = d.subdomain('q4')
+        assert np.allclose(s.index.coors, self.coors[[4, 5, 7, 8]])
+        assert np.allclose(s.index.conec_g, [[4, 5, 7], [5, 8, 7]])
+        assert np.allclose(s.index.conec_r, [[4, 5, 7], [5, 8, 7]])
+        assert np.allclose(s.index.conec, [[0, 1, 2], [1, 3, 2]])
+
+        # DOMAIN NGROUPS
+        # ngroup from nidx
+        assert np.allclose(s.index.ngroup('cline'), [0, 1])
+        # ngroup from eidx
+        assert np.allclose(s.index.ngroup('q3'), [0, 2])
+        s.index.eidx.local['q3'] = [1]
+        assert np.allclose(s.index.egroup('q3'), [1])
+        assert np.allclose(s.index.ngroup('q3'), [1, 2, 3])
+        s.index.nidx.local['q3'] = [2, 3]
+        assert np.allclose(s.index.ngroup('q3'), [2, 3])
+        s = d.subdomain([5, 6])
+        assert np.allclose(s.index.egroup('q3'), [0])
+        assert np.allclose(s.index.egroup('q4'), [1])
+        # ngroup from faces
+        d = self.create_index()
+        s = d.subdomain('q4')
+        assert np.allclose(s.index.ngroup('t'), [2, 3])
+        # ngroup from faces faces
+        assert np.allclose(s.index.ngroup('c4'), [3])
+        # test boundary
+        assert np.allclose(s.index.ngroup('BOUNDARY'), [1, 2, 3])
+        assert np.allclose(s.index.ngroup('boundary'), [0, 1, 2, 3])
+        # DOMAIN FACES NGROUPS
+        assert np.allclose(s.faces.index.ngroup('cline'), [0, 1])
+        assert np.allclose(s.faces.index.ngroup('q3'), [0, 2])
+        assert np.allclose(s.faces.index.ngroup('t'), [2, 3])
+        assert np.allclose(s.faces.index.ngroup('c4'), [3])
+        assert np.allclose(s.faces.index.ngroup('BOUNDARY'), [1, 2, 3])
+        assert np.allclose(s.faces.index.ngroup('boundary'), [0, 1, 2, 3])
+        # DOMAIN FACES FACES NGROUPS
+        assert np.allclose(s.faces.faces.index.ngroup('cline'), [0, 1])
+        assert np.allclose(s.faces.faces.index.ngroup('q3'), [0, 2])
+        assert np.allclose(s.faces.faces.index.ngroup('t'), [2, 3])
+        assert np.allclose(s.faces.faces.index.ngroup('c4'), [3])
+        assert np.allclose(len(s.faces.faces.index.ngroup('BOUNDARY')), 0)
+        assert np.allclose(len(s.faces.faces.index.ngroup('boundary')), 0)
+
+        # DOMAIN EGROUPS
+        s = d.subdomain('q3+q4')
+        # from eidx
+        assert np.allclose(s.index.egroup('q3'), [0, 1])
+        assert np.allclose(s.index.egroup('q3+q4'), [0, 1, 2, 3])
+        # from faces
+        s.faces.index.eidx['q3f'] = s.faces.index.egroup('q3')
+        assert np.allclose(s.index.egroup('q3f'), [0, 1])
+        s.faces.faces.index.eidx['q3ff'] = \
+            s.faces.faces.index.egroup('q3')
+        assert np.allclose(s.index.egroup('q3ff'), [0, 1])
+        # from nodes
+        s.index.nidx['q4n'] = [1, 2, 4, 5]
+        assert np.allclose(s.index.egroup('q4n'), [2, 3])
+
+        # DOMAIN FACES EGROUPS
+        # assert np.allclose(d.faces.index.egroup('t'), [4, 5])
+        self.agreed_conec('t', s.faces, self.conec1D[[4, 5]])
+        self.agreed_conec('t', s.faces, np.asarray([[1, 0], [2, 1]]),
+                          glob=False)
+        self.agreed_conec('t+l', s.faces, self.conec1D[[4, 5, 6]])
+        self.agreed_conec('boundary', s.faces, np.asarray([[3, 4], [4, 5],
+                                                           [5, 8], [8, 7],
+                                                           [7, 6], [6, 3]]))
+        self.agreed_conec('BOUNDARY', s.faces, np.asarray([[5, 8], [8, 7],
+                                                           [7, 6], [6, 3]]))
+        self.agreed_conec('cut', s.faces, np.asarray([[3, 4], [4, 5]]))
+        self.agreed_conec('CUT', s.faces, np.asarray([[3, 4], [4, 5]]))
+        self.agreed_conec('q3', s.faces, np.asarray([[3, 4],
+                                                     [4, 6], [6, 4],
+                                                     [4, 7], [7, 4],
+                                                     [6, 3], [7, 6]]))  # ???
+        # What if we unsort
+        v = s.faces.index.search_elems_in_superdomain('q3', sort=False)
+        self.agreed_conec(v, s.faces, np.asarray([[3, 4],
+                                                  [4, 6], [6, 4],
+                                                  [4, 7],
+                                                  [6, 3], [7, 6]]))  # ???
+        s.index.nidx['q3n'] = [0, 1, 3, 4]
+        self.agreed_conec('q3n', d.faces, np.asarray([[3, 4], [4, 3],
+                                                      [4, 6], [6, 4],
+                                                      [4, 7], [7, 4],
+                                                      [6, 3], [7, 6]]))  # ???        
+#        # DOMAIN FACES FACES EGROUPS
+#        # assert np.allclose(d.faces.index.egroup('t'), [4, 5])
+        self.agreed_conec('t', s.faces.faces, np.asarray([[6], [7], [8]]),
+                          unique=True)
+        self.agreed_conec('t+l', s.faces.faces,
+                          np.asarray([[3], [6], [7], [8]]),
+                          unique=True)
+        assert len(s.faces.faces.index.egroup('boundary')) == 0
+        self.agreed_conec('q3', d.faces.faces,
+                          np.asarray([[3], [4], [6], [7]]),
+                          unique=True)
+        self.agreed_conec('q3n', d.faces.faces,
+                          np.asarray([[3], [4], [6], [7]]),
+                          unique=True)
 
 if __name__ == '__main__':
     # Run tests from current file

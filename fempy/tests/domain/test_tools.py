@@ -83,6 +83,16 @@ class TestTools(object):
         assert np.allclose(a[aidx], a[::-1][bidx])
         with pytest.raises(ValueError):
             aidx, bidx = agree_rows(a, b)
+        # sorted
+        a2 = a.copy()
+        a2[:, [1, 2]] = a[:, [2, 1]]
+        aidx, bidx = agree_rows(a, a2, sort=True)        
+        # float
+        a = np.arange(12).reshape(4, 3).astype(float)
+        aidx, bidx = agree_rows(a, a[::-1] + 1e-9)
+        assert np.allclose(a[aidx], a[::-1][bidx])
+        with pytest.raises(ValueError):
+            agree_rows(a, a+1e-7)
 
 #    def test_create_faces(self):
 #        from fempy.domain.index import create_faces

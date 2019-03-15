@@ -616,6 +616,8 @@ edims = {(0, 1):  etypes['point'],
 
 
 def guess_etype(coors, conec, etype=None):
+    if isinstance(etype, Element) and not isinstance(coors, np.ndarray):
+        return etype
     enode = conec.shape[1]
     if isinstance(etype, Element):
         assert enode == etype.nnode, \

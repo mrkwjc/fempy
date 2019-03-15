@@ -155,7 +155,7 @@ class Gmsh(object):
         dom = Domain(coors, conec[lst], etype)
         for i, d in enumerate(dom.dims):
             for e, j in egroups[i].items():
-                d.eidx.superroot.set_value_by_conec(e, conecs[i][j], sort=True)
+                d.eidx.setitem_by_conec_g(e, conecs[i][j], sort=True)
         dom.geometry = self.geometry
         return dom
         # END NEW

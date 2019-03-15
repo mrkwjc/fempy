@@ -60,7 +60,8 @@ class nField(Field):
     @property
     def nsize(self):
         # return self.domain.eidx.nidx.g.na * self.ndofs
-        return self.domain.root.nnode * self.ndofs
+        # return self.domain.root.nnode * self.ndofs
+        return self.domain.rnmsk.size * self.ndofs
 
     @property
     def _nipos(self):
@@ -100,8 +101,8 @@ class nField(Field):
                 # sidx = sd.nidx.onloc(od.nidx.onroot())
                 # oidx = od.nidx.onloc(sd.nidx.onroot())
                 nlist = np.intersect1d(sd.rnlst, od.rnlst, assume_unique=True)
-                sidx = sd.nidx.onloc(nlist)
-                oidx = od.nidx.onloc(nlist)
+                sidx = sd.nidx.fromroot(nlist)
+                oidx = od.nidx.fromroot(nlist)
                 res = self.copy()
                 res[sidx] += other[oidx]
                 return res
@@ -119,8 +120,8 @@ class nField(Field):
                 # sidx = sd.nidx.onloc(od.nidx.onroot())
                 # oidx = od.nidx.onloc(sd.nidx.onroot())
                 nlist = np.intersect1d(sd.rnlst, od.rnlst, assume_unique=True)
-                sidx = sd.nidx.onloc(nlist)
-                oidx = od.nidx.onloc(nlist)
+                sidx = sd.nidx.fromroot(nlist)
+                oidx = od.nidx.fromroot(nlist)
                 res = self
                 res[sidx] += other[oidx]
                 return res

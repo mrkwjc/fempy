@@ -30,7 +30,7 @@ class cached_property(object):
         return value
 
 
-def invalidate_caches(obj, names=None):
+def invalidate_caches(obj, names=None, blacklist=None):
     """
     Searches for cached_properties in 'obj' and resets them.
     """
@@ -38,10 +38,13 @@ def invalidate_caches(obj, names=None):
     c = obj.__class__
     d = obj.__dict__
     cdir = dir(c) if names is None else names
-    dkeys = d.keys()
+    dkeys = list(d.keys())
+    blacklist = [] if blacklist is None else blacklist
     for n in cdir:
         # invalidate cached_properties if they have been used...
-        if isinstance(getattr(c, n), cached_property) and n in dkeys:
+        if isinstance(getattr(c, n), cached_property) and \
+           n in dkeys and \
+           n not in blacklist:
             # property has been cached so we invalidate it
             del d[n]
 
@@ -191,7 +194,7 @@ def in2d(a, b, sort=False, tol=1e-8):
     return np.in1d(dp[:n], dp[n:])
 
 
-def agree_rows(a, b, tol=1e-8):
+def agree_rows(a, b, sort=False, tol=1e-8):
     """
     Agree indices of same rows in a and b (which are 2D arrays).
 
@@ -201,6 +204,9 @@ def agree_rows(a, b, tol=1e-8):
 
     Returns tuple (aidx, bidx)
     """
+    if sort:
+        a = np.sort(a)
+        b = np.sort(b)
     aidx = np.lexsort(a.T)
     bidx = np.lexsort(b.T)
     if np.allclose(a[aidx], b[bidx], atol=tol):
@@ -273,7 +279,7 @@ def get_names_from_expression(expr):
     return evars
 
 
-def expr(func, key, vdict=None):
+def expr(func, key, vdict=None, **kwargs):
     names = get_names_from_expression(key)
     vdict = {} if vdict is None else vdict
     if 'np' not in vdict:

@@ -252,8 +252,8 @@ def lform(f, v=None):
     # Assemble
 #    F = np.zeros((d.eidx.nidx.g.na,) + en.shape[2:])
 #    np.add.at(F, d.eidx.conec_a, en)
-    root = d.root
-    root = root.domain if hasattr(root, 'domain') else root
+    root = d.root if d.superdomain is None else d.superdomain.root
+    # root = root.domain if hasattr(root, 'domain') else root
     F = nField(root, np.zeros(en.shape[2:]))  #
     np.add.at(F, d.rconec, en)
 #    F = nField(d, np.zeros(f.sshape))
@@ -270,8 +270,9 @@ def lformu(f):
     envals[:] = evals[:, None]/d.etype.nnode
 #    F = np.zeros((d.eidx.nidx.g.na,) + f.sshape)
 #    np.add.at(F, d.eidx.conec_a, envals)
-    root = d.root
-    root = root.domain if hasattr(root, 'domain') else root
+#    root = d.root
+#    root = root.domain if hasattr(root, 'domain') else root
+    root = d.root if d.superdomain is None else d.superdomain.root
     F = nField(root, np.zeros(f.sshape))  #
     np.add.at(F, d.rconec, envals)
     return F

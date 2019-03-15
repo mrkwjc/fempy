@@ -35,27 +35,15 @@ def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
     FEM domain, one of: Volume, Surface, Surface3D, Curve, Curve2D, Curve3D,
     Points
     """
-#    eidx = conec if isinstance(conec, EIndex) else EIndex(conec, nidx=coors)
-#    eidx.g.update(egroups)
-#    eidx.nidx.g.update(ngroups)
     etype = guess_etype(coors, conec, etype)
     dtype = guess_dtype(coors.shape[1], etype.ndime)
     d = dtype(coors, conec, etype)
     if egroups is not None:
-#        if isinstance(egroups.keys()[0], int):
-#            dims = d.dims
-#            for k, eg in egroups.items():
-#                dims[k].eidx.root.update(eg)
-#        else:
-        d.eidx.superroot.update(egroups)
+        # d.index.eidx.root.glob.update(egroups)
+        d.index.eidx.update_g(egroups)
     if ngroups is not None:
-#        if isinstance(ngroups.keys()[0], int):
-#            dims = d.dims
-#            for k, ng in ngroups.items():
-#                dims[k].nidx.root.update(ng)
-#        else:
-#            d.nidx.root.update(ngroups)
-        d.nidx.superroot.update(ngroups)
+        # d.index.nidx.root.glob.update(ngroups)
+        d.index.nidx.update_g(ngroups)
     return d
 
 
@@ -63,69 +51,76 @@ class BaseDomain(object):
     """
     Base FEM domain consisting in elements of the same type.
     """
-    def __init__(self, coors, conec, etype=None):
-        if not isinstance(coors, self.__class__):  # Create new root domain
-            self.parent = None
-            self.etype = guess_etype(coors, conec, etype)
-            self.eidx = index.EIndex(conec)
-            self.nidx = coors if isinstance(coors, index.NIndex) else \
-                index.NIndex(coors, conec)
-        else:  # Create a subdomain
-            parent = coors
-            lst = conec
-            nlst = parent.conec[lst].ravel()
-            self.parent = parent
-            self.etype = parent.etype
-            self.eidx = parent.eidx.subindex(lst)
-            self.nidx = parent.nidx.subindex(nlst)
-            # TODO: register childs also
-        self.egroups = index.EGroups(self)  # to be removed
-        self.ngroups = index.NGroups(self)  # to be removed
-        # self.faces, self.boundary = index.create_faces(self)
-        self._faces = None
-        self._boundary = None
-        self._difference = None
-        self._complement = None
+    def __init__(self, coors, conec, etype=None, **kwargs):
         self.geometry = None
+        self.superdomain = None
+        self.etype = guess_etype(coors, conec, etype)
+        self.index = index.DomainIndex(coors, conec, self)
+        self.egroups = index.EGroups(self)
+        self.ngroups = index.NGroups(self)
+        # self.faces = self.index.create_faces()  # sets also superdomain
+        # self.boundary = None if self.faces is None else self.faces['boundary']
+        self.init(**kwargs)
 
     @property
     def faces(self):
-        if self._faces is None:
-            self._faces = index.create_faces(self)
-        return self._faces
+        return self.index.create_faces()
 
     @property
     def boundary(self):
-        if self._boundary is None:
-            f = self.faces
-            if f is not None:
-                self._boundary = f['boundary']
-        return self._boundary
+        return None if self.faces is None else self.faces['boundary']
+
+    def init(self, **kwargs):
+        pass
 
     @property
-    def difference(self):
-        if self._difference is None:
-            self._difference = self.parent[~self.eidx.msk]
-        return self._difference
+    def eidx(self):
+        return self.index
 
     @property
-    def complement(self):
-        if self._complement is None:
-            self._complement = self.root[~self.eidx.onroot()]
-        return self._complement
+    def nidx(self):
+        return self.index.nidx
+
+    @property
+    def parent(self):
+        if self.index.parent is not None:
+            return self.index.parent.domain
+
+    @property
+    def root(self):
+        return self.index.root.domain
+
+#    @property
+#    def boundary(self):
+#        f = self.faces
+#        if f is not None:
+#            return self.faces['boundary']
+#    @property
+#    def difference(self):
+#        if self._difference is None:
+#            self._difference = self.parent[~self.eidx.msk]
+#        return self._difference
+#
+#    @property
+#    def complement(self):
+#        if self._complement is None:
+#            self._complement = self.root[~self.eidx.onroot()]
+#        return self._complement
+
+    def subdomain(self, key):
+        lst = self.egroups[key]
+        subdomain = self.__class__(self.index, lst, etype=self.etype)
+        subdomain.superdomain = self.superdomain
+        return subdomain
 
     def __getitem__(self, key):
         return self.subdomain(key)
 
     def egroup(self, key):
-        return index.eexpr(self, key)
+        return self.index.egroup(key)
 
-    def ngroup(self, key):
-        return index.nexpr(self, key)
-
-    def subdomain(self, key):
-        ebool = self.egroup(key)
-        return self.__class__(self, ebool)
+    def ngroup(self, key, sortby=None, reverse=False):
+        return self.index.ngroup(key, sortby, reverse)
 
     @property
     def dims(self):
@@ -135,15 +130,11 @@ class BaseDomain(object):
         return d
 
     @property
-    def hierarchy(self):
+    def levels(self):
         h = [self]
         while not h[0].parent is None:
             h = [h[0].parent] + h
         return h
-
-    @property
-    def root(self):
-        return self.hierarchy[0]
 
 #    @property
 #    def segments(self):
@@ -159,7 +150,8 @@ class BaseDomain(object):
 #
     @property
     def rnmsk(self):
-        return self.nidx.on(self.root.nidx)
+        root = self.root if self.superdomain is None else self.superdomain.root
+        return self.nidx.on(root.nidx)
 
     @property
     def rnlst(self):
@@ -179,7 +171,7 @@ class BaseDomain(object):
 
     @property
     def ndime(self):
-        return self.nidx.root.coors.shape[1]
+        return self.nidx.coors.shape[1]
 
     @property
     def nnode(self):
@@ -304,11 +296,11 @@ class BaseDomain(object):
         return gshpd
 
     def invalidate_caches(self):
-        tools.invalidate_caches(self)
-        # invalidate reccurently at boundary...
-        if self._faces is not None:
+        tools.invalidate_caches(self, blacklist=['faces', 'boundary'])
+        # invalidate reccurently faces
+        if self.faces is not None:
             self.faces.invalidate_caches()
-        if self._boundary is not None:
+        if self.boundary is not None:
             self.boundary.invalidate_caches()
 
     def update(self, disp=None):
@@ -383,8 +375,8 @@ class Surface(BaseDomain):
     """
     2D surface
     """
-    def __getitem__(self, key):
-        subdomain = super(Surface, self).__getitem__(key)
+    def subdomain(self, key):
+        subdomain = BaseDomain.subdomain(self, key)
         subdomain.thickness[:] = self.thickness[key]
         subdomain.axis = self.axis
         # TODO: how to properly inherit data in subdomain? Question relevant
@@ -414,8 +406,8 @@ class Curve(BaseDomain):
     """
     1D line
     """
-    def __getitem__(self, key):
-        subdomain = BaseDomain.__getitem__(self, key)
+    def subdomain(self, key):
+        subdomain = BaseDomain.subdomain(self, key)
         subdomain.cross[:] = self.cross[key]
         subdomain.axis = self.axis
         return subdomain
@@ -451,8 +443,8 @@ class Points(BaseDomain):
     """
     0D points (dummy elements)
     """
-    def __getitem__(self, key):
-        subdomain = BaseDomain.__getitem__(self, key)
+    def subdomain(self, key):
+        subdomain = BaseDomain.subdomain(self, key)
         subdomain.gvol[:] = self.gvol[key]
         subdomain.axis = self.axis
         return subdomain
@@ -470,21 +462,23 @@ class Surface3D(Surface):
     """
     3D surface with tangents and normals
     """
-    @property
-    def faces(self):
-        faces = super(Surface3D, self).faces
-        if faces is not None:
-            if faces.parent is None:
-                t = np.einsum('eni, bgnj -> ebgij',
-                              self.ecoors, self.etype.bgshpd)
-                n = normalize(np.cross(t[..., 0], t[..., 1]))
-                n = n.reshape(-1, *n.shape[2:])
-                faces.orientation[:] = n.reshape(faces.orientation.shape)
-            else:
-                # OK! This is the way of inheriting parent values
-                faces.orientation[:] = faces.parent.orientation[faces.eidx.lst]
-                # idx = faces.remsk
-                # faces.orientation[:] = faces.root.orientation[idx]
+    # @property
+    # def faces(self):
+        # faces = super(Surface3D, self).faces
+    def init(self, **kwargs):
+        faces = self.faces  # Curve 3D, set the orientation...
+#        if faces is not None:
+        if faces.parent is None:
+            t = np.einsum('eni, bgnj -> ebgij',
+                          self.ecoors, self.etype.bgshpd)
+            n = normalize(np.cross(t[..., 0], t[..., 1]))
+            n = n.reshape(-1, *n.shape[2:])
+            faces.orientation[:] = n.reshape(faces.orientation.shape)
+        else:
+            # OK! This is the way of inheriting parent values
+            faces.orientation[:] = faces.parent.orientation[faces.eidx.msk]
+            # idx = faces.remsk
+            # faces.orientation[:] = faces.root.orientation[idx]
 #            # Agree rows, might be necessary if domain is a subdomain
 #            #
 #            # TODO This is a mess which should not be here. Currently this
@@ -587,17 +581,16 @@ class Curve3D(Curve):
     """
     3D curve with orientation tangent and normal
     """
-    def __getitem__(self, key):
-        subdomain = Curve.__getitem__(self, key)
-        subdomain.orientation[:] = self.orientation[key]
-        # TODO: make a special function to get data only # .getdata(key)
-        return subdomain
+    def init(self, **kwargs):
+        self.orientation = gVector(self, np.random.rand(3))
+        if self.parent is not None:
+            self.orientation[:] = self.parent.orientation[self.index.msk]
 
-    @property
-    def orientation(self):
-        if not hasattr(self, '_orientation'):
-            self._orientation = gVector(self, np.random.rand(3))
-        return self._orientation
+#    @property
+#    def orientation(self):
+#        if not hasattr(self, '_orientation'):
+#            self._orientation = gVector(self, np.random.rand(3))
+#        return self._orientation
     # orientation = np.random.rand(3)  # OK for circular cross sections
 
     @property

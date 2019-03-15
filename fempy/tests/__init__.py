@@ -9,7 +9,7 @@ testdata = os.path.join(testdir, 'data/')
 packagedir = os.path.split(testdir)[0]
 
 # Setup pytest options
-pytest_default_options = ['-v', '-s',
+pytest_default_options = ['-v', '-rs',
                           '-W ignore::PendingDeprecationWarning']
 
 # Setup environment
