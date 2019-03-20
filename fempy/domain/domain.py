@@ -88,6 +88,10 @@ class BaseDomain(object):
     def root(self):
         return self.index.root.domain
 
+    @property
+    def omega(self):
+        return self.root if self.superdomain is None else self.superdomain.root
+
 #    @property
 #    def difference(self):
 #        if self._difference is None:
@@ -126,26 +130,29 @@ class BaseDomain(object):
 #            edges = self.faces.faces
 #        return edges.conec[:, edges.etype.segments].reshape(-1, 2)
 #
-    @property
-    def rnmsk(self):
-        root = self.root if self.superdomain is None else self.superdomain.root
-        return self.index.nidx.on(root.index.nidx)
+#    @property
+#    def rnmsk(self):
+#        return self.index.nidx.on(self.omega.index.nidx)
+#
+#    @property
+#    def rnlst(self):
+#        return np.nonzero(self.rnmsk)[0]
+#
+#    @property
+#    def rconec(self):
+#        return self.rnlst[self.conec]
+#
+#    @property
+#    def remsk(self):
+#        return self.index.on(self.root.index)
+#
+#    @property
+#    def relst(self):
+#        return np.nonzero(self.remsk)[0]
 
     @property
-    def rnlst(self):
-        return np.nonzero(self.rnmsk)[0]
-
-    @property
-    def rconec(self):
-        return self.rnlst[self.conec]
-
-    @property
-    def remsk(self):
-        return self.index.on(self.root.index)
-
-    @property
-    def relst(self):
-        return np.nonzero(self.remsk)[0]
+    def nlst(self):
+        return self.index.nlst_on(self.omega.index)
 
     @property
     def ndime(self):

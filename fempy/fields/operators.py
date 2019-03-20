@@ -255,7 +255,7 @@ def lform(f, v=None):
     root = d.root if d.superdomain is None else d.superdomain.root
     # root = root.domain if hasattr(root, 'domain') else root
     F = nField(root, np.zeros(en.shape[2:]))  #
-    np.add.at(F, d.rconec, en)
+    np.add.at(F, d.index.conec_r, en)
 #    F = nField(d, np.zeros(f.sshape))
 #    np.add.at(F, d.conec, en)
     return F  # TODO: we should return nfield here
@@ -274,7 +274,7 @@ def lformu(f):
 #    root = root.domain if hasattr(root, 'domain') else root
     root = d.root if d.superdomain is None else d.superdomain.root
     F = nField(root, np.zeros(f.sshape))  #
-    np.add.at(F, d.rconec, envals)
+    np.add.at(F, d.index.conec_r, envals)
     return F
 
 

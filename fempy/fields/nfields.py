@@ -59,12 +59,12 @@ class nField(Field):
 
     @property
     def nsize(self):
-        # return self.domain.root.nnode * self.ndofs
-        return self.domain.rnmsk.size * self.ndofs
+        return self.domain.root.nnode * self.ndofs
+        # return self.domain.rnmsk.size * self.ndofs
 
     @property
     def _nipos(self):
-        idx = self.domain.rnmsk
+        idx = self.domain.nlst
         return np.arange(self.nsize).reshape(-1, self.ndofs)[idx]
 
     @property
@@ -98,7 +98,9 @@ class nField(Field):
             elif sd.index.nidx.root is od.index.nidx.root:  # same root domain
                 # sidx = sd.index.nidx.onloc(od.index.nidx.onroot())
                 # oidx = od.index.nidx.onloc(sd.index.nidx.onroot())
-                nlist = np.intersect1d(sd.rnlst, od.rnlst, assume_unique=True)
+                nlist = np.intersect1d(sd.index.nlst_r,
+                                       od.index.nlst_r,
+                                       assume_unique=True)
                 sidx = sd.index.nidx.fromroot(nlist)
                 oidx = od.index.nidx.fromroot(nlist)
                 res = self.copy()
@@ -113,11 +115,12 @@ class nField(Field):
             sd = self.domain
             od = other.domain
             if sd is od:  # the same domains
-                return Field.__add__(self, other)
+                return Field.__iadd__(self, other)
             elif sd.index.nidx.root is od.index.nidx.root:  # same root domain
                 # sidx = sd.index.nidx.onloc(od.index.nidx.onroot())
                 # oidx = od.index.nidx.onloc(sd.index.nidx.onroot())
-                nlist = np.intersect1d(sd.rnlst, od.rnlst, assume_unique=True)
+                nlist = np.intersect1d(sd.index.nlst_r,
+                                       od.index.nlst_r, assume_unique=True)
                 sidx = sd.index.nidx.fromroot(nlist)
                 oidx = od.index.nidx.fromroot(nlist)
                 res = self
