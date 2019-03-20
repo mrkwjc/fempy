@@ -215,22 +215,22 @@ def agree_rows(a, b, sort=False, tol=1e-8):
         raise ValueError("Rows indices cannot be agreed")
 
 
-def normal_sign(domain):
-    """
-    +1 out, -1 in
-    """
-    d = domain
-    if d.etype.btype is None or d.etype.ndime < 2:
-        return
-    from index import EIndex
-    fconec = d.eidx.conec_g[:, d.etype.faces[0]]  # global face conec
-    fidx = EIndex(fconec, nidx=d.eidx.nidx.g)
-    faces = d.btype(fidx, d.etype.btype)
-    n = faces.normal[:, 0]           # normal, only first Gauss point
-    p = faces.ecoors[:, 0]           # any (first) face point
-    v = d.ecoors_mean                # element center point
-    s = np.sign(np.einsum('ij,ij->i', n, v-p)).astype(int)  # +1 out, -1 in
-    return s
+#def normal_sign(domain):
+#    """
+#    +1 out, -1 in
+#    """
+#    d = domain
+#    if d.etype.btype is None or d.etype.ndime < 2:
+#        return
+#    from index import EIndex
+#    fconec = d.index.conec_g[:, d.etype.faces[0]]  # global face conec
+#    fidx = EIndex(fconec, nidx=d.eidx.nidx.g)
+#    faces = d.btype(fidx, d.etype.btype)
+#    n = faces.normal[:, 0]           # normal, only first Gauss point
+#    p = faces.ecoors[:, 0]           # any (first) face point
+#    v = d.ecoors_mean                # element center point
+#    s = np.sign(np.einsum('ij,ij->i', n, v-p)).astype(int)  # +1 out, -1 in
+#    return s
 
 
 def bool_index(n, value):

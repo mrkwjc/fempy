@@ -59,14 +59,12 @@ class nField(Field):
 
     @property
     def nsize(self):
-        # return self.domain.eidx.nidx.g.na * self.ndofs
         # return self.domain.root.nnode * self.ndofs
         return self.domain.rnmsk.size * self.ndofs
 
     @property
     def _nipos(self):
         idx = self.domain.rnmsk
-        # idx = self.domain.root.nidx.onloc(self.domain.nidx.onroot())
         return np.arange(self.nsize).reshape(-1, self.ndofs)[idx]
 
     @property
@@ -97,12 +95,12 @@ class nField(Field):
             od = other.domain
             if sd is od:  # the same domains
                 return Field.__add__(self, other)
-            elif sd.nidx.root is od.nidx.root:  # the same root domain
-                # sidx = sd.nidx.onloc(od.nidx.onroot())
-                # oidx = od.nidx.onloc(sd.nidx.onroot())
+            elif sd.index.nidx.root is od.index.nidx.root:  # same root domain
+                # sidx = sd.index.nidx.onloc(od.index.nidx.onroot())
+                # oidx = od.index.nidx.onloc(sd.index.nidx.onroot())
                 nlist = np.intersect1d(sd.rnlst, od.rnlst, assume_unique=True)
-                sidx = sd.nidx.fromroot(nlist)
-                oidx = od.nidx.fromroot(nlist)
+                sidx = sd.index.nidx.fromroot(nlist)
+                oidx = od.index.nidx.fromroot(nlist)
                 res = self.copy()
                 res[sidx] += other[oidx]
                 return res
@@ -116,12 +114,12 @@ class nField(Field):
             od = other.domain
             if sd is od:  # the same domains
                 return Field.__add__(self, other)
-            elif sd.nidx.root is od.nidx.root:  # the same root domain
-                # sidx = sd.nidx.onloc(od.nidx.onroot())
-                # oidx = od.nidx.onloc(sd.nidx.onroot())
+            elif sd.index.nidx.root is od.index.nidx.root:  # same root domain
+                # sidx = sd.index.nidx.onloc(od.index.nidx.onroot())
+                # oidx = od.index.nidx.onloc(sd.index.nidx.onroot())
                 nlist = np.intersect1d(sd.rnlst, od.rnlst, assume_unique=True)
-                sidx = sd.nidx.fromroot(nlist)
-                oidx = od.nidx.fromroot(nlist)
+                sidx = sd.index.nidx.fromroot(nlist)
+                oidx = od.index.nidx.fromroot(nlist)
                 res = self
                 res[sidx] += other[oidx]
                 return res

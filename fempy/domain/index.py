@@ -179,6 +179,7 @@ class CoorsIndex(HierarchicalIndex):
             parent = len(coors)
             super(CoorsIndex, self).__init__(parent, lst)
             self.glob.coors = coors
+#            self.glob.cache = Cache()
         else:
             parent = coors
             super(CoorsIndex, self).__init__(parent, lst)
@@ -211,10 +212,6 @@ class DomainIndex(HierarchicalIndex):
     def subindex(self, kov, subdomain):
         lst = self[kov] if kov is not None else None
         return self.__class__(self, lst, subdomain)
-
-    @property
-    def eidx(self):
-        return self
 
     @property
     def coors(self):
@@ -278,7 +275,7 @@ class DomainIndex(HierarchicalIndex):
 
     def search_nodes_in_eidx(self, key):
         b = None
-        keidx = self.eidx.keylevel(key)
+        keidx = self.keylevel(key)
         if keidx is not None:
             b = self.nidx.fromglob(keidx.conec_g[keidx[key]])
         return b
@@ -376,13 +373,13 @@ class DomainIndex(HierarchicalIndex):
         return idx
 
     def search_elems_in_eidx(self, key):
-        b = self.eidx.get(key, None)
+        b = self.get(key, None)
         return b
 
     def search_elems_in_superdomain(self, key, sort=True):
         b = None
         if self.domain.superdomain is not None:  # domain is a face domain
-            keidx = self.domain.superdomain.index.eidx.keylevel(key)
+            keidx = self.domain.superdomain.index.keylevel(key)
             if keidx is not None:
                 superconec_g = keidx.conec_g[keidx[key]]
                 conec_g = superconec_g[:, self.domain.superdomain.etype.faces]
@@ -393,7 +390,7 @@ class DomainIndex(HierarchicalIndex):
     def search_elems_in_faces(self, key):
         b = None
         if self.domain.faces is not None:
-            fidx = self.domain.faces.index.eidx
+            fidx = self.domain.faces.index
             # faces = self.domain.faces
             fb = fidx.get(key, None)
             if fb is None:
@@ -413,7 +410,7 @@ class DomainIndex(HierarchicalIndex):
 #            b = search_nodes_in_nidx(domain.faces, key)
 #            domain = domain.faces
         if b is not None:
-            b = b[self.eidx.conec].all(1)
+            b = b[self.conec].all(1)
         return b
 
     def ebool(self, key, sort=True):
@@ -468,7 +465,7 @@ class DomainIndex(HierarchicalIndex):
             value = tools.expr(self.evalue, key, sort=sort)
         if not isinstance(value, np.ndarray) or \
             not value.dtype == np.bool or \
-                not value.shape == (self.eidx.n,):
+                not value.shape == (self.n,):
             raise KeyError("Key does not evaluate "
                            "to proper boolean mask: '%s, %s'" % (key, value))
         return value
@@ -477,16 +474,16 @@ class DomainIndex(HierarchicalIndex):
         # Valid keys are: None, str and array-like of bool or int type
         # idx = np.nonzero(self[key])[0]
         if kov is None:
-            idx = np.arange(self.eidx.n)
+            idx = np.arange(self.n)
         elif isinstance(kov, str):
             idx = np.nonzero(self.eexpr(kov, sort=sort))[0]
         else:  # bool or int
             kov = np.asarray(kov)
             if kov.dtype == np.bool:
-                assert len(kov) == self.eidx.n, 'Invalid boolean index length'
+                assert len(kov) == self.n, 'Invalid boolean index length'
                 idx = np.nonzero(kov)[0]
             else:  # integer array
-                assert kov.max() < self.eidx.n, 'Invalid integer index entry'
+                assert kov.max() < self.n, 'Invalid integer index entry'
                 idx = kov
         return idx
 
@@ -500,7 +497,7 @@ class DomainIndex(HierarchicalIndex):
             fconec = fconec.reshape(-1, fconec.shape[-1])  # reshape to 2D
             faces = domain.btype(self.nidx, fconec, domain.etype.btype)
             # handle boundary
-            fidx = faces.index.eidx
+            fidx = faces.index
             cbool = tools.unique_rows(faces.index.conec,
                                       sort=True, strict=True)
             fidx['BOUNDARY'] = cbool
@@ -509,7 +506,7 @@ class DomainIndex(HierarchicalIndex):
             fidx.local['CUT'] = []
         else:
             # create subfaces
-            lst = self.eidx.lst
+            lst = self.lst
             # pdomain = domain.parent
             pdomain = self.parent.domain
             fconec = pdomain.index.conec[lst][:, pdomain.etype.faces]
@@ -517,7 +514,7 @@ class DomainIndex(HierarchicalIndex):
             flst = tools.in2d(pdomain.faces.index.conec, fconec)
             faces = pdomain.faces.subdomain(flst)
             # handle boundary
-            fidx = faces.index.eidx
+            fidx = faces.index
             rbool = fidx['BOUNDARY']  # root boundary
             pbool = fidx['boundary']  # parent boundary
             cbool = tools.unique_rows(faces.index.conec,
@@ -532,15 +529,25 @@ class DomainIndex(HierarchicalIndex):
 class NGroups(collections.abc.MutableMapping):
     def __init__(self, domain):
         self.domain = domain
-        self.opts = {}
+#        self.cache = copy.copy(self.domain.index.nidx.root.glob.cache)
+#        self.use_cache = True
 
     def __getitem__(self, key):
-        return self.domain.index.ngroup(key, **self.opts)
+#        if isinstance(key, str) and self.use_cache:
+#            # cache = self.domain.index.nidx.root.glob.cache
+#            value = self.cache.get_ngroup(self.domain.index, key)
+#            if value is None:
+#                value = self.domain.index.ngroup(key)
+#                self.cache.set_ngroup(self.domain.index, key, value)
+#            return value
+        return self.domain.index.ngroup(key)
 
     def __setitem__(self, key, value):
+#        self.cache.uncache(key)
         self.domain.index.nidx[key] = value
 
     def __delitem__(self, key):
+#        self.cache.uncache(key)
         del self.domain.index.nidx[key]
 
     def __iter__(self):
@@ -549,6 +556,10 @@ class NGroups(collections.abc.MutableMapping):
     def __len__(self):
         return len(self.domain.index.nidx.keys())
 
+    def setlocal(self, key, value):
+#        self.cache.uncache(key)
+        self.domain.index.nidx.local[key] = value
+
     def nums(self, kov=None, sortby=None, reverse=False):
         return self.domain.index.ngroup(kov, sortby, reverse)
 
@@ -556,22 +567,72 @@ class NGroups(collections.abc.MutableMapping):
 class EGroups(collections.abc.MutableMapping):
     def __init__(self, domain):
         self.domain = domain
-        self.opts = {}
 
     def __getitem__(self, key):
-        return self.domain.index.egroup(key, **self.opts)
+        return self.domain.index.egroup(key)
 
     def __setitem__(self, key, value):
-        self.domain.index.eidx[key] = value
+        self.domain.index[key] = value
 
     def __delitem__(self, key):
-        del self.domain.index.eidx[key]
+        del self.domain.index[key]
 
     def __iter__(self):
-        return iter(self.domain.index.eidx)
+        return iter(self.domain.index)
 
     def __len__(self):
-        return len(self.domain.index.eidx.keys())
+        return len(self.domain.index.keys())
+
+    def setlocal(self, key, value):
+        self.domain.index.local[key] = value
+
+
+class Cache(object):
+    def __init__(self):
+        self.egroups = {}
+        self.ngroups = {}
+        self.nvar_names = set()
+        self.evar_names = set()
+
+    def set_ngroup(self, index, key, value):
+        # First remove key from current caches. This removes key from all
+        # registered IDs which is not optimal, but it is safe at least.
+        self.uncache(key)
+        ID = id(index)
+        self.ngroups.setdefault(ID, {})
+        names = set(tools.get_names_from_expression(key))
+        if names.isdisjoint(self.nvar_names):  # never cache nvars
+            self.ngroups[ID][key] = value
+
+    def get_ngroup(self, index, key):
+        ID = id(index)
+        dct = self.ngroups.get(ID, None)
+        value = dct.get(key, None) if dct is not None else None
+        return value
+
+    def set_egroup(self, index, key, value):
+        self.uncache(key)   # first remove key from current caches
+        ID = id(index)
+        self.egroups.setdefault(ID, {})
+        names = set(tools.get_names_from_expression(key))
+        if names.isdisjoint(self.evar_names):  # never cache evars
+            self.egroups[ID][key] = value
+
+    def get_egroup(self, index, key):
+        ID = id(index)
+        return self.egroups[ID].get(key, None)
+
+    def uncache(self, key):
+        for cache in [self.ngroups, self.egroups]:
+            for ids, dct in cache.items():
+                for k, v in list(dct.items()):
+                    dct.pop(key, None)
+                    if key in tools.get_names_from_expression(k):
+                        dct.pop(key, None)
+
+    def invalidate_caches(self):
+        self.ngroups.clear()
+        self.egroups.clear()
 
 
 # TESTS

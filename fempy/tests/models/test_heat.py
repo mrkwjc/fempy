@@ -17,10 +17,10 @@ class Test_Heat(object):
         coors = np.loadtxt(testdata + '/heat/2D_p2.coors')
         conec = np.loadtxt(testdata + '/heat/2D_p2.conec', dtype=int)
         d = Domain(coors, conec)
-        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
-        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
-        d.nidx['bottom'] = d.ngroup('y < y.min()+1e-7')
-        d.nidx['top'] = d.ngroup('y > y.max()-1e-7')
+        d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
+        d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
+        d.ngroups['bottom'] = d.ngroups['y < y.min()+1e-7']
+        d.ngroups['top'] = d.ngroups['y > y.max()-1e-7']
         m = Heat(d)
 
         m.kij[:] = [[1., 0], [0, 1.]]
@@ -39,8 +39,8 @@ class Test_Heat(object):
         coors = np.loadtxt(testdata + '/heat/2D_s1.coors')
         conec = np.loadtxt(testdata + '/heat/2D_s1.conec', dtype=int)
         d = Domain(coors, conec)
-        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
-        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
+        d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
+        d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
         m = Heat(d)
 
         m.kij[:] = [[1., 0], [0, 1.]]
@@ -59,10 +59,10 @@ class Test_Heat(object):
         coors = np.loadtxt(testdata + '/heat/3D_p2.coors')
         conec = np.loadtxt(testdata + '/heat/3D_p2.conec', dtype=int)
         d = Domain(coors, conec)
-        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
-        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
-        d.nidx['bottom'] = d.ngroup('y < y.min()+1e-7')
-        d.nidx['top'] = d.ngroup('y > y.max()-1e-7')
+        d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
+        d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
+        d.ngroups['bottom'] = d.ngroups['y < y.min()+1e-7']
+        d.ngroups['top'] = d.ngroups['y > y.max()-1e-7']
         m = Heat(d)
 
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -81,8 +81,8 @@ class Test_Heat(object):
         coors = np.loadtxt(testdata + '/heat/3D_s1.coors')
         conec = np.loadtxt(testdata + '/heat/3D_s1.conec', dtype=int)
         d = Domain(coors, conec)
-        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
-        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
+        d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
+        d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
         m = Heat(d)
 
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -101,12 +101,12 @@ class Test_Heat(object):
         coors = np.loadtxt(testdata + '/heat/3D.coors')
         conec = np.loadtxt(testdata + '/heat/3D.conec', dtype=int)
         d = Domain(coors, conec)
-        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
-        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
-        d.nidx['bottom'] = d.ngroup('y < y.min()+1e-7')
-        d.nidx['top'] = d.ngroup('y > y.max()-1e-7')
-        d.nidx['back'] = d.ngroup('z < z.min()+1e-7')
-        d.nidx['front'] = d.ngroup('z > z.max()-1e-7')
+        d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
+        d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
+        d.ngroups['bottom'] = d.ngroups['y < y.min()+1e-7']
+        d.ngroups['top'] = d.ngroups['y > y.max()-1e-7']
+        d.ngroups['back'] = d.ngroups['z < z.min()+1e-7']
+        d.ngroups['front'] = d.ngroups['z > z.max()-1e-7']
         m = Heat(d)
 
         m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -125,8 +125,8 @@ class Test_Heat(object):
         coors = np.loadtxt(testdata + '/heat/1D.coors')[:, None]
         conec = np.loadtxt(testdata + '/heat/1D.conec', dtype=int)
         d = Domain(coors, conec)
-        d.nidx['left'] = d.ngroup('x < x.min()+1e-7')
-        d.nidx['right'] = d.ngroup('x > x.max()-1e-7')
+        d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
+        d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
         m = Heat(d)
 
         m.kij[:] = [[1.]]

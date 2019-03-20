@@ -427,7 +427,9 @@ class Test_Operators_gField:
         from fempy.domain.domain import Domain
         simple = common.Simple2D()
         d = Domain(simple.coors, simple.conec1D[::2])
-        assert tuple(d.nidx.root.lst) == (0, 1, 2, 3, 5, 6, 7, 8, 9)
+        assert tuple(d.index.nlst_g) == (0, 1, 2, 3, 5, 6, 7, 8, 9)
+        assert tuple(d.index.nlst_r) == (0, 1, 2, 3, 4, 5, 6, 7, 8)
+        assert tuple(d.index.nlst) == (0, 1, 2, 3, 4, 5, 6, 7, 8)
         f = gVector(d, 3.)
         F = lform(f)
         assert F.shape == (9, 2)

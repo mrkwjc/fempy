@@ -183,7 +183,7 @@ class TestCurve3D(TestDomain):
 class TestSimpleDomain2D(common.Simple2D):
     def test_boundary(self):
         c1 = self.conec1D[:-1]  # without last element
-        c2 = self.domain2D.boundary.eidx.conec_g
+        c2 = self.domain2D.boundary.index.conec_g
         b1 = np.lexsort(c1.T)
         b2 = np.lexsort(c2.T)
         assert np.allclose(c1[b1], c2[b2])
@@ -194,12 +194,12 @@ class TestSimpleDomain2D(common.Simple2D):
         nnz2 = lambda x: x  # np.nonzero
         d = self.domain2D
         # b = self.boundary
-        assert allc(nnz2(d.egroup('q2')), [2, 3])
-        assert allc(nnz2(d.ngroup('q2')), [1, 2, 4, 5])
-        assert allc(d['q2'].eidx.lst, [2, 3])
-        assert allc(d['q2'].nidx.lst, [1, 2, 4, 5])
-        assert d.nidx.root is d['q2'].nidx.root
-        assert d.eidx.root is d['q2'].eidx.root
+        assert allc(nnz2(d.egroups['q2']), [2, 3])
+        assert allc(nnz2(d.ngroups['q2']), [1, 2, 4, 5])
+        assert allc(d['q2'].index.lst, [2, 3])
+        assert allc(d['q2'].index.nidx.lst, [1, 2, 4, 5])
+        assert d.index.nidx.root is d['q2'].index.nidx.root
+        assert d.index.root is d['q2'].index.root
 
     def test_subdomain(self):
         allc = np.allclose
@@ -208,12 +208,12 @@ class TestSimpleDomain2D(common.Simple2D):
         d = self.domain2D
         d.faces.egroups['left'] = [1, 3, 4]
         q4 = d['q4']
-        assert d.faces.eidx.root is q4.faces.eidx.root
-        assert allc(nnz(q4.eidx.msk), [6, 7])
-        assert allc(nnz(q4.nidx.msk), [4, 5, 7, 8])
-        assert allc(len(q4.eidx.lst[q4.egroups['boundary']]), 0)
-        assert allc(len(q4.eidx.lst[q4.egroups['BOUNDARY']]), 0)
-        assert allc(len(q4.eidx.lst[q4.egroups['CUT']]), 0)
+        assert d.faces.index.root is q4.faces.index.root
+        assert allc(nnz(q4.index.msk), [6, 7])
+        assert allc(nnz(q4.index.nidx.msk), [4, 5, 7, 8])
+        assert allc(len(q4.index.lst[q4.egroups['boundary']]), 0)
+        assert allc(len(q4.index.lst[q4.egroups['BOUNDARY']]), 0)
+        assert allc(len(q4.index.lst[q4.egroups['CUT']]), 0)
 #         assert allc(q4.eidx.lst[q4.egroups['boundary']], [6, 7])
 #         assert allc(q4.eidx.lst[q4.egroups['BOUNDARY']], [7])
 #         assert allc(q4.eidx.lst[q4.egroups['CUT']], [6])
@@ -314,7 +314,7 @@ class TestSimpleDomain2D(common.Simple2D):
         assert allc(b.radius, b.gcoors[..., 0])
         assert allc(b.radiusn, b.coors[..., 0])
         assert allc(b.gvol, 2*np.pi*b.radius*(1))
-        assert allc(nnz(b.nidx.root['axis']), [0, 3, 6])
+        assert allc(nnz(b.index.nidx.root['axis']), [0, 3, 6])
 
         d.axis = -1.
         assert allc(d.axis, -1.)
@@ -326,7 +326,7 @@ class TestSimpleDomain2D(common.Simple2D):
         assert allc(b.radius, b.gcoors[..., 0]+1)
         assert allc(b.radiusn, b.coors[..., 0]+1)
         assert allc(b.gvol, 2*np.pi*b.radius*(1))
-        assert allc(b.nidx.root['axis'], False)
+        assert allc(b.index.nidx.root['axis'], False)
 
         d.axis = None
         assert d.axis is None
@@ -360,7 +360,7 @@ class TestSimpleDomain3D(common.Simple3D):
         for k in ['left', 'right', 'bottom', 'top', 'front', 'back']:
             idx += self.egroups2D[k]
         c1 = self.conec2D[idx]
-        c2 = self.domain3D.boundary.eidx.conec_g
+        c2 = self.domain3D.boundary.index.conec_g
         c1.sort(1)
         c2.sort(1)
         b1 = np.lexsort(c1.T)

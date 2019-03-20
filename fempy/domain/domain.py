@@ -40,7 +40,7 @@ def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
     d = dtype(coors, conec, etype)
     if egroups is not None:
         # d.index.eidx.root.glob.update(egroups)
-        d.index.eidx.update_g(egroups)
+        d.index.update_g(egroups)
     if ngroups is not None:
         # d.index.nidx.root.glob.update(ngroups)
         d.index.nidx.update_g(ngroups)
@@ -52,15 +52,24 @@ class BaseDomain(object):
     Base FEM domain consisting in elements of the same type.
     """
     def __init__(self, coors, conec, etype=None, **kwargs):
-        self.geometry = None
         self.superdomain = None
         self.etype = guess_etype(coors, conec, etype)
         self.index = index.DomainIndex(coors, conec, self)
         self.egroups = index.EGroups(self)
         self.ngroups = index.NGroups(self)
-        # self.faces = self.index.create_faces()  # sets also superdomain
-        # self.boundary = None if self.faces is None else self.faces['boundary']
         self.init(**kwargs)
+
+    def init(self, **kwargs):
+        pass
+
+    def subdomain(self, key):
+        lst = self.egroups[key]
+        subdomain = self.__class__(self.index, lst, etype=self.etype)
+        subdomain.superdomain = self.superdomain
+        return subdomain
+
+    def __getitem__(self, key):
+        return self.subdomain(key)
 
     @property
     def faces(self):
@@ -69,17 +78,6 @@ class BaseDomain(object):
     @property
     def boundary(self):
         return None if self.faces is None else self.faces['boundary']
-
-    def init(self, **kwargs):
-        pass
-
-    @property
-    def eidx(self):
-        return self.index
-
-    @property
-    def nidx(self):
-        return self.index.nidx
 
     @property
     def parent(self):
@@ -91,36 +89,16 @@ class BaseDomain(object):
         return self.index.root.domain
 
 #    @property
-#    def boundary(self):
-#        f = self.faces
-#        if f is not None:
-#            return self.faces['boundary']
-#    @property
 #    def difference(self):
 #        if self._difference is None:
-#            self._difference = self.parent[~self.eidx.msk]
+#            self._difference = self.parent[~self.index.msk]
 #        return self._difference
 #
 #    @property
 #    def complement(self):
 #        if self._complement is None:
-#            self._complement = self.root[~self.eidx.onroot()]
+#            self._complement = self.root[~self.index.onroot()]
 #        return self._complement
-
-    def subdomain(self, key):
-        lst = self.egroups[key]
-        subdomain = self.__class__(self.index, lst, etype=self.etype)
-        subdomain.superdomain = self.superdomain
-        return subdomain
-
-    def __getitem__(self, key):
-        return self.subdomain(key)
-
-    def egroup(self, key):
-        return self.index.egroup(key)
-
-    def ngroup(self, key, sortby=None, reverse=False):
-        return self.index.ngroup(key, sortby, reverse)
 
     @property
     def dims(self):
@@ -151,7 +129,7 @@ class BaseDomain(object):
     @property
     def rnmsk(self):
         root = self.root if self.superdomain is None else self.superdomain.root
-        return self.nidx.on(root.nidx)
+        return self.index.nidx.on(root.index.nidx)
 
     @property
     def rnlst(self):
@@ -163,7 +141,7 @@ class BaseDomain(object):
 
     @property
     def remsk(self):
-        return self.eidx.on(self.root.eidx)
+        return self.index.on(self.root.index)
 
     @property
     def relst(self):
@@ -171,11 +149,11 @@ class BaseDomain(object):
 
     @property
     def ndime(self):
-        return self.nidx.coors.shape[1]
+        return self.index.nidx.root.glob.coors.shape[1]
 
     @property
     def nnode(self):
-        return self.nidx.n
+        return self.index.nidx.n
 
     @property
     def nedim(self):
@@ -187,7 +165,7 @@ class BaseDomain(object):
 
     @property
     def nelem(self):
-        return self.eidx.n
+        return self.index.n
 
     @property
     def ngauss(self):
@@ -195,11 +173,11 @@ class BaseDomain(object):
 
     @property
     def coors(self):
-        return nVector(self, self.nidx.coors)
+        return nVector(self, self.index.nidx.coors)
 
     @property
     def conec(self):
-        return self.eidx.conec
+        return self.index.conec
 
     @property
     def ndeg(self):
@@ -305,7 +283,7 @@ class BaseDomain(object):
 
     def update(self, disp=None):
         if disp is not None:
-            self.nidx.coors_update(disp)
+            self.index.nidx.coors_update(disp)
         self.invalidate_caches()
 
     def preview(self):
@@ -327,7 +305,7 @@ class BaseDomain(object):
         # If ax is None (back to plane surface)
         if ax is None:
             self._axis = None
-            self.nidx.pop('axis', None)  # removes 'axis' group if exists
+            self.ngroups.pop('axis', None)  # removes 'axis' group if exists
             self.invalidate_caches()
             return
         # Otherwise (if 'auto' set minimum x coordinate).
@@ -476,7 +454,7 @@ class Surface3D(Surface):
             faces.orientation[:] = n.reshape(faces.orientation.shape)
         else:
             # OK! This is the way of inheriting parent values
-            faces.orientation[:] = faces.parent.orientation[faces.eidx.msk]
+            faces.orientation[:] = faces.parent.orientation[faces.index.msk]
             # idx = faces.remsk
             # faces.orientation[:] = faces.root.orientation[idx]
 #            # Agree rows, might be necessary if domain is a subdomain

@@ -123,10 +123,10 @@ class TestDomainIndex(Simple2D):
         # d.index.nidx.root.glob.update(self.ngroups)
         # d.index.eidx.root.glob.update(self.egroups2D)
         d.index.nidx.update_g(self.ngroups)
-        d.index.eidx.update_g(self.egroups2D)
-        d.faces.index.eidx.map_by_conec_g(self.egroups1D, self.conec1D)
-        d.faces.faces.index.eidx.map_by_conec_g(self.egroups0D,
-                                                self.conec0D)
+        d.index.update_g(self.egroups2D)
+        d.faces.index.map_by_conec_g(self.egroups1D, self.conec1D)
+        d.faces.faces.index.map_by_conec_g(self.egroups0D,
+                                           self.conec0D)
         return d
 
     def agreed_conec(self, key, dom, con, unique=False, glob=True):
@@ -141,9 +141,9 @@ class TestDomainIndex(Simple2D):
             a = a[tools.unique_rows(a, strict=False)]
         tools.agree_rows(a, b)  # raises value error if not agreed
 
-    def test_domain_index(self):
-        # d = self.domain2D
-        d = self.create_index()
+    def test_simple_domain2D_index(self):
+        d = self.domain2D
+        # d = self.create_index()
 
         # DOMAIN DATA
         assert np.allclose(d.index.coors, self.coors[:-1])
@@ -189,9 +189,9 @@ class TestDomainIndex(Simple2D):
         assert np.allclose(d.index.egroup('q3'), [4, 5])
         assert np.allclose(d.index.egroup('q3+q4'), [4, 5, 6, 7])
         # from faces
-        d.faces.index.eidx['q3f'] = d.faces.index.egroup('q3')
+        d.faces.index['q3f'] = d.faces.index.egroup('q3')
         assert np.allclose(d.index.egroup('q3f'), [4, 5])
-        d.faces.faces.index.eidx['q3ff'] = \
+        d.faces.faces.index['q3ff'] = \
             d.faces.faces.index.egroup('q3')
         assert np.allclose(d.index.egroup('q3ff'), [4, 5])
         # from nodes
@@ -234,7 +234,8 @@ class TestDomainIndex(Simple2D):
                           unique=True)
 
         ############  SUBDOMAIN
-        d = self.create_index()
+        d = self.domain2D
+        # d = self.create_index()
         s = d.subdomain('q4')
         assert np.allclose(s.index.coors, self.coors[[4, 5, 7, 8]])
         assert np.allclose(s.index.conec_g, [[4, 5, 7], [5, 8, 7]])
@@ -246,7 +247,7 @@ class TestDomainIndex(Simple2D):
         assert np.allclose(s.index.ngroup('cline'), [0, 1])
         # ngroup from eidx
         assert np.allclose(s.index.ngroup('q3'), [0, 2])
-        s.index.eidx.local['q3'] = [1]
+        s.index.local['q3'] = [1]
         assert np.allclose(s.index.egroup('q3'), [1])
         assert np.allclose(s.index.ngroup('q3'), [1, 2, 3])
         s.index.nidx.local['q3'] = [2, 3]
@@ -284,9 +285,9 @@ class TestDomainIndex(Simple2D):
         assert np.allclose(s.index.egroup('q3'), [0, 1])
         assert np.allclose(s.index.egroup('q3+q4'), [0, 1, 2, 3])
         # from faces
-        s.faces.index.eidx['q3f'] = s.faces.index.egroup('q3')
+        s.faces.index['q3f'] = s.faces.index.egroup('q3')
         assert np.allclose(s.index.egroup('q3f'), [0, 1])
-        s.faces.faces.index.eidx['q3ff'] = \
+        s.faces.faces.index['q3ff'] = \
             s.faces.faces.index.egroup('q3')
         assert np.allclose(s.index.egroup('q3ff'), [0, 1])
         # from nodes
