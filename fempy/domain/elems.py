@@ -60,6 +60,11 @@ class Element(object):
                                         for bgc in self.bgcoors])
             self.nfaces = len(self.faces)
 
+    def preview(self):
+        from fempy.domain.domain import Domain
+        d = Domain(self.ncoors, np.arange(self.nnode)[None, :], etype=self)
+        d.preview()
+
 
 class Point10(Element):
     """
@@ -616,32 +621,27 @@ edims = {(0, 1):  etypes['point'],
 
 
 def guess_etype(coors, conec, etype=None):
-    if isinstance(etype, Element) and not isinstance(coors, np.ndarray):
-        return etype
-    enode = conec.shape[1]
-    if isinstance(etype, Element):
-        assert enode == etype.nnode, \
-            "Conec requires %s-node element but %s is defined on %s" \
-            " nodes." % (enode, etype.__name__, etype.nnode)
-        return etype
-    try:
-        if isinstance(etype, type) and issubclass(etype, Element):
-            etype = etype()
+    enode = conec.shape[1] if len(conec.shape) == 2 else coors.domain.nenod
+    if etype is not None:
+        if isinstance(etype, str) and etype in etypes:  # element string
+            try:
+                etype = etypes[etype]()
+            except KeyError:
+                raise ValueError("Unknown element type: %s" % etype)
+        elif isinstance(etype, int):  # etype is treated as edime
+            try:
+                etype = edims[(etype, enode)]()
+            except KeyError:
+                raise ValueError("%iD element with %i nodes not found!"
+                                 % (etype, enode))
+        else:  # element class or object is supposed
+            import inspect
+            if inspect.isclass(etype):
+                etype = etype()
             assert enode == etype.nnode, \
                 "Conec requires %s-node element but %s is defined on %s" \
                 " nodes." % (enode, etype.__name__, etype.nnode)
-            return etype
-    except TypeError:
-        pass
-    if isinstance(etype, str) and etype in etypes:
-        return etypes[etype]()
-    if isinstance(etype, int):  # etype is treated as edime
-        try:
-            return edims[(etype, enode)]()
-        except KeyError:
-            raise ValueError("%iD element with %i nodes not found!"
-                             % (etype, enode))
-    if etype is None:
+    else:
         if enode == 1:  # point
             etype = Point10
         elif enode == 2:  # line2
@@ -660,8 +660,8 @@ def guess_etype(coors, conec, etype=None):
             etype = Tetr104
         else:
             raise ValueError("Element type is not recognized!")
-        return etype()
-    raise ValueError("Unknown element type: %s" % etype)
+        etype = etype()
+    return etype
 
 
 # TESTS
