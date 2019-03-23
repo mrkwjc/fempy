@@ -60,10 +60,14 @@ class Element(object):
                                         for bgc in self.bgcoors])
             self.nfaces = len(self.faces)
 
-    def preview(self):
+    @property
+    def domain(self):
         from fempy.domain.domain import Domain
         d = Domain(self.ncoors, np.arange(self.nnode)[None, :], etype=self)
-        d.preview()
+        return d
+
+    def preview(self):
+        self.domain.preview()
 
 
 class Point10(Element):

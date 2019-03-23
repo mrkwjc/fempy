@@ -252,9 +252,9 @@ def lform(f, v=None):
     # Assemble
 #    F = np.zeros((d.eidx.nidx.g.na,) + en.shape[2:])
 #    np.add.at(F, d.eidx.conec_a, en)
-    root = d.root if d.superdomain is None else d.superdomain.root
+    # root = d.root if d.superdomain is None else d.superdomain.root
     # root = root.domain if hasattr(root, 'domain') else root
-    F = nField(root, np.zeros(en.shape[2:]))  #
+    F = nField(d.omega, np.zeros(en.shape[2:]))  #
     np.add.at(F, d.index.conec_r, en)
 #    F = nField(d, np.zeros(f.sshape))
 #    np.add.at(F, d.conec, en)
@@ -272,18 +272,18 @@ def lformu(f):
 #    np.add.at(F, d.eidx.conec_a, envals)
 #    root = d.root
 #    root = root.domain if hasattr(root, 'domain') else root
-    root = d.root if d.superdomain is None else d.superdomain.root
-    F = nField(root, np.zeros(f.sshape))  #
+    #  = d.root if d.superdomain is None else d.superdomain.root
+    F = nField(d.omega, np.zeros(f.sshape))  #
     np.add.at(F, d.index.conec_r, envals)
     return F
 
 
 def eij(u, v):
     as_strided = np.lib.stride_tricks.as_strided
-    eipos1 = u.nfield.eipos
+    eipos1 = u.eipos
     m1, n1 = eipos1.shape
     sz = eipos1.itemsize
-    eipos2 = v.nfield.eipos
+    eipos2 = v.eipos
     m2, n2 = eipos2.shape
     sz = eipos2.itemsize
     ei = as_strided(eipos1, shape=(m1, n1, n2), strides=(n1*sz, sz, 0))
@@ -317,7 +317,7 @@ def qform(A, u=None, v=None):
 #                  % (pq, rs, i, pq, j, rs, i, j), A, u, v)  # SLOW!!!
     A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
     k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
-    i, j = eij(u, v)  # u.nfield.eij
+    i, j = eij(u.nfield, v.nfield)  # u.nfield.eij
     shape = (u.nfield.nsize, v.nfield.nsize)
     k = k.ravel()
     i = i.ravel()

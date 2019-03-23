@@ -197,21 +197,28 @@ class DomainIndex(HierarchicalIndex):
     def __init__(self, coors, conec, domain):
         if coors.__class__ is not self.__class__:
             super(DomainIndex, self).__init__(len(conec))
+            self.glob.conec_g = conec
             if not isinstance(coors, CoorsIndex):
                 self.nidx = CoorsIndex(coors, conec)
             else:
                 self.nidx = coors.subindex()  # used when faces are created
-            self.glob.conec_g = conec
+            self.superdomain = None  # will be updated when faces are created
         else:
             parent = coors
             lst = conec
             super(DomainIndex, self).__init__(parent, lst)
             self.nidx = parent.nidx.subindex(parent.conec[self.lst])
+            self.superdomain = parent.superdomain
         self.domain = domain
 
     def subindex(self, kov, subdomain):
         lst = self[kov] if kov is not None else None
-        return self.__class__(self, lst, subdomain)
+        subindex = self.__class__(self, lst, subdomain)
+        return subindex
+
+    @property
+    def is_face_index(self):
+        return self.superdomain is not None
 
     @property
     def coors(self):
@@ -283,11 +290,11 @@ class DomainIndex(HierarchicalIndex):
     def search_nodes_in_superdomain(self, key):
         # only eidx is searched, nidx is shared between domains
         b = None
-        domain = self.domain
-        while domain.superdomain is not None and b is None:
-            index = domain.superdomain.index
+        superdomain = self.superdomain
+        while superdomain is not None and b is None:
+            index = superdomain.index
             b = index.search_nodes_in_eidx(key)
-            domain = domain.superdomain
+            superdomain = index.superdomain
         return b
 
     def search_nodes_in_faces(self, key):
@@ -378,11 +385,11 @@ class DomainIndex(HierarchicalIndex):
 
     def search_elems_in_superdomain(self, key, sort=True):
         b = None
-        if self.domain.superdomain is not None:  # domain is a face domain
-            keidx = self.domain.superdomain.index.keylevel(key)
+        if self.superdomain is not None:  # domain is a face domain
+            keidx = self.superdomain.index.keylevel(key)
             if keidx is not None:
                 superconec_g = keidx.conec_g[keidx[key]]
-                conec_g = superconec_g[:, self.domain.superdomain.etype.faces]
+                conec_g = superconec_g[:, self.superdomain.etype.faces]
                 conec_g = conec_g.reshape(-1, conec_g.shape[-1])  # to 2D
                 b = tools.in2d(self.conec_g, conec_g, sort=sort)
         return b
@@ -522,7 +529,7 @@ class DomainIndex(HierarchicalIndex):
             fidx.local['boundary'] = cbool
             fidx.local['cut'] = cbool ^ pbool
             fidx.local['CUT'] = cbool ^ rbool
-        faces.superdomain = domain  # assign superdomain for faces domain
+        faces.index.superdomain = domain  # assign superdomain for faces domain
         return faces
 
 
@@ -634,6 +641,31 @@ class Cache(object):
         self.ngroups.clear()
         self.egroups.clear()
 
+
+class Assemble(object):
+    def __init__(self, index):
+        self.index = index
+        self.domain = self.index.superdomain.root
+        if self.domain is None:
+            self.domain = self.index.root.domain
+
+    @tools.cached_property
+    def nlst(self):
+        return self.index.nlst_on(self.domain.index)
+
+    @tools.cached_property
+    def conec(self):
+        return self.index.conec_on(self.domain.index)
+
+    @tools.cached_property
+    def nnode(self):
+        return self.domain.nnode
+
+    @tools.cached_property
+    def ndime(self):
+        return self.domain.ndime
+
+    
 
 # TESTS
 if __name__ == '__main__':

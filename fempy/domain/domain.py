@@ -52,7 +52,6 @@ class BaseDomain(object):
     Base FEM domain consisting in elements of the same type.
     """
     def __init__(self, coors, conec, etype=None, **kwargs):
-        self.superdomain = None
         self.etype = guess_etype(coors, conec, etype)
         self.index = index.DomainIndex(coors, conec, self)
         self.egroups = index.EGroups(self)
@@ -65,7 +64,6 @@ class BaseDomain(object):
     def subdomain(self, key):
         lst = self.egroups[key]
         subdomain = self.__class__(self.index, lst, etype=self.etype)
-        subdomain.superdomain = self.superdomain
         return subdomain
 
     def __getitem__(self, key):
@@ -90,7 +88,7 @@ class BaseDomain(object):
 
     @property
     def omega(self):
-        return self.root if self.superdomain is None else self.superdomain.root
+        return self.root if self.index.superdomain is None else self.index.superdomain.root
 
 #    @property
 #    def difference(self):
@@ -117,38 +115,6 @@ class BaseDomain(object):
         while not h[0].parent is None:
             h = [h[0].parent] + h
         return h
-
-#    @property
-#    def segments(self):
-#        if self.ndime == 0:
-#            return None
-#        elif self.ndime == 1:
-#            edges = self
-#        elif self.ndime == 2:
-#            edges = self.faces
-#        else:
-#            edges = self.faces.faces
-#        return edges.conec[:, edges.etype.segments].reshape(-1, 2)
-#
-#    @property
-#    def rnmsk(self):
-#        return self.index.nidx.on(self.omega.index.nidx)
-#
-#    @property
-#    def rnlst(self):
-#        return np.nonzero(self.rnmsk)[0]
-#
-#    @property
-#    def rconec(self):
-#        return self.rnlst[self.conec]
-#
-#    @property
-#    def remsk(self):
-#        return self.index.on(self.root.index)
-#
-#    @property
-#    def relst(self):
-#        return np.nonzero(self.remsk)[0]
 
     @property
     def nlst(self):
