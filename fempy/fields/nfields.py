@@ -59,76 +59,73 @@ class nField(Field):
 
     @property
     def nsize(self):
-        return self.domain.root.nnode * self.ndofs
-        # return self.domain.rnmsk.size * self.ndofs
-
-    @property
-    def _nipos(self):
-        idx = self.domain.nlst
-        return np.arange(self.nsize).reshape(-1, self.ndofs)[idx]
+        return self.domain.assemble.nnode * self.ndofs
 
     @property
     def nipos(self):
-        return self.factory(self._nipos)
+        idx = self.domain.assemble.nlst
+        return np.arange(self.nsize).reshape(-1, self.ndofs)[idx]
 
     @property
     def eipos(self):
-        return self._nipos[self.domain.conec].reshape(-1, self.edofs)
+        return self.nipos[self.domain.conec].reshape(-1, self.edofs)
 
-    @property
-    def eij(self):
+    def eij(self, other=None):
+        other = self if other is None else other
+        assert self.domain is other.domain  # sorry domain must be the same!
         as_strided = np.lib.stride_tricks.as_strided
-        eipos = self.eipos
-        m, n = eipos.shape
-        sz = eipos.itemsize
-        ei = as_strided(eipos, shape=(m, n, n), strides=(n*sz, sz, 0))
-        ej = as_strided(eipos, shape=(m, n, n), strides=(n*sz, 0, sz))
-        return ei, ej
+        if self is other:
+            eipos = self.eipos
+            m, n = eipos.shape
+            sz = eipos.itemsize
+            ei = as_strided(eipos, shape=(m, n, n), strides=(n*sz, sz, 0))
+            ej = as_strided(eipos, shape=(m, n, n), strides=(n*sz, 0, sz))
+            return ei, ej
+        else:
+            eipos1 = self.eipos
+            eipos2 = other.eipos
+            m, n1 = eipos1.shape
+            m, n2 = eipos2.shape
+            sz = eipos1.itemsize
+            ei = as_strided(eipos1, shape=(m, n1, n2), strides=(n1*sz, sz, 0))
+            ej = as_strided(eipos2, shape=(m, n1, n2), strides=(n2*sz, 0, sz))
+            return ei, ej
 
     @property
     def groups(self):
         return self.domain.ngroups
 
+    def __intersection__(self, other):
+        sd = self.domain
+        od = other.domain
+        if sd.index.nidx.root is od.index.nidx.root:  # same root domain
+            nlist = np.intersect1d(sd.index.nlst_r,
+                                   od.index.nlst_r,
+                                   assume_unique=True)
+            sidx = sd.index.nidx.fromroot(nlist)
+            oidx = od.index.nidx.fromroot(nlist)
+            return sidx, oidx
+        else:
+            raise ValueError("Fields are defined on different root domains")
+
     def __add__(self, other):
         if isinstance(other, nField):
-            sd = self.domain
-            od = other.domain
-            if sd is od:  # the same domains
-                return Field.__add__(self, other)
-            elif sd.index.nidx.root is od.index.nidx.root:  # same root domain
-                # sidx = sd.index.nidx.onloc(od.index.nidx.onroot())
-                # oidx = od.index.nidx.onloc(sd.index.nidx.onroot())
-                nlist = np.intersect1d(sd.index.nlst_r,
-                                       od.index.nlst_r,
-                                       assume_unique=True)
-                sidx = sd.index.nidx.fromroot(nlist)
-                oidx = od.index.nidx.fromroot(nlist)
+            if self.domain is not other.domain:  # different domains
+                sidx, oidx = self.__intersection__(other)
                 res = self.copy()
                 res[sidx] += other[oidx]
                 return res
-            else:
-                raise ValueError("Fields are defined of different domains")
         return Field.__add__(self, other)
 
     def __iadd__(self, other):
         if isinstance(other, nField):
-            sd = self.domain
-            od = other.domain
-            if sd is od:  # the same domains
-                return Field.__iadd__(self, other)
-            elif sd.index.nidx.root is od.index.nidx.root:  # same root domain
-                # sidx = sd.index.nidx.onloc(od.index.nidx.onroot())
-                # oidx = od.index.nidx.onloc(sd.index.nidx.onroot())
-                nlist = np.intersect1d(sd.index.nlst_r,
-                                       od.index.nlst_r, assume_unique=True)
-                sidx = sd.index.nidx.fromroot(nlist)
-                oidx = od.index.nidx.fromroot(nlist)
+            if self.domain is not other.domain:  # different domains
+                sidx, oidx = self.__intersection__(other)
                 res = self
                 res[sidx] += other[oidx]
                 return res
-            else:
-                raise ValueError("Fields are defined of different domains")
-        return Field.__add__(self, other)
+        return Field.__iadd__(self, other)
+
 
     def factory(self, data=None, superdomain=False):
         if data is None:

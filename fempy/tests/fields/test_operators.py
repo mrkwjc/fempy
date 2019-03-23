@@ -291,12 +291,11 @@ class Test_Operators_nField:
             ej = as_strided(eipos2, shape=(m2, n1, n2), strides=(n2*sz, 0, sz))
             return ei, ej
 
-        from fempy.fields.operators import eij
         from fempy.fields.nfields import nScalar, nVector, nTensor
         for f1 in (nScalar(d), nVector(d), nTensor(d)):
             for f2 in (nScalar(d), nVector(d), nTensor(d)):
                 assert np.allclose(meshgrid_eij(f1, f2), strided_eij(f1, f2))
-                assert np.allclose(meshgrid_eij(f1, f2), eij(f1, f2))
+                assert np.allclose(meshgrid_eij(f1, f2), f1.eij(f2))
 
 class Test_Operators_gField:
     coors = np.loadtxt(testdata + 'paraboloid6n.coors')

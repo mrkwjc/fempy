@@ -47,6 +47,9 @@ class BaseOperator(Field):
                          self, onelems(self.nfield))
         return gField(self.nfield.domain, vals)
 
+    def eij(self, other):
+        return self.nfield.eij(other.nfield)
+
     def factory(self, data=None):
         if data is None:
             data = np.zeros(self.shape)
@@ -250,15 +253,9 @@ def lform(f, v=None):
     subscripts = 'eg%s...,egn...%s->en...' % (j, j)
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
     # Assemble
-#    F = np.zeros((d.eidx.nidx.g.na,) + en.shape[2:])
-#    np.add.at(F, d.eidx.conec_a, en)
-    # root = d.root if d.superdomain is None else d.superdomain.root
-    # root = root.domain if hasattr(root, 'domain') else root
-    F = nField(d.omega, np.zeros(en.shape[2:]))  #
-    np.add.at(F, d.index.conec_r, en)
-#    F = nField(d, np.zeros(f.sshape))
-#    np.add.at(F, d.conec, en)
-    return F  # TODO: we should return nfield here
+    F = nField(d.assemble.domain, np.zeros(en.shape[2:]))  #
+    np.add.at(F, d.assemble.conec, en)
+    return F
 
 
 def lformu(f):
@@ -268,27 +265,9 @@ def lformu(f):
     evals = gvals.sum(1)
     envals = np.zeros((d.nelem, d.etype.nnode)+f.sshape)
     envals[:] = evals[:, None]/d.etype.nnode
-#    F = np.zeros((d.eidx.nidx.g.na,) + f.sshape)
-#    np.add.at(F, d.eidx.conec_a, envals)
-#    root = d.root
-#    root = root.domain if hasattr(root, 'domain') else root
-    #  = d.root if d.superdomain is None else d.superdomain.root
-    F = nField(d.omega, np.zeros(f.sshape))  #
-    np.add.at(F, d.index.conec_r, envals)
+    F = nField(d.assemble.domain, np.zeros(f.sshape))  #
+    np.add.at(F, d.assemble.conec, envals)
     return F
-
-
-def eij(u, v):
-    as_strided = np.lib.stride_tricks.as_strided
-    eipos1 = u.eipos
-    m1, n1 = eipos1.shape
-    sz = eipos1.itemsize
-    eipos2 = v.eipos
-    m2, n2 = eipos2.shape
-    sz = eipos2.itemsize
-    ei = as_strided(eipos1, shape=(m1, n1, n2), strides=(n1*sz, sz, 0))
-    ej = as_strided(eipos2, shape=(m2, n1, n2), strides=(n2*sz, 0, sz))
-    return ei, ej
 
 
 def qform(A, u=None, v=None):
@@ -317,7 +296,7 @@ def qform(A, u=None, v=None):
 #                  % (pq, rs, i, pq, j, rs, i, j), A, u, v)  # SLOW!!!
     A = np.einsum('egm%s%s, eg%s%s -> egm%s%s' % (i, pq, pq, rs, i, rs), u, A)
     k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
-    i, j = eij(u.nfield, v.nfield)  # u.nfield.eij
+    i, j = u.eij(v)   #eij(u.nfield, v.nfield)  # u.nfield.eij
     shape = (u.nfield.nsize, v.nfield.nsize)
     k = k.ravel()
     i = i.ravel()

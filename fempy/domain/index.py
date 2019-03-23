@@ -642,16 +642,33 @@ class Cache(object):
         self.egroups.clear()
 
 
-class Assemble(object):
-    def __init__(self, index):
+class AssembleInfo(object):
+    def __init__(self, index, assemble_domain=None):
         self.index = index
-        self.domain = self.index.superdomain.root
-        if self.domain is None:
-            self.domain = self.index.root.domain
+        self._domain = assemble_domain
+
+    @property
+    def domain(self):
+        if self._domain is None:
+            if self.index.superdomain is None:
+                return self.index.root.domain
+            else:
+                return self.index.superdomain.root
+        return self._domain
+
+    @domain.setter
+    def domain(self, value):
+        self._domain = value
+        self.invalidate_caches()
+
+    @domain.deleter
+    def domain(self):
+        self._domain = None
+        self.invalidate_caches()
 
     @tools.cached_property
     def nlst(self):
-        return self.index.nlst_on(self.domain.index)
+        return np.unique(self.conec.ravel())
 
     @tools.cached_property
     def conec(self):
@@ -661,11 +678,9 @@ class Assemble(object):
     def nnode(self):
         return self.domain.nnode
 
-    @tools.cached_property
-    def ndime(self):
-        return self.domain.ndime
+    def invalidate_caches(self):
+        tools.invalidate_caches(self)
 
-    
 
 # TESTS
 if __name__ == '__main__':

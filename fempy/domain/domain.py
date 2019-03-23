@@ -13,7 +13,7 @@ from fempy.domain.elems import guess_etype
 import fempy.domain.tools as tools
 import fempy.domain.index as index
 
-# We will use cached property throughout domains
+# We will use cached property as default throughout domains
 property = tools.cached_property
 
 
@@ -78,6 +78,10 @@ class BaseDomain(object):
         return None if self.faces is None else self.faces['boundary']
 
     @property
+    def assemble(self):
+        return index.AssembleInfo(self.index)
+
+    @property
     def parent(self):
         if self.index.parent is not None:
             return self.index.parent.domain
@@ -85,22 +89,6 @@ class BaseDomain(object):
     @property
     def root(self):
         return self.index.root.domain
-
-    @property
-    def omega(self):
-        return self.root if self.index.superdomain is None else self.index.superdomain.root
-
-#    @property
-#    def difference(self):
-#        if self._difference is None:
-#            self._difference = self.parent[~self.index.msk]
-#        return self._difference
-#
-#    @property
-#    def complement(self):
-#        if self._complement is None:
-#            self._complement = self.root[~self.index.onroot()]
-#        return self._complement
 
     @property
     def dims(self):
@@ -115,10 +103,6 @@ class BaseDomain(object):
         while not h[0].parent is None:
             h = [h[0].parent] + h
         return h
-
-    @property
-    def nlst(self):
-        return self.index.nlst_on(self.omega.index)
 
     @property
     def ndime(self):
@@ -201,12 +185,10 @@ class BaseDomain(object):
     def vol(self):
         return self.gvol.sum()
 
-#    @property
-#    def nvol(self):
-#        from fempy.fields.operators import lform
-#        nvol = nScalar(self)
-#        nvol[:] = lform(gScalar(self, 1.))  # lform currently returns array
-#        return nvol
+    @property
+    def nvol(self):
+        from fempy.fields.operators import lform
+        return lform(gScalar(self, 1.))
 #
 #    @property
 #    def nvolu(self):
@@ -247,12 +229,13 @@ class BaseDomain(object):
         return gshpd
 
     def invalidate_caches(self):
-        tools.invalidate_caches(self, blacklist=['faces', 'boundary'])
-        # invalidate reccurently faces
-        if self.faces is not None:
-            self.faces.invalidate_caches()
-        if self.boundary is not None:
-            self.boundary.invalidate_caches()
+        blacklist = ['faces', 'boundary', 'assemble']
+        tools.invalidate_caches(self, blacklist=blacklist)
+        # invalidate caches in blacklisted attributes
+        for name in blacklist:
+            obj = self.__dict__.get(name, None)
+            if obj is not None:
+                obj.invalidate_caches()
 
     def update(self, disp=None):
         if disp is not None:
