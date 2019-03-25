@@ -4,7 +4,7 @@ Created on Fri Feb 10 11:07:43 2017
 
 @author: mwojc
 """
-from fempy.compat import collections
+from fempy.compat import collections, builtins
 import numpy as np
 import fempy.domain.tools as tools
 
@@ -179,7 +179,6 @@ class CoorsIndex(HierarchicalIndex):
             parent = len(coors)
             super(CoorsIndex, self).__init__(parent, lst)
             self.glob.coors = coors
-#            self.glob.cache = Cache()
         else:
             parent = coors
             super(CoorsIndex, self).__init__(parent, lst)
@@ -332,7 +331,10 @@ class DomainIndex(HierarchicalIndex):
 
     def nvalue(self, key):
         v = self.nbool(key)
-        v = self.nvar(key) if v is None else v
+        if v is None:
+            v = self.nvar(key)
+#            if v is not None:
+#                self.nvar_names.add(key)  # register nvar name
         return v
 
     def nexpr(self, key):
@@ -534,102 +536,132 @@ class DomainIndex(HierarchicalIndex):
 
 
 class NGroups(collections.abc.MutableMapping):
-    def __init__(self, domain):
-        self.domain = domain
-#        self.cache = copy.copy(self.domain.index.nidx.root.glob.cache)
-#        self.use_cache = True
+    def __init__(self, index):
+        self.index = index
+        # self.cache = create_cache(index)
+        # self.use_cache = True
 
     def __getitem__(self, key):
-#        if isinstance(key, str) and self.use_cache:
-#            # cache = self.domain.index.nidx.root.glob.cache
-#            value = self.cache.get_ngroup(self.domain.index, key)
-#            if value is None:
-#                value = self.domain.index.ngroup(key)
-#                self.cache.set_ngroup(self.domain.index, key, value)
-#            return value
-        return self.domain.index.ngroup(key)
+        # if self.use_cache:
+        #    return self.cache.get_ngroup(key)
+        return self.index.ngroup(key)
 
     def __setitem__(self, key, value):
-#        self.cache.uncache(key)
-        self.domain.index.nidx[key] = value
+        # self.cache.uncache(key)
+        self.index.nidx[key] = value
 
     def __delitem__(self, key):
-#        self.cache.uncache(key)
-        del self.domain.index.nidx[key]
+        # self.cache.uncache(key)
+        del self.index.nidx[key]
 
     def __iter__(self):
-        return iter(self.domain.index.nidx)
+        return iter(self.index.nidx)
 
     def __len__(self):
-        return len(self.domain.index.nidx.keys())
+        return len(self.index.nidx.keys())
 
     def setlocal(self, key, value):
+        # self.cache.uncache(key)
+        self.index.nidx.local[key] = value
+
+#    def setitem_g(self, key, value=None):
 #        self.cache.uncache(key)
-        self.domain.index.nidx.local[key] = value
+#        self.index.nidx.setitem_g(key, value)
+#
+#    def update_g(self, kdict):
+#        for key, value in kdict.items():
+#            self.setitem_g(key, value)
 
     def nums(self, kov=None, sortby=None, reverse=False):
-        return self.domain.index.ngroup(kov, sortby, reverse)
+        return self.index.ngroup(kov, sortby, reverse)
+
+
+
 
 
 class EGroups(collections.abc.MutableMapping):
-    def __init__(self, domain):
-        self.domain = domain
+    def __init__(self, index):
+        self.index = index
 
     def __getitem__(self, key):
-        return self.domain.index.egroup(key)
+        return self.index.egroup(key)
 
     def __setitem__(self, key, value):
-        self.domain.index[key] = value
+        self.index[key] = value
 
     def __delitem__(self, key):
-        del self.domain.index[key]
+        del self.index[key]
 
     def __iter__(self):
-        return iter(self.domain.index)
+        return iter(self.index)
 
     def __len__(self):
-        return len(self.domain.index.keys())
+        return len(self.index.keys())
 
     def setlocal(self, key, value):
-        self.domain.index.local[key] = value
+        self.index.local[key] = value
+
+
+def create_cache(index):
+    try:
+        cache = index.nidx.root.glob.cache.copy(index)
+    except AttributeError:
+        cache = Cache(index)
+        index.nidx.root.glob.cache = cache
+    return cache
 
 
 class Cache(object):
-    def __init__(self):
-        self.egroups = {}
-        self.ngroups = {}
-        self.nvar_names = set()
-        self.evar_names = set()
+    def __init__(self, index):
+        self.index = index
+        self.ID = id(index)
+        self.egroups = {self.ID: {}}
+        self.ngroups = {self.ID: {}}
+        self.nvar_names = {self.ID: set()}  # should be updated by nvar
+        self.evar_names = {self.ID: set()}
 
-    def set_ngroup(self, index, key, value):
-        # First remove key from current caches. This removes key from all
-        # registered IDs which is not optimal, but it is safe at least.
+    def copy(self, index):
+        import copy
+        cp = copy.copy(self)
+        cp.index = index
+        cp.ID = id(index)
+        cp.egroups[cp.ID] = {}
+        cp.ngroups[cp.ID] = {}
+        cp.nvar_names[cp.ID] = set()
+        cp.evar_names[cp.ID] = set()
+        return cp
+
+    def set_ngroup(self, key, value):
         self.uncache(key)
-        ID = id(index)
-        self.ngroups.setdefault(ID, {})
         names = set(tools.get_names_from_expression(key))
-        if names.isdisjoint(self.nvar_names):  # never cache nvars
-            self.ngroups[ID][key] = value
+        if names.isdisjoint(self.nvar_names[self.ID]):  # never cache nvars
+            self.ngroups[self.ID][key] = value
 
-    def get_ngroup(self, index, key):
-        ID = id(index)
-        dct = self.ngroups.get(ID, None)
-        value = dct.get(key, None) if dct is not None else None
+    def get_ngroup(self, key):
+        value = self.ngroups[self.ID].get(key, None)
+        if value is None:
+            value = self.index.ngroup(key)
+            if isinstance(key, str):
+                self.set_ngroup(key, value)
         return value
 
-    def set_egroup(self, index, key, value):
-        self.uncache(key)   # first remove key from current caches
-        ID = id(index)
-        self.egroups.setdefault(ID, {})
+    def set_egroup(self, key, value):
+        self.uncache(key)
         names = set(tools.get_names_from_expression(key))
-        if names.isdisjoint(self.evar_names):  # never cache evars
-            self.egroups[ID][key] = value
+        if names.isdisjoint(self.evar_names[self.ID]):  # never cache evars
+            self.egroups[self.ID][key] = value
 
-    def get_egroup(self, index, key):
-        ID = id(index)
-        return self.egroups[ID].get(key, None)
+    def get_egroup(self, key):
+        value = self.egroups[self.ID].get(key, None)
+        if value is None:
+            value = self.index.egroup(key)
+            if isinstance(key, str):
+                self.set_egroup(key, value)
+        return value
 
     def uncache(self, key):
+        # Remove key from current caches. This removes key from all
+        # registered IDs which is not optimal, but it is safe at least.
         for cache in [self.ngroups, self.egroups]:
             for ids, dct in cache.items():
                 for k, v in list(dct.items()):
@@ -637,9 +669,68 @@ class Cache(object):
                     if key in tools.get_names_from_expression(k):
                         dct.pop(key, None)
 
-    def invalidate_caches(self):
-        self.ngroups.clear()
-        self.egroups.clear()
+    def invalidate(self):
+        self.ngroups[self.ID].clear()
+        self.egroups[self.ID].clear()
+        self.nvar_names[self.ID].clear()
+        self.evar_names[self.ID].clear()
+
+
+#class Cache(object):
+#    def __init__(self, index):
+#        self.index = index
+#        self.ID = id(index)
+#        self.egroups = {self.ID: {}}
+#        self.ngroups = {self.ID: {}}
+#        self.nvar_names = set()  # should be updated when nvar is called
+#        self.evar_names = set()
+#
+#    def copy(self, index):
+#        import copy
+#        cp = copy.copy(self)
+#        cp.index = index
+#        cp.ID = id(index)
+#
+#    def set_ngroup(self, index, key, value):
+#        # First remove key from current caches. This removes key from all
+#        # registered IDs which is not optimal, but it is safe at least.
+#        self.uncache(key)
+#        ID = id(index)
+#        self.ngroups.setdefault(ID, {})
+#        names = set(tools.get_names_from_expression(key))
+#        if names.isdisjoint(self.nvar_names):  # never cache nvars
+#            self.ngroups[ID][key] = value
+#
+#    def get_ngroup(self, index, key):
+#        ID = id(index)
+#        dct = self.ngroups.get(ID, None)
+#        value = dct.get(key, None) if dct is not None else None
+#        return value
+#
+#    def set_egroup(self, index, key, value):
+#        self.uncache(key)   # first remove key from current caches
+#        ID = id(index)
+#        self.egroups.setdefault(ID, {})
+#        names = set(tools.get_names_from_expression(key))
+#        if names.isdisjoint(self.evar_names):  # never cache evars
+#            self.egroups[ID][key] = value
+#
+#    def get_egroup(self, index, key):
+#        ID = id(index)
+#        return self.egroups[ID].get(key, None)
+#
+#    def uncache(self, key):
+#        for cache in [self.ngroups, self.egroups]:
+#            for ids, dct in cache.items():
+#                for k, v in list(dct.items()):
+#                    dct.pop(key, None)
+#                    if key in tools.get_names_from_expression(k):
+#                        dct.pop(key, None)
+#
+#    def invalidate_caches(self):
+#        self.ngroups.clear()
+#        self.egroups.clear()
+
 
 
 class AssembleInfo(object):
@@ -647,7 +738,7 @@ class AssembleInfo(object):
         self.index = index
         self._domain = assemble_domain
 
-    @property
+    @builtins.property
     def domain(self):
         if self._domain is None:
             if self.index.superdomain is None:

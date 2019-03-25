@@ -54,8 +54,8 @@ class BaseDomain(object):
     def __init__(self, coors, conec, etype=None, **kwargs):
         self.etype = guess_etype(coors, conec, etype)
         self.index = index.DomainIndex(coors, conec, self)
-        self.egroups = index.EGroups(self)
-        self.ngroups = index.NGroups(self)
+        self.egroups = index.EGroups(self.index)
+        self.ngroups = index.NGroups(self.index)
         self.init(**kwargs)
 
     def init(self, **kwargs):
