@@ -75,8 +75,8 @@ class Simple2D(object):
     def domain2D(self):
         d = Domain(self.coors.copy(), self.conec2D, egroups=self.egroups2D,
                    ngroups=self.ngroups)
-        d.faces.index.update_by_conec_g(self.cegroups1D)
-        d.faces.faces.index.update_by_conec_g(self.cegroups0D)
+        d.faces.egroups.update_by_conec_g(self.cegroups1D)
+        d.faces.faces.egroups.update_by_conec_g(self.cegroups0D)
 #        ff = d.faces.faces
 #        for k, v in self.egroups1D.items():
 #            f.eidx.root.set_value_by_conec(k, self.conec1D[v])
@@ -92,7 +92,7 @@ class Simple2D(object):
     def domain1D(self):
         d = Domain(self.coors.copy(), self.conec1D, egroups=self.egroups1D,
                    ngroups=self.ngroups)
-        d.faces.index.update_by_conec_g(self.cegroups0D)
+        d.faces.egroups.update_by_conec_g(self.cegroups0D)
 #        f = d.faces
 #        for k, v in self.egroups0D.items():
 #            f.egroups.set_group_by_conec(k, self.conec0D[v], glob=True)
@@ -169,9 +169,9 @@ class Simple3D(object):
     def domain3D(self):
         d = Domain(self.coors.copy(), self.conec3D, egroups=self.egroups3D,
                    ngroups=self.ngroups)
-        d.faces.index.update_by_conec_g(self.cegroups2D)
-        d.faces.faces.index.update_by_conec_g(self.cegroups1D)
-        d.faces.faces.faces.index.update_by_conec_g(self.cegroups0D)
+        d.faces.egroups.update_by_conec_g(self.cegroups2D)
+        d.faces.faces.egroups.update_by_conec_g(self.cegroups1D)
+        d.faces.faces.faces.egroups.update_by_conec_g(self.cegroups0D)
         return d
 #
 #        f = d.faces

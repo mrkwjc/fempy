@@ -257,17 +257,18 @@ class TestSimpleDomain2D(common.Simple2D):
         assert len(bu) == 8
         assert np.allclose(bu, 5)
 
-    def test_ngroups_nums_indices(self):
+    def test_ngroups_sorted_indices(self):
         allc = np.allclose
         d = self.domain2D
-        assert allc(d.ngroups.nums('l'), [0, 3, 6])
-        assert allc(d.ngroups.nums('l', reverse=True), [6, 3, 0])
-        assert allc(d.ngroups.nums('l', 'y', reverse=False), [0, 3, 6])
-        assert allc(d.ngroups.nums('cross'), [2, 4, 6])
-        assert allc(d.ngroups.nums('cross', 'x'), [6, 4, 2])
-        assert allc(d.ngroups.nums('cross', 'y'), [2, 4, 6])
-        assert allc(d.ngroups.nums('cross', 'xy'), [2, 4, 6])
-        assert allc(d.ngroups.nums('cross', 'yx'), [6, 4, 2])
+        ngroup = d.ngroups.ngroup
+        assert allc(ngroup('l'), [0, 3, 6])
+        assert allc(ngroup('l', reverse=True), [6, 3, 0])
+        assert allc(ngroup('l', 'y', reverse=False), [0, 3, 6])
+        assert allc(ngroup('cross'), [2, 4, 6])
+        assert allc(ngroup('cross', 'x'), [6, 4, 2])
+        assert allc(ngroup('cross', 'y'), [2, 4, 6])
+        assert allc(ngroup('cross', 'xy'), [2, 4, 6])
+        assert allc(ngroup('cross', 'yx'), [6, 4, 2])
 
     def test_cached_properties(self):
         d = self.domain2D

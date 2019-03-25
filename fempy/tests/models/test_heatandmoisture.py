@@ -35,7 +35,7 @@ class Test_HAM(object):
         m.time1 = 7. * 24 * 3600  # finish time, 7 days
         m.solve(verbose=False, rtol=1e-4, atol=1e-4)  # solve
         ###
-        scs = m.domain.ngroups.nums(sortby='x')
+        scs = m.domain.ngroups.ngroup(sortby='x')
         x = m.domain.coors[scs, 0]
         # Test after 7 days
         m.sol(7. * 24 * 3600)

@@ -195,7 +195,7 @@ class TestDomainIndex(Simple2D):
             d.faces.faces.index.egroup('q3')
         assert np.allclose(d.index.egroup('q3ff'), [4, 5])
         # from nodes
-        d.index.nidx.setitem_g('q2n', [1, 2, 4, 5, 9])
+        d.ngroups.setitem_g('q2n', [1, 2, 4, 5, 9])
         assert np.allclose(d.index.egroup('q2n'), [2, 3])
 
         # DOMAIN FACES EGROUPS
@@ -213,7 +213,7 @@ class TestDomainIndex(Simple2D):
                                                   [4, 6], [6, 4],
                                                   [4, 7],
                                                   [6, 3], [7, 6]]))  # ???
-        d.index.nidx.setitem_g('q3n', [3, 4, 6, 7])
+        d.ngroups.setitem_g('q3n', [3, 4, 6, 7])
         self.agreed_conec('q3n', d.faces, np.asarray([[3, 4], [4, 3],
                                                       [4, 6], [6, 4],
                                                       [4, 7], [7, 4],
@@ -256,7 +256,8 @@ class TestDomainIndex(Simple2D):
         assert np.allclose(s.index.egroup('q3'), [0])
         assert np.allclose(s.index.egroup('q4'), [1])
         # ngroup from faces
-        d = self.create_index()
+        # d = self.create_index()
+        d = self.domain2D
         s = d.subdomain('q4')
         assert np.allclose(s.index.ngroup('t'), [2, 3])
         # ngroup from faces faces

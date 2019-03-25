@@ -40,10 +40,10 @@ def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
     d = dtype(coors, conec, etype)
     if egroups is not None:
         # d.index.eidx.root.glob.update(egroups)
-        d.index.update_g(egroups)
+        d.egroups.update_g(egroups)
     if ngroups is not None:
         # d.index.nidx.root.glob.update(ngroups)
-        d.index.nidx.update_g(ngroups)
+        d.ngroups.update_g(ngroups)
     return d
 
 
@@ -54,8 +54,8 @@ class BaseDomain(object):
     def __init__(self, coors, conec, etype=None, **kwargs):
         self.etype = guess_etype(coors, conec, etype)
         self.index = index.DomainIndex(coors, conec, self)
-        self.egroups = index.EGroups(self.index)
-        self.ngroups = index.NGroups(self.index)
+        self.egroups = index.EGroups(self)
+        self.ngroups = index.NGroups(self)
         self.init(**kwargs)
 
     def init(self, **kwargs):

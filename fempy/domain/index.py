@@ -152,13 +152,6 @@ class HierarchicalIndex(collections.abc.MutableMapping):
         v = root.glob[kov][root.msk]
         return root.on(self, v, nums)
 
-    def setitem_g(self, key, value=None):
-        self.root.glob[key] = value
-
-    def update_g(self, kdict):
-        for key, value in kdict.items():
-            self.setitem_g(key, value)
-
 
 # class ArrayHierarchicalIndex(HierarchicalIndex):
 #    def __init__(self, array, lst=None):
@@ -262,18 +255,6 @@ class DomainIndex(HierarchicalIndex):
     def nlst_on(self, other):
         return np.unique(self.conec_on(other).ravel())
 
-    def setitem_by_conec_g(self, key, conec_g, sort=True):
-        glob = self.root.glob
-        glob[key] = tools.in2d(glob.conec_g, conec_g, sort=sort)
-
-    def update_by_conec_g(self, cdict, sort=True):
-        for k, v in cdict.items():
-            self.setitem_by_conec_g(k, v, sort=sort)
-
-    def map_by_conec_g(self, kdict, conec_g, sort=True):
-        for k, v in kdict.items():
-            self.setitem_by_conec_g(k, conec_g[v], sort=sort)
-
     def search_nodes_in_nidx(self, key):
         # test nidx
         b = self.nidx.get(key, None)
@@ -308,18 +289,18 @@ class DomainIndex(HierarchicalIndex):
         return b
 
     def nbool(self, key):
-        b = self.search_nodes_in_nidx(key)                 # try nidx
+        index = self
+        b = index.search_nodes_in_nidx(key)                 # try nidx
         if b is None:
-            b = self.search_nodes_in_eidx(key)             # try eidx
+            b = index.search_nodes_in_eidx(key)             # try eidx
             if b is None:
-                b = self.search_nodes_in_superdomain(key)  # try superdomain
+                b = index.search_nodes_in_superdomain(key)  # try superdomain
                 if b is None:
-                    b = self.search_nodes_in_faces(key)    # try faces
+                    b = index.search_nodes_in_faces(key)    # try faces
         return b
 
     def nvar(self, key):
-        # if hasattr(domain, 'nvar') and key in domain.nvar:
-        #     return domain.nvar[key]
+        # nvars probably should be another dict-like!
         if key in 'xyzXYZ':
             coorsT = self.domain.coors.T
             if key in 'xX' and len(coorsT) >= 1:
@@ -333,15 +314,12 @@ class DomainIndex(HierarchicalIndex):
         v = self.nbool(key)
         if v is None:
             v = self.nvar(key)
-#            if v is not None:
-#                self.nvar_names.add(key)  # register nvar name
         return v
 
     def nexpr(self, key):
         if not isinstance(key, str):
             value = self.search_nodes_in_nidx(key)
         else:
-            # value = tools._expr(lambda x: nvalue(domain, x), key)
             value = tools.expr(self.nvalue, key)
         if not isinstance(value, np.ndarray) or \
             not value.dtype == np.bool or \
@@ -350,35 +328,22 @@ class DomainIndex(HierarchicalIndex):
                            "to proper boolean mask: '%s, %s'" % (key, value))
         return value
 
-    def ngroup(self, kov=None, sortby=None, reverse=False):
+    def ngroup(self, kov=None):
         # Valid keys are: None, str and array-like of bool or int type
         # idx = np.nonzero(self[key])[0]
+        n = self.nidx.n
         if kov is None:
-            idx = np.arange(self.nidx.n)
+            idx = np.arange(n)
         elif isinstance(kov, str):
             idx = np.nonzero(self.nexpr(kov))[0]
         else:  # bool or int
             kov = np.asarray(kov)
             if kov.dtype == np.bool:
-                assert len(kov) == self.nidx.n, 'Invalid boolean index length'
+                assert len(kov) == n, 'Invalid boolean index length'
                 idx = np.nonzero(kov)[0]
             else:  # integer array
-                assert kov.max() < self.nidx.n, 'Invalid integer index entry'
+                assert kov.max() < n, 'Invalid integer index entry'
                 idx = kov
-        if sortby is not None:
-            coors = self.domain.coors[idx]
-            for sc in sortby:
-                c = 0 if sc in (0, 'x') else None
-                c = 1 if c is None and sc in (1, 'y') else c
-                c = 2 if c is None and sc in (2, 'z') else c
-                assert c is not None, "Wrong sorting definition"
-                assert c < coors.shape[1], "Sorry, cannot sort by {}-th "
-                "dimension".format(c)
-                si = coors[:, c].argsort()
-                idx = idx[si]
-                coors = coors[si]
-        if reverse:
-            idx = idx[::-1]
         return idx
 
     def search_elems_in_eidx(self, key):
@@ -406,18 +371,10 @@ class DomainIndex(HierarchicalIndex):
                 fb = fidx.search_elems_in_faces(key)  # faces of faces...
             else:
                 b = fb.reshape(-1, len(self.domain.etype.faces)).all(1)
-#                fbr = faces.eidx.onroot(fb)
-#                fbr = fbr.reshape(-1, len(self.domain.etype.faces))
-#                dbr = fbr.all(1)
-#                b = domain.eidx.onloc(dbr)
         return b
 
     def search_elems_in_nodes(self, key):
         b = self.nbool(key)
-#        b = search_nodes_in_nidx(domain, key)
-#        while domain.faces is not None and b is None:
-#            b = search_nodes_in_nidx(domain.faces, key)
-#            domain = domain.faces
         if b is not None:
             b = b[self.conec].all(1)
         return b
@@ -433,8 +390,6 @@ class DomainIndex(HierarchicalIndex):
         return b
 
     def evar(self, key):
-        # if hasattr(domain, 'evar') and key in domain.evar:
-        #     return domain.evar[key]
         domain = self.domain
         if key in 'xyzXYZ' or key in ['xmin', 'xmax',
                                       'ymin', 'ymax',
@@ -463,7 +418,8 @@ class DomainIndex(HierarchicalIndex):
 
     def evalue(self, key, sort=True):
         v = self.ebool(key, sort=sort)
-        v = self.evar(key) if v is None else v
+        if v is None:
+            v = self.evar(key)
         return v
 
     def eexpr(self, key, sort=True):
@@ -482,17 +438,18 @@ class DomainIndex(HierarchicalIndex):
     def egroup(self, kov, sort=True):
         # Valid keys are: None, str and array-like of bool or int type
         # idx = np.nonzero(self[key])[0]
+        n = self.n
         if kov is None:
-            idx = np.arange(self.n)
+            idx = np.arange(n)
         elif isinstance(kov, str):
             idx = np.nonzero(self.eexpr(kov, sort=sort))[0]
         else:  # bool or int
             kov = np.asarray(kov)
             if kov.dtype == np.bool:
-                assert len(kov) == self.n, 'Invalid boolean index length'
+                assert len(kov) == n, 'Invalid boolean index length'
                 idx = np.nonzero(kov)[0]
             else:  # integer array
-                assert kov.max() < self.n, 'Invalid integer index entry'
+                assert kov.max() < n, 'Invalid integer index entry'
                 idx = kov
         return idx
 
@@ -536,201 +493,92 @@ class DomainIndex(HierarchicalIndex):
 
 
 class NGroups(collections.abc.MutableMapping):
-    def __init__(self, index):
-        self.index = index
-        # self.cache = create_cache(index)
-        # self.use_cache = True
+    def __init__(self, domain):
+        self.domain = domain
+        self.local = self.domain.index.nidx.local
 
     def __getitem__(self, key):
-        # if self.use_cache:
-        #    return self.cache.get_ngroup(key)
-        return self.index.ngroup(key)
+        return self.domain.index.ngroup(key)
 
     def __setitem__(self, key, value):
-        # self.cache.uncache(key)
-        self.index.nidx[key] = value
+        self.domain.index.nidx[key] = value
 
     def __delitem__(self, key):
-        # self.cache.uncache(key)
-        del self.index.nidx[key]
+        del self.domain.index.nidx[key]
 
     def __iter__(self):
-        return iter(self.index.nidx)
+        return iter(self.domain.index.nidx)
 
     def __len__(self):
-        return len(self.index.nidx.keys())
+        return len(self.domain.index.nidx.keys())
 
-    def setlocal(self, key, value):
-        # self.cache.uncache(key)
-        self.index.nidx.local[key] = value
+    def setitem_g(self, key, value=None):
+        self.domain.index.nidx.root.glob[key] = value
 
-#    def setitem_g(self, key, value=None):
-#        self.cache.uncache(key)
-#        self.index.nidx.setitem_g(key, value)
-#
-#    def update_g(self, kdict):
-#        for key, value in kdict.items():
-#            self.setitem_g(key, value)
+    def update_g(self, kdict):
+        for key, value in kdict.items():
+            self.setitem_g(key, value)
 
-    def nums(self, kov=None, sortby=None, reverse=False):
-        return self.index.ngroup(kov, sortby, reverse)
-
-
-
+    def ngroup(self, kov=None, sortby=None, reverse=False):
+        idx = self.domain.index.ngroup(kov)
+        if sortby is not None:
+            coors = self.domain.coors[idx]
+            for sc in sortby:
+                c = 0 if sc in (0, 'x') else None
+                c = 1 if c is None and sc in (1, 'y') else c
+                c = 2 if c is None and sc in (2, 'z') else c
+                assert c is not None, "Wrong sorting definition"
+                assert c < coors.shape[1], "Sorry, cannot sort by {}-th "
+                "dimension".format(c)
+                si = coors[:, c].argsort()
+                idx = idx[si]
+                coors = coors[si]
+        if reverse:
+            idx = idx[::-1]
+        return idx
 
 
 class EGroups(collections.abc.MutableMapping):
-    def __init__(self, index):
-        self.index = index
+    def __init__(self, domain):
+        self.domain = domain
+        self.local = self.domain.index.local
 
     def __getitem__(self, key):
-        return self.index.egroup(key)
+        return self.domain.index.egroup(key)
 
     def __setitem__(self, key, value):
-        self.index[key] = value
+        self.domain.index[key] = value
 
     def __delitem__(self, key):
-        del self.index[key]
+        del self.domain.index[key]
 
     def __iter__(self):
-        return iter(self.index)
+        return iter(self.domain.index)
 
     def __len__(self):
-        return len(self.index.keys())
+        return len(self.domain.index.keys())
 
-    def setlocal(self, key, value):
-        self.index.local[key] = value
+    def setitem_g(self, key, value=None):
+        self.domain.index.root.glob[key] = value
 
+    def update_g(self, kdict):
+        for key, value in kdict.items():
+            self.setitem_g(key, value)
 
-def create_cache(index):
-    try:
-        cache = index.nidx.root.glob.cache.copy(index)
-    except AttributeError:
-        cache = Cache(index)
-        index.nidx.root.glob.cache = cache
-    return cache
+    def setitem_by_conec_g(self, key, conec_g, sort=True):
+        glob = self.domain.index.root.glob
+        glob[key] = tools.in2d(glob.conec_g, conec_g, sort=sort)
 
+    def update_by_conec_g(self, cdict, sort=True):
+        for k, v in cdict.items():
+            self.setitem_by_conec_g(k, v, sort=sort)
 
-class Cache(object):
-    def __init__(self, index):
-        self.index = index
-        self.ID = id(index)
-        self.egroups = {self.ID: {}}
-        self.ngroups = {self.ID: {}}
-        self.nvar_names = {self.ID: set()}  # should be updated by nvar
-        self.evar_names = {self.ID: set()}
+    def map_by_conec_g(self, kdict, conec_g, sort=True):
+        for k, v in kdict.items():
+            self.setitem_by_conec_g(k, conec_g[v], sort=sort)
 
-    def copy(self, index):
-        import copy
-        cp = copy.copy(self)
-        cp.index = index
-        cp.ID = id(index)
-        cp.egroups[cp.ID] = {}
-        cp.ngroups[cp.ID] = {}
-        cp.nvar_names[cp.ID] = set()
-        cp.evar_names[cp.ID] = set()
-        return cp
-
-    def set_ngroup(self, key, value):
-        self.uncache(key)
-        names = set(tools.get_names_from_expression(key))
-        if names.isdisjoint(self.nvar_names[self.ID]):  # never cache nvars
-            self.ngroups[self.ID][key] = value
-
-    def get_ngroup(self, key):
-        value = self.ngroups[self.ID].get(key, None)
-        if value is None:
-            value = self.index.ngroup(key)
-            if isinstance(key, str):
-                self.set_ngroup(key, value)
-        return value
-
-    def set_egroup(self, key, value):
-        self.uncache(key)
-        names = set(tools.get_names_from_expression(key))
-        if names.isdisjoint(self.evar_names[self.ID]):  # never cache evars
-            self.egroups[self.ID][key] = value
-
-    def get_egroup(self, key):
-        value = self.egroups[self.ID].get(key, None)
-        if value is None:
-            value = self.index.egroup(key)
-            if isinstance(key, str):
-                self.set_egroup(key, value)
-        return value
-
-    def uncache(self, key):
-        # Remove key from current caches. This removes key from all
-        # registered IDs which is not optimal, but it is safe at least.
-        for cache in [self.ngroups, self.egroups]:
-            for ids, dct in cache.items():
-                for k, v in list(dct.items()):
-                    dct.pop(key, None)
-                    if key in tools.get_names_from_expression(k):
-                        dct.pop(key, None)
-
-    def invalidate(self):
-        self.ngroups[self.ID].clear()
-        self.egroups[self.ID].clear()
-        self.nvar_names[self.ID].clear()
-        self.evar_names[self.ID].clear()
-
-
-#class Cache(object):
-#    def __init__(self, index):
-#        self.index = index
-#        self.ID = id(index)
-#        self.egroups = {self.ID: {}}
-#        self.ngroups = {self.ID: {}}
-#        self.nvar_names = set()  # should be updated when nvar is called
-#        self.evar_names = set()
-#
-#    def copy(self, index):
-#        import copy
-#        cp = copy.copy(self)
-#        cp.index = index
-#        cp.ID = id(index)
-#
-#    def set_ngroup(self, index, key, value):
-#        # First remove key from current caches. This removes key from all
-#        # registered IDs which is not optimal, but it is safe at least.
-#        self.uncache(key)
-#        ID = id(index)
-#        self.ngroups.setdefault(ID, {})
-#        names = set(tools.get_names_from_expression(key))
-#        if names.isdisjoint(self.nvar_names):  # never cache nvars
-#            self.ngroups[ID][key] = value
-#
-#    def get_ngroup(self, index, key):
-#        ID = id(index)
-#        dct = self.ngroups.get(ID, None)
-#        value = dct.get(key, None) if dct is not None else None
-#        return value
-#
-#    def set_egroup(self, index, key, value):
-#        self.uncache(key)   # first remove key from current caches
-#        ID = id(index)
-#        self.egroups.setdefault(ID, {})
-#        names = set(tools.get_names_from_expression(key))
-#        if names.isdisjoint(self.evar_names):  # never cache evars
-#            self.egroups[ID][key] = value
-#
-#    def get_egroup(self, index, key):
-#        ID = id(index)
-#        return self.egroups[ID].get(key, None)
-#
-#    def uncache(self, key):
-#        for cache in [self.ngroups, self.egroups]:
-#            for ids, dct in cache.items():
-#                for k, v in list(dct.items()):
-#                    dct.pop(key, None)
-#                    if key in tools.get_names_from_expression(k):
-#                        dct.pop(key, None)
-#
-#    def invalidate_caches(self):
-#        self.ngroups.clear()
-#        self.egroups.clear()
-
+    def egroup(self, kov, sort=True):
+        return self.domain.index.egroup(kov, sort)
 
 
 class AssembleInfo(object):
