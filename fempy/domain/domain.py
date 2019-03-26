@@ -39,10 +39,8 @@ def Domain(coors, conec, etype=None, egroups=None, ngroups=None):
     dtype = guess_dtype(coors.shape[1], etype.ndime)
     d = dtype(coors, conec, etype)
     if egroups is not None:
-        # d.index.eidx.root.glob.update(egroups)
         d.egroups.update_g(egroups)
     if ngroups is not None:
-        # d.index.nidx.root.glob.update(ngroups)
         d.ngroups.update_g(ngroups)
     return d
 
@@ -396,12 +394,10 @@ class Surface3D(Surface):
     """
     3D surface with tangents and normals
     """
-    # @property
-    # def faces(self):
-        # faces = super(Surface3D, self).faces
-    def init(self, **kwargs):
-        faces = self.faces  # Curve 3D, set the orientation...
-#        if faces is not None:
+    @property
+    def faces(self):
+        # TODO: after invalidating caches this is not recalled
+        faces = super(Surface3D, self).faces  # Curve3D, set the orientation...
         if faces.parent is None:
             t = np.einsum('eni, bgnj -> ebgij',
                           self.ecoors, self.etype.bgshpd)
@@ -411,31 +407,6 @@ class Surface3D(Surface):
         else:
             # OK! This is the way of inheriting parent values
             faces.orientation[:] = faces.parent.orientation[faces.index.msk]
-            # idx = faces.remsk
-            # faces.orientation[:] = faces.root.orientation[idx]
-#            # Agree rows, might be necessary if domain is a subdomain
-#            #
-#            # TODO This is a mess which should not be here. Currently this
-#            # agreement is necessary only here so maybe this is not big deal
-#            # however this might arise also in other places too. The general
-#            # problem is that domain faces elements can be given in any
-#            # order when subdomain is created (faces are also subdomains),
-#            # but here we need a specific order related to domain conec.
-#            # It seems there's no obvious way to assure globally that
-#            # domain.faces.eidx.conec_g is always coincident with
-#            # domain.eidx.conec_g[:, self.etype.faces]
-#            # Maybe didx, fidx should be computed when subdomain is created?
-#            fconecd = self.eidx.conec_root[:, self.etype.faces]
-#            fconecd = fconecd.reshape(-1, fconecd.shape[-1])
-#            uidx = tools.unique_rows(fconecd, strict=False)
-#            fconecd = fconecd[uidx]
-#            n = n[uidx]
-#            fconecf = faces.eidx.conec_root
-#            # ## is this really necesary ??
-#            didx, fidx = tools.agree_rows(fconecd, fconecf)
-#            # ##
-#            # Assign orientarion to faces
-#            faces.orientation[fidx] = n.reshape(faces.orientation.shape)[didx]
         return faces
 
     @property

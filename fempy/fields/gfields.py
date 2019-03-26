@@ -63,6 +63,10 @@ class gField(Field):
     def factory(self, data):
         return gField(self.domain, data)
 
+    def preview(self, name=None):
+        from fempy.geometry.gmsh_io import preview_field
+        preview_field(self, name=name)
+
 
 class gScalar(gField):
     def __new__(cls, domain, data=None):

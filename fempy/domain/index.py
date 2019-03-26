@@ -153,19 +153,6 @@ class HierarchicalIndex(collections.abc.MutableMapping):
         return root.on(self, v, nums)
 
 
-# class ArrayHierarchicalIndex(HierarchicalIndex):
-#    def __init__(self, array, lst=None):
-#        if array.__class__ is not self.__class__:
-#            super(ArrayHierarchicalIndex, self).__init__(len(array), lst)
-#            self.glob.array = array
-#        else:
-#            super(ArrayHierarchicalIndex, self).__init__(array, lst)
-#
-#    @property
-#    def array(self):
-#        return self.glob.array[self.lst]
-
-
 class CoorsIndex(HierarchicalIndex):
     def __init__(self, coors, lst=None):
         if coors.__class__ is not self.__class__:

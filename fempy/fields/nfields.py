@@ -126,13 +126,14 @@ class nField(Field):
                 return res
         return Field.__iadd__(self, other)
 
-
-    def factory(self, data=None, superdomain=False):
+    def factory(self, data=None):
         if data is None:
             data = np.zeros(self.sshape)
-        if superdomain:
-            return nField(self.domain.superdomain, data)
         return nField(self.domain, data)
+
+    def preview(self, name=None):
+        from fempy.geometry.gmsh_io import preview_field
+        preview_field(self, name=name)
 
 
 class nScalar(nField):
