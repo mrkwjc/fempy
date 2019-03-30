@@ -30,6 +30,71 @@ class cached_property(object):
         return value
 
 
+class FieldFactory(object):
+    def __init__(self, func, fname, default=None):
+        self.__doc__ = getattr(func, '__doc__')
+        self.func = func  # can be a func or class initialized with domain
+        self.fname = fname
+        self.default = default
+
+    def __get_idx(self, domain, root, root_value):
+        if len(root_value) == root.index.n:  # efield
+            idx = domain.index.onroot()  # TODO: this should be faster
+        else:  # nfield
+            idx = domain.index.nidx.onroot()  # TODO: this should be faster
+        return idx
+
+    def __get_root_value(self, obj, copy=True):
+        domain = obj.domain if hasattr(obj, 'domain') else obj
+        if self.fname not in obj.__dict__:
+            obj.__dict__[self.fname] = self.func(domain)
+            if self.default is not None:
+                obj.__dict__[self.fname][:] = self.default
+        value = obj.__dict__[self.fname]
+        return value.copy() if copy else value
+
+    def __get_value(self, obj, root):
+        root_value = self.__get_root_value(root, copy=False)
+        domain = obj.domain if hasattr(obj, 'domain') else obj
+        idx = self.__get_idx(domain, root, root_value)
+        value = self.func(domain)
+        value[:] = root_value[idx]
+        return value
+
+    def __get__(self, obj, cls):
+        if obj is None:
+            return self
+        root = obj.root
+        if obj is root:
+            value = self.__get_root_value(root, copy=True)
+        else:
+            value = self.__get_value(obj, root)
+        return value
+
+    def __set__(self, obj, value):
+        root = obj.root
+        root_value = self.__get_root_value(root, copy=False)
+        if obj is root:
+            root_value[:] = value
+        else:
+            idx = self.__get_idx(obj, root, root_value)
+            root_value[idx] = value
+
+    def __delete__(self, obj=None):
+        if obj is None:
+            return self
+        del obj.root.__dict__[self.fname]
+
+
+class hierarchical_field(FieldFactory):
+    # decorator for hierarchical fields
+    def __init__(self, func):
+        self.__doc__ = getattr(func, '__doc__')
+        self.fname = func.__name__
+        self.func = func
+        self.default = None
+
+
 def invalidate_caches(obj, names=None, blacklist=None):
     """
     Searches for cached_properties in 'obj' and resets them.

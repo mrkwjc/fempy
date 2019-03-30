@@ -4,7 +4,91 @@ from fempy.domain.tools import *
 import pytest
 
 
-class TestTools(object):
+class TestCacheTools(object):
+    def test_hierarchical_field(self):
+        from fempy.domain.domain import Surface
+        from fempy.tests.common import Simple2D
+        from fempy.fields.gfields import gScalar
+        from fempy.fields.nfields import nScalar
+
+        class SurfaceH(Surface):
+            a = FieldFactory(gScalar, 'a', 1.)
+            u = FieldFactory(nScalar, 'u', 1.)
+
+            @hierarchical_field
+            def u1(self):
+                return nScalar(self, 1.)
+
+            @hierarchical_field
+            def a1(self):
+                return gScalar(self, 1.)
+
+            @hierarchical_field
+            def a2(self):
+                return gScalar(self, 1.).view(np.ndarray)  # ndarray
+
+        s = Simple2D()
+        d = SurfaceH(s.coors, s.conec2D)
+        d.egroups.update_g(s.egroups2D)
+        d.ngroups.update_g(s.ngroups)
+
+        # FieldFactory
+        # a
+        assert np.allclose(d.a, 1.)
+        d.a = 3
+        assert np.allclose(d.a, 3.)
+        q4 = d['q4']
+        q4.a = [[5], [6]]
+        assert np.allclose(q4.a, [[5], [6]])
+        assert np.allclose(d.a['q4'], [[5], [6]])
+        assert np.allclose(d.a['~q4'], 3.)
+        # u
+        assert np.allclose(d.u, 1.)
+        d.u = 3
+        assert np.allclose(d.u, 3.)
+        q4 = d['q4']
+        q4.u = [5, 6, 7, 8]
+        assert np.allclose(q4.u, [5, 6, 7, 8])
+        assert np.allclose(d.u['q4'], [5, 6, 7, 8])
+        assert np.allclose(d.u['~q4'], 3.)
+
+        # hierarchical_field
+        # a1
+        assert np.allclose(d.a1, 1.)
+        d.a1 = 3
+        assert np.allclose(d.a1, 3.)
+        q4 = d['q4']
+        q4.a1 = [[5], [6]]
+        assert np.allclose(q4.a1, [[5], [6]])
+        assert np.allclose(d.a1['q4'], [[5], [6]])
+        assert np.allclose(d.a1['~q4'], 3.)
+        # u1
+        assert np.allclose(d.u1, 1.)
+        d.u1 = 3
+        assert np.allclose(d.u1, 3.)
+        q4 = d['q4']
+        q4.u1 = [5, 6, 7, 8]
+        assert np.allclose(q4.u1, [5, 6, 7, 8])
+        assert np.allclose(d.u1['q4'], [5, 6, 7, 8])
+        assert np.allclose(d.u1['~q4'], 3.)
+
+        # hierarchical field - regular ndarray
+        # a2
+        assert np.allclose(d.a2, 1.)
+        d.a2 = 3
+        assert np.allclose(d.a2, 3.)
+        q4 = d['q4']
+        q4.a2 = [[5], [6]]
+        assert np.allclose(q4.a2, [[5], [6]])
+        assert np.allclose(d.a2[d.egroups['q4']], [[5], [6]])
+        assert np.allclose(d.a2[d.egroups['~q4']], 3.)
+
+        # deletition
+        del d.a2
+        assert np.allclose(d.a2, 1.)
+
+
+class TestIndexingTools(object):
     def test_unique_rows_lex(self):
         a = np.arange(12).reshape(4, 3)
         b = np.arange(12)[::-1].reshape(4, 3)

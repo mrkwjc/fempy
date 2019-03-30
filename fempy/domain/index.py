@@ -442,7 +442,7 @@ class DomainIndex(HierarchicalIndex):
 
     def create_faces(self):
         domain = self.domain
-        if domain.etype.btype is None:
+        if domain.btype is None:
             return None
         if self.parent is None:
             # create new faces
