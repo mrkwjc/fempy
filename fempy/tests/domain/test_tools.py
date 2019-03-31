@@ -27,6 +27,21 @@ class TestCacheTools(object):
             def a2(self):
                 return gScalar(self, 1.).view(np.ndarray)  # ndarray
 
+            @root_property
+            def b(self):
+                if not hasattr(self, '_b'):
+                    self._b = 3
+                return self._b
+
+            @b.setter
+            def b(self, value):
+                self._b = value
+
+            @b.deleter
+            def b(self):
+                del self._b
+
+
         s = Simple2D()
         d = SurfaceH(s.coors, s.conec2D)
         d.egroups.update_g(s.egroups2D)
@@ -83,9 +98,29 @@ class TestCacheTools(object):
         assert np.allclose(d.a2[d.egroups['q4']], [[5], [6]])
         assert np.allclose(d.a2[d.egroups['~q4']], 3.)
 
-        # deletition
+        # delete
         del d.a2
         assert np.allclose(d.a2, 1.)
+
+        # setting to None
+        d.a1 = None
+        assert d.a1 is None
+        d.a1 = 7.
+        assert np.allclose(d.a1, 7.)
+
+        # hierarchical value
+        assert np.allclose(d.b, 3.)
+        d.b = 2.
+        assert np.allclose(d.b, 2.)
+        q4 = d['q4']
+        assert np.allclose(d.b, 2.)
+        q4.b = 4.
+        assert np.allclose(q4.b, 4.)
+        assert np.allclose(d.b, 4.)
+        with pytest.raises(AttributeError):
+            q4._b
+        del q4.b
+        assert np.allclose(d.b, 3.)
 
 
 class TestIndexingTools(object):

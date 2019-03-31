@@ -45,20 +45,23 @@ class FieldFactory(object):
         return idx
 
     def __get_root_value(self, obj, copy=True):
-        domain = obj.domain if hasattr(obj, 'domain') else obj
         if self.fname not in obj.__dict__:
-            obj.__dict__[self.fname] = self.func(domain)
-            if self.default is not None:
-                obj.__dict__[self.fname][:] = self.default
+            res = self.func(obj)
+            if self.default is not None and res is not None:
+                res[:] = self.default
+            obj.__dict__[self.fname] = res
         value = obj.__dict__[self.fname]
-        return value.copy() if copy else value
+        return value.copy() if (copy and value is not None) else value
 
     def __get_value(self, obj, root):
         root_value = self.__get_root_value(root, copy=False)
+        if root_value is None:
+            return root_value
         domain = obj.domain if hasattr(obj, 'domain') else obj
         idx = self.__get_idx(domain, root, root_value)
-        value = self.func(domain)
-        value[:] = root_value[idx]
+        value = root_value[idx]
+        if hasattr(root_value, 'domain'):
+            value = root_value.__class__(domain, value)  # only fields
         return value
 
     def __get__(self, obj, cls):
@@ -72,18 +75,38 @@ class FieldFactory(object):
         return value
 
     def __set__(self, obj, value):
+        if value is None:
+            obj.__dict__[self.fname] = value
+            return
         root = obj.root
         root_value = self.__get_root_value(root, copy=False)
+        if root_value is None:  # get fresh root_value
+            self.__delete__(root)
+            root_value = self.__get_root_value(root, copy=False)
         if obj is root:
             root_value[:] = value
         else:
-            idx = self.__get_idx(obj, root, root_value)
+            domain = obj.domain if hasattr(obj, 'domain') else obj
+            idx = self.__get_idx(domain, root, root_value)
             root_value[idx] = value
 
-    def __delete__(self, obj=None):
+    def __delete__(self, obj):
         if obj is None:
             return self
-        del obj.root.__dict__[self.fname]
+        obj.root.__dict__.pop(self.fname)
+
+
+class root_property(property):
+    def __get__(self, obj, cls):
+        if obj is None:
+            return self
+        return self.fget(obj.root)
+
+    def __set__(self, obj, value):
+        self.fset(obj.root, value)
+
+    def __delete__(self, obj):
+        self.fdel(obj.root)
 
 
 class hierarchical_field(FieldFactory):
@@ -93,6 +116,7 @@ class hierarchical_field(FieldFactory):
         self.fname = func.__name__
         self.func = func
         self.default = None
+
 
 
 def invalidate_caches(obj, names=None, blacklist=None):
