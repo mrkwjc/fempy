@@ -181,7 +181,8 @@ def ongauss(f):
     elif isinstance(f, eField):
         d = f.domain
         ng = d.etype.ngauss
-        eg = gField(d, np.tile(f, ng).reshape(-1, ng, *f.sshape))
+        eg = np.tile(f, ng).reshape(-1, ng, *f.sshape).view(np.ndarray)
+        eg = gField(d, eg)
     else:  # nField
         egn = f.domain.egn
         eg = np.einsum('egn...,en...->eg...', egn, onconec(f))

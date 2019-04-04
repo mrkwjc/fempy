@@ -322,6 +322,22 @@ class Test_eField(common.Simple3D):
         assert type(f) == eVector
         assert f.shape == (ne, nd)
 
+    def test_initialize_with_nfield(self):
+        from fempy.fields.nfields import nVector
+        d = self.domain
+        fn = nVector(d, 2.)
+        fe = eField(d, fn)
+        assert np.allclose(fe, 2.)
+        assert fe.__class__ is eVector
+
+    def test_initialize_with_gfield(self):
+        from fempy.fields.gfields import gVector
+        d = self.domain
+        fg = gVector(d, 2.)
+        fe = eField(d, fg)
+        assert np.allclose(fe, 2.)
+        assert fe.__class__ is eVector
+
     def test_tensordot_dot(self):
         d = self.domain
         t4 = eTensor4(d, 1.)

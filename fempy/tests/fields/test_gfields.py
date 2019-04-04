@@ -331,6 +331,22 @@ class Test_gField(common.Simple3D):
         assert type(f) == gVector
         assert f.shape == (ne, ng, nd)
 
+    def test_initialize_with_nfield(self):
+        from fempy.fields.nfields import nVector
+        d = self.domain
+        fn = nVector(d, 2.)
+        fg = gField(d, fn)
+        assert np.allclose(fg, 2.)
+        assert fg.__class__ is gVector
+
+    def test_initialize_with_efield(self):
+        from fempy.fields.efields import eVector
+        d = self.domain
+        fe = eVector(d, 2.)
+        fg = gField(d, fe)
+        assert np.allclose(fg, 2.)
+        assert fg.__class__ is gVector
+
     def test_tensordot_dot(self):
         d = self.domain
         t4 = gTensor4(d, 1.)

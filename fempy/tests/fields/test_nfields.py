@@ -313,6 +313,22 @@ class Test_nField(Simple3D):
         f = nField(d, r)
         assert type(f) == nTensor
 
+    def test_initialize_with_gfield(self):
+        from fempy.fields.gfields import gVector
+        d = self.domain
+        fg = gVector(d, 2.)
+        fn = nField(d, fg)
+        assert np.allclose(fn, 2.)
+        assert fn.__class__ is nVector
+
+    def test_initialize_with_efield(self):
+        from fempy.fields.efields import eVector
+        d = self.domain
+        fg = eVector(d, 2.)
+        fn = nField(d, fg)
+        assert np.allclose(fn, 2.)
+        assert fn.__class__ is nVector
+
     def test_tensordot_dot(self):
         d = self.domain
         t4 = nTensor4(d, 1.)

@@ -10,9 +10,13 @@ from fempy.fields.fields import Field
 
 class nField(Field):
     def __new__(cls, domain, data):
-        if isinstance(data, nField):
+        if hasattr(data, 'domain'):
             if domain is data.domain:
-                return data
+                if isinstance(data, nField):
+                    return data
+                else:
+                    from fempy.fields.operators import onnodes
+                    return onnodes(data)
         nn = domain.nnode
         nd = domain.ndime
         data = np.asarray(data)

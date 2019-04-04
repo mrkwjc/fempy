@@ -6,19 +6,17 @@ Created on Sun Nov 16 13:49:09 2014
 """
 import numpy as np
 from fempy.fields.fields import Field
-from fempy.fields.nfields import nField
-from fempy.fields.gfields import gField
 
 
 class eField(Field):
     def __new__(cls, domain, data):
-        if isinstance(data, eField):
+        if hasattr(data, 'domain'):
             if domain is data.domain:
-                return data
-        if isinstance(data, (gField, nField)):
-            if domain is data.domain:
-                from fempy.fields.operators import onelems
-                return onelems(data)
+                if isinstance(data, eField):
+                    return data
+                else:
+                    from fempy.fields.operators import onelems
+                    return onelems(data)
         ne = domain.nelem
         nd = domain.ndime
         data = np.asarray(data)
