@@ -338,6 +338,34 @@ class TestDomainIndex(Simple2D):
                           np.asarray([[3], [4], [6], [7]]),
                           unique=True)
 
+    def test_subdomain_indexing_ngroups(self):
+        d = self.domain2D
+        q4 = d['q4']
+        assert np.allclose(d.coors[q4], d.coors['q4'])
+        assert np.allclose(d.coors[q4.index], d.coors['q4'])
+        assert np.allclose(q4.coors[d], q4.coors)
+        assert np.allclose(q4.coors[d.index], q4.coors)
+        qb = d['q1+q2']
+        d.ngroups['qb'] = qb
+        assert np.allclose(d.coors['qb'], qb.coors)
+        qb = d['q1+q2']
+        d.ngroups['qb'] = qb.index
+        assert np.allclose(d.coors['qb'], qb.coors)
+
+    def test_subdomain_indexing_egroups(self):
+        d = self.domain2D
+        q4 = d['q4']
+        assert np.allclose(d.gvol[q4], d.gvol['q4'])
+        assert np.allclose(d.gvol[q4.index], d.gvol['q4'])
+        assert np.allclose(q4.gvol[d], q4.gvol)
+        assert np.allclose(q4.gvol[d.index], q4.gvol)
+        qb = d['q1+q2']
+        d.egroups['qb'] = qb
+        assert np.allclose(d.gvol['qb'], qb.gvol)
+        d.egroups['qb'] = qb.index
+        assert np.allclose(d.gvol['qb'], qb.gvol)
+
+
 if __name__ == '__main__':
     # Run tests from current file
     from fempy.tests import testmodule

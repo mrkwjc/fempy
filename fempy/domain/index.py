@@ -484,10 +484,19 @@ class NGroups(collections.abc.MutableMapping):
         self.domain = domain
         self.local = self.domain.index.nidx.local
 
+    def _get_idx_from_domain_or_index(self, key):
+        if hasattr(key, 'subdomain'):  # key is domain instance
+            return key.index.nidx.on(self.domain.index.nidx)
+        if hasattr(key, 'subindex'):  # key is index instance
+            return key.nidx.on(self.domain.index.nidx)
+        return key
+
     def __getitem__(self, key):
+        key = self._get_idx_from_domain_or_index(key)
         return self.domain.index.ngroup(key)
 
     def __setitem__(self, key, value):
+        value = self._get_idx_from_domain_or_index(value)
         self.domain.index.nidx[key] = value
 
     def __delitem__(self, key):
@@ -506,8 +515,10 @@ class NGroups(collections.abc.MutableMapping):
         for key, value in kdict.items():
             self.setitem_g(key, value)
 
-    def ngroup(self, kov=None, sortby=None, reverse=False):
-        idx = self.domain.index.ngroup(kov)
+    def ngroup(self, kov=None, sortby=None, reverse=False, boolean=False):
+        idx = self[kov]  # boolean should be here?
+        if boolean:
+            return tools.bool_index(self.domain.index.nidx.n, idx)
         if sortby is not None:
             coors = self.domain.coors[idx]
             for sc in sortby:
@@ -530,10 +541,19 @@ class EGroups(collections.abc.MutableMapping):
         self.domain = domain
         self.local = self.domain.index.local
 
+    def _get_idx_from_domain_or_index(self, key):
+        if hasattr(key, 'subdomain'):  # key is domain instance
+            return key.index.on(self.domain.index)
+        if hasattr(key, 'subindex'):  # key is index instance
+            return key.on(self.domain.index)
+        return key
+
     def __getitem__(self, key):
+        key = self._get_idx_from_domain_or_index(key)
         return self.domain.index.egroup(key)
 
     def __setitem__(self, key, value):
+        value = self._get_idx_from_domain_or_index(value)
         self.domain.index[key] = value
 
     def __delitem__(self, key):
@@ -564,8 +584,11 @@ class EGroups(collections.abc.MutableMapping):
         for k, v in kdict.items():
             self.setitem_by_conec_g(k, conec_g[v], sort=sort)
 
-    def egroup(self, kov, sort=True):
-        return self.domain.index.egroup(kov, sort)
+    def egroup(self, kov, sort=True, boolean=False):
+        kov = self._get_idx_from_domain_or_index(kov)
+        idx = self.domain.index.egroup(kov, sort)  # boolean should be here?
+        if boolean:
+            return tools.bool_index(self.domian.index.n, idx)
 
 
 class AssembleInfo(object):

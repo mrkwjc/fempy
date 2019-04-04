@@ -67,9 +67,11 @@ class Field(np.ndarray):
         return np.ndarray.__setitem__(self, key, value)
 
     def _get_key(self, key):
-        if isinstance(key, str):
+        if isinstance(key, slice):
+            return key
+        if not isinstance(key, tuple):
             key = (key,)
-        if isinstance(key, tuple) and isinstance(key[0], str):
+        if isinstance(key[0], str) or hasattr(key[0], 'root'):
             key = (self.groups[key[0]], ) + key[1:]
         return key
 
