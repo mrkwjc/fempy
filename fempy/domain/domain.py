@@ -8,6 +8,7 @@ from fempy.compat import builtins
 import numpy as np
 from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
+# from fempy.fields.efields import eScalar
 from fempy.fields.algebra import normalize
 from fempy.domain.elems import guess_etype
 import fempy.domain.tools as tools
@@ -68,6 +69,10 @@ class BaseDomain(object):
         return self.subdomain(key)
 
     @property
+    def assemble(self):
+        return index.AssembleInfo(self.index)
+
+    @property
     def faces(self):
         return self.index.create_faces()
 
@@ -76,8 +81,22 @@ class BaseDomain(object):
         return None if self.faces is None else self.faces['boundary']
 
     @property
-    def assemble(self):
-        return index.AssembleInfo(self.index)
+    def exterior(self):
+        d = self
+        # bidx = d.ngroups.ngroup('boundary', boolean=True)
+        bidx = d.ngroups.ngroup(self.boundary, boolean=True)
+        bconec = bidx[d.conec]
+        extidx = bconec.any(1)
+        return d.subdomain(extidx)
+
+    @property
+    def interior(self):
+        d = self
+        # bidx = d.ngroups.ngroup('boundary', boolean=True)
+        bidx = d.ngroups.ngroup(self.boundary, boolean=True)
+        bconec = bidx[d.conec]
+        intidx = ~bconec.any(1)  # ~extidx  !
+        return d.subdomain(intidx)
 
     @property
     def parent(self):
@@ -87,6 +106,13 @@ class BaseDomain(object):
     @property
     def root(self):
         return self.index.root.domain
+
+    @property
+    def superroot(self):
+        if self.index.superdomain is None:
+            return self.root
+        else:
+            return self.index.superdomain.root
 
     @property
     def dims(self):
@@ -126,7 +152,7 @@ class BaseDomain(object):
     def ngauss(self):
         return self.etype.ngauss
 
-    @property
+    @property   # @tools.hierarchical_field
     def coors(self):
         return nVector(self, self.index.nidx.coors)
 
@@ -178,6 +204,7 @@ class BaseDomain(object):
     def evol(self):
         evol = self.gvol.sum(1)
         return evol
+        # return eScalar(self, evol)
 
     @property
     def vol(self):
@@ -237,6 +264,7 @@ class BaseDomain(object):
 
     def update(self, disp=None):
         if disp is not None:
+            # self.coors += disp
             self.index.nidx.coors_update(disp)
         self.invalidate_caches()
 
@@ -332,6 +360,19 @@ class Surface(BaseDomain):
     @builtins.property
     def gvol(self):
         return self._gvol * self.thickness
+
+
+#class Surface(BaseDomain):
+#    """
+#    2D surface
+#    """
+#    @property
+#    def gvol(self):
+#        return super(Surface, self).gvol * self.thickness
+#
+#    @tools.hierarchical_field
+#    def thickness(self):
+#        return gScalar(self, 1.)
 
 
 class Curve(BaseDomain):
