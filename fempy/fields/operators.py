@@ -13,6 +13,7 @@ from fempy.fields.nfields import nField, nScalar, nVector, nTensor, nTensor3, \
                                  nTensor4
 from fempy.fields.gfields import gField, gScalar, gVector, gTensor, gTensor3, \
                                  gTensor4
+from fempy.fields.efields import eField
 
 
 class BaseOperator(Field):
@@ -44,7 +45,7 @@ class BaseOperator(Field):
         fs = 'abcdefgh'[:self.nfield.sufix]  # sshape of underlaying field
         os = 'pqrstuvw'[:self.sufix]  # sshape of operator (and values)
         vals = np.einsum('egn%s%s,en%s->eg%s' % (fs, os, fs, os),
-                         self, onelems(self.nfield))
+                         self, onconec(self.nfield))
         return gField(self.nfield.domain, vals)
 
     def eij(self, other):
@@ -143,6 +144,8 @@ divergence = Divergence
 def onnodes(f, order=0, power=0):
     if isinstance(f, nField):
         return f
+    elif isinstance(f, eField):
+        f = ongauss(f)
     # Get weights
     d = f.domain
     ec = d.ecoors
@@ -172,30 +175,57 @@ def onnodes(f, order=0, power=0):
     return nres
 
 
-def onelems(f):
-    return onnodes(f)[f.domain.conec]
-
-
 def ongauss(f):
     if isinstance(f, gField):
         eg = f
-    else:
-        # gn = domain.etype.gshp
+    elif isinstance(f, eField):
+        d = f.domain
+        ng = d.etype.ngauss
+        eg = gField(d, np.tile(f, ng).reshape(-1, ng, *f.sshape))
+    else:  # nField
         egn = f.domain.egn
-        eg = np.einsum('egn...,en...->eg...', egn, onelems(f))
+        eg = np.einsum('egn...,en...->eg...', egn, onconec(f))
         eg = gField(f.domain, eg)
     return eg
 
 
+def onelems(f):
+    if isinstance(f, eField):
+        return f
+    elif isinstance(f, gField):
+        return eField(f.domain, np.mean(f.view(np.ndarray),
+                                        axis=1))  # average from Gauss points
+    else:
+        return eField(f.domain, onconec(f).mean(1))   # average from nodes
+
+
+def onconec(f):
+    return onnodes(f)[f.domain.conec]
+
+
 def onboundary(f):
-    assert isinstance(f, nField), "nField must be provided"
-    b = f.domain.boundary
-    return nField(b, f['boundary'])
+    # assert isinstance(f, nField), "nField must be provided"
+    if isinstance(f, nField):
+        return nField(f.domain.boundary, f['boundary'])
+    else:
+        ff = onfaces(f)
+        return ff.__class__(f.domain.boundary, ff['boundary'])
+
+
+def onfaces(f):
+    if isinstance(f, nField):
+        return nField(f.domain.faces, f)
+    elif isinstance(f, eField):
+        d = f.domain
+        nf = len(d.etype.faces)
+        return eField(d.faces, np.repeat(f, nf, axis=0))
+    else:
+        return ongauss(onfaces(onelems(f)))
 
 
 def grad(f):
     egnk = f.domain.egnk
-    egk = np.einsum('egnk...,en...->eg...k', egnk, onelems(f))
+    egk = np.einsum('egnk...,en...->eg...k', egnk, onconec(f))
     return gField(f.domain, egk)
 
 
@@ -244,7 +274,7 @@ def lform(f, v=None):
     # Use 'operator' by default
     if v is None:
         fn = f
-        if isinstance(f, gField):
+        if isinstance(f, (gField, eField)):
             fn = nField(f.domain, np.zeros(f.sshape))
         v = operator(fn)
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
@@ -275,7 +305,7 @@ def qform(A, u=None, v=None):
     # Use 'nabla' by default
     if u is None:
         An = A
-        if isinstance(A, gField):
+        if isinstance(A, (gField, eField)):
             An = nField(A.domain, np.zeros(A.sshape[A.sufix//2+1:]))
         u = nabla(An)
     if v is None:
