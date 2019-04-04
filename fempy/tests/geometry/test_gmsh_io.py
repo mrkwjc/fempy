@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 import pytest
 from fempy.geometry import gmsh_io
+from fempy.tests import testdata
+import numpy as np
 
 
-# if __name__ == "__main__":
 class Test_Dump_and_Preview(object):
     def test_2D_model_preview(self):
         from fempy.geometry import Rectangle
@@ -61,6 +62,37 @@ class Test_Dump_and_Preview(object):
         data, nfields = gmsh_io.prepare_model_data(m, 'all')
         gmsh_io._preview(*data + ('-parse_and_exit',))  # no display
         # m.preview_dump('test.msh', 'all', ascii=True)
+
+
+class Test_Fields_Preview(object):
+    coors = np.loadtxt(testdata + 'paraboloid6n.coors')
+    conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+    from fempy.domain.domain import Surface3D
+    domain = Surface3D(coors, conec, 'tria6')
+
+    def test_nfield_preview(self):
+        # gmsh_io.preview_field(self.domain.coors)
+        # gmsh_io.preview_field(self.domain.ndeg)
+        # No preview
+        gmsh_io.preview_field(self.domain.coors, opts=('-parse_and_exit',))
+        gmsh_io.preview_field(self.domain.ndeg, opts=('-parse_and_exit',))
+
+    def test_gfield_preview(self):
+        # gmsh_io.preview_field(self.domain.gvol)
+        # gmsh_io.preview_field(self.domain.normal)
+        # No preview
+        gmsh_io.preview_field(self.domain.gvol, opts=('-parse_and_exit',))
+        gmsh_io.preview_field(self.domain.normal, opts=('-parse_and_exit',))
+
+    def test_efield_preview(self):
+        from fempy.fields.efields import eField
+        evol = eField(self.domain, self.domain.evol)
+        enormal = eField(self.domain, self.domain.normal)
+        # gmsh_io.preview_field(evol)
+        # gmsh_io.preview_field(enormal)
+        # No preview
+        gmsh_io.preview_field(evol, opts=('-parse_and_exit',))
+        gmsh_io.preview_field(enormal, opts=('-parse_and_exit',))
 
 
 if __name__ == '__main__':

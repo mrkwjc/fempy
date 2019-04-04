@@ -290,6 +290,17 @@ class TestSimpleDomain2D(common.Simple2D):
         assert f is d.faces
         assert b is d.boundary
 
+#    def test_inheritance(self):
+#        d = self.domain2D
+#        f = d.faces
+#        # b = d.boundary
+#        d.coors
+#        d.gvol
+#        d.boundary.normal
+#        assert np.allclose(d.coors, f.coors)
+#        d.coors += np.random.rand(*d.coors.shape)*0.01
+#        assert np.allclose(d.coors, f.coors)
+
     def test_update(self):
         d = self.domain2D
         coors = d.coors

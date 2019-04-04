@@ -16,6 +16,10 @@ from fempy.geometry import tools
 import logging
 import struct
 import numpy
+import subprocess
+import os
+import inspect
+
 
 num_nodes_per_cell = {
     'vertex': 1,
@@ -474,9 +478,6 @@ def write(
 
 
 # Fempy previewing and dumping functions
-from fempy.geometry import tools
-import subprocess, os, inspect
-
 
 def prepare_domain_data(d, add_normals=True):
     coors = tools.add_dimensions(d.coors)
@@ -513,27 +514,38 @@ def prepare_domain_data(d, add_normals=True):
 
 
 def prepare_field_data(f, name, d=None, data=None, time=0.):
+    from fempy.fields.nfields import nField
+    from fempy.fields.gfields import gField
+    from fempy.fields.efields import eField
+
     assert hasattr(f, 'domain') or d is not None
     d = f.domain if d is None else d  # preferes d
-
+    # create fields if raw ndarrays and d are given (to be removed?)
     if not hasattr(f, 'domain'):
         if len(f) == d.nnode:  # nField is assumed
-            from fempy.fields.nfields import nField
             f = nField(d, f)
-        elif len(f) == d.nelem:  # gField is assumed
-            from fempy.fields.gfields import gField
-            f = gField(d, f)
+        elif len(f) == d.nelem:
+            if len(f.shape) > 1 and f.shape[1] == d.ngauss:  # gField
+                f = gField(d, f)
+            else:                                            # eField
+                f = eField(d, f)
         else:
             raise ValueError("Given array cannot be converted to proper field")
 
+    # create data dictionary if not given
     if data is None:
         data = prepare_domain_data(d, add_normals=False)
     else:
         pass  # consistency should be checked?
 
+    # Gmsh does not support fields on Gauss points, we convert to eField.
+    # Default conversion makes average from Gauss points, better ideas?
+    if isinstance(f, gField):
+        f = eField(d, f)
+
     # Shape tests
-    if f.pshape == (d.nnode,):              # nField
-        if f.sshape == ():                  # nScalar
+    if isinstance(f, nField):              # nField
+        if f.sshape == ():                    # nScalar
             pass
         elif f.sshape == (d.ndime,):        # nVector
             f = tools.add_dimensions(f)
@@ -548,13 +560,13 @@ def prepare_field_data(f, name, d=None, data=None, time=0.):
             data[2][name] = [(time, f)]  # Create point data
         else:
             data[2][name] += [(time, f)]  # Append next time step
-    elif f.pshape == (d.nelem, d.etype.ngauss):  # gField
-        f1 = f.mean(1)  # Average from Gauss points, better ideas?
-        if f.sshape == ():                       # gScalar
+    else:                                        # eField
+        f1 = f
+        if f.sshape == ():                       # eScalar
             pass
-        elif f.sshape == (d.ndime,):             # gVector
+        elif f.sshape == (d.ndime,):             # eVector
             f1 = tools.add_dimensions(f1)
-        elif f.sshape == (d.ndime,)*2:           # gTensor
+        elif f.sshape == (d.ndime,)*2:           # eTensor
             if d.ndime < 3:
                 fz = numpy.zeros((d.nelem, 3, 3))
                 fz[..., :d.ndime, :d.ndime] = f1
@@ -596,7 +608,7 @@ def prepare_model_data(m, what, data=None):
             continue
         try:
             data = prepare_field_data(f, name, data=data)
-        except:
+        except Exception:
             pass  # Skip silently not supported fields
     return data, len(fields)
 
@@ -639,7 +651,7 @@ def prepare_time_model_data(m, what, time, data=None):
                 continue
             try:
                 data = prepare_field_data(f.copy(), name, data=data, time=t)
-            except:
+            except Exception:
                 pass  # Skip silently not supported fields
     m.sol(t0)  # recover initial model time
     return data, len(fields)
@@ -653,29 +665,29 @@ def _dump(fname, points, cells, point_data, cell_data, ascii=False):
           is_ascii=ascii)
 
 
-def _preview(points, cells, point_data, cell_data, *gmsh_opts):
+def _preview(points, cells, point_data, cell_data, *opts):
     fname = tools.tmpfname('.msh')
     _dump(fname, points, cells, point_data, cell_data)
     gmsh = tools.GMSH_PATH
-    out = subprocess.call([gmsh, fname] + list(gmsh_opts),
+    out = subprocess.call([gmsh, fname] + list(opts),
                           stderr=subprocess.STDOUT)
     # subprocess.Popen(['gmsh', fname] + list(gmsh_opts), shell=False)
     os.remove(fname)  # remove to not clutter the system
     return out
 
 
-def preview_domain(d):
-    return _preview(*prepare_domain_data(d))
+def preview_domain(d, opts=()):
+    return _preview(*prepare_domain_data(d) + opts)
 
 
 def dump_domain(fname, d, ascii=False):
     return _dump(fname, *(prepare_domain_data(d)+(ascii,)))
 
 
-def preview_field(f, name=None, d=None):
+def preview_field(f, name=None, d=None, opts=()):
     if name is None:
         name = f.__class__.__name__
-    return _preview(*prepare_field_data(f, name, d))
+    return _preview(*prepare_field_data(f, name, d) + opts)
 
 
 def dump_field(fname, f, name=None, d=None, ascii=False):
@@ -684,7 +696,7 @@ def dump_field(fname, f, name=None, d=None, ascii=False):
     return _dump(fname, *(prepare_field_data(f, name, d)+(ascii,)))
 
 
-def preview_fields(fields, names=None, d=None):
+def preview_fields(fields, names=None, d=None, opts=('-n',)):
     data = None
     for i, f in enumerate(fields):
         if names is None:
@@ -692,7 +704,7 @@ def preview_fields(fields, names=None, d=None):
         else:
             name = names[i]
         data = prepare_field_data(f, name, d, data)
-    return _preview(*data + ('-n',))
+    return _preview(*data + opts)
 
 
 def dump_fields(fname, fields, names=None, d=None, ascii=False):
@@ -733,11 +745,11 @@ def _get_fields(model, what, blacklist=()):
     return fields
 
 
-def preview_model(m, what='lhs', time=None):
+def preview_model(m, what='lhs', time=None, opts=()):
     data, nfields = prepare_time_model_data(m, what, time)
     if nfields > 1:
         data += ('-n',)
-    return _preview(*data)
+    return _preview(*data + opts)
 
 
 def dump_model(fname, m, what='lhs', time=None, ascii=False):
