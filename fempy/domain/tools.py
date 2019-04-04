@@ -50,6 +50,7 @@ class FieldFactory(object):
             if self.default is not None and res is not None:
                 res[:] = self.default
             obj.__dict__[self.fname] = res
+            ## obj.invalidate_caches()
         value = obj.__dict__[self.fname]
         return value.copy() if (copy and value is not None) else value
 
@@ -77,6 +78,7 @@ class FieldFactory(object):
     def __set__(self, obj, value):
         if value is None:
             obj.__dict__[self.fname] = value
+            ## obj.invalidate_caches()
             return
         root = obj.root
         root_value = self.__get_root_value(root, copy=False)
@@ -89,6 +91,7 @@ class FieldFactory(object):
             domain = obj.domain if hasattr(obj, 'domain') else obj
             idx = self.__get_idx(domain, root, root_value)
             root_value[idx] = value
+        ## obj.invalidate_caches()
 
     def __delete__(self, obj):
         if obj is None:
@@ -107,6 +110,19 @@ class root_property(property):
 
     def __delete__(self, obj):
         self.fdel(obj.root)
+
+
+class superroot_property(property):
+    def __get__(self, obj, cls):
+        if obj is None:
+            return self
+        return self.fget(obj.superroot)
+
+    def __set__(self, obj, value):
+        self.fset(obj.superroot, value)
+
+    def __delete__(self, obj):
+        self.fdel(obj.superroot)
 
 
 class hierarchical_field(FieldFactory):
