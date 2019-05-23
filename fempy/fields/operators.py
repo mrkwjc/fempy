@@ -16,6 +16,26 @@ from fempy.fields.gfields import gField, gScalar, gVector, gTensor, gTensor3, \
 from fempy.fields.efields import eField
 
 
+#class ScalarOperators(object):
+#    def __init__(self, field):
+#        self.field = field
+#
+#    @property
+#    def op(self):
+#        return self.field.domain.operators.scalar.op
+#
+#    @property
+#    def nabla(self):
+#        return self.field.domain.operators.scalar.nabla
+#    
+#
+#class Operators(object):
+#    def __init__(self, domain):
+#        self.domain = domain
+#        self.scalar = ScalarOperators(domain)
+#        self.vector = VectorOperators(domain)
+#        self.tensor = TensorOperators(domain)
+
 class BaseOperator(Field):
     def __new__(cls, nfield, operator):
         assert isinstance(nfield, nField), "nField must be provided"

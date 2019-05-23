@@ -68,7 +68,8 @@ class nField(Field):
     @property
     def nipos(self):
         idx = self.domain.assemble.nlst
-        return np.arange(self.nsize).reshape(-1, self.ndofs)[idx]
+        return nField(self.domain,
+                      np.arange(self.nsize).reshape(-1, self.ndofs)[idx])
 
     @property
     def eipos(self):
@@ -98,6 +99,41 @@ class nField(Field):
     @property
     def groups(self):
         return self.domain.ngroups
+
+    @property
+    def onnodes(self):
+        return self
+    n = onnodes
+
+    @property
+    def onelems(self):
+        from fempy.fields import operators
+        return operators.onelems(self)
+    e = onelems
+
+    @property
+    def ongauss(self):
+        from fempy.fields import operators
+        return operators.ongauss(self)
+    eg = ongauss
+
+    @property
+    def onconec(self):
+        from fempy.fields import operators
+        return operators.onconec(self)
+    en = onconec
+
+    @property
+    def onfaces(self):
+        from fempy.fields import operators
+        return operators.onfaces(self)
+    f = onfaces
+
+    @property
+    def onboundary(self):
+        from fempy.fields import operators
+        return operators.onboundary(self)
+    b = onboundary
 
     def __intersection__(self, other):
         sd = self.domain
