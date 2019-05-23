@@ -214,6 +214,14 @@ class BaseDomain(object):
     def nvol(self):
         from fempy.fields.operators import lform
         return lform(gScalar(self, 1.))
+
+    @property
+    def dx(self):
+        dx = np.power(self.gvol, 1./self.ndime)
+        # return dot(gVector(self, 1.), dx)
+        dx = np.tile(dx, self.ndime).reshape(dx.shape + (self.ndime,))
+        return gVector(self, dx)
+
 #
 #    @property
 #    def nvolu(self):
