@@ -7,7 +7,6 @@ Created on Sat Oct  5 10:31:10 2013
 
 import numpy as np
 import networkx as nx
-from fempy.geometry.gmsh import Gmsh
 from fempy.geometry import tools
 import copy
 
@@ -152,9 +151,13 @@ class Geometry(object):
 
     @property
     def gmsh(self):
+        from fempy.geometry import Gmsh
         if not hasattr(self, '__gmsh'):
             self.__gmsh = Gmsh(self)
         return self.__gmsh
+
+    def domain(self, **kwargs):
+        return self.gmsh.domain(**kwargs)
 
     def eq(self, other):
         return self == other
