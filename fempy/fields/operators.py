@@ -147,6 +147,27 @@ class SmallRotation(BaseOperator):
 small_rotation = SmallRotation
 
 
+class NablaN(BaseOperator):
+    def __new__(cls, field):
+        n = field.domain.normal
+        opu = Operator(field)
+        opb = np.einsum('egn...,egk->egn...k', opu, n)
+        opn = BaseOperator.__new__(cls, field, opb)
+        return opn
+nabla_n = NablaN
+
+
+class SmallStrainN(BaseOperator):
+    def __new__(cls, field):
+        assert isinstance(field, nVector), \
+            "SmallStrainN can only be applied to nVector"
+        nbl = NablaN(field)
+        sstr = 0.5*(nbl + transpose(nbl))
+        sstr = sstr.view(cls)
+        return sstr
+small_strain_n = SmallStrainN
+
+
 class Divergence(BaseOperator):
     def __new__(cls, field):
         assert isinstance(field, (nVector, nTensor, nTensor3, nTensor4) +
@@ -200,8 +221,12 @@ def ongauss(f):
         eg = f
     elif isinstance(f, eField):
         d = f.domain
+        ne = len(f)
         ng = d.etype.ngauss
-        eg = np.tile(f, ng).reshape(-1, ng, *f.sshape).view(np.ndarray)
+        eg = np.empty((ne, ng, *f.sshape))
+        for i in range(ng):
+            eg[:, i] = f
+        # eg = np.repeat(f, ng).reshape(-1, ng, *f.sshape).view(np.ndarray)
         eg = gField(d, eg)
     else:  # nField
         egn = f.domain.egn
