@@ -171,6 +171,12 @@ class nField(Field):
             data = np.zeros(self.sshape)
         return nField(self.domain, data)
 
+    # def subfield(self, key):
+    #     subdomain = self.domain[key]
+    #     idx = subdomain.index.nidx.lst
+    #     subdata = self[idx]
+    #     return nField(subdomain, subdata)
+
     def preview(self, name=None):
         from fempy.geometry.gmsh_io import preview_field
         preview_field(self, name=name)

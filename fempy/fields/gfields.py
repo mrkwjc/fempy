@@ -59,8 +59,49 @@ class gField(Field):
     def groups(self):
         return self.domain.egroups
 
+    @property
+    def onnodes(self):
+        from fempy.fields import operators
+        return operators.onnodes(self)
+    n = onnodes
+
+    @property
+    def onelems(self):
+        from fempy.fields import operators
+        return operators.onelems(self)
+    e = onelems
+
+    @property
+    def ongauss(self):
+        from fempy.fields import operators
+        return operators.ongauss(self)
+    eg = ongauss
+
+    @property
+    def onconec(self):
+        from fempy.fields import operators
+        return operators.onconec(self)
+    en = onconec
+
+    @property
+    def onfaces(self):
+        from fempy.fields import operators
+        return operators.onfaces(self)
+    f = onfaces
+
+    @property
+    def onboundary(self):
+        from fempy.fields import operators
+        return operators.onboundary(self)
+    b = onboundary
+
     def factory(self, data):
         return gField(self.domain, data)
+
+    # def subfield(self, key):
+    #     subdomain = self.domain[key]
+    #     subdata = self[key]
+    #     return gField(subdomain, subdata)
 
     def preview(self, name=None):
         from fempy.geometry.gmsh_io import preview_field
