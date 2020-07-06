@@ -39,6 +39,7 @@ class Element(object):
     def __init__(self):
         gc = self.gcoors
         self.nshp = np.array([self.shp(xloc) for xloc in self.ncoors])
+        self.nshpd = np.array([self.shpd(xloc) for xloc in self.ncoors])
         self.gshp = np.array([self.shp(xloc) for xloc in gc])
         self.gshpd = np.array([self.shpd(xloc) for xloc in gc])
         if self.shpd2 is not None:

@@ -348,7 +348,7 @@ class DomainIndex(HierarchicalIndex):
                 b = tools.in2d(self.conec_g, conec_g, sort=sort)
         return b
 
-    def search_elems_in_faces(self, key):
+    def search_elems_in_faces(self, key, search_type='all'):
         b = None
         if self.domain.faces is not None:
             fidx = self.domain.faces.index
@@ -357,13 +357,23 @@ class DomainIndex(HierarchicalIndex):
             if fb is None:
                 fb = fidx.search_elems_in_faces(key)  # faces of faces...
             else:
-                b = fb.reshape(-1, len(self.domain.etype.faces)).all(1)
+                if search_type == 'all':
+                    b = fb.reshape(-1, len(self.domain.etype.faces)).all(1)
+                elif search_type == 'any':
+                    b = fb.reshape(-1, len(self.domain.etype.faces)).any(1)
+                else:
+                    raise ValueError('Unknown search type: %s.' % search_type)
         return b
 
-    def search_elems_in_nodes(self, key):
+    def search_elems_in_nodes(self, key, search_type='all'):
         b = self.nbool(key)
         if b is not None:
-            b = b[self.conec].all(1)
+            if search_type == 'all':
+                b = b[self.conec].all(1)
+            elif search_type == 'any':
+                b = b[self.conec].any(1)
+            else:
+                raise ValueError('Unknown search type: %s.' % search_type)
         return b
 
     def ebool(self, key, sort=True):
