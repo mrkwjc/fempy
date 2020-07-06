@@ -98,10 +98,10 @@ class gField(Field):
     def factory(self, data):
         return gField(self.domain, data)
 
-    # def subfield(self, key):
-    #     subdomain = self.domain[key]
-    #     subdata = self[key]
-    #     return gField(subdomain, subdata)
+    def subfield(self, key):
+        subdomain = self.domain[key]
+        subdata = self[key]
+        return gField(subdomain, subdata)
 
     def preview(self, name=None):
         from fempy.geometry.gmsh_io import preview_field
