@@ -244,10 +244,10 @@ def Ellipse(r=(1., 0.5), center=(0, 0), group='', **kwargs):
     xc, yc = center
     group, prefix = _group_prefix(group)  # default group is 'domain'
     O = g.Point(center)
-    A = g.Point((xc+ra, yc))
-    B = g.Point((xc, yc+rb))
-    C = g.Point((xc-ra, yc))
-    D = g.Point((xc, yc-rb))
+    A = g.Point((xc+ra, yc), prefix+'A')
+    B = g.Point((xc, yc+rb), prefix+'B')
+    C = g.Point((xc-ra, yc), prefix+'C')
+    D = g.Point((xc, yc-rb), prefix+'D')
     AOAB = g.EllipticalArc(A, O, A, B, [prefix+'q1', prefix+'boundary'])
     BOAC = g.EllipticalArc(B, O, A, C, [prefix+'q2', prefix+'boundary'])
     COAD = g.EllipticalArc(C, O, A, D, [prefix+'q3', prefix+'boundary'])
