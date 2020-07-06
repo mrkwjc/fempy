@@ -53,7 +53,7 @@ class LinearElastic(Model):
         # on domain nodes
         self.u = nVector(d)             # displacement
         self.f = nVector(d)             # explicit right hand side forces
-        self.bcs = nVector(d, False)    # Dirichlet boundary conditions
+        self.bcsu = nVector(d, False)   # Dirichlet boundary conditions
         # on domain integration points
         self.cijkl3D = gTensor4(d)      # material tensor
         self.aij3D = gTensor(d)         # thermal expansion [1/K]
@@ -72,7 +72,19 @@ class LinearElastic(Model):
         self.qi = gVector(b)            # boundary surface forces - global CS
 
         # displacement is our unknown
-        self.lhs = self.u
+#        self.lhs = self.u
+
+    @property
+    def lhs(self):
+        return self.u
+
+    @lhs.setter
+    def lhs(self, u):
+        self.u[:] = u.reshape(self.u.shape)
+
+    @property
+    def bcs(self):
+        return self.bcsu
 
     def lame(self, lam, mu, egroups=None):
         cijkl = lame2cijkl(lam, mu)
@@ -298,7 +310,7 @@ class Axisymmetry(PlaneStrain):
     @property
     def jac(self):
         # Plane strain part (non-linar solver works with this part only :))
-        u = self.lhs
+        u = self.u
         nu = nabla(u)
         bu = 0.5*(nu + transpose(nu))     # small strain operator
         K1 = qform(self.cijkl, bu, bu)
@@ -320,6 +332,36 @@ class Axisymmetry(PlaneStrain):
         # Sum and return
         # Note: resulting jacobian is not symmetric anymore...
         return K1 + K2 + K3 + K4
+
+
+class Truss2D(LinearElastic2D):
+    def init(self, *args, **kwargs):
+        nd = self.domain.ndime
+        ed = self.domain.etype.ndime
+        assert nd == 2 and ed == 1, "2D curve domain is required"
+        LinearElastic.init(self, **kwargs)
+        self.cijkl3D = gField(self.domain, np.zeros((3, 3, 3, 3)))
+        self.aij3D = gField(self.domain, np.zeros((3, 3)))
+
+    @property
+    def rhs(self):
+#        u = self.u
+#        b = self.domain
+#        # Assemble body forces - weight
+#        weight = dot(self.rho, self.gravity)
+#        fw = lform(weight, operator(u))
+#        # Assemble boundary surface forces
+#        qi = dot(self.pij, b.normal)
+#        qi += dot(b.normal, self.p)
+#        qi += dot(b.tangent, self.t)
+#        qi += dot(transpose(b.uvw), self.pi)
+#        qi += self.qi
+#        fb = lform(qi, operator(onboundary(u)))
+#        # Assemble thermal load
+#        fdT = integrate(self.sigma_dT)  # should be lform(sigma_dT, bu)
+        return self.f #+ fw + fb + fdT
+    
+    
 
 
 # TESTS
