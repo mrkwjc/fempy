@@ -319,8 +319,10 @@ class DomainIndex(HierarchicalIndex):
         # Valid keys are: None, str and array-like of bool or int type
         # idx = np.nonzero(self[key])[0]
         n = self.nidx.n
-        if kov is None:
+        if (kov is None) or (kov is Ellipsis):
             idx = np.arange(n)
+        elif isinstance(kov, slice):
+            idx = np.arange(n)[kov]
         elif isinstance(kov, str):
             idx = np.nonzero(self.nexpr(kov))[0]
         else:  # bool or int
@@ -421,7 +423,7 @@ class DomainIndex(HierarchicalIndex):
 
     def eexpr(self, key, sort=True):
         if not isinstance(key, str):
-            value = self.search_nodes_in_eidx(key)
+            value = self.search_elems_in_eidx(key)
         else:
             # value = tools._expr(lambda x: evalue(domain, x), key)
             value = tools.expr(self.evalue, key, sort=sort)
@@ -436,8 +438,10 @@ class DomainIndex(HierarchicalIndex):
         # Valid keys are: None, str and array-like of bool or int type
         # idx = np.nonzero(self[key])[0]
         n = self.n
-        if kov is None:
+        if (kov is None) or (kov is Ellipsis):
             idx = np.arange(n)
+        elif isinstance(kov, slice):
+            idx = np.arange(n)[kov]
         elif isinstance(kov, str):
             idx = np.nonzero(self.eexpr(kov, sort=sort))[0]
         else:  # bool or int
