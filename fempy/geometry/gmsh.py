@@ -156,8 +156,9 @@ class Gmsh(object):
         dom = Domain(coors, conec[lst], etype)
         if not skip_all_groups:
             for i, d in enumerate(dom.dims):
-                for e, j in egroups[i].items():
-                    d.egroups.setitem_by_conec_g(e, conecs[i][j], sort=True)
+                if i in egroups:
+                    for e, j in egroups[i].items():
+                        d.egroups.setitem_by_conec_g(e, conecs[i][j], sort=True)
         dom.geometry = self.geometry
         return dom
         # END NEW
