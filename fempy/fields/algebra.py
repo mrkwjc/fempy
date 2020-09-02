@@ -75,6 +75,22 @@ def dot(a, b):
     return tensordot(a, b, np.array([[-1], [-2]]))
 
 
+def outer(a, b):
+    # If not fields use regular np.outer
+    if not isinstance(a, Field):
+        if not isinstance(b, Field):
+            return np.outer(a, b)
+    # If fields use einsum (via tensordot)
+    ap, af, bp, bf, rp = tools.get_prefixes(a, b)
+    a = flatten(a)
+    b = flatten(b)
+    # if af == 0 or bf == 0:  # scalar
+    #     return tensordot(a, b, 0)
+    # if bf == 1:  # vector on the right
+    #     return tensordot(a, b, 1)
+    return tensordot(a, b, ((), ()))
+
+
 def norm(a, ord=None, axis=None, keepdims=False):
     if not isinstance(a, Field):
         return np.linalg.norm(a, ord=ord, axis=axis, keepdims=keepdims)
@@ -92,7 +108,10 @@ def normalize(a, ord=2, axis=-1):
 
 
 def flatten(a):
-    return a.reshape(a.pshape + (np.prod(a.sshape, dtype=int),))
+    if not isinstance(a, Field):
+        return a.flatten()
+    fa = a.reshape(a.pshape + (np.prod(a.sshape, dtype=int),))
+    return a.factory(fa)
 
 
 def identity_like(a):  # Valid for 2D fields

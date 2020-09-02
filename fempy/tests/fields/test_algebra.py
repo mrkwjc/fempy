@@ -6,7 +6,7 @@ Created on Wed Nov 19 10:49:39 2014
 """
 import numpy as np
 from fempy.fields.fields import Field
-from fempy.fields.algebra import transpose, tensordot, dot, TensorCalc
+from fempy.fields.algebra import transpose, tensordot, dot, outer, TensorCalc
 import pytest
 
 
@@ -75,6 +75,33 @@ class Test_Algebra:
         assert np.allclose(f(self.fv, self.v), f(self.v, self.fv))
         assert np.allclose(f(self.fs, self.v)[0, 0],
                            npf(self.v, self.fs[0, 0]))
+
+    def test_outer(self):
+        f = outer
+        npf = np.outer
+        np.testing.assert_almost_equal(f(self.v, self.v),
+                                       npf(self.v, self.v))
+        np.testing.assert_almost_equal(f(self.v, self.fv)[0, 0],
+                                       npf(self.v, self.fv[0, 0]))
+        np.testing.assert_almost_equal(f(self.v, self.ft)[0, 0],
+                                       npf(self.v, self.ft[0, 0]))
+        np.testing.assert_almost_equal(f(self.ft, self.v)[0, 0],
+                                       npf(self.ft[0, 0], self.v))
+        np.testing.assert_almost_equal(f(self.t4, self.t),
+                                       npf(self.t4, self.t))
+        np.testing.assert_almost_equal(f(self.ft4, self.ft)[0, 0],
+                                       npf(self.ft4[0, 0], self.ft[0, 0]))
+        np.testing.assert_almost_equal(f(self.fa, self.a)[0],
+                                       npf(self.fa[0], self.a))
+        np.testing.assert_almost_equal(f(self.ft, self.fv)[0, 0],
+                                       npf(self.ft[0, 0], self.fv[0, 0]))
+
+        np.testing.assert_almost_equal(f(self.fs, self.fv),
+                                       transpose(f(self.fv, self.fs)))
+        np.testing.assert_almost_equal(f(self.fv, self.v),
+                                       transpose(f(self.v, self.fv)))
+        np.testing.assert_almost_equal(f(self.fs, self.v)[0, 0],
+                                       transpose(npf(self.v, self.fs[0, 0])))
 
 
 class TestTensorCalc:
