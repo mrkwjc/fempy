@@ -1,8 +1,6 @@
-from fempy import compat
-#import domain
-#import fields
-#import geometry
-#import models
-#import solvers
-#
-#from domain import *
+from . import compat
+from . import domain
+from . import fields
+from . import geometry
+from . import models
+from . import solvers
