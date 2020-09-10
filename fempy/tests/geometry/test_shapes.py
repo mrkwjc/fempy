@@ -64,6 +64,12 @@ class TestShapes:
         g.gmsh.domain()
 #        g.preview()
 
+    def test_regular_polygon(self):
+        g = RegularPolygon()
+        g.gmsh.msh
+        g.gmsh.domain()
+        # g.gmsh.preview()
+
     def test_multipy(self):
         R1 = Rectangle()
         R2 = R1.copy()

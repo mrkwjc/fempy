@@ -419,6 +419,38 @@ def Cylinder(x0=(0, 0, 0.), axis=(0, 0, 1.), radius=0.5, angle=None,
     return geometry
 
 
+def RegularPolygon(R=1, r=0.5, n=6, core=True, center=(0, 0), elsize=None):
+    def pts(radius, n, center):
+        x0, y0 = center
+        angle = 2*np.pi/n
+        pts = []
+        for i in range(n):
+            x = x0 + radius*np.sin(i*angle)
+            y = y0 + radius*np.cos(i*angle)
+            pts += [(x, y)]
+        return np.asarray(pts)
+
+    if elsize is None:
+        elsize = 0.5*np.pi*r/n
+
+    P = [g.Point(Pi, elsize=elsize) for Pi in pts(R, n, center)]
+    p = [g.Point(pi, elsize=elsize) for pi in pts(r, n, center)]
+
+    L = [g.Line(P[i], P[i+1]) for i in range(n-1)] + [g.Line(P[-1], P[0])]
+    l = [g.Line(p[i], p[i+1]) for i in range(n-1)] + [g.Line(p[-1], p[0])]
+    lL = [g.Line(p[i], P[i]) for i in range(n)]
+    lL += [lL[0]]
+
+    S = [g.PlaneSurface([lL[i], L[i], lL[i+1], l[i]], groups='sec%i' %i) 
+         for i in range(n)]
+
+    G = sum(S[1:], S[0])
+    if core:
+        C = g.PlaneSurface(l, groups='core')
+        G = G + C
+    return G
+
+
 # TESTS
 if __name__ == '__main__':
     from fempy.tests import testmodule

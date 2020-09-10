@@ -8,7 +8,8 @@ from .geometry import (Geometry, Point, Line, Spline, CircularArc,
                        EllipticalArc, PlaneSurface)
 from .shapes import (Rectangle, Rectangles, Circle, Circles,
                      Polygon, Layers2D, Ellipse, Ellipses,
-                     RandomHull, FlowRVE, Box, Cylinder)
+                     RandomHull, FlowRVE, Box, Cylinder,
+                     RegularPolygon)
 from .gmsh import Gmsh
 from .gmsh_io import (preview_domain, dump_domain,
                       preview_field, dump_field,
