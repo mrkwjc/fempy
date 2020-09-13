@@ -336,7 +336,7 @@ def write(
             tmp = numpy.empty(len(points), dtype=dtype)
             tmp['index'] = 1 + numpy.arange(len(points))
             tmp['x'] = points
-            fh.write(tmp.tostring())
+            fh.write(tmp.tobytes())
             fh.write('\n'.encode('utf-8'))
         fh.write('$EndNodes\n'.encode('utf-8'))
 
@@ -398,7 +398,7 @@ def write(
                     )[:, numpy.newaxis]
                 a += 1 + consecutive_index
                 array = numpy.hstack([a, fcd, node_idcs + 1])
-                fh.write(array.tostring())
+                fh.write(array.tobytes())
 
             consecutive_index += len(node_idcs)
         if not is_ascii:
@@ -430,7 +430,7 @@ def write(
                     tmp = numpy.empty(n, dtype=dtype)
                     tmp['index'] = 1 + numpy.arange(n)
                     tmp['field'] = arr
-                    fh.write(tmp.tostring())
+                    fh.write(tmp.tobytes())
                     fh.write('\n'.encode('utf-8'))
                 else:
                     form = '{} '+'{}\n'*f
@@ -466,7 +466,7 @@ def write(
                         tmp = numpy.empty(n, dtype=dtype)
                         tmp['index'] = 1 + cell_numbers_i
                         tmp['field'] = arr
-                        fh.write(tmp.tostring())
+                        fh.write(tmp.tobytes())
                         fh.write('\n'.encode('utf-8'))
                     else:
                         form = '{} '+'{}\n'*f
