@@ -289,13 +289,13 @@ class DomainIndex(HierarchicalIndex):
     def nvar(self, key):
         # nvars probably should be another dict-like!
         if key in 'xyzXYZ':
-            coorsT = self.domain.coors.T
-            if key in 'xX' and len(coorsT) >= 1:
-                return coorsT[0]
-            if key in 'yY' and len(coorsT) >= 2:
-                return coorsT[1]
-            if key in 'zZ' and len(coorsT) >= 3:
-                return coorsT[2]
+            coors = self.domain.coors
+            if key in 'xX' and coors.shape[1] >= 1:
+                return coors[:, 0]
+            if key in 'yY' and coors.shape[1] >= 2:
+                return coors[:, 1]
+            if key in 'zZ' and coors.shape[1] >= 3:
+                return coors[:, 2]
 
     def nvalue(self, key):
         v = self.nbool(key)

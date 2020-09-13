@@ -95,7 +95,13 @@ class eField(Field):
     b = onboundary
 
     def factory(self, data):
+        if data is None:
+            data = np.zeros(self.sshape)
         return eField(self.domain, data)
+
+    def copy(self):
+        copied_data = self.field.copy()
+        return eField(self.domain, copied_data)
 
     def subfield(self, key):
         subdomain = self.domain[key]

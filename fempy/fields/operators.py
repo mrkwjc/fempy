@@ -50,15 +50,15 @@ class BaseOperator(Field):
         operator.nfield = nfield
         return operator
 
-    def __array_finalize__(self, op):
-        if op is None:
-            return
-        Field.__array_finalize__(self, op)
-        self.nfield = getattr(op, 'nfield', None)
+    # def __array_finalize__(self, op):
+    #     if op is None:
+    #         return
+    #     Field.__array_finalize__(self, op)
+    #     self.nfield = getattr(op, 'nfield', None)
 
     @property
     def groups(self):
-        return self.field.domain.egroups
+        return self.nfield.domain.egroups
 
     @property
     def gfield(self):
@@ -74,9 +74,13 @@ class BaseOperator(Field):
     def factory(self, data=None):
         if data is None:
             data = np.zeros(self.shape)
-        op = self.copy()
-        op[:] = data
+        op = BaseOperator.__new__(self.__class__, self.nfield, data)
         return op
+
+    def copy(self):
+        copied_data = self.field.copy()
+        cp = BaseOperator.__new__(self.__class__, self.nfield, copied_data)
+        return cp
 
 
 class Operator(BaseOperator):
@@ -129,8 +133,8 @@ class SmallStrain(BaseOperator):
             "SmallStrain can only be applied to nVector"
         nbl = Nabla(field)
         sstr = 0.5*(nbl + transpose(nbl))
-        sstr = sstr.view(cls)
-        # egnk = BaseOperator.__new__(cls, field, egnk)
+        # sstr = sstr.view(cls)
+        sstr = BaseOperator.__new__(cls, field, sstr)
         return sstr
 small_strain = SmallStrain
 
@@ -141,8 +145,8 @@ class SmallRotation(BaseOperator):
             "SmallRotation can only be applied to nVector"
         nbl = Nabla(field)
         sstr = 0.5*(nbl - transpose(nbl))
-        sstr = sstr.view(cls)
-        # egnk = BaseOperator.__new__(cls, field, egnk)
+        # sstr = sstr.view(cls)
+        sstr = BaseOperator.__new__(cls, field, sstr)
         return sstr
 small_rotation = SmallRotation
 
@@ -163,7 +167,8 @@ class SmallStrainN(BaseOperator):
             "SmallStrainN can only be applied to nVector"
         nbl = NablaN(field)
         sstr = 0.5*(nbl + transpose(nbl))
-        sstr = sstr.view(cls)
+        # sstr = sstr.view(cls)
+        sstr = BaseOperator.__new__(cls, field, sstr)
         return sstr
 small_strain_n = SmallStrainN
 
@@ -176,8 +181,8 @@ class Divergence(BaseOperator):
         nbl = Nabla(field)
         # dv = div(nbl)
         dv = np.einsum('egn...ii->egn...', nbl)  # just like in div
-        dv = BaseOperator(field, dv)
-        dv = dv.view(cls)
+        # dv = dv.view(cls)
+        dv = BaseOperator.__new__(cls, field, dv)
         return dv
 divergence = Divergence
 
@@ -239,10 +244,11 @@ def onelems(f):
     if isinstance(f, eField):
         return f
     elif isinstance(f, gField):
-        return eField(f.domain, np.mean(f.view(np.ndarray),
-                                        axis=1))  # average from Gauss points
+        # average from Gauss points
+        return eField(f.domain, np.asarray(np.mean(f, axis=1)))
     else:
-        return eField(f.domain, onconec(f).mean(1))   # average from nodes
+        # average from nodes
+        return eField(f.domain, onconec(f).mean(1))
 
 
 def onconec(f):

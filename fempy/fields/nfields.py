@@ -171,6 +171,10 @@ class nField(Field):
             data = np.zeros(self.sshape)
         return nField(self.domain, data)
 
+    def copy(self):
+        copied_data = self.field.copy()
+        return nField(self.domain, copied_data)
+
     def subfield(self, key):
         subdomain = self.domain[key]
         idx = subdomain.index.nidx.lst

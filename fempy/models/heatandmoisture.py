@@ -14,6 +14,13 @@ from fempy.fields.operators import qform, lform, integrate, ongauss, lformu
 from fempy.solvers import ivp
 
 
+def _ravel(f):
+    #TODO: solvers shoud accept unravelled fields
+    if isinstance(f, np.ndarray):
+        return f.ravel()
+    return f.field.ravel()
+
+
 class HeatAndMoisture(Model):
     """ Kunzel model """
     default_solver = ivp.BDFSolver
@@ -57,7 +64,7 @@ class HeatAndMoisture(Model):
 
     @property
     def lhs(self):
-        return np.concatenate((self.T.ravel(), self.fi.ravel()))
+        return np.concatenate((_ravel(self.T), _ravel(self.fi)))
 
     @lhs.setter
     def lhs(self, lhs):
@@ -68,7 +75,7 @@ class HeatAndMoisture(Model):
 
     @property
     def bcs(self):
-        return np.concatenate((self.bcsT.ravel(), self.bcsfi.ravel()))
+        return np.concatenate((_ravel(self.bcsT), _ravel(self.bcsfi)))
 
     @property
     def rhsT(self):
@@ -93,7 +100,7 @@ class HeatAndMoisture(Model):
 
     @property
     def rhs(self):
-        return np.concatenate((self.rhsT.ravel(), self.rhsfi.ravel()))
+        return np.concatenate((_ravel(self.rhsT), _ravel(self.rhsfi)))
 
     def _psat(self, T):
         return np.exp(77.3450 + 0.0057*T - 7235./T)/T**8.2
@@ -186,14 +193,14 @@ class HeatAndMoisture(Model):
         LT1 = -integrate(self.QT)
         LT2 = lform(dot(self.alpha, ongauss(onboundary(self.T))))
         LT3 = -integrate(self.QTfi)
-        return (LT1 + LT2 + LT3).ravel()
+        return _ravel(LT1 + LT2 + LT3)
 
     @property
     def lopfi(self):
         Lfi1 = -integrate(self.Qfi)
         Lfi2 = lform(dot(self.betasurf, ongauss(onboundary(self.fi))))
         Lfi3 = -integrate(self.QfiT)
-        return (Lfi1 + Lfi2 + Lfi3).ravel() * self.mult
+        return _ravel(Lfi1 + Lfi2 + Lfi3) * self.mult
 
     @property
     def lop(self):
@@ -209,7 +216,7 @@ class HeatAndMoisture(Model):
 
     @property
     def jact(self):
-        return np.concatenate((self.jactT.ravel(), self.jactfi.ravel()))
+        return np.concatenate((_ravel(self.jactT), _ravel(self.jactfi)))
 
 
 # TESTS

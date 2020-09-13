@@ -25,7 +25,7 @@ class TestCacheTools(object):
 
             @hierarchical_field
             def a2(self):
-                return gScalar(self, 1.).view(np.ndarray)  # ndarray
+                return np.asarray(gScalar(self, 1.))  # ndarray
 
             @root_property
             def b(self):

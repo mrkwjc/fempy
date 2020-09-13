@@ -8,10 +8,10 @@ from fempy.models.model import Model
 from fempy.fields.nfields import nVector, nScalar
 from fempy.fields.gfields import gField, gScalar, gVector
 from fempy.fields.gfields import gTensor, gTensor3, gTensor4
-from fempy.fields.operators import dot, grad, operator, onboundary, nabla
+from fempy.fields.operators import grad, operator, onboundary, nabla
 from fempy.fields.operators import qform, lform, integrate, ongauss
 from fempy.fields.operators import BaseOperator
-from fempy.fields.algebra import transpose, tensordot
+from fempy.fields.algebra import dot, transpose, tensordot
 import fempy.solvers.linear as linear
 import numpy as np
 

@@ -21,7 +21,8 @@ def transpose(a, *axes):
     if len(axes) == 0:
         axes = tuple(reversed(a.saxes))
     axes = a.paxes + axes
-    return np.transpose(a, axes)
+    # return np.transpose(a, axes) 
+    return a.field.transpose(axes) 
 
 
 def tensordot(a, b, axes=2):
@@ -110,7 +111,7 @@ def normalize(a, ord=2, axis=-1):
 def flatten(a):
     if not isinstance(a, Field):
         return a.flatten()
-    fa = a.reshape(a.pshape + (np.prod(a.sshape, dtype=int),))
+    fa = np.reshape(a, a.pshape + (np.prod(a.sshape, dtype=int),))
     return a.factory(fa)
 
 

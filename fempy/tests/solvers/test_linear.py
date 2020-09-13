@@ -529,8 +529,8 @@ class Test_Field_Solve(Solver_Test):
 
         r = ls.residual()
         A = m.jac
-        x = m.lhs.ravel()
-        b = m.rhs.ravel()
+        x = linear._ravel(m.lhs)
+        b = linear._ravel(m.rhs)
         assert np.allclose(r, A.dot(x) - b)
 
         # with bcs
@@ -541,10 +541,10 @@ class Test_Field_Solve(Solver_Test):
         ls.solve()
         # assert type(xn) is Field
 
-        r = m.res.ravel()
+        r = linear._ravel(m.res)
         A = m.jac
-        x = m.lhs.ravel()
-        b = m.rhs.ravel()
+        x = linear._ravel(m.lhs)
+        b = linear._ravel(m.rhs)
         # b at fixed nodes should remain???
         assert np.allclose(r, A.dot(x) - b)
 
@@ -572,10 +572,10 @@ class Test_Field_Solve(Solver_Test):
         ls.solve()
         # assert type(xn) is Field
 
-        r = np.concatenate([ri.ravel() for ri in m.res])
+        r = np.concatenate([linear._ravel(ri) for ri in m.res])
         A = m.jac
-        x = m.lhs.ravel()
-        b = m.rhs.ravel()
+        x = linear._ravel(m.lhs)
+        b = linear._ravel(m.rhs)
         B = m.jaclm
         lm = m.lhslm
         c = m.rhslm

@@ -35,8 +35,7 @@ class Test_Operators_nField:
         m = nMatrix(d, (2, 3))
         t3 = nTensor3(d)
         t4 = nTensor4(d, 1.)
-        gf = m.view(nField)
-        return s, v, l, t, m, t3, t4, gf
+        return s, v, l, t, m, t3, t4
 
     def get_dims(self):
         d = self.domain
@@ -77,7 +76,7 @@ class Test_Operators_nField:
     def test_ongauss(self):
         nn, nd, ne, ng = self.get_dims()
         fields = self.get_fields()
-        s, v, l, t, m, t3, t4, gf = [ongauss(f) for f in fields]
+        s, v, l, t, m, t3, t4 = [ongauss(f) for f in fields]
 
         assert s.shape == (ne, ng)
         assert v.shape == (ne, ng, nd)
@@ -99,7 +98,7 @@ class Test_Operators_nField:
     def test_onelems(self):
         nn, nd, ne, ng = self.get_dims()
         fields = self.get_fields()
-        s, v, l, t, m, t3, t4, gf = [onelems(f) for f in fields]
+        s, v, l, t, m, t3, t4 = [onelems(f) for f in fields]
 
         assert s.shape == (ne,)
         assert v.shape == (ne, nd)
@@ -121,7 +120,7 @@ class Test_Operators_nField:
     def test_grad(self):
         nn, nd, ne, ng = self.get_dims()
         fields = self.get_fields()
-        s, v, l, t, m, t3, t4, gf = [grad(f) for f in fields]
+        s, v, l, t, m, t3, t4 = [grad(f) for f in fields]
 
         assert s.shape == (ne, ng, nd)
         assert v.shape == (ne, ng, nd, nd)
@@ -142,7 +141,7 @@ class Test_Operators_nField:
 
     def test_div(self):
         nn, nd, ne, ng = self.get_dims()
-        s, v, l, t, m, t3, t4, gf = self.get_fields()
+        s, v, l, t, m, t3, t4 = self.get_fields()
         v, t, t3, t4 = [div(f) for f in (v, t, t3, t4)]
 
         assert v.shape == (ne, ng)
@@ -164,7 +163,7 @@ class Test_Operators_nField:
     def test_integrate(self):
         nn, nd, ne, ng = self.get_dims()
         fields = self.get_fields()
-        s, v, l, t, m, t3, t4, gf = [integrate(grad(f)) for f in fields]
+        s, v, l, t, m, t3, t4 = [integrate(grad(f)) for f in fields]
 
         assert s.shape == (nn,)
         assert v.shape == (nn, nd)
@@ -186,7 +185,7 @@ class Test_Operators_nField:
 
     def test_operator(self):
         nn, nd, ne, ng = self.get_dims()
-        s, v, l, t, m, t3, t4, gf = self.get_fields()
+        s, v, l, t, m, t3, t4 = self.get_fields()
 
         for f in s, v, l, t, m, t3, t4:
             f[:] = np.random.rand(*f.shape)
@@ -198,7 +197,7 @@ class Test_Operators_nField:
 
     def test_nabla(self):
         nn, nd, ne, ng = self.get_dims()
-        s, v, l, t, m, t3, t4, gf = self.get_fields()
+        s, v, l, t, m, t3, t4 = self.get_fields()
 
         for f in s, v, l, t, m, t3, t4:
             i = 'ijklmopq'[:f.sufix]
@@ -209,7 +208,7 @@ class Test_Operators_nField:
 
     def test_small_strain(self):
         nn, nd, ne, ng = self.get_dims()
-        s, v, l, t, m, t3, t4, gf = self.get_fields()
+        s, v, l, t, m, t3, t4 = self.get_fields()
 
         v[:] = np.random.rand(*v.shape)
         g = grad(v)
@@ -224,7 +223,7 @@ class Test_Operators_nField:
 
     def test_small_rotation(self):
         nn, nd, ne, ng = self.get_dims()
-        s, v, l, t, m, t3, t4, gf = self.get_fields()
+        s, v, l, t, m, t3, t4 = self.get_fields()
 
         v[:] = np.random.rand(*v.shape)
         g = grad(v)
@@ -239,7 +238,7 @@ class Test_Operators_nField:
 
     def test_divergence(self):
         nn, nd, ne, ng = self.get_dims()
-        s, v, l, t, m, t3, t4, gf = self.get_fields()
+        s, v, l, t, m, t3, t4 = self.get_fields()
 
         for f in v, t, t3, t4:
             f[:] = np.random.rand(*f.shape)
@@ -254,7 +253,7 @@ class Test_Operators_nField:
 
     def test_lform(self):
         nn, nd, ne, ng = self.get_dims()
-        s, v, l, t, m, t3, t4, gf = self.get_fields()
+        s, v, l, t, m, t3, t4 = self.get_fields()
 
         s[:] = 1.
         assert np.allclose(lform(s).sum(), s.domain.vol)
@@ -281,7 +280,7 @@ class Test_Operators_nField:
 
     def test_qform(self):
         nn, nd, ne, ng = self.get_dims()
-        s, v, l, t, m, t3, t4, gf = self.get_fields()
+        s, v, l, t, m, t3, t4 = self.get_fields()
 
         u = nabla(s)
         A = t

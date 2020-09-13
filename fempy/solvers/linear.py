@@ -47,6 +47,12 @@ def _initialize(obj, msg='obj'):
     return obj
 
 
+def _ravel(f):
+    if isinstance(f, np.ndarray):
+        return f.ravel()
+    return f.field.ravel()
+
+
 def _set_solution(m, x):
     if hasattr(m, 'lhslm'):
         nlm = m.lhslm.size
@@ -66,7 +72,7 @@ def _get_jac_times_lhs(model):
     # jac is always 2D?
     lhs = model.lhs
     r = lhs.copy()  # return same type as lhs
-    r[:] = model.jac.dot(lhs.ravel()).reshape(lhs.shape)
+    r[:] = model.jac.dot(_ravel(lhs)).reshape(lhs.shape)
     return r
 
 
@@ -77,7 +83,7 @@ def _get_loplm(model):
     jaclm = model.jaclm
     rx = lhs.copy()  # return same type as lhs
     rx[:] = jaclm.T.dot(lhslm).reshape(lhs.shape)
-    rlm = jaclm.dot(lhs.ravel())
+    rlm = jaclm.dot(_ravel(lhs))
     return rx, rlm
 
 
@@ -128,8 +134,8 @@ def _unroll_bcseq(m):
             if isinstance(sv[0], str):
                 sv = (m.domain.ngroups.nums(sv[0], sortby=sort),) + sv[1:]
             # get global numbers of dofs
-            mr = m.lhs.nipos[mr].ravel()
-            sv = m.lhs.nipos[sv].ravel()
+            mr = _ravel(m.lhs.nipos[mr])
+            sv = _ravel(m.lhs.nipos[sv])
             mr = np.asarray([mr]) if isinstance(mr, int) else mr
             sv = np.asarray([sv]) if isinstance(sv, int) else sv
         N = len(mr)
@@ -139,11 +145,11 @@ def _unroll_bcseq(m):
 #        bcseqc += [np.tile(coeffs, (len(mr), 1))]
         c0, c1, c2 = coeffs
         c0 = np.zeros(N)+c0 if isinstance(c0, (float, int)) else \
-            np.asarray(c0).ravel()
+            _ravel(np.asarray(c0))
         c1 = np.zeros(N)+c1 if isinstance(c1, (float, int)) else \
-            np.asarray(c1).ravel()
+            _ravel(np.asarray(c1))
         c2 = np.zeros(N)+c2 if isinstance(c2, (float, int)) else \
-            np.asarray(c2).ravel()
+            _ravel(np.asarray(c2))
         bcseqc += [np.asarray([c0, c1, c2]).T]
     npc = np.concatenate
     bcseq0, bcseq1, bcseqc = npc(bcseqm), npc(bcseqs), npc(bcseqc).T
@@ -160,8 +166,8 @@ def _unroll_bcseq(m):
 #    bcseqc = bcseqc[:, uidx]
     # find conflicting bcs and bcseq constraints
     if hasattr(m, 'bcs'):
-        bcsr = m.bcs.ravel()
-        lhsr = m.lhs.ravel()
+        bcsr = _ravel(m.bcs)
+        lhsr = _ravel(m.lhs)
         # 'slave' unknown is prescribed - reverse order
         b0 = bcsr[bcseq0]
         b1 = bcsr[bcseq1]
@@ -332,7 +338,7 @@ class LinearSolver(Solver):
         self.nlhs = lhs.size
         self.shape_lhs = lhs.shape
         self.dtype = lhs.dtype
-        lhs = lhs.copy().ravel()
+        lhs = _ravel(lhs).copy()
         # for lhslm ...
         if not hasattr(m, 'lhslm'):
             self.nlm = 0
@@ -343,7 +349,7 @@ class LinearSolver(Solver):
             x = _append(lhs, lhslm)
         # for bcs ...
         if hasattr(m, 'bcs'):
-            bcs = m.bcs.ravel()
+            bcs = _ravel(m.bcs)
             self.nbcs = bcs.sum()
             self.bcsr = bcs.copy()
             self.x_bcsr = lhs[bcs].copy()
@@ -372,7 +378,7 @@ class LinearSolver(Solver):
     def b(self):
         # x must be called first!
         m = self.model
-        rhs = m.rhs.copy().ravel()
+        rhs = _ravel(m.rhs).copy()
         if self.nbcseq:
             c0, c1, c2 = self.bcseqc
             rhs[self.bcseq0] += rhs[self.bcseq1]
@@ -386,11 +392,11 @@ class LinearSolver(Solver):
     def l(self):
         # x must be called first! !!!
         m = self.model
-        lx = m.lop.ravel()
+        lx = _ravel(m.lop)
         llm = None
         if self.nlm:
             llmx, llm = m.loplm
-            lx += llmx.ravel()
+            lx += _ravel(llmx)
         if self.nbcseq:
             c0, c1, c2 = self.bcseqc
             lx[self.bcseq0] += lx[self.bcseq1]
