@@ -5,7 +5,7 @@ Created on Fri Jun 10 19:09:58 2016
 @author: mwojc
 """
 from __future__ import print_function
-import numpy as np
+from fempy.backends import  np
 from scipy.optimize import newton_krylov
 from scipy.interpolate import interp1d
 from fempy.solvers import linear

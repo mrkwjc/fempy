@@ -4,7 +4,7 @@ Created on Wed Jul 13 18:34:42 2016
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import  np
 
 
 def cinv(C, ndime=2):

@@ -4,7 +4,7 @@ Created on Wed Feb 19 07:14:03 2014
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import  np
 from fempy.geometry import geometry as g
 
 

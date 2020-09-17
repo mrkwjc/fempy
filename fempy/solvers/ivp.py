@@ -9,7 +9,7 @@ import warnings
 import scipy.sparse
 from scipy.integrate import solve_ivp
 from scipy.optimize.nonlin import KrylovJacobian
-import numpy as np
+from fempy.backends import  np
 from fempy.solvers import linear
 from fempy.solvers import _bdf
 

@@ -158,7 +158,7 @@ def test_p2_time():
     from fempy.solvers import ivp
     from fempy.fields.operators import ongauss
     from fempy.geometry import Rectangle
-    import numpy as np
+    from fempy.backends import  np
 
     # Class
     class MyHeat(Heat):

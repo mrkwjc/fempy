@@ -6,7 +6,7 @@ Created on Wed Nov 19 10:45:27 2014
 """
 
 ##########################################################
-import numpy as np
+from fempy.backends import  np
 from fempy.fields.fields import Field
 from fempy.fields.algebra import transpose
 

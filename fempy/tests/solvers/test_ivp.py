@@ -123,7 +123,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
                                  # verbose=True)
 
     def test_compare_BDF_bcseq(self):
-        import numpy as np
+        from fempy.backends import  np
         m = Mbcseq()
         s1 = ivp.BDFSolverDS(m)
         s1.update()
@@ -143,7 +143,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         assert np.allclose(s2.J*x, s2.Jsparse*x)
 
     def test_compare_BDF_bcs(self):
-        import numpy as np
+        from fempy.backends import  np
         m = Mbcs()
         s1 = ivp.BDFSolverDS(m)
         s1.update()
@@ -163,7 +163,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         assert np.allclose(s2.J*x, s2.Jsparse*x)
 
     def test_compare_BDF_lm(self):
-        import numpy as np
+        from fempy.backends import  np
         m = Mlm()
         s1 = ivp.BDFSolverDS(m)
         s1.update()
@@ -186,7 +186,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         assert np.allclose(s2.J*x, s2.Jsparse*x)
 
     def test_compare_BDF(self):
-        import numpy as np
+        from fempy.backends import  np
         m = M()
         s1 = ivp.BDFSolverDS(m)
         s1.update()
@@ -209,7 +209,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         assert np.allclose(s2.J*x, s2.Jsparse*x)
 
     def test_M_J_bcseq(self):
-        import numpy as np
+        from fempy.backends import  np
         m = ivp.BDFSolver(Mbcseq)
         m._verbose = True
         m.update()
@@ -229,7 +229,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         assert np.allclose(m.Jsparse*(m.M*b), b)
 
     def test_M_J_bcs(self):
-        import numpy as np
+        from fempy.backends import  np
         m = ivp.BDFSolver(Mbcs)
         m._verbose = True
         m.update()
@@ -249,7 +249,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         assert np.allclose(m.Jsparse*(m.M*b), b)
 
     def test_M_J_lm(self):
-        import numpy as np
+        from fempy.backends import  np
         m = ivp.BDFSolver(Mlm)
         m._verbose = True
         m.update()
@@ -260,7 +260,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         assert np.allclose(m.Jsparse*(m.M*b), b)
 
     def test_M_J(self):
-        import numpy as np
+        from fempy.backends import  np
         m = ivp.BDFSolver(M)
         m._verbose = True
         m.update()

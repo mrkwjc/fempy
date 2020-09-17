@@ -7,7 +7,7 @@ Created on Tue Jun 28 12:54:09 2016
 from __future__ import print_function
 from fempy.compat import reload
 import inspect
-import numpy as np
+from fempy.backends import  np, numpy
 import fempy.solvers.methods as methods
 import fempy.solvers.precon as precon
 import fempy.solvers.nonlin as nonlin
@@ -47,7 +47,7 @@ class Mscipy(object):
         self.n = n
         self.rhs = np.zeros((n, n))
         self.lhs = np.zeros((n, n))
-        self.lhs0 = np.loadtxt(testdata + '/mscipy.sol').ravel()
+        self.lhs0 = numpy.loadtxt(testdata + '/mscipy.sol').ravel()
 
     @property
     def lop(self):

@@ -7,7 +7,7 @@ Created on Fri Jun 27 21:30:46 2014
 from fempy.geometry.shapes import Rectangle
 from fempy.models.elastic import PlaneStrain
 from fempy.solvers import nonlin
-import numpy as np
+from fempy.backends import  np
 
 
 class MyModel(PlaneStrain):

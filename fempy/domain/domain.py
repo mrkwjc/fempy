@@ -5,7 +5,7 @@ Created on Tue Jun  3 12:35:53 2014
 @author: mwojc
 """
 from fempy.compat import builtins
-import numpy as np
+from fempy.backends import  np
 from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 # from fempy.fields.efields import eScalar
@@ -197,6 +197,8 @@ class BaseDomain(object):
 
     @property
     def gvol(self):
+        print (self.gdet.__array__())
+        print (self.etype.gweights.__array__())
         gvol = np.einsum('eg, g -> eg', self.gdet, self.etype.gweights)
         return gScalar(self, gvol)
 

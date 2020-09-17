@@ -4,7 +4,7 @@ Created on Mon Feb 10 16:20:15 2014
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import  np
 
 
 class Element(object):
@@ -38,12 +38,17 @@ class Element(object):
 
     def __init__(self):
         gc = self.gcoors
-        self.nshp = np.array([self.shp(xloc) for xloc in self.ncoors])
-        self.nshpd = np.array([self.shpd(xloc) for xloc in self.ncoors])
-        self.gshp = np.array([self.shp(xloc) for xloc in gc])
-        self.gshpd = np.array([self.shpd(xloc) for xloc in gc])
+        self.nshp = np.array([self.shp(xloc).tolist()
+                              for xloc in self.ncoors])
+        self.nshpd = np.array([self.shpd(xloc).tolist()
+                               for xloc in self.ncoors])
+        self.gshp = np.array([self.shp(xloc).tolist()
+                              for xloc in gc])
+        self.gshpd = np.array([self.shpd(xloc).tolist()
+                               for xloc in gc])
         if self.shpd2 is not None:
-            self.gshpd2 = np.array([self.shpd2(xloc) for xloc in gc])
+            self.gshpd2 = np.array([self.shpd2(xloc).tolist()
+                                    for xloc in gc])
         self.ngauss, self.nnode, self.ndime = self.gshpd.shape
         # boundary data...
         if self.faces is not None and self.btype is not None:
@@ -52,13 +57,16 @@ class Element(object):
             self.bncoors = self.ncoors[self.faces]
             self.bgcoors = np.einsum('eni, gn -> egi',
                                      self.bncoors, self.btype.gshp)
-            self.bgshp = np.array([[self.shp(xloc) for xloc in bgc]
-                                  for bgc in self.bgcoors])
-            self.bgshpd = np.array([[self.shpd(xloc) for xloc in bgc]
+            self.bgshp = np.array([[self.shp(xloc).tolist()
+                                    for xloc in bgc]
                                    for bgc in self.bgcoors])
+            self.bgshpd = np.array([[self.shpd(xloc).tolist()
+                                     for xloc in bgc]
+                                    for bgc in self.bgcoors])
             if self.shpd2 is not None:
-                self.bgshpd2 = np.array([[self.shpd2(xloc) for xloc in bgc]
-                                        for bgc in self.bgcoors])
+                self.bgshpd2 = np.array([[self.shpd2(xloc).tolist()
+                                          for xloc in bgc]
+                                         for bgc in self.bgcoors])
             self.nfaces = len(self.faces)
 
     @property
@@ -603,6 +611,7 @@ class Tetr104(Element):
         dshp2[7, 2, 2] = -8.
         dshp2[8, 2, 2] = 0.
         dshp2[9, 2, 2] = 0.
+        return dshp2
 
 
 # Convenience definitions

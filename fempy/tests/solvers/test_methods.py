@@ -7,7 +7,7 @@ Created on Tue Jun 28 12:54:09 2016
 from __future__ import print_function
 import pytest
 import inspect
-import numpy as np
+from fempy.backends import  np
 import scipy.sparse as sparse
 import scipy.sparse.linalg
 import fempy.solvers.methods as methods

@@ -126,7 +126,7 @@ if __name__ == '__main__':
     testmodule(str(__file__),
                opts=[],
                append_default_opts=True)
-#    import numpy as np
+#    from fempy.backends import  np
 #    A = np.random.rand(5,5)
 #    b = np.random.rand(5)
 #    s = iterative()

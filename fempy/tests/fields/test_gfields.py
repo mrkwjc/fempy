@@ -4,7 +4,7 @@ Created on Wed Nov 19 11:25:01 2014
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import np, numpy
 from fempy.fields.gfields import gField, gScalar, gVector, gList
 from fempy.fields.gfields import gTensor, gMatrix, gTensor3, gTensor4
 from fempy.fields.algebra import dot, tensordot
@@ -316,8 +316,8 @@ class Test_gField(common.Simple3D):
         assert type(f) == gTensor
 
     def test_nfield_creation(self):
-        coors = np.loadtxt(testdata + 'paraboloid6n.coors')
-        conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'paraboloid6n.coors')
+        conec = numpy.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
         from fempy.domain.domain import Surface3D
         d = Surface3D(coors, conec, 'tria6')
         ne = d.nelem

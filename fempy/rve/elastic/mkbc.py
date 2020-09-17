@@ -5,7 +5,7 @@ Created on Fri Jun 27 21:30:46 2014
 @author: mwojc
 """
 from fempy.rve.elastic.rve import RVE
-import numpy as np
+from fempy.backends import  np
 
 
 class MKBC(RVE):

@@ -4,7 +4,7 @@ Created on Fri Jul  4 11:39:16 2014
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import  np
 from fempy.fields.fields import Field
 
 

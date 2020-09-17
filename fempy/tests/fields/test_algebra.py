@@ -4,7 +4,7 @@ Created on Wed Nov 19 10:49:39 2014
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import  np
 from fempy.fields.fields import Field
 from fempy.fields.algebra import transpose, tensordot, dot, outer, TensorCalc
 import pytest

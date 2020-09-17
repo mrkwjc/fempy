@@ -4,7 +4,7 @@ Created on Sat Nov 22 22:47:46 2014
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import np, numpy
 from fempy.domain.domain import Domain
 from fempy.domain import elems
 from fempy.tests import testdata
@@ -115,12 +115,12 @@ class Simple3D(object):
     """
     Simple 3D domain
     """
-    coors = np.loadtxt(testdata + 'simple3D.coors', dtype=float)
+    coors = numpy.loadtxt(testdata + 'simple3D.coors', dtype=float)
 
-    conec3D = np.loadtxt(testdata + 'simple3D.conec3D', dtype=int)
-    conec2D = np.loadtxt(testdata + 'simple3D.conec2D', dtype=int)
-    conec1D = np.loadtxt(testdata + 'simple3D.conec1D', dtype=int)
-    conec0D = np.loadtxt(testdata + 'simple3D.conec0D', dtype=int, ndmin=2)
+    conec3D = numpy.loadtxt(testdata + 'simple3D.conec3D', dtype=int)
+    conec2D = numpy.loadtxt(testdata + 'simple3D.conec2D', dtype=int)
+    conec1D = numpy.loadtxt(testdata + 'simple3D.conec1D', dtype=int)
+    conec0D = numpy.loadtxt(testdata + 'simple3D.conec0D', dtype=int, ndmin=2)
 
     etype3D = elems.Tetr41
     etype2D = elems.Tria31

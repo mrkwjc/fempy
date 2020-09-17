@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import numpy as np
+from fempy.backends import  np
 from fempy.domain.tools import *
 import pytest
 

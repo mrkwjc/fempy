@@ -5,7 +5,7 @@ Created on Sat Nov 22 22:47:46 2014
 @author: mwojc
 """
 
-import numpy as np
+from fempy.backends import  np
 import fempy.domain.index as index
 from fempy.tests.common import Simple2D
 import pytest

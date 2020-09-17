@@ -5,7 +5,7 @@ Created on Sat Nov 22 22:47:46 2014
 @author: mwojc
 """
 
-import numpy as np
+from fempy.backends import np, numpy
 from fempy.domain.domain import Domain
 from fempy.domain.domain import (Volume, Surface, Curve, Curve2D,
                                  Surface3D, Curve3D)
@@ -39,8 +39,8 @@ class TestDomain(object):
 
 class TestVolume(TestDomain):
     def test_tetr4(self):
-        coors = np.loadtxt(testdata + 'cylinder4n.coors')
-        conec = np.loadtxt(testdata + 'cylinder4n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'cylinder4n.coors')
+        conec = numpy.loadtxt(testdata + 'cylinder4n.conec', dtype=int)
         c = Volume(coors, conec)  # , 'tetr4')
         self.call_attributes(c)
         d = Domain(coors, conec)
@@ -48,8 +48,8 @@ class TestVolume(TestDomain):
         self.call_attributes(d)
 
     def test_tetr10(self):
-        coors = np.loadtxt(testdata + 'cylinder10n.coors')
-        conec = np.loadtxt(testdata + 'cylinder10n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'cylinder10n.coors')
+        conec = numpy.loadtxt(testdata + 'cylinder10n.conec', dtype=int)
         c = Volume(coors, conec, 'tetr10')
         self.call_attributes(c)
         d = Domain(coors, conec)
@@ -59,8 +59,8 @@ class TestVolume(TestDomain):
 
 class TestSurface(TestDomain):
     def test_tria3(self):
-        coors = np.loadtxt(testdata + 'circle3n.coors')
-        conec = np.loadtxt(testdata + 'circle3n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'circle3n.coors')
+        conec = numpy.loadtxt(testdata + 'circle3n.conec', dtype=int)
         c = Surface(coors, conec, 'tria3')
         self.call_attributes(c)
         d = Domain(coors, conec)
@@ -68,8 +68,8 @@ class TestSurface(TestDomain):
         self.call_attributes(d)
 
     def test_tria6(self):
-        coors = np.loadtxt(testdata + 'circle6n.coors')
-        conec = np.loadtxt(testdata + 'circle6n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'circle6n.coors')
+        conec = numpy.loadtxt(testdata + 'circle6n.conec', dtype=int)
         c = Surface(coors, conec, 'tria6')
         self.call_attributes(c)
         d = Domain(coors, conec)
@@ -79,9 +79,9 @@ class TestSurface(TestDomain):
 
 class TestCurve(TestDomain):
     def test_line2(self):
-        coors = np.loadtxt(testdata + 'line2n.coors')
+        coors = numpy.loadtxt(testdata + 'line2n.coors')
         coors.shape += (1,)
-        conec = np.loadtxt(testdata + 'line2n.conec', dtype=int)
+        conec = numpy.loadtxt(testdata + 'line2n.conec', dtype=int)
         c = Curve(coors, conec, 'line2')
         self.call_attributes(c)
         d = Domain(coors, conec)
@@ -89,9 +89,9 @@ class TestCurve(TestDomain):
         self.call_attributes(d)
 
     def test_line3(self):
-        coors = np.loadtxt(testdata + 'line3n.coors')
+        coors = numpy.loadtxt(testdata + 'line3n.coors')
         coors.shape += (1,)
-        conec = np.loadtxt(testdata + 'line3n.conec', dtype=int)
+        conec = numpy.loadtxt(testdata + 'line3n.conec', dtype=int)
         c = Curve(coors, conec, 'line3')
         self.call_attributes(c)
         d = Domain(coors, conec)
@@ -101,8 +101,8 @@ class TestCurve(TestDomain):
 
 class TestCurve2D(TestDomain):
     def test_line2(self):
-        coors = np.loadtxt(testdata + 'circum2n.coors')
-        conec = np.loadtxt(testdata + 'circum2n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'circum2n.coors')
+        conec = numpy.loadtxt(testdata + 'circum2n.conec', dtype=int)
         c = Curve2D(coors, conec, 'line2')
         self.call_attributes(c)
         # More attributes
@@ -114,8 +114,8 @@ class TestCurve2D(TestDomain):
         self.call_attributes(d)
 
     def test_line3(self):
-        coors = np.loadtxt(testdata + 'circum3n.coors')
-        conec = np.loadtxt(testdata + 'circum3n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'circum3n.coors')
+        conec = numpy.loadtxt(testdata + 'circum3n.conec', dtype=int)
         c = Curve2D(coors, conec, 'line3')
         self.call_attributes(c)
         c.tangent
@@ -128,8 +128,8 @@ class TestCurve2D(TestDomain):
 
 class TestSurface3D(TestDomain):
     def test_tria3(self):
-        coors = np.loadtxt(testdata + 'paraboloid3n.coors')
-        conec = np.loadtxt(testdata + 'paraboloid3n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'paraboloid3n.coors')
+        conec = numpy.loadtxt(testdata + 'paraboloid3n.conec', dtype=int)
         c = Surface3D(coors, conec, 'tria3')
         self.call_attributes(c)
         c.tangent
@@ -140,8 +140,8 @@ class TestSurface3D(TestDomain):
         self.call_attributes(d)
 
     def test_tria6(self):
-        coors = np.loadtxt(testdata + 'paraboloid6n.coors')
-        conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'paraboloid6n.coors')
+        conec = numpy.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
         c = Surface3D(coors, conec, 'tria6')
         self.call_attributes(c)
         c.tangent
@@ -154,8 +154,8 @@ class TestSurface3D(TestDomain):
 
 class TestCurve3D(TestDomain):
     def test_line2(self):
-        coors = np.loadtxt(testdata + 'spiral2n.coors')
-        conec = np.loadtxt(testdata + 'spiral2n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'spiral2n.coors')
+        conec = numpy.loadtxt(testdata + 'spiral2n.conec', dtype=int)
         c = Curve3D(coors, conec, 'line2')
         self.call_attributes(c)
         c.tangent
@@ -167,8 +167,8 @@ class TestCurve3D(TestDomain):
         self.call_attributes(d)
 
     def test_line3(self):
-        coors = np.loadtxt(testdata + 'spiral3n.coors')
-        conec = np.loadtxt(testdata + 'spiral3n.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + 'spiral3n.coors')
+        conec = numpy.loadtxt(testdata + 'spiral3n.conec', dtype=int)
         c = Curve3D(coors, conec, 'line3')
         self.call_attributes(c)
         c.tangent

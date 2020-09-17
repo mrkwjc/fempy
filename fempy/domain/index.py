@@ -5,7 +5,7 @@ Created on Fri Feb 10 11:07:43 2017
 @author: mwojc
 """
 from fempy.compat import collections, builtins
-import numpy as np
+from fempy.backends import  np
 import fempy.domain.tools as tools
 
 
@@ -115,7 +115,7 @@ class HierarchicalIndex(collections.abc.MutableMapping):
 
     def keylevel(self, key):
         levels = self.levels
-        kbools = [key in l.local for l in levels]
+        kbools = np.asarray([key in l.local for l in levels])
         knums = np.nonzero(kbools)[0]
         if len(knums):
             return levels[knums[-1]]

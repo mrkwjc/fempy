@@ -4,7 +4,7 @@ Created on Mon Jun  5 15:03:58 2017
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import  np
 import ast
 import uuid
 
@@ -243,7 +243,7 @@ def unique_rows_lex(a, sort=False, strict=True, tol=1e-8):
     dsa = np.diff(sa, axis=0)
     if a.dtype != int:  # float
         dsa = np.abs(dsa) > tol
-    mask = np.append([True, ], np.any(dsa, axis=1))
+    mask = np.concatenate((np.array([True, ]), np.any(dsa, axis=1)))
     if strict:
         # if mask entry is False make also previous entry False
         mask[np.nonzero(~mask)[0] - 1] = False

@@ -5,7 +5,7 @@ Created on Fri Jul  4 11:39:16 2014
 @author: mwojc
 """
 import numpy
-import numpy as np
+from fempy.backends import  np
 
 
 class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
@@ -21,19 +21,9 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         field.sshape = data.shape[prefix:]
         if not isinstance(groups, dict):
             groups = {}
-        if not hasattr(cls, 'groups'):
+        if not hasattr(cls, 'groups'):  # groups as property
             field.groups = groups
         return field
-
-    # def __array_wrap__(self, out_arr, context=None):
-    #     print('called')
-    #     arr = out_arr.view(np.ndarray)
-    #     if len(arr.shape) >= self.prefix:
-    #         if arr.shape[:self.prefix] == self.pshape:
-    #             arr = self.factory(arr)
-    #     if arr.ndim == 0:
-    #         arr = arr[()]
-    #     return arr
 
     def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
         # Get backend fields from inputs
@@ -81,7 +71,7 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         copied_data = self.field.copy()
         cp = self.__class__(copied_data, self.prefix, self.groups)
         return cp
-    
+
     ################
     def all(self, *args, **kwargs):
         return self.wrap(np.all(self.field, *args, **kwargs))
@@ -104,6 +94,12 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
     def reshape(self, *args, **kwargs):
         # return self.wrap(np.reshape(self.field, *args, **kwargs))
         return self.wrap(self.field.reshape(*args, **kwargs))
+
+    def astype(self, dtype):
+        # inefficient, data is copied twice, at copy and astype
+        cp = self.copy()
+        cp.field = cp.field.astype(dtype)  
+        return cp
     ################
 
 
@@ -113,7 +109,7 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
 
     @property
     def ndim(self):
-        self.field.ndim
+        return self.field.ndim
 
     @property
     def dtype(self):
@@ -165,7 +161,7 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         if data is None:
             data = np.zeros(self.shape)
         return self.__class__(data, prefix=self.prefix, groups=self.groups)
-    
+
     def wrap(self, data):
         data = np.asarray(data)
         if data.ndim == 0:

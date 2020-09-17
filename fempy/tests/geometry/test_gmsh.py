@@ -2,7 +2,7 @@
 import os
 import pytest
 import tempfile
-import numpy as np
+from fempy.backends import  np
 from fempy.geometry import *
 from fempy.tests import testdata
 

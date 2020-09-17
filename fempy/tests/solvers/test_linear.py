@@ -33,7 +33,7 @@ from __future__ import print_function
 from fempy.compat import reload
 import pytest
 import inspect
-import numpy as np
+from fempy.backends import  np
 import scipy.sparse as sparse
 import fempy.solvers.methods as methods
 import fempy.solvers.linear as linear

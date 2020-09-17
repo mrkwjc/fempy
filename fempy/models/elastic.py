@@ -13,7 +13,7 @@ from fempy.fields.operators import qform, lform, integrate, ongauss
 from fempy.fields.operators import BaseOperator
 from fempy.fields.algebra import dot, transpose, tensordot
 import fempy.solvers.linear as linear
-import numpy as np
+from fempy.backends import  np
 
 
 def lame2cijkl(lam, mu, ndime=3):

@@ -5,7 +5,7 @@ Created on Tue Nov 18 23:24:04 2014
 @author: mwojc
 """
 
-import numpy as np
+from fempy.backends import  np
 from scipy import sparse
 from fempy.fields.algebra import dot, transpose
 from fempy.fields.fields import Field

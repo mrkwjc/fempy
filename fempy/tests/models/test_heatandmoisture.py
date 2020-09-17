@@ -4,7 +4,7 @@ Created on Sat Oct 13 18:45:49 2018
 
 @author: awitek
 """
-import numpy as np
+from fempy.backends import  np
 from fempy.models.heatandmoisture import HeatAndMoisture
 
 

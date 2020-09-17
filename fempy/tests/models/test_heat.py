@@ -4,7 +4,7 @@ Created on Tue Jun 28 11:17:33 2016
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import np, numpy
 from fempy.compat import pickle
 from fempy.domain.domain import Domain
 from fempy.models.heat import Heat
@@ -14,8 +14,8 @@ from fempy.tests import testdata
 
 class Test_Heat(object):
     def test_heat_2D_p2(self):
-        coors = np.loadtxt(testdata + '/heat/2D_p2.coors')
-        conec = np.loadtxt(testdata + '/heat/2D_p2.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + '/heat/2D_p2.coors')
+        conec = numpy.loadtxt(testdata + '/heat/2D_p2.conec', dtype=int)
         d = Domain(coors, conec)
         d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
         d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
@@ -33,11 +33,11 @@ class Test_Heat(object):
         m.epsilon['right + top'] = 0.85
         m.Text['right + top'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/2D_p2.sol'), strict=True)
+        model_test(m, x0=numpy.loadtxt(testdata + '/heat/2D_p2.sol'), strict=True)
 
     def test_heat_2D_s1(self):
-        coors = np.loadtxt(testdata + '/heat/2D_s1.coors')
-        conec = np.loadtxt(testdata + '/heat/2D_s1.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + '/heat/2D_s1.coors')
+        conec = numpy.loadtxt(testdata + '/heat/2D_s1.conec', dtype=int)
         d = Domain(coors, conec)
         d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
         d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
@@ -53,11 +53,11 @@ class Test_Heat(object):
         m.epsilon['right'] = 0.85
         m.Text['right'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/2D_s1.sol'), strict=True)
+        model_test(m, x0=numpy.loadtxt(testdata + '/heat/2D_s1.sol'), strict=True)
 
     def test_heat_3D_p2(self):
-        coors = np.loadtxt(testdata + '/heat/3D_p2.coors')
-        conec = np.loadtxt(testdata + '/heat/3D_p2.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + '/heat/3D_p2.coors')
+        conec = numpy.loadtxt(testdata + '/heat/3D_p2.conec', dtype=int)
         d = Domain(coors, conec)
         d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
         d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
@@ -75,11 +75,11 @@ class Test_Heat(object):
         m.epsilon['right+top'] = 0.85
         m.Text['right+top'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/3D_p2.sol'), strict=True)
+        model_test(m, x0=numpy.loadtxt(testdata + '/heat/3D_p2.sol'), strict=True)
 
     def test_heat_3D_s1(self):
-        coors = np.loadtxt(testdata + '/heat/3D_s1.coors')
-        conec = np.loadtxt(testdata + '/heat/3D_s1.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + '/heat/3D_s1.coors')
+        conec = numpy.loadtxt(testdata + '/heat/3D_s1.conec', dtype=int)
         d = Domain(coors, conec)
         d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
         d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
@@ -95,11 +95,11 @@ class Test_Heat(object):
         m.epsilon['right'] = 0.85
         m.Text['right'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/3D_s1.sol'), strict=True)
+        model_test(m, x0=numpy.loadtxt(testdata + '/heat/3D_s1.sol'), strict=True)
 
     def test_heat_3D(self):
-        coors = np.loadtxt(testdata + '/heat/3D.coors')
-        conec = np.loadtxt(testdata + '/heat/3D.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + '/heat/3D.coors')
+        conec = numpy.loadtxt(testdata + '/heat/3D.conec', dtype=int)
         d = Domain(coors, conec)
         d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
         d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
@@ -119,11 +119,11 @@ class Test_Heat(object):
         m.epsilon['right+top+back'] = 0.85
         m.Text['right+top+back'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/3D.sol'), strict=True)
+        model_test(m, x0=numpy.loadtxt(testdata + '/heat/3D.sol'), strict=True)
 
     def test_heat_1D(self):
-        coors = np.loadtxt(testdata + '/heat/1D.coors')[:, None]
-        conec = np.loadtxt(testdata + '/heat/1D.conec', dtype=int)
+        coors = numpy.loadtxt(testdata + '/heat/1D.coors')[:, None]
+        conec = numpy.loadtxt(testdata + '/heat/1D.conec', dtype=int)
         d = Domain(coors, conec)
         d.ngroups['left'] = d.ngroups['x < x.min()+1e-7']
         d.ngroups['right'] = d.ngroups['x > x.max()-1e-7']
@@ -139,7 +139,7 @@ class Test_Heat(object):
         m.epsilon['right'] = 0.85
         m.Text['right'] = 1273.15
 
-        model_test(m, x0=np.loadtxt(testdata + '/heat/1D.sol'), strict=True)
+        model_test(m, x0=numpy.loadtxt(testdata + '/heat/1D.sol'), strict=True)
 
 
 if __name__ == '__main__':

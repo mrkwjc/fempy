@@ -6,7 +6,7 @@ Created on Sat Oct  7 10:44:36 2017
 """
 from fempy.compat import builtins
 import inspect
-import numpy as np
+from fempy.backends import  np
 import scipy.sparse
 import scipy.optimize
 from fempy.solvers import precon

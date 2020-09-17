@@ -4,7 +4,7 @@ Created on Sat Oct  6 11:43:13 2018
 
 @author: awitek, mwojc
 """
-import numpy as np
+from fempy.backends import np
 from scipy import sparse
 from fempy.models.model import Model
 from fempy.fields.nfields import nScalar

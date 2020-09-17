@@ -4,7 +4,7 @@ Created on Wed Nov 19 11:15:18 2014
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import np, numpy
 from fempy.fields.operators import onnodes, onelems, ongauss
 from fempy.fields.operators import onconec, onboundary, onfaces
 from fempy.fields.operators import grad, div, integrate, lform, qform
@@ -21,8 +21,8 @@ from fempy.tests import testdata, common
 
 
 class Test_Operators_nField:
-    coors = np.loadtxt(testdata + 'paraboloid6n.coors')
-    conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+    coors = numpy.loadtxt(testdata + 'paraboloid6n.coors')
+    conec = numpy.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 
@@ -330,8 +330,8 @@ class Test_Operators_nField:
 
 
 class Test_Operators_gField:
-    coors = np.loadtxt(testdata + 'paraboloid6n.coors')
-    conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+    coors = numpy.loadtxt(testdata + 'paraboloid6n.coors')
+    conec = numpy.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 
@@ -536,8 +536,8 @@ class Test_Operators_gField:
 
 
 class Test_Operators_eField:
-    coors = np.loadtxt(testdata + 'paraboloid6n.coors')
-    conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+    coors = numpy.loadtxt(testdata + 'paraboloid6n.coors')
+    conec = numpy.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 

@@ -9,7 +9,7 @@ from fempy.fields.nfields import nScalar
 from fempy.fields.gfields import gScalar, gTensor
 from fempy.fields.operators import dot, grad, operator, onboundary, nabla
 from fempy.fields.operators import qform, lform, integrate, ongauss, lformu
-# import numpy as np
+# from fempy.backends import  np
 
 #from fempy.domain.tools import cached_property
 #property = cached_property

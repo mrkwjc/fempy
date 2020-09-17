@@ -5,7 +5,7 @@ Created on Sat Oct  5 10:31:10 2013
 @author: mwojc
 """
 
-import numpy as np
+from fempy.backends import  np
 import networkx as nx
 from fempy.geometry import tools
 import copy

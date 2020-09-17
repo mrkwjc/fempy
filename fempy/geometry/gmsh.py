@@ -5,7 +5,7 @@ Created on Sat Oct  5 10:31:10 2013
 @author: mwojc
 """
 from fempy.geometry import tools
-import numpy as np
+from fempy.backends import  np
 import subprocess
 import tempfile
 import os

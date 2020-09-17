@@ -8,7 +8,7 @@ Created on Fri Jun 27 21:30:46 2014
 from fempy.rve.elastic.tangent import tangent_cijkl, homogenize
 from fempy.models.elastic import PlaneStrain
 from fempy.fields.algebra import dot, tensordot
-import numpy as np
+from fempy.backends import  np
 
 
 class RVE(PlaneStrain):

@@ -4,7 +4,7 @@ Created on Tue Nov 18 23:24:04 2014
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import  np
 from fempy.fields import tools
 from fempy.domain.tools import cached_property, invalidate_caches
 from fempy.fields.fields import Field
@@ -48,6 +48,8 @@ def tensordot(a, b, axes=2):
     sar = sa
     sbr = sb
     for ai, bi in axes.T:
+        ai = int(ai)
+        bi = int(bi)
         sar = sar.replace(sa[ai], '')
         sbr = sbr.replace(sb[bi], '')
         sa = sa.replace(sa[ai], sb[bi])
