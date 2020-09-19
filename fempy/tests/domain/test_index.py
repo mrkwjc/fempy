@@ -40,12 +40,13 @@ class TestHierarchicalIndex(object):
 
     def test_index_masks(self):
         idx, idx2, idx3 = self.create_idx()
-        assert np.all(np.nonzero(idx['idx2'])[0] == [0, 2, 4, 6, 8])
-        assert np.all(np.nonzero(idx['idx3'])[0] == [0, 4, 8])
-        assert np.all(np.nonzero(idx2['idx3'])[0] == [0, 2, 4])
-        assert np.all(idx3['idx_loc'] == [True, False, False])  # 0 ist True
-        assert np.all(idx3['idx2_loc'] == [False, True, True])
-        assert np.all(np.nonzero(idx['idx_loc'])[0] == [0, 3, 6, 9])
+        allc = np.allclose
+        assert allc(np.nonzero(idx['idx2'])[0], [0, 2, 4, 6, 8])
+        assert allc(np.nonzero(idx['idx3'])[0], [0, 4, 8])
+        assert allc(np.nonzero(idx2['idx3'])[0], [0, 2, 4])
+        assert allc(idx3['idx_loc'], [True, False, False])
+        assert allc(idx3['idx2_loc'], [False, True, True])
+        assert allc(np.nonzero(idx['idx_loc'])[0], [0, 3, 6, 9])
         with pytest.raises(KeyError):
             idx2['idx3_loc']
         with pytest.raises(KeyError):
@@ -54,10 +55,10 @@ class TestHierarchicalIndex(object):
             idx['idx2_loc']
         # shadow global keys by local keys
         idx3.local['idx2'] = 1
-        assert np.all(np.nonzero(idx['idx2'])[0] == [0, 2, 4, 6, 8])
-        assert np.all(np.nonzero(idx3['idx2'])[0] == [1])
+        assert allc(np.nonzero(idx['idx2'])[0], [0, 2, 4, 6, 8])
+        assert allc(np.nonzero(idx3['idx2'])[0], [1])
         # slicing
-        assert np.all(np.nonzero(idx3[:])[0] == [0, 1, 2])
+        assert allc(np.nonzero(idx3[:])[0], [0, 1, 2])
         # deletition
         del idx3['idx2']
         with pytest.raises(KeyError):
@@ -83,12 +84,13 @@ class TestHierarchicalIndex(object):
 
     def test_on(self):
         idx, idx2, idx3 = self.create_idx()
-        assert np.all(idx3.on(idx, 'idx3_loc', nums=True) == [4, 8])
-        assert np.all(idx3.on(idx, [1, 2], nums=True) == [4, 8])
-        assert np.all(idx3.on(idx, [False, True, True], nums=True) == [4, 8])
-        assert np.all(idx3.on(idx, nums=True) == [0, 4, 8])
-        assert np.all(idx.on(idx3, 'idx_loc', nums=True) == [0])
-        assert np.all(idx.on(idx3, 'idx_loc') == [True, False, False])
+        allc = np.allclose
+        assert allc(idx3.on(idx, 'idx3_loc', nums=True), [4, 8])
+        assert allc(idx3.on(idx, [1, 2], nums=True), [4, 8])
+        assert allc(idx3.on(idx, [False, True, True], nums=True),[4, 8])
+        assert allc(idx3.on(idx, nums=True), [0, 4, 8])
+        assert allc(idx.on(idx3, 'idx_loc', nums=True), [0])
+        assert allc(idx.on(idx3, 'idx_loc'), [True, False, False])
 
     def test_name_validation(self):
         idx, idx2, idx3 = self.create_idx()

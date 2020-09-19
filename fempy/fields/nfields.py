@@ -232,7 +232,7 @@ class nMatrix(nField):
             assert len(data.shape) in (1, 2, 3)
             if len(data.shape) == 1:
                 assert data.dtype == int and data.shape[0] == 2
-                data = np.zeros(tuple(data))
+                data = np.zeros(tuple(np.asnumpy(data)))  ## CC asnumpy
             if len(data.shape) == 3:
                 assert data.shape[0] == nn
         return nField.__new__(cls, domain, data)

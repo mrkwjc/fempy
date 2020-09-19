@@ -2,7 +2,7 @@
 import pytest
 from fempy.geometry import gmsh_io
 from fempy.tests import testdata
-from fempy.backends import np, numpy
+from fempy.backends import np
 
 
 class Test_Dump_and_Preview(object):
@@ -37,7 +37,7 @@ class Test_Dump_and_Preview(object):
         from fempy.geometry import Gmsh
         from pygmsh.built_in import Geometry
         pg = Geometry()
-        pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
+        pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.025)
         g = Gmsh(pg, entities={2: {19: 'right',
                                    20: 'top',
                                    21: 'front',
@@ -65,8 +65,8 @@ class Test_Dump_and_Preview(object):
 
 
 class Test_Fields_Preview(object):
-    coors = numpy.loadtxt(testdata + 'paraboloid6n.coors')
-    conec = numpy.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+    coors = np.loadtxt(testdata + 'paraboloid6n.coors')
+    conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 

@@ -62,8 +62,8 @@ class Test_nField(Simple3D):
             f = nScalar(d, [2.])
         with pytest.raises(AssertionError):
             f = nScalar(d, [[2.], [1]])
-        f = nScalar(d, 'test')
-        assert f.dtype in ('S4', '<U4')
+        # f = nScalar(d, 'test')  # CC not supported by cupy
+        # assert f.dtype in ('S4', '<U4')
 
     def test_vector_field_creation(self):
         d = self.domain
@@ -95,8 +95,8 @@ class Test_nField(Simple3D):
             f = nVector(d, [2., 2.])
         with pytest.raises(AssertionError):
             f = nVector(d, [[2.], [1]])
-        f = nVector(d, 'test')
-        assert f.dtype in ('S4', '<U4')
+        # f = nVector(d, 'test')  # CC not supported by cupy
+        # assert f.dtype in ('S4', '<U4')
 
     def test_tensor_field_creation(self):
         d = self.domain

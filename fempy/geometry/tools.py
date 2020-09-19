@@ -61,12 +61,12 @@ def add_dimensions(coors):
     coors = np.asarray(coors)
     rows, cols = coors.shape
     empty = np.zeros((rows, 3-cols))
-    return np.append(coors, empty, axis=1)
+    return np.hstack((coors, empty))
 
 
 def reduce_coors(coors, dmin=1e-7):
     from scipy.spatial.distance import pdist, squareform
-    dist = squareform(pdist(coors))
+    dist = squareform(pdist(np.asnumpy(coors)))  # CC scipy.spatial n.s.
     i, j = np.nonzero((dist < dmin))  # too close coors indices
     i = i[i > j]  # indices to remove
     mask = np.ones(len(coors), dtype=bool)
@@ -115,6 +115,7 @@ def contains(polygon, points, tol=1e-7):
     if coplanar(np.vstack((polygon, points))):
         from shapely.geometry import Polygon, MultiPoint
         for plane in [(0, 1), (0, 2), (1, 2)]:
+            plane = np.asarray(plane)  # CC tuple index not supported
             poly = polygon[:, plane]
             pts = points[:, plane]
             if not colinear(poly, tol):
@@ -130,6 +131,7 @@ def disjoint(polygon, points, tol=1e-7):
     if coplanar(np.vstack((polygon, points))):
         from shapely.geometry import Polygon, MultiPoint
         for plane in [(0, 1), (0, 2), (1, 2)]:
+            plane = np.asarray(plane)  # CC tuple index not supported
             poly = polygon[:, plane]
             pts = points[:, plane]
             if not colinear(poly, tol):
@@ -151,7 +153,7 @@ def signed_angle(v1, v2):
     slen = np.linalg.norm(v1) * np.linalg.norm(v2)
     if slen == 0:
         raise ValueError("Zero length vector.")
-    angle = np.arccos(round(dot/slen, 15))
+    angle = np.arccos(np.around(dot/slen, 15))
     cross = np.cross(v1, v2)
     sign = np.sign(cross.sum())  # cross.sum(1): dot product with [1,1,1]
     if not sign:

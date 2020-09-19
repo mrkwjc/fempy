@@ -197,8 +197,6 @@ class BaseDomain(object):
 
     @property
     def gvol(self):
-        print (self.gdet.__array__())
-        print (self.etype.gweights.__array__())
         gvol = np.einsum('eg, g -> eg', self.gdet, self.etype.gweights)
         return gScalar(self, gvol)
 
@@ -303,11 +301,11 @@ class BaseDomain(object):
         # Otherwise (if 'auto' set minimum x coordinate).
         x = self.coors[..., 0]
         if ax in ['auto', 'minx']:
-            ax = x.min()
+            ax = float(np.min(x))  # CC ax can be an array here
         assert isinstance(ax, (np.float, np.int)), "Axis must be a number" \
                                                    " (x coordinate)"
         assert (x >= ax).all(), "All x coordinates must be greater than axis"
-        self._axis = float(ax)
+        self._axis = float(ax)  # CC ax can be an array here
         # when axis is changed other things change
         self.invalidate_caches()
         # set the same axis to the faces and boundary
@@ -317,7 +315,9 @@ class BaseDomain(object):
             self.boundary.axis = ax
         # Set 'axis' ngroup
         rn = self.radiusn  # always > 0
-        self.ngroups['axis'] = rn < np.spacing(rn)*2
+        # idx = rn < np.spacing(rn)*2  # CC spacing not implemented in cupy
+        idx = rn < float(np.finfo(rn.dtype.type(1.)).eps*10)
+        self.ngroups['axis'] = idx
 
     @property
     def radius(self):

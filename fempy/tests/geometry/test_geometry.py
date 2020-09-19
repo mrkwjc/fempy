@@ -193,17 +193,17 @@ class TestCircularArc(TestPrimitivies):
         assert self.BAC.is_reversed(self.CDB)
 
     def test_radius(self):
-        assert round(self.BAC.radius - 1., 7) == 0
-        assert round(self.FBC.radius - np.sqrt(2), 7) == 0
+        assert np.around(self.BAC.radius - 1., 7) == 0
+        assert np.around(self.FBC.radius - np.sqrt(2), 7) == 0
 
     def test_angle(self):
-        assert round(self.BAC.angle - np.pi/2., 7) == 0
+        assert np.around(self.BAC.angle - np.pi/2., 7) == 0
 
     def test_chord(self):
-        assert round(self.BAC.chord - np.sqrt(2), 7) == 0
+        assert np.around(self.BAC.chord - np.sqrt(2), 7) == 0
 
     def test_length(self):
-        assert round(self.BAC.length - 1*np.pi/2., 7) == 0
+        assert np.around(self.BAC.length - 1*np.pi/2., 7) == 0
 
     def test_midpoint(self):
         target = np.array([0.57735027, -0.15470054,  0.57735027])
@@ -211,15 +211,15 @@ class TestCircularArc(TestPrimitivies):
         assert check.all()
 
     def test_poly(self):
-        np.testing.assert_almost_equal(self.BCJ.poly(), [self.BCJ.start.coors,
-                                       self.BCJ.midpoint.coors,
-                                       self.BCJ.end.coors])
+        poly = np.vstack([self.BCJ.start.coors,
+                          self.BCJ.midpoint.coors,
+                          self.BCJ.end.coors])
+        np.testing.assert_almost_equal(self.BCJ.poly(), poly)
+        #
         np.testing.assert_almost_equal(self.BCJ.poly(3)[1],
                                        self.BCJ.midpoint.coors)
-        np.testing.assert_almost_equal(self.BCJ.poly(11)[[0, 5, 10]],
-                                       [self.BCJ.start.coors,
-                                        self.BCJ.midpoint.coors,
-                                        self.BCJ.end.coors])
+        #
+        np.testing.assert_almost_equal(self.BCJ.poly(11)[[0, 5, 10]], poly)
 
 
 class TestEllipticalArc(TestPrimitivies):
@@ -245,10 +245,10 @@ class TestEllipticalArc(TestPrimitivies):
         assert self.EALC.is_reversed(self.CALE)
 
     def test_parametric_angle(self):
-        spcangle = round(self.EALC.start_parametric_angle, 7)
-        sprangle = round(self.EALC.start_polar_angle, 7)
-        epcangle = round(self.EALC.end_parametric_angle, 7)
-        eprangle = round(self.EALC.end_polar_angle, 7)
+        spcangle = np.around(self.EALC.start_parametric_angle, 7)
+        sprangle = np.around(self.EALC.start_polar_angle, 7)
+        epcangle = np.around(self.EALC.end_parametric_angle, 7)
+        eprangle = np.around(self.EALC.end_polar_angle, 7)
         assert spcangle == sprangle
         assert epcangle == eprangle
 
@@ -269,13 +269,13 @@ class TestEllipticalArc(TestPrimitivies):
 
     def test_poly(self):
         aae = np.testing.assert_almost_equal
-        aae(self.EAEC.poly(), [self.EAEC.start.coors,
-                               self.EAEC.midpoint.coors,
-                               self.EAEC.end.coors])
+        poly = np.vstack([self.EAEC.start.coors,
+                          self.EAEC.midpoint.coors,
+                          self.EAEC.end.coors])
+        print(poly.shape)
+        aae(self.EAEC.poly(), poly)
         aae(self.EAEC.poly(3)[1], self.EAEC.midpoint.coors)
-        aae(self.EAEC.poly(11)[[0, 5, 10]], [self.EAEC.start.coors,
-                                             self.EAEC.midpoint.coors,
-                                             self.EAEC.end.coors])
+        aae(self.EAEC.poly(11)[[0, 5, 10]], poly)
         np.testing.assert_almost_equal(self.EAEC.poly(50), self.EALC.poly(50))
         x, y, z = self.EAEC.poly(50).T
         #import pylab

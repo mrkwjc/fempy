@@ -27,12 +27,12 @@ class TestTools:
     def test_add_dimensions(self):
         a = np.random.rand(10, 2)
         b = np.zeros((10, 1))
-        r = np.append(a, b, axis=1)
+        r = np.hstack((a, b))
         assert np.allclose(add_dimensions(a), r)
 
         a = np.random.rand(10, 1)
         b = np.zeros((10, 2))
-        r = np.append(a, b, axis=1)
+        r = np.hstack((a, b))
         assert np.allclose(add_dimensions(a), r)
 
         a = np.random.rand(10, 3)
@@ -73,7 +73,7 @@ class TestTools:
         ti = np.linspace(0, 1, 200)
         xi = sx.eval(ti)
         yi = sy.eval(ti)
-        poly = list(zip(xi, yi))
+        poly = np.vstack((xi, yi)).T
         P = Polygon(poly)
 #        (P+S).gmsh.preview()
 
@@ -92,7 +92,7 @@ class TestTools:
         ti = np.linspace(0, 1, 200)
         xi = sx.eval(ti)
         yi = sy.eval(ti)
-        poly = list(zip(xi, yi))
+        poly = np.vstack((xi, yi)).T
         P = Polygon(poly)
 #        (P+S).gmsh.preview()
 
@@ -110,7 +110,7 @@ class TestTools:
         ti = np.linspace(0, 1, 200)
         xi = sx.eval(ti)
         yi = sy.eval(ti)
-        poly = list(zip(xi, yi))
+        poly = np.vstack((xi, yi)).T
         P = Polygon(poly)
 #        (P+S).gmsh.preview()
 
@@ -129,7 +129,7 @@ class TestTools:
         ti = np.linspace(0, 1, 200)
         xi = sx.eval(ti)
         yi = sy.eval(ti)
-        poly = list(zip(xi, yi))
+        poly = np.vstack((xi, yi)).T
         P = Polygon(poly)
 #        (P+S).gmsh.preview()
 

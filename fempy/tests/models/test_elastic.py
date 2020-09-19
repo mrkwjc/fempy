@@ -4,7 +4,7 @@ Created on Tue Jun 28 11:17:33 2016
 
 @author: mwojc
 """
-from fempy.backends import np, numpy
+from fempy.backends import np
 from fempy.domain.domain import Domain
 import fempy.models.elastic as elastic
 from fempy.solvers.tools import model_test
@@ -13,10 +13,10 @@ from fempy.tests import testdata, common
 
 class Test_Elastic(object):
     def test_mesh1_strain(self):
-        coors = numpy.loadtxt(testdata + '/elastic/mesh1.coors')
-        conec = numpy.loadtxt(testdata + '/elastic/mesh1.conec',
+        coors = np.loadtxt(testdata + '/elastic/mesh1.coors')
+        conec = np.loadtxt(testdata + '/elastic/mesh1.conec',
                            dtype=int)
-        sol = numpy.loadtxt(testdata + '/elastic/mesh1.pstrain.sol')
+        sol = np.loadtxt(testdata + '/elastic/mesh1.pstrain.sol')
 
         d = Domain(coors, conec)
         m = elastic.PlaneStrain(d)
@@ -39,10 +39,10 @@ class Test_Elastic(object):
         model_test(m, x0=sol)
 
     def test_mesh1_axisym(self):
-        coors = numpy.loadtxt(testdata + '/elastic/mesh1.coors')
-        conec = numpy.loadtxt(testdata + '/elastic/mesh1.conec',
-                           dtype=int)
-        sol = numpy.loadtxt(testdata + '/elastic/mesh1.axisym.sol')
+        coors = np.loadtxt(testdata + '/elastic/mesh1.coors')
+        conec = np.loadtxt(testdata + '/elastic/mesh1.conec',
+                            dtype=int)
+        sol = np.loadtxt(testdata + '/elastic/mesh1.axisym.sol')
 
         d = Domain(coors, conec)
         m = elastic.Axisymmetry(d)
@@ -65,10 +65,10 @@ class Test_Elastic(object):
         model_test(m, x0=sol)
 
     def test_mesh2_pstrain(self):
-        coors = numpy.loadtxt(testdata + '/elastic/mesh2.coors')
-        conec = numpy.loadtxt(testdata + '/elastic/mesh2.conec',
-                           dtype=int)
-        sol = numpy.loadtxt(testdata + '/elastic/mesh2.pstrain.sol')
+        coors = np.loadtxt(testdata + '/elastic/mesh2.coors')
+        conec = np.loadtxt(testdata + '/elastic/mesh2.conec',
+                            dtype=int)
+        sol = np.loadtxt(testdata + '/elastic/mesh2.pstrain.sol')
 
         d = Domain(coors, conec)
         # tol = 1e-7
@@ -90,7 +90,7 @@ class Test_Elastic(object):
         model_test(m, x0=sol)
 
     def test_simple_pstrain(self):
-        sol = numpy.loadtxt(testdata + '/elastic/simple.pstrain.sol')
+        sol = np.loadtxt(testdata + '/elastic/simple.pstrain.sol')
         d = common.Simple2D().domain2Dmv([0.1, 0.1])
         m = elastic.PlaneStrain(d)
         m.ev(1000., 0.25)
@@ -104,7 +104,7 @@ class Test_Elastic(object):
         model_test(m, x0=sol)
 
     def test_simple_pstress(self):
-        sol = numpy.loadtxt(testdata + '/elastic/simple.pstress.sol')
+        sol = np.loadtxt(testdata + '/elastic/simple.pstress.sol')
         d = common.Simple2D().domain2Dmv([0.1, 0.1])
         m = elastic.PlaneStress(d)
         m.domain.thickness[:] = 0.1
@@ -120,7 +120,7 @@ class Test_Elastic(object):
         model_test(m, x0=sol)
 
     def test_simple_axisym(self):
-        sol = numpy.loadtxt(testdata + '/elastic/simple.axisym.sol')
+        sol = np.loadtxt(testdata + '/elastic/simple.axisym.sol')
         d = common.Simple2D().domain2Dmv([0.1, 0.1])
         m = elastic.Axisymmetry(d)
         m.ev(1000., 0.25)
@@ -134,7 +134,7 @@ class Test_Elastic(object):
         model_test(m, x0=sol)
 
     def test_simple_3D(self):
-        sol = numpy.loadtxt(testdata + '/elastic/simple.3D.sol')
+        sol = np.loadtxt(testdata + '/elastic/simple.3D.sol')
         d = common.Simple3D().domain3D
         m = elastic.LinearElastic3D(d)
         m.ev(1000., 0.25)

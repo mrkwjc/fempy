@@ -5,7 +5,101 @@ Created on Fri Jul  4 11:39:16 2014
 @author: mwojc
 """
 import numpy
-from fempy.backends import  np
+from fempy.backends import np
+
+
+alphabet = set('ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+HANDLED_FUNCTIONS = {}
+
+
+def _field_axis(field, axis):
+    if axis is None:
+        return field.saxes
+    elif isinstance(axis, int):
+        return axis + field.prefix
+    else:
+        return tuple(a + field.prefix for a in axis)
+
+
+
+def implements(numpy_function):
+    """Register an __array_function__ implementation for MyArray objects."""
+    def decorator(func):
+        HANDLED_FUNCTIONS[numpy_function] = func
+        return func
+    return decorator
+
+
+# @implements(np.einsum)
+# def einsum(subscripts, *operands, **kwargs):
+#     insubs, outsub = subscripts.split('->')
+#     insubs = insubs.split(',')
+#     n = len(insubs)
+#     assert n == len(operands)
+#     psubs = ''.join(alphabet - set(insubs))
+#     psub = ''
+#     pshape = None
+#     insubs2 = []
+#     operands2 = []
+#     for ins, op in zip(insubs, operands):
+#         if issubclass(op.__class__, Field):
+#             if pshape is None:
+#                 prefix = op.prefix
+#                 pshape = op.pshape
+#                 psub = psubs[:prefix]
+#             else:
+#                 # maybe more sophisticated test here?
+#                 assert op.pshape == pshape, "Inconsistent fields in function"
+#             insubs2.append(psub + ins)
+#             operands2.append(op.field)
+#         else:
+#             insubs2.append(ins)
+#             operands2.append(op)
+#     insubs2 = ','.join(insubs2)
+#     outsub = psub + outsub
+#     subscripts2 = insubs2 + '->' + outsub
+#     return np.einsum(subscripts2, *operands2, **kwargs)
+#     # work on numpy arrays only, returns np.array
+
+
+# @implements(np.ravel)
+# def ravel(a, **kwargs):
+#     return np.reshape(a.field, a.pshape + (-1,), **kwargs)
+
+
+# @implements(np.all)
+# def all(a, axis=None, **kwargs):
+#     axis = _field_axis(a, axis)
+#     return np.all(a.field, axis=axis, **kwargs)
+
+
+# @implements(np.sum)
+# def sum(a, axis=None, **kwargs):
+#     axis = _field_axis(a, axis)
+#     return np.sum(a.field, axis=axis, **kwargs)
+
+
+# def _field_wrapped_call(func, *inputs, **kwargs):
+#     # Get backend fields from inputs
+#     npinputs = []
+#     for inp in inputs:
+#         if isinstance(inp, Field):
+#             inp = inp.field
+#             wrap = inp.wrap
+#         npinputs.append(inp)
+#     npkwargs = {}
+#     for key, val in kwargs.items():
+#         if isinstance(val, Field):
+#             val = val.field
+#         if isinstance(val, tuple):  # this happens for key 'out'
+#             val0 = val
+#             val = ()
+#             for v in val0:
+#                 if isinstance(v, Field):
+#                     v = v.field
+#                 val += (v,)
+#         npkwargs[key] = val
+#     res = func(*npinputs, **npkwargs)
 
 
 class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
@@ -49,10 +143,52 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         # Cast result to our class (if possible) and return
         return self.wrap(result)
 
+    def __array_function__(self, func, types, args, kwargs):
+        # if func not in HANDLED_FUNCTIONS:
+        #     return NotImplemented
+        # # Note: this allows subclasses that don't override
+        # # __array_function__ to handle DiagonalArray objects.
+        # # if not all(issubclass(t, self.__class__) for t in types):
+        # #     return NotImplemented
+        # return self.wrap(HANDLED_FUNCTIONS[func](*args, **kwargs))
+        if func in HANDLED_FUNCTIONS:
+            func = HANDLED_FUNCTIONS[func]
+        # Get backend fields from inputs
+        npinputs = []
+        for inp in args:
+            if isinstance(inp, Field):
+                inp = inp.field
+            npinputs.append(inp)
+        npkwargs = {}
+        for key, val in kwargs.items():
+            if isinstance(val, Field):
+                val = val.field
+            if isinstance(val, tuple):  # this happens for key 'out'
+                val0 = val
+                val = ()
+                for v in val0:
+                    if isinstance(v, Field):
+                        v = v.field
+                    val += (v,)
+            npkwargs[key] = val
+        return self.wrap(func(*npinputs, **npkwargs))
+
+        # if 'cupy' not  in func.__module__:
+        #     return self.wrap(func(*npinputs, **npkwargs))
+        # else:
+        #     return self.wrap(func(*args, **kwargs))
+
     def __array__(self, dtype=None):
         if dtype is not None:
             return self.field.astype(dtype)
         return self.field
+
+    @property
+    def __cuda_array_interface__(self):
+        try:
+            return self.field.__cuda_array_interface__
+        except AttributeError:
+            pass
 
     # def __eq__(self, other):
     #     return self.field == other
@@ -73,6 +209,12 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         return cp
 
     ################
+    def diagonal(self, *args, **kwargs):
+        return self.field.diagonal(*args, **kwargs)
+
+    def trace(self, *args, **kwargs):
+        return self.field.trace(*args, **kwargs)
+        
     def all(self, *args, **kwargs):
         return self.wrap(np.all(self.field, *args, **kwargs))
 
@@ -125,11 +267,17 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
 
     def __getitem__(self, key):
         key = self._get_key(key)
-        return np.ndarray.__getitem__(self.field, key) #.view(np.ndarray)
+        return np.ndarray.__getitem__(self.field, key)
+        # return self.wrap(np.ndarray.__getitem__(self.field, key))
         # TODO: get subdomain here?
 
     def __setitem__(self, key, value):
         key = self._get_key(key)
+        # CC
+        if hasattr(value, 'field'):
+            value = value.field
+        value = np.asarray(value)
+        # CC
         return np.ndarray.__setitem__(self.field, key, value)
 
     def _get_key(self, key):
@@ -163,12 +311,26 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         return self.__class__(data, prefix=self.prefix, groups=self.groups)
 
     def wrap(self, data):
-        data = np.asarray(data)
-        if data.ndim == 0:
-            return data.item()
-        if data.shape[:self.prefix] != self.pshape:
+        if isinstance(data, np.dtype):
             return data
-        return self.factory(data)
+        if not isinstance(data, tuple):
+            data = np.asarray(data)
+            if data.ndim == 0:
+                return data.item()
+            if data.shape[:self.prefix] != self.pshape:
+                return data
+            return self.factory(data)
+        else:
+            toreturn = ()
+            for d in data:
+                d = np.asarray(d)
+                if d.ndim == 0:
+                    toreturn += (data.item(),)
+                if d.shape[:self.prefix] != self.pshape:
+                    toreturn += (data,)
+                else:
+                    toreturn += (self.factory(d),)
+            return toreturn
 
 
 # TESTS

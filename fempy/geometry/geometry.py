@@ -608,8 +608,8 @@ class EllipticalArc(Curve):
         t2 = self.end_parametric_angle
         m = self.eccentricity**2
         from scipy.special import ellipeinc  # second kind
-        l1 = a*ellipeinc(t1, m)
-        l2 = a*ellipeinc(t2, m)
+        l1 = a*ellipeinc(np.asnumpy(t1), np.asnumpy(m))  ## CC ellipeinc n.s.
+        l2 = a*ellipeinc(np.asnumpy(t2), np.asnumpy(m))  ## CC ellipeinc n.s.
         return l2 - l1
 
     @property

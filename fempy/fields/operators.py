@@ -91,7 +91,7 @@ class Operator(BaseOperator):
             ss = f.sshape
             pss = np.prod(ss, dtype=int)
             op = np.zeros((pss, pss) + egn.shape)
-            op[range(pss), range(pss)] = egn
+            op[np.arange(pss), np.arange(pss)] = egn
             ax = list(range(len(op.shape)))
             op = op.transpose(ax[2:] + [0, 1])
             op = op.reshape(op.shape[:-2] + ss*2)
@@ -113,7 +113,7 @@ class Nabla(BaseOperator):
             ss = f.sshape
             pss = np.prod(ss, dtype=int)
             op = np.zeros((pss, pss) + egnk.shape)
-            op[range(pss), range(pss)] = egnk
+            op[np.arange(pss), np.arange(pss)] = egnk
             ax = list(range(len(op.shape)))
             op = op.transpose(ax[2:-1] + [0, 1, -1])
             op = op.reshape(op.shape[:-3] + ss*2 + (op.shape[-1],))
@@ -205,7 +205,7 @@ def onnodes(f, order=0, power=0):
     # Calculate nodal values using weights
     en = np.einsum('eg...,egn...->en...', f, egn)
     n = nField(d, np.zeros(f.sshape))
-    np.add.at(n, d.conec, en)  # assemble
+    np.addat(n, d.conec, en)  # assemble  # CC addat
     # And average them (not weighted here)
     n = dot(n, 1./d.ndeg)
     nres = n
@@ -215,7 +215,7 @@ def onnodes(f, order=0, power=0):
         df = np.einsum('eg...i,egni->egn...', egi, egni)
         df = np.einsum('egn...,egn...->en...', df, egn)
         dn = nField(d, np.zeros(f.sshape))
-        np.add.at(dn, d.conec, df)  # assemble
+        np.addat(dn, d.conec, df)  # assemble  # CC addat
         dn = dot(dn, 1./d.ndeg)
         nres = n + dn
     return nres
@@ -228,11 +228,11 @@ def ongauss(f):
         d = f.domain
         ne = len(f)
         ng = d.etype.ngauss
-        eg = np.empty((ne, ng, *f.sshape))
+        eg = gField(d, np.empty((ne, ng, *f.sshape)))
         for i in range(ng):
             eg[:, i] = f
         # eg = np.repeat(f, ng).reshape(-1, ng, *f.sshape).view(np.ndarray)
-        eg = gField(d, eg)
+        # eg = gField(d, eg)
     else:  # nField
         egn = f.domain.egn
         eg = np.einsum('egn...,en...->eg...', egn, onconec(f))
@@ -301,7 +301,7 @@ def integrate(f):
     eg = dot(ongauss(f), d.gvol)  # to gauss points and multiply by volumes
     en = np.einsum('eg...k,egn...k->en...', eg, d.egnk)
     F = nField(d, np.zeros(f.sshape[:-1]))
-    np.add.at(F, d.conec, en)  # assemble
+    np.addat(F, d.conec, en)  # CC instead of np.add.at
 #    if isinstance(f, gField):
 #        print 'aaa'
 #        fn = nField(f.domain, np.zeros(f.sshape))
@@ -336,7 +336,7 @@ def lform(f, v=None):
     en = np.einsum(subscripts, eg, v)  # integrate to nodes, to be assembled
     # Assemble
     F = nField(d.assemble.domain, np.zeros(en.shape[2:]))  #
-    np.add.at(F, d.assemble.conec, en)
+    np.addat(F, d.assemble.conec, en)  # CC instead of np.add.at
     return F
 
 
@@ -348,7 +348,7 @@ def lformu(f):
     envals = np.zeros((d.nelem, d.etype.nnode)+f.sshape)
     envals[:] = evals[:, None]/d.etype.nnode
     F = nField(d.assemble.domain, np.zeros(f.sshape))  #
-    np.add.at(F, d.assemble.conec, envals)
+    np.addat(F, d.assemble.conec, envals)  # CC instead of np.add.at
     return F
 
 
@@ -380,9 +380,9 @@ def qform(A, u=None, v=None):
     k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
     i, j = u.eij(v)   #eij(u.nfield, v.nfield)  # u.nfield.eij
     shape = (u.nfield.nsize, v.nfield.nsize)
-    k = k.ravel()
-    i = i.ravel()
-    j = j.ravel()
+    k = np.asnumpy(np.ravel(k))  ## CC asnumpy!
+    i = np.asnumpy(i.ravel())    ## CC asnumpy!
+    j = np.asnumpy(j.ravel())    ## CC asnumpy!
     K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsc()  # assemble
     return K
 

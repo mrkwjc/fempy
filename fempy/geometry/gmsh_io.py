@@ -10,6 +10,11 @@ I/O for Gmsh's msh format, cf.
 This module is copied form meshio project and adapted for fempy needs
 Added: dumpig $NodeData, examples
 
+
+CUPY
+Reading and writing is currently done with numpy, because binary
+writers depend on structured arrays which are not supported by cupy.
+Data is converted to numpy before write, and to cupy after read.
 '''
 from fempy.compat import collections
 from fempy.geometry import tools
@@ -280,6 +285,15 @@ def read_buffer(f):
         logging.warning(
             'The file contains tag data that couldn\'t be processed.'
             )
+    # CC Handle cupy fields
+    from fempy.backends import np
+    points = np.asarray(points)
+    cells = {k: np.asarray(v) for k, v in cells.items()}
+    point_data = {k: np.asarray(v) for k, v in point_data.items()}
+    cell_data = {K: {k: np.asarray(v) for k, v in V.items()}
+                 for K, V in cell_data.items()}
+    field_data = {k: np.asarray(v) for k, v in field_data.items()}
+    # CC Handle cupy fields
 
     return points, cells, point_data, cell_data, field_data
 
@@ -299,6 +313,20 @@ def write(
     point_data = {} if point_data is None else point_data
     cell_data = {} if cell_data is None else cell_data
     field_data = {} if field_data is None else field_data
+
+    # CC Handle cupy fields
+    from fempy.backends import np
+    def asnumpy(f):
+        return np.asnumpy(f.field if hasattr(f, 'field') else f)
+    points = asnumpy(points)
+    cells = {k: asnumpy(v) for k, v in cells.items()}
+    point_data = {k: [(ti[0], asnumpy(ti[1])) for ti in v]
+                  for k, v in point_data.items()}
+    cell_data = {K: {k: [(ti[0], asnumpy(ti[1])) for ti in v] 
+                     for k, v in V.items()}
+                 for K, V in cell_data.items()}
+    field_data = {k: asnumpy(v) for k, v in field_data.items()}
+    # CC Handle cupy fields
 
     if not is_ascii:
         for key in cells:

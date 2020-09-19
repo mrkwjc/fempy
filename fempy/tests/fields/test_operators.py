@@ -4,7 +4,7 @@ Created on Wed Nov 19 11:15:18 2014
 
 @author: mwojc
 """
-from fempy.backends import np, numpy
+from fempy.backends import np
 from fempy.fields.operators import onnodes, onelems, ongauss
 from fempy.fields.operators import onconec, onboundary, onfaces
 from fempy.fields.operators import grad, div, integrate, lform, qform
@@ -21,8 +21,8 @@ from fempy.tests import testdata, common
 
 
 class Test_Operators_nField:
-    coors = numpy.loadtxt(testdata + 'paraboloid6n.coors')
-    conec = numpy.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+    coors = np.loadtxt(testdata + 'paraboloid6n.coors')
+    conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 
@@ -325,13 +325,15 @@ class Test_Operators_nField:
         from fempy.fields.nfields import nScalar, nVector, nTensor
         for f1 in (nScalar(d), nVector(d), nTensor(d)):
             for f2 in (nScalar(d), nVector(d), nTensor(d)):
-                assert np.allclose(meshgrid_eij(f1, f2), strided_eij(f1, f2))
-                assert np.allclose(meshgrid_eij(f1, f2), f1.eij(f2))
+                for a, b in zip(meshgrid_eij(f1, f2), strided_eij(f1, f2)):
+                    assert np.allclose(a, b)
+                for a, b in zip(meshgrid_eij(f1, f2), f1.eij(f2)):
+                    assert np.allclose(a, b)
 
 
 class Test_Operators_gField:
-    coors = numpy.loadtxt(testdata + 'paraboloid6n.coors')
-    conec = numpy.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+    coors = np.loadtxt(testdata + 'paraboloid6n.coors')
+    conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 
@@ -536,8 +538,8 @@ class Test_Operators_gField:
 
 
 class Test_Operators_eField:
-    coors = numpy.loadtxt(testdata + 'paraboloid6n.coors')
-    conec = numpy.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+    coors = np.loadtxt(testdata + 'paraboloid6n.coors')
+    conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
     from fempy.domain.domain import Surface3D
     domain = Surface3D(coors, conec, 'tria6')
 

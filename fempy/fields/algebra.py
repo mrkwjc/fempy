@@ -100,8 +100,12 @@ def norm(a, ord=None, axis=None, keepdims=False):
     ax = a.saxes
     if axis is not None:
         ax = np.asarray(ax)[axis]
-        if not isinstance(ax, (int, np.int, np.int64, np.int32, np.int8)):
-            ax = tuple(ax)
+        if ax.ndim == 0:
+            ax = ax.item()  # CC just find simpler way to get ax
+        else:
+            ax = tuple(np.asnumpy(ax))  # CC as bove
+        # if not isinstance(ax, (int, np.int, np.int64, np.int32, np.int8)):
+        #     ax = tuple(ax)
     norm = np.linalg.norm(a, ord=ord, axis=ax, keepdims=keepdims)
     return a.factory(norm)
 
@@ -134,8 +138,11 @@ def psort(pvals, pvecs):
     ishape = pvals.shape[:-1] + (1,)
     #
     idx = np.argsort(-pvals)  # '-' is for descending order
+    if hasattr(idx, 'field'):  # CC for backward  comptat
+        idx = idx.field
     idx += np.arange(M).reshape(ishape)*N  # for sorting flattened array
-    pvals = pvals.ravel()[idx]
+    pvals = np.ravel(pvals)
+    pvals = pvals[idx]
     # pvecs = pvecs.reshape(M*N, -1)[idx]
     swap = np.swapaxes
     pvecs = swap(swap(pvecs, -1, -2).reshape(M*N, -1)[idx], -1, -2)
@@ -266,7 +273,7 @@ class TensorCalc(object):
 
     @cached_property
     def eig(self):
-        return psort(*np.linalg.eig(self.tensor))
+        return psort(*np.linalg.eigh(self.tensor))  # CC !np.linalg.eig
 
     @cached_property
     def inv(self):

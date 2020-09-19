@@ -165,8 +165,9 @@ def renumbering_data(n, lst):
             lst = np.nonzero(lst)[0]
         lst = [lst]
     lst = [np.asarray(l).ravel() for l in lst]
-    lst = np.unique(np.concatenate(lst))
+    lst = np.concatenate(lst)
     if len(lst):
+        lst = np.unique(lst)  # CC unique does not accept empty arr
         assert n > max(lst)
     pos = np.zeros(n, dtype=np.int) - 1
     pos[lst] = np.arange(lst.shape[0])
@@ -209,9 +210,9 @@ def uneven_sum(arr, mask, keepshape=False):
     >>> np.add.reduceat(arr, np.nonzero(mask)[0])
     """
     idx = np.cumsum(mask) - 1
-    res_shape = (mask.sum(),) + arr.shape[1:]
+    res_shape = (int(mask.sum()),) + arr.shape[1:]  # CC int
     res = np.zeros(res_shape, dtype=arr.dtype)
-    np.add.at(res, idx, arr)
+    np.addat(res, idx, arr)  # CC instead of np.add.at
     if keepshape:
         return res[idx]
     return res

@@ -4,7 +4,7 @@ Created on Wed Nov 19 11:25:01 2014
 
 @author: mwojc
 """
-from fempy.backends import np, numpy
+from fempy.backends import np
 from fempy.fields.gfields import gField, gScalar, gVector, gList
 from fempy.fields.gfields import gTensor, gMatrix, gTensor3, gTensor4
 from fempy.fields.algebra import dot, tensordot
@@ -57,8 +57,8 @@ class Test_gField(common.Simple3D):
             f = gScalar(d, [2.])
         with pytest.raises(AssertionError):
             f = gScalar(d, [[2.], [1]])
-        f = gScalar(d, 'test')
-        assert f.dtype in ('S4', '<U4')
+        # f = gScalar(d, 'test')  # CC not supported by cupy
+        # assert f.dtype in ('S4', '<U4')
 
     def test_vector_field_creation(self):
         d = self.domain
@@ -91,8 +91,8 @@ class Test_gField(common.Simple3D):
             f = gVector(d, [2., 2.])
         with pytest.raises(AssertionError):
             f = gVector(d, [[2.], [1]])
-        f = gVector(d, 'test')
-        assert f.dtype in ('S4', '<U4')
+        # f = gVector(d, 'test')  # CC not supported by cupy
+        # assert f.dtype in ('S4', '<U4')
 
     def test_tensor_field_creation(self):
         d = self.domain
@@ -316,8 +316,8 @@ class Test_gField(common.Simple3D):
         assert type(f) == gTensor
 
     def test_nfield_creation(self):
-        coors = numpy.loadtxt(testdata + 'paraboloid6n.coors')
-        conec = numpy.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
+        coors = np.loadtxt(testdata + 'paraboloid6n.coors')
+        conec = np.loadtxt(testdata + 'paraboloid6n.conec', dtype=int)
         from fempy.domain.domain import Surface3D
         d = Surface3D(coors, conec, 'tria6')
         ne = d.nelem

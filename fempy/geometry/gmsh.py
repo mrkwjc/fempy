@@ -426,6 +426,7 @@ class Gmsh(object):
             gdata = cell_data[k]['geometrical']
             entities = np.unique(gdata)
             for en in entities:
+                en = int(en)  # CC even scalars are arrays in cupy
                 try:
                     entity = self.entities[dim][en]
                 except:
@@ -437,6 +438,7 @@ class Gmsh(object):
                 continue  # do not add 0 physical group
             groups = np.unique(pdata)
             for gn in groups:
+                gn = int(gn)  # CC even scalars are arrays in cupy
                 try:
                     group = self.__groups[dim][gn - 1]  # -1 necessary here!
                 except:
@@ -445,6 +447,7 @@ class Gmsh(object):
                     except:
                         group = 'gmsh_physical_%s_%s' % (self.__dims[dim], gn)
                 egroups[dim][group] = np.nonzero(pdata == gn)[0]
+        # print(egroups)
         return coors, conecs, etypes, egroups
 
     def __points(self, points):

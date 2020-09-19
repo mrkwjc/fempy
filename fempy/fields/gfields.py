@@ -4,7 +4,7 @@ Created on Sun Nov 16 13:49:09 2014
 
 @author: mwojc
 """
-from fempy.backends import  np
+from fempy.backends import np
 from fempy.fields.fields import Field
 
 
@@ -164,7 +164,7 @@ class gMatrix(gField):
             assert len(data.shape) in (1, 2, 4)
             if len(data.shape) == 1:
                 assert data.dtype == int and data.shape[0] == 2
-                data = np.zeros(tuple(data))
+                data = np.zeros(tuple(np.asnumpy(data)))  ## CC asnumpy
             if len(data.shape) == 4:
                 assert data.shape[:2] == (ne, ng)
         return gField.__new__(cls, domain, data)

@@ -86,6 +86,8 @@ class HierarchicalIndex(collections.abc.MutableMapping):
 
     def __setitem__(self, key, value):
         value = self[value] if isinstance(value, str) else value
+        if hasattr(value, 'field'):  # CC handle Fields
+            value = value.field
         lst = self.lst[value] if value is not None else self.lst
         self.glob[key] = lst  # Assigns recursively to self.root.glob
 
@@ -118,7 +120,7 @@ class HierarchicalIndex(collections.abc.MutableMapping):
         kbools = np.asarray([key in l.local for l in levels])
         knums = np.nonzero(kbools)[0]
         if len(knums):
-            return levels[knums[-1]]
+            return levels[int(knums[-1])]  # CC int
         if key in levels[0].glob:
             return levels[0].glob
 

@@ -293,7 +293,7 @@ def RandomHull(r=1., n=10, center=(0, 0), res=200, clcurve=0, group='',
         x = x0 + R * np.cos(theta)
         y = y0 + R * np.sin(theta)
         coors = np.asarray([x, y]).T
-        hull = ConvexHull(coors)
+        hull = ConvexHull(np.asnumpy(coors))  # CC scipy.spatial not supported
         hcoors = coors[hull.vertices]
         nh = 2
         dist = r/4.
