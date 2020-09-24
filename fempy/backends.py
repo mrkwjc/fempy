@@ -12,3 +12,5 @@ cupy = np.cupy
 
 if cupy is not None:
     sparse = np.cupyx.scipy.sparse
+else:
+    import scipy.sparse as sparse
