@@ -5,8 +5,8 @@ Created on Tue Nov 18 23:24:04 2014
 @author: mwojc
 """
 
-from fempy.backends import  np
-from scipy import sparse
+from fempy.backends import np
+from fempy.backends import sparse
 from fempy.fields.algebra import dot, transpose
 from fempy.fields.fields import Field
 from fempy.fields.nfields import nField, nScalar, nVector, nTensor, nTensor3, \
@@ -380,9 +380,9 @@ def qform(A, u=None, v=None):
     k = np.einsum('egm%s%s, egn%s%s -> em%sn%s' % (i, rs, j, rs, i, j), A, v)
     i, j = u.eij(v)   #eij(u.nfield, v.nfield)  # u.nfield.eij
     shape = (u.nfield.nsize, v.nfield.nsize)
-    k = np.asnumpy(np.ravel(k))  ## CC asnumpy!
-    i = np.asnumpy(i.ravel())    ## CC asnumpy!
-    j = np.asnumpy(j.ravel())    ## CC asnumpy!
+    k = np.ravel(k)  # np.asnumpy(np.ravel(k))  ## CC asnumpy!
+    i = np.ravel(i)  # np.asnumpy(i.ravel())    ## CC asnumpy!
+    j = np.ravel(j)  # np.asnumpy(j.ravel())    ## CC asnumpy!
     K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsc()  # assemble
     return K
 

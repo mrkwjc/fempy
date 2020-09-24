@@ -9,3 +9,6 @@ Created on Mon Sep 14 18:40:27 2020
 from . import numeric as np
 numpy = np.numpy
 cupy = np.cupy
+
+if cupy is not None:
+    sparse = np.cupyx.scipy.sparse
