@@ -168,7 +168,7 @@ def renumbering_data(n, lst):
     lst = np.concatenate(lst)
     if len(lst):
         lst = np.unique(lst)  # CC unique does not accept empty arr
-        assert n > max(lst)
+        assert n > np.max(lst)  # CC max(lst) works terribly slow
     pos = np.zeros(n, dtype=np.int) - 1
     pos[lst] = np.arange(lst.shape[0])
     msk = pos >= 0

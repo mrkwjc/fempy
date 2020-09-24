@@ -42,6 +42,12 @@ try:
     from cupy import lib
     from cupy import testing
     testing.assert_almost_equal = testing.assert_array_almost_equal
+    
+    # Wrap asnumpy for field handling
+    _asnumpy0 = asnumpy
+    def asnumpy(a):
+        return _asnumpy0(a.field if hasattr(a, 'field') else a)
+    cupy.asnumpy = asnumpy
 
     # Functions not supported by cupy
     def loadtxt(*args, **kwargs):
@@ -50,12 +56,6 @@ try:
 
     def savetxt(fname, a, **kwargs):
         numpy.savetxt(fname, asnumpy(a), **kwargs)
-
-    def intersect1d(a, b, assume_unique=False):
-        a = a[isin(a, b, assume_unique=assume_unique)]
-        if len(a):  # bug in cupy, unique not accepting empty array
-            a = unique(a)
-        return a
 
     def addat(a, indices, b=None):
         # return cupyx.scatter_add(a, indices, b)
@@ -75,6 +75,10 @@ try:
     def in1d(ar1, ar2, assume_unique=False, invert=False):
         ar1 = asarray(ar1).ravel()
         ar2 = asarray(ar2).ravel()
+        
+        # Use cupy.in1d if we fit in memory
+        if len(ar1)*len(ar2) < 0.1*ar1.device.mem_info[0]:
+           return cupy.in1d(ar1, ar2, assume_unique, invert)
 
         # Check if one of the arrays may contain arbitrary objects
         # contains_object = ar1.dtype.hasobject or ar2.dtype.hasobject
@@ -83,16 +87,16 @@ try:
         # a) the first condition is true, making the code significantly faster
         # b) the second condition is true (i.e. `ar1` or `ar2` may contain
         #    arbitrary objects), since then sorting is not guaranteed to work
-        if len(ar2) < 10 * len(ar1) ** 0.145:  # or contains_object:
-            if invert:
-                mask = ones(len(ar1), dtype=bool)
-                for a in ar2:
-                    mask &= (ar1 != a)
-            else:
-                mask = zeros(len(ar1), dtype=bool)
-                for a in ar2:
-                    mask |= (ar1 == a)
-            return mask
+        # if len(ar2) < 10 * len(ar1) ** 0.145:  # or contains_object:
+        #     if invert:
+        #         mask = ones(len(ar1), dtype=bool)
+        #         for a in ar2:
+        #             mask &= (ar1 != a)
+        #     else:
+        #         mask = zeros(len(ar1), dtype=bool)
+        #         for a in ar2:
+        #             mask |= (ar1 == a)
+        #     return mask
 
         # Otherwise use sorting
         if not assume_unique:
@@ -117,6 +121,21 @@ try:
             return ret[:len(ar1)]
         else:
             return ret[rev_idx]
+
+    def intersect1d(a, b, assume_unique=False):
+        a = a[in1d(a, b, assume_unique=assume_unique).reshape(a.shape)]
+        if len(a):  # bug in cupy, unique not accepting empty array
+            a = unique(a)
+        return a
+
+    # Cupy 7.8.0 has very poor cupy.linalg.det implementation, we use numpy
+    _det_numpy = linalg.det
+    def _det(a):
+        f = a.field if hasattr(a, "field") else a
+        return (a.factory(asarray(_det_numpy(asnumpy(f))))
+                if hasattr(a, "factory") else f)
+    linalg.det = _det
+
 
 except Exception as e:
     cupy = None
