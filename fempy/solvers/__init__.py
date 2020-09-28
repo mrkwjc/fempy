@@ -1,7 +1,7 @@
 from .linear import DirectSolver, LUSolver
 try:
     from .linear import UmfpackSolver
-except AttributeError:
+except ImportError:
     pass
 from .linear import (IterativeSolver, LgmresSolver, GmresSolver,
                      CgsSolver, BicgstabSolver)
