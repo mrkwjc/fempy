@@ -76,27 +76,9 @@ try:
         ar1 = asarray(ar1).ravel()
         ar2 = asarray(ar2).ravel()
         
-        # Use cupy.in1d if we fit in memory
+        # Use cupy.in1d if we fit easily in memory
         if len(ar1)*len(ar2) < 0.1*ar1.device.mem_info[0]:
            return cupy.in1d(ar1, ar2, assume_unique, invert)
-
-        # Check if one of the arrays may contain arbitrary objects
-        # contains_object = ar1.dtype.hasobject or ar2.dtype.hasobject
-
-        # This code is run when
-        # a) the first condition is true, making the code significantly faster
-        # b) the second condition is true (i.e. `ar1` or `ar2` may contain
-        #    arbitrary objects), since then sorting is not guaranteed to work
-        # if len(ar2) < 10 * len(ar1) ** 0.145:  # or contains_object:
-        #     if invert:
-        #         mask = ones(len(ar1), dtype=bool)
-        #         for a in ar2:
-        #             mask &= (ar1 != a)
-        #     else:
-        #         mask = zeros(len(ar1), dtype=bool)
-        #         for a in ar2:
-        #             mask |= (ar1 == a)
-        #     return mask
 
         # Otherwise use sorting
         if not assume_unique:
@@ -104,9 +86,6 @@ try:
             ar2 = unique(ar2)
 
         ar = concatenate((ar1, ar2))
-        # We need this to be a stable sort, so always use 'mergesort'
-        # here. The values from the first array should always come before
-        # the values from the second array.
         order = ar.argsort()  # cupy always gives stable sort
         sar = ar[order]
         if invert:
@@ -128,14 +107,13 @@ try:
             a = unique(a)
         return a
 
-    # Cupy 7.8.0 has very poor cupy.linalg.det implementation, we use numpy
-    _det_numpy = linalg.det
-    def _det(a):
-        f = a.field if hasattr(a, "field") else a
-        return (a.factory(asarray(_det_numpy(asnumpy(f))))
-                if hasattr(a, "factory") else f)
-    linalg.det = _det
-
+    # Cupy <8.0.0 has very poor cupy.linalg.det implementation, we use numpy
+    # _det_numpy = linalg.det
+    # def _det(a):
+    #     f = a.field if hasattr(a, "field") else a
+    #     return (a.factory(asarray(_det_numpy(asnumpy(f))))
+    #             if hasattr(a, "factory") else f)
+    # linalg.det = _det
 
 except Exception as e:
     cupy = None
