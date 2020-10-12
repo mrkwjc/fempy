@@ -18,9 +18,10 @@ Data is converted to numpy before write, and to cupy after read.
 '''
 from fempy.compat import collections
 from fempy.geometry import tools
+from fempy.backends import np
+import numpy
 import logging
 import struct
-import numpy
 import subprocess
 import os
 import inspect
@@ -93,6 +94,8 @@ def read(filename):
 def read_buffer(f):
     # The format is specified at
     # <http://geuz.org/gmsh/doc/texinfo/gmsh.html#MSH-ASCII-file-format>.
+    
+    # We use numpy here and at the end we convert to the fempy backend
 
     # Initialize the data optional data fields
     points = []
@@ -314,6 +317,7 @@ def write(
     cell_data = {} if cell_data is None else cell_data
     field_data = {} if field_data is None else field_data
 
+    # We use numpy here, so we convert things to numpy
     # CC Handle cupy fields
     from fempy.backends import np
     def asnumpy(f):
@@ -506,6 +510,7 @@ def write(
 
 
 # Fempy previewing and dumping functions
+# From here fempy.backends.np is used instead of numpy
 
 def prepare_domain_data(d, add_normals=True):
     coors = tools.add_dimensions(d.coors)
@@ -579,7 +584,7 @@ def prepare_field_data(f, name, d=None, data=None, time=0.):
             f = tools.add_dimensions(f)
         elif f.sshape == (d.ndime,)*2:      # nTensor
             if d.ndime < 3:
-                fz = numpy.zeros(f.pshape + (3, 3))
+                fz = np.zeros(f.pshape + (3, 3))
                 fz[..., :d.ndime, :d.ndime] = f
                 f = fz
         else:
@@ -596,7 +601,7 @@ def prepare_field_data(f, name, d=None, data=None, time=0.):
             f1 = tools.add_dimensions(f1)
         elif f.sshape == (d.ndime,)*2:           # eTensor
             if d.ndime < 3:
-                fz = numpy.zeros((d.nelem, 3, 3))
+                fz = np.zeros((d.nelem, 3, 3))
                 fz[..., :d.ndime, :d.ndime] = f1
                 f1 = fz
         else:
@@ -642,19 +647,19 @@ def prepare_model_data(m, what, data=None):
 
 
 def _get_times(m, time):
-    if isinstance(time, numpy.ndarray):
+    if isinstance(time, np.ndarray):
         return time  # times have been just prepared
     if time is None:
         t = (m.time,)
     elif isinstance(time, float):
         t = (time,)
     elif isinstance(time, int):
-        t = numpy.linspace(m.time0, m.time1, time)
+        t = np.linspace(m.time0, m.time1, time)
     elif isinstance(time, collections.abc.Iterable):
         if len(time) == 0:
             t = m._sol.t.copy()
         elif len(time) == 3:
-            t = numpy.linspace(*time)
+            t = np.linspace(*time)
         else:
             raise ValueError("Provide empty tuple () or (t0, t1, n)")
     else:
