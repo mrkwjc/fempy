@@ -4,14 +4,19 @@ Created on Fri Apr  8 11:51:44 2016
 
 @author: mwojc
 """
-import scipy.sparse as sparse
-import scipy.sparse.linalg
+from fempy.backends import np
+from fempy.backends import sparse
 from fempy.solvers._solver import Solver
 
 
 class linear(Solver):
     direct = False
-    method = staticmethod(sparse.linalg.lgmres)
+    # We should define fallback solvers in backend
+    # Here no 'if np.cupy' should occur, everything must be transparent
+    if np.cupy is not None:
+        method = staticmethod(sparse.linalg.bicgstab)
+    else:
+        method = staticmethod(sparse.linalg.lgmres)
 
     def getopts(self, options=None):
         options = Solver.getopts(self, options)
@@ -35,38 +40,40 @@ class iterative(linear):
     pass
 
 
-class lgmres(iterative):
-    pass
-
-
-class gmres(iterative):
-    method = staticmethod(sparse.linalg.gmres)
-    default_options = {'atol': 'legacy'}  # old behavior
-
-
-# Seems to not work without preconditioner
-#class cg(iterative):
-#    method = staticmethod(sparse.linalg.cg)
-
-
-class cgs(iterative):
-    default_options = {'atol': 'legacy'}  # old behavior
-    method = staticmethod(sparse.linalg.cgs)
-
-
 class bicgstab(iterative):
     default_options = {'atol': 'legacy'}  # old behavior
     method = staticmethod(sparse.linalg.bicgstab)
 
 
-# This is solver only for symmetric systems - need to be tested
-# class Minres(IterativeSolver):
-#     method = staticmethod(sparse.linalg.minres)
+if np.cupy is None:
+    class lgmres(iterative):
+        # default_options = {'atol': 'legacy'}  # old behavior
+        method = staticmethod(sparse.linalg.lgmres)
+
+
+    class gmres(iterative):
+        method = staticmethod(sparse.linalg.gmres)
+        default_options = {'atol': 'legacy'}  # old behavior
+
+
+    # Seems to not work without preconditioner
+    #class cg(iterative):
+    #    method = staticmethod(sparse.linalg.cg)
+
+
+    class cgs(iterative):
+        default_options = {'atol': 'legacy'}  # old behavior
+        method = staticmethod(sparse.linalg.cgs)
+
+
+    # This is solver only for symmetric systems - need to be tested
+    # class Minres(IterativeSolver):
+    #     method = staticmethod(sparse.linalg.minres)
 
 
 # if pyamg is present
-try:
-    from pyamg import krylov
+# try:
+#     from pyamg import krylov
 # Seems to not work if the system is not positively defined
 #    class AmgCg(IterativeSolver):
 #        method = staticmethod(krylov.cg)
@@ -90,23 +97,8 @@ try:
 
 #    class amg_gmres(iterative):
 #        method = staticmethod(krylov.gmres)
-except ImportError:
-    pass
-
-
-## if pyamgcl is present
-#try:
-#    from pyamgcl import solver
-#
-#    class cg_amgcl(iterative):        
-#        def method(self, A, b, x0=None, M=None, **options):
-#            options = self.getopts(options)
-#            options['type'] = 'cg'
-#            S = solver(M, options)   # Would be inefficient to create solver
-#            x = S(b)
-#            return x, S.error
-#except ImportError:
-#    pass
+# except ImportError:
+#     pass
 
 
 # DIRECT SOLVER
@@ -126,6 +118,8 @@ if __name__ == '__main__':
     testmodule(str(__file__),
                opts=[],
                append_default_opts=True)
+
+
 #    from fempy.backends import  np
 #    A = np.random.rand(5,5)
 #    b = np.random.rand(5)

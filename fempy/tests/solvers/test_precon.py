@@ -6,8 +6,8 @@ Created on Tue Jun 28 12:54:09 2016
 """
 
 import pytest
-from fempy.backends import  np
-import scipy.sparse as sparse
+from fempy.backends import np
+from fempy.backends import sparse
 import fempy.solvers.precon as precon
 
 pn = [p for p in dir(precon) if 'Preconditioner' in p]
@@ -52,18 +52,11 @@ class Test_Preconditioners:
         x = p(self.As)*self.b
         assert np.allclose(x, self.x)
 
-    # @pytest.mark.skipif('AmgPrecondtioner' not in pn, reason='no pyamg')
+    @pytest.mark.skipif(np.cupy is not None,
+                        reason='pyamg not working with cupy')
     def test_amg_preconditioner(self):
         pytest.importorskip('pyamg')
         p = precon.amg_sas()
-        x1 = p(self.Ad)*self.b
-        x2 = p(self.As)*self.b
-        assert np.allclose(x1, x2)
-
-    # @pytest.mark.skipif('AmgPrecondtioner' not in pn, reason='no pyamg')
-    def test_amgcl_preconditioner(self):
-        pytest.importorskip('pyamgcl')
-        p = precon.amgcl_cg()
         x1 = p(self.Ad)*self.b
         x2 = p(self.As)*self.b
         assert np.allclose(x1, x2)

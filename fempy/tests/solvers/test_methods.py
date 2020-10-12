@@ -7,9 +7,8 @@ Created on Tue Jun 28 12:54:09 2016
 from __future__ import print_function
 import pytest
 import inspect
-from fempy.backends import  np
-import scipy.sparse as sparse
-import scipy.sparse.linalg
+from fempy.backends import np
+from fempy.backends import sparse
 import fempy.solvers.methods as methods
 import fempy.solvers.precon as precon
 
@@ -39,7 +38,7 @@ class Test_Linear_Methods:
                     assert np.allclose(x, x0)
                     x, _ = ls.solve(As, b, M=precon.lu()(Ad), tol=tol)
                     assert np.allclose(x, x0)
-                    x, _ = ls.solve(As, b, tol=tol)
+                    x, _ = ls.solve(As, b, maxiter=1000, tol=tol)
                     assert np.allclose(x, x0)
 #                    x, _ = ls.solve(As, b, M=precon.AmgSas()(As), tol=tol)
 #                    assert np.allclose(x, self.x)
@@ -50,6 +49,7 @@ class Test_Linear_Methods:
                     assert np.allclose(x, x0)
                     x, _ = ls.solve(As, b, M=precon.lu()(As))
                     assert np.allclose(x, x0)
+                print("OK")
 
 
 if __name__ == '__main__':

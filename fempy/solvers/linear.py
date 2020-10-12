@@ -6,14 +6,13 @@ Created on Sat Oct  7 10:44:36 2017
 """
 from fempy.compat import builtins
 import inspect
-from fempy.backends import  np
-import scipy.sparse
-import scipy.optimize
+from fempy.backends import np
+from fempy.backends import sparse
 from fempy.solvers import precon
 from fempy.solvers import methods
 from fempy.solvers._solver import Solver
 
-LOP = scipy.sparse.linalg.LinearOperator
+LOP = sparse.linalg.LinearOperator
 
 
 def hasprop(obj, name):
@@ -140,8 +139,8 @@ def _unroll_bcseq(m):
             sv = np.asarray([sv]) if isinstance(sv, int) else sv
         N = len(mr)
         assert N == len(sv)
-        bcseqm += [mr]
-        bcseqs += [sv]
+        bcseqm += [np.asarray(mr)]
+        bcseqs += [np.asarray(sv)]
 #        bcseqc += [np.tile(coeffs, (len(mr), 1))]
         c0, c1, c2 = coeffs
         c0 = np.zeros(N)+c0 if isinstance(c0, (float, int)) else \
@@ -188,7 +187,7 @@ def _unroll_bcseq(m):
         ibm = ibm[~ib]
     # find duplicates in bcseq - only first occurence is taken if dup
     from fempy.domain.tools import unique_rows
-    beq = np.concatenate(([bcseq0], [bcseq1])).T
+    beq = np.concatenate((bcseq0, bcseq1)).reshape(2, -1).T
     idx = unique_rows(beq, sort=True, strict=False)
     idx *= ~(bcseq0 == bcseq1)  # exclude also "self-periodicity"
     bcseq0, bcseq1 = beq[idx].T
@@ -215,7 +214,7 @@ def _unroll_bcseq(m):
 
 
 def _multiply(A, b):
-    if not scipy.sparse.issparse(A):
+    if not sparse.issparse(A):
         return A * b
     else:
         return A.multiply(b)
@@ -242,10 +241,12 @@ class LinearSolver(Solver):
         # now we query for lhs
         if not hasattr(m, 'lhs'):
             if hasattr(m, 'rhs'):
-                m.lhs = np.zeros_like(m.rhs)
+                m.lhs = m.rhs.copy()  # CC not working np.zeros_like(m.rhs)
+                m.lhs[:] = 0
             else:
                 if hasattr(m, 'lop'):
-                    m.lhs = np.zeros_like(m.lop)
+                    m.lhs = m.lop.copy()  # CC
+                    m.lhs[:] = 0
                 else:
                     jac = m.jac
                     m.lhs = np.zeros((jac.shape[0],), jac.dtype)
@@ -260,17 +261,19 @@ class LinearSolver(Solver):
             m.__class__.jac_times_lhs = property(_get_jac_times_lhs)
         #  we test for rhs also
         if not hasattr(m, 'rhs'):
-            m.rhs = np.zeros_like(m.lhs)
+            m.rhs = m.lhs.copy()  # CC np.zeros_like(m.lhs)
+            m.rhs[:] = 0
         # bcs is optional, we create it here, but we
         # should not rely on its existence in solvers
         if not hasattr(m, 'bcs'):
-            m.bcs = np.zeros_like(m.lhs, dtype=bool)
+            m.bcs = m.lhs.astype(np.bool)  # CC np.zeros_like(m.lhs,
+            m.bcs[:] = False               # dtype=bool)
         # now lagrange multipliers part, created only if jaclm exists in model
         if hasattr(m, 'jaclm'):
             if not hasattr(m, 'rhslm'):
-                m.rhslm = np.zeros(len(m.jaclm))
+                m.rhslm = np.zeros(m.jaclm.shape[0])
             if not hasattr(m, 'lhslm'):
-                m.lhslm = np.zeros(len(m.jaclm))
+                m.lhslm = np.zeros(m.jaclm.shape[0])
             if not hasattr(m, 'loplm'):
                 m.__class__.loplm = property(_get_loplm)
             self.nlm = len(m.lhslm)
@@ -481,8 +484,8 @@ class LinearSolver(Solver):
         if Klm is None:
             self.Mlm = None
             return
-        if scipy.sparse.issparse(Klm):   # Efficiency for many lms??
-            Mlm = scipy.sparse.linalg.inv(Klm)
+        if sparse.issparse(Klm):   # Efficiency for many lms??
+            Mlm = sparse.linalg.inv(Klm)
         else:
             Mlm = np.linalg.inv(Klm)
         self.Mlm = Mlm
@@ -568,9 +571,9 @@ class LinearSolver(Solver):
     def Jsparse(self):
         J = self._Js
         if self.nlm:  # bcsr zeroed already in B
-            B = self.B
-            BT = self.BT
-            J = scipy.sparse.bmat([[J, BT], [B, None]]).tocsc()
+            B = sparse.csc_matrix(self.B)  #  CC bmat needs sparse
+            BT = sparse.csc_matrix(self.BT)
+            J = sparse.bmat([[J, BT], [B, None]]).tocsc()
         return J
 
     def lop(self, x=None):
@@ -643,36 +646,29 @@ class IterativeSolver(LinearSolver):
     default_method = methods.iterative
 
 
-class LgmresSolver(LinearSolver):
-    default_preconditioner = precon.inexact
-    default_method = methods.lgmres
-
-
-class GmresSolver(LinearSolver):
-    default_preconditioner = precon.inexact
-    default_method = methods.gmres
-
-
-class CgsSolver(LinearSolver):
-    default_preconditioner = precon.inexact
-    default_method = methods.cgs
-
-
 class BicgstabSolver(LinearSolver):
     default_preconditioner = precon.inexact
     default_method = methods.bicgstab
 
 
-try:
-    class AmgclCGSolver(IterativeSolver):
-        default_preconditioner = precon.amgcl_cg
-        # default_method = methods.direct
+if np.cupy is None:
+    class LgmresSolver(LinearSolver):
+        default_preconditioner = precon.inexact
+        default_method = methods.lgmres
 
-except AttributeError:
-    pass
+
+    class GmresSolver(LinearSolver):
+        default_preconditioner = precon.inexact
+        default_method = methods.gmres
+
+
+    class CgsSolver(LinearSolver):
+        default_preconditioner = precon.inexact
+        default_method = methods.cgs
+
 
 # if pyamg is present
-try:
+# try:
     #    class AmgBicgstabSolver(LinearSolver):
     #        default_preconditioner = precon.inexact
     #        default_method = methods.amg_bicgstab
@@ -684,9 +680,8 @@ try:
     #    class AmgGmresSolver(LinearSolver):
     #        default_preconditioner = precon.inexact
     #        default_method = methods.amg_gmres
-    pass
-except:
-    pass
+# except:
+#     pass
 
 
 # add utility functions for solving linear systems

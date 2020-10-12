@@ -4,8 +4,8 @@ Created on Fri Apr  8 11:51:44 2016
 
 @author: mwojc
 """
-import scipy.sparse as sparse
-import scipy.sparse.linalg
+from fempy.backends import np
+from fempy.backends import sparse
 from fempy.solvers._solver import Solver
 
 LOP = sparse.linalg.LinearOperator
@@ -44,19 +44,27 @@ class ilu(inexact):
 
 class diag(inexact):
     def method(self, A, **options):
-        return sparse.diags(1./A.diagonal(), 0, format='csc')
+        ### sadly cupy does not support diagonal() currently
+        if np.cupy is not None:
+            i = np.arange(A.shape[0])
+            d = 1./A[i, i].ravel()
+        else:
+            d = 1./A.diagonal()
+        ###
+        return sparse.diags(d, 0, format='csc')
 
 
-# if pyamg is present
-try:
-    from pyamg import smoothed_aggregation_solver as sas
+# if pyamg is present and not cupy
+if np.cupy is not None:
+    try:
+        from pyamg import smoothed_aggregation_solver as sas
 
-    class amg_sas(inexact):
-        def method(self, A, **options):
-            A = sparse.csr_matrix(A)
-            return sas(A, **options).aspreconditioner()
-except ImportError:
-    pass
+        class amg_sas(inexact):
+            def method(self, A, **options):
+                A = sparse.csr_matrix(A)
+                return sas(A, **options).aspreconditioner()
+    except ImportError:
+        pass
 
 
 # EXACT PRECONDITIONERS
@@ -69,41 +77,10 @@ class lu(exact):
     pass
 
 
-# if umfpack is present
-try:
-    from scikits import umfpack as umf
-
+if sparse.linalg.usplu is not None:
     class umfpack(exact):
         exact = True
-
-        def method(self, A, **options):
-            if hasattr(A, 'has_sorted_indices'):
-                umf.assumeSortedIndices = A.has_sorted_indices
-            return umf.splu(A, **options)
-except ImportError:
-    pass
-
-
-# if pyamgcl is present
-try:
-    import pyamgcl
-
-    class amgcl_cg(exact):  # We create pyamg solver actually here
-        def method(self, A, **options):
-            options = self.getopts(options)
-            options['type'] = 'cg'
-            options['maxiter'] = 1000
-            if not sparse.issparse(A):
-                A = sparse.csc_matrix(A)
-            S = pyamgcl.solver(pyamgcl.amg(A), prm=options)
-
-            def matvec(b):
-                x = S(b.ravel())
-                return x.reshape(b.shape)  # necesacry for matmat
-            #return LOP(A.shape, dtype=A.dtype, matvec=matvec)
-            return pyamgcl.amg(A)
-except ImportError:
-    pass
+        method = staticmethod(sparse.linalg.usplu)
 
 
 # lu_default_opts = {'perm_spec': None,

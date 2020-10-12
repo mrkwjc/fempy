@@ -34,7 +34,7 @@ from fempy.compat import reload
 import pytest
 import inspect
 from fempy.backends import  np
-import scipy.sparse as sparse
+from fempy.backends import sparse
 import fempy.solvers.methods as methods
 import fempy.solvers.linear as linear
 import fempy.solvers.precon as precon
@@ -221,7 +221,7 @@ class Mlm:
         jac0 = jac.copy()
         jac0[bcs] = 0.
         jac0[bcs, bcs] = 1.
-        jaclm0 = jaclm.copy()
+        jaclm0 = sparse.csc_matrix(jaclm)  #.copy()
         jaclm0T = jaclm0.T
         jaclm0T[bcs] = 0.
 
@@ -229,7 +229,7 @@ class Mlm:
 
         rhs0 = rhs.copy()
         rhs0[bcs] = lhs[bcs]
-        rhs0 = np.append(rhs0, rhslm)
+        rhs0 = np.concatenate((rhs0, rhslm))
 
         ijac0 = np.linalg.inv(jac0.toarray())
         lhs0 = ijac0.dot(rhs0)
@@ -440,7 +440,7 @@ class Test_Linear_Solvers(Solver_Test):
             methods = mc
             preconditioners = pc + [None]
             self.iterate_solvers(models, solvers, methods, preconditioners, N,
-                                 tol=1e-8)
+                                 tol=1e-8, maxiter=1000)
 
             # And then test the rest with default mthods and preconditioners
             mc, pc, lsc = get_solvers()
@@ -448,7 +448,7 @@ class Test_Linear_Solvers(Solver_Test):
             methods = []
             preconditioners = []
             self.iterate_solvers(models, solvers, methods, preconditioners, N,
-                                 tol=1e-8)
+                                 tol=1e-8, maxiter=1000)
 
     def test_direct_J_M(self):
         for model in [M, Mbcs, Mbcseq, Mlm]:
@@ -535,7 +535,8 @@ class Test_Field_Solve(Solver_Test):
 
         # with bcs
         m = Mfield(Field, ndime)
-        m.bcs = np.zeros_like(m.rhs, dtype=bool)
+        m.bcs = m.rhs.astype(dtype=bool)  # CC instead of zeros_like
+        m.bcs[:] = False
         m.bcs[[0, -1]] = True
         ls = Solver(m)
         ls.solve()
@@ -565,7 +566,8 @@ class Test_Field_Solve(Solver_Test):
 
         # with lm
         m = Mfield(Field, ndime)
-        m.bcs = np.zeros_like(m.rhs, dtype=bool)
+        m.bcs = m.rhs.astype(dtype=bool)  # CC instead of zeros_like
+        m.bcs[:] = False
         m.bcs[[0, -1]] = True
         m.jaclm = np.random.rand(3, m.bcs.size)
         ls = Solver(m)

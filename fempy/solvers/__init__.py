@@ -1,10 +1,9 @@
+from fempy.backends import np
+
 from .linear import DirectSolver, LUSolver
-try:
-    from .linear import UmfpackSolver
-except ImportError:
-    pass
-from .linear import (IterativeSolver, LgmresSolver, GmresSolver,
-                     CgsSolver, BicgstabSolver)
+from .linear import IterativeSolver, BicgstabSolver
+if np.cupy is None:
+    from .linear import LgmresSolver, GmresSolver, CgsSolver
 from .linear import dsolve, isolve
 
 from .nonlin import NewtonKrylovSolver, SimpleIterationSolver
