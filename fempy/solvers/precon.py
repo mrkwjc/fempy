@@ -55,7 +55,7 @@ class diag(inexact):
 
 
 # if pyamg is present and not cupy
-if np.cupy is not None:
+if np.cupy is None:
     try:
         from pyamg import smoothed_aggregation_solver as sas
 
