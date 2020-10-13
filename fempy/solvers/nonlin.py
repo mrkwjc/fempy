@@ -7,7 +7,7 @@ Created on Fri Jun 10 19:09:58 2016
 from __future__ import print_function
 from fempy.backends import  np
 from scipy.optimize import newton_krylov
-from scipy.interpolate import interp1d
+from fempy.backends import interpolate
 from fempy.solvers import linear
 from fempy.solvers import ivp
 
@@ -62,7 +62,8 @@ class NonLinearSolver(linear.IterativeSolver):
         # Interpolate solution for dense output
         # TODO: should we always solve for intermediate time step
         x = np.array(x).T
-        sol = interp1d(steps, x, kind='linear', fill_value='extrapolate')
+        sol = interpolate.interp1d(steps, x, kind='linear',
+                                   fill_value='extrapolate')
         sol.t = sol.x
         sol.sol = sol
         m._sol = sol

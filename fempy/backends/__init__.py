@@ -25,6 +25,8 @@ if cupy is not None:
     sparse.linalg.spilu = _sparse.linalg.spilu
     sparse.linalg.splu = _sparse.linalg.splu
     sparse.linalg.usplu = _sparse.linalg.usplu
+    # Add fallback scipy interpolate
+    from . import _interpolate as interpolate
 else:
     import scipy.sparse as sparse
     import scipy.sparse.linalg
@@ -33,3 +35,4 @@ else:
         sparse.linalg.usplu = umfpack.splu
     except:
         sparse.linalg.usplu = None
+    import scipy.interpolate as interpolate

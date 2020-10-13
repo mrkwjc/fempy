@@ -19,8 +19,8 @@ from numpy import lib
 from numpy import testing
 
 # Check FEMPY_BACKEND environment variable
-# backend = 'cupy'
-backend = os.environ.get('FEMPY_BACKEND', 'numpy')
+backend = 'cupy'
+# backend = os.environ.get('FEMPY_BACKEND', 'numpy')
 
 
 if backend in ['cupy', 'Cupy', 'CUPY']:
@@ -85,11 +85,23 @@ if backend in ['cupy', 'Cupy', 'CUPY']:
             v2 = cupy.searchsorted(ar2, ar1, 'right')
             return v1 == v2 if invert else v1 != v2
 
+        # Cupy has no intersect1d
         def intersect1d(a, b, assume_unique=False):
             a = a[in1d(a, b, assume_unique=assume_unique).reshape(a.shape)]
             if len(a):  # bug in cupy, unique not accepting empty array
                 a = unique(a)
             return a
+
+        # Cupy has no interp - numpy fallback
+        def interp(x, xp, fp, left=None, right=None, period=None):
+            x1 = _asnumpy0(x)
+            xp1 = _asnumpy0(xp)
+            fp1 = _asnumpy0(fp)
+            f = numpy.interp(x1, xp1, fp1, left, right, period)
+            f = asarray(f)
+            if hasattr(x, 'factory'):
+                f = x.factory(f)
+            return f
 
     except Exception as e:
         import warnings
