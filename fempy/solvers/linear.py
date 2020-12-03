@@ -353,7 +353,7 @@ class LinearSolver(Solver):
         # for bcs ...
         if hasattr(m, 'bcs'):
             bcs = _ravel(m.bcs)
-            self.nbcs = bcs.sum()
+            self.nbcs = int(bcs.sum())  # CC int
             self.bcsr = bcs.copy()
             self.x_bcsr = lhs[bcs].copy()
         else:

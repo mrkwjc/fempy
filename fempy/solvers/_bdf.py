@@ -5,7 +5,7 @@ Created on Fri Jun 10 19:09:58 2016
 @author: mwojc
 """
 from __future__ import print_function
-from fempy.backends import  np
+from fempy.backends import np
 import scipy.sparse
 from scipy.integrate import BDF
 # from scipy.integrate._ivp import bdf as bdf_module
