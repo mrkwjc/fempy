@@ -83,6 +83,22 @@ class BaseOperator(Field):
         return cp
 
 
+class TensorOperator(BaseOperator):
+    def __new__(cls, field, operator=None):
+        assert isinstance(field, nField), "nField must be provided"
+        f = field
+        d = f.domain
+        ne = d.nelem
+        ng = d.etype.ngauss
+        nn = d.etype.nnode
+        nd = d.ndime
+        oshape = (ne, ng, nn) + f.sshape + (nd, nd)
+        if operator is None:
+            operator = np.zeros(oshape)
+        assert operator.shape == oshape
+        return BaseOperator.__new__(cls, field, operator)
+
+
 class Operator(BaseOperator):
     def __new__(cls, field):
         f = field
