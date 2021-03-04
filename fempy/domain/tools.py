@@ -391,7 +391,7 @@ def expr(func, key, vdict=None, **kwargs):
     if 'np' not in vdict:
         vdict['np'] = np
     for name in names:
-        v = func(name)
+        v = func(name, **kwargs)
         if v is not None:
             vdict[name] = v
     try:
