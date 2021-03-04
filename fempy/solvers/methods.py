@@ -45,6 +45,11 @@ class bicgstab(iterative):
     method = staticmethod(sparse.linalg.bicgstab)
 
 
+# class cg(iterative):
+#     # default_options = {'atol': 'legacy'}  # old behavior
+#     method = staticmethod(sparse.linalg.cg)
+
+
 if np.cupy is None:
     class lgmres(iterative):
         # default_options = {'atol': 'legacy'}  # old behavior

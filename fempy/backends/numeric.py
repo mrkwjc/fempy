@@ -19,8 +19,8 @@ from numpy import lib
 from numpy import testing
 
 # Check FEMPY_BACKEND environment variable
-backend = 'cupy'
-# backend = os.environ.get('FEMPY_BACKEND', 'numpy')
+# backend = 'cupy'
+backend = os.environ.get('FEMPY_BACKEND', 'numpy')
 
 
 if backend in ['cupy', 'Cupy', 'CUPY']:
