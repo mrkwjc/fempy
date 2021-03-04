@@ -237,6 +237,10 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         # return self.wrap(np.reshape(self.field, *args, **kwargs))
         return self.wrap(self.field.reshape(*args, **kwargs))
 
+    def swapaxes(self, *args, **kwargs):
+        # return self.wrap(np.reshape(self.field, *args, **kwargs))
+        return self.wrap(self.field.swapaxes(*args, **kwargs))
+
     def astype(self, dtype):
         # inefficient, data is copied twice, at copy and astype
         cp = self.copy()
