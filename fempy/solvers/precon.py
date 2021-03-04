@@ -80,7 +80,13 @@ class lu(exact):
 if sparse.linalg.usplu is not None:
     class umfpack(exact):
         exact = True
-        method = staticmethod(sparse.linalg.usplu)
+        # method = staticmethod(sparse.linalg.usplu)
+
+        def method(self, A, **options):
+            # Needed for large matrices
+            A.indptr = A.indptr.astype(np.int64)
+            A.indices = A.indices.astype(np.int64)
+            return sparse.linalg.usplu(A)
 
 
 # lu_default_opts = {'perm_spec': None,
