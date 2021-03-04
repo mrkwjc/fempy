@@ -123,7 +123,7 @@ class Gmsh(object):
         self.custom += line
 
     def domain(self, order=None, etype=None, verbose=False,
-               skip_all_groups=False):
+               skip_gmsh_groups=False):
         # Set options
         if order:
             if order in [1, 2]:
@@ -154,11 +154,12 @@ class Gmsh(object):
         lst = np.nonzero(lst)[0]
         # NEW
         dom = Domain(coors, conec[lst], etype)
-        if not skip_all_groups:
-            for i, d in enumerate(dom.dims):
-                if i in egroups:
-                    for e, j in egroups[i].items():
-                        d.egroups.setitem_by_conec_g(e, conecs[i][j], sort=True)
+        for i, d in enumerate(dom.dims):
+            if i in egroups:
+                for e, j in egroups[i].items():
+                    if skip_gmsh_groups and e.startswith('gmsh_'):
+                        continue
+                    d.egroups.setitem_by_conec_g(e, conecs[i][j], sort=True)
         dom.geometry = self.geometry
         return dom
         # END NEW
