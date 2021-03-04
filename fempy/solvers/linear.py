@@ -604,6 +604,19 @@ class LinearSolver(Solver):
         # clear current data grab new data from model
         self.clear()
         self.x0 = self.x  # here we set also all shaping data
+        ### This have to be done because lm can change!
+        m = self.model
+        if hasattr(m, 'jaclm'):
+            nlm = m.jaclm.shape[0]
+            if not hasattr(m, 'rhslm'):
+                m.rhslm = np.zeros(nlm)
+            if not hasattr(m, 'lhslm') or len(m.lhslm) != nlm:
+                m.lhslm = np.zeros(nlm)
+            if not hasattr(m, 'loplm'):
+                m.__class__.loplm = property(_get_loplm)
+            self.nlm = nlm
+        else:
+            self.nlm = 0
         self._update_K()
         self._update_B()
         self._update_P()
