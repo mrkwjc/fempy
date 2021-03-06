@@ -5,143 +5,64 @@ Created on Fri Jun 27 21:30:46 2014
 @author: mwojc
 """
 
-from fempy.rve.elastic.tangent import tangent_cijkl, homogenize
-from fempy.models.elastic import PlaneStrain
+from fempy.rve.elastic.tangent import (tangent_cijkl, tangent_cijkl_func,
+                                       isotropize)
+from fempy.models.elastic import PlaneStrain, LinearElastic3D
 from fempy.fields.algebra import dot, tensordot
-from fempy.backends import  np
+from fempy.backends import np
 
 
-class RVE(PlaneStrain):
-    def init(self, **kwargs):
-        PlaneStrain.init(self)
-        self.ev(20000, 0.3)
-        self.EPS = np.array([[0.0001, 0.0001], [0.0001, -0.0001]])
-        self.setup()
+class SVE:
+    def setup(self, lsize=None, VOL=None, outer=None, **kwargs):
+    # def __init__(self, model, lsize=None, VOL=None, outer=None):
+        """
+        General SVE class. Specific problems should inherit from here.
 
-    def setup(self, *args, **kwargs):
+        Parameters
+        ----------
+        model : Model instance
+            Model implements physical problem in 2D or 3D
+        lsize : float or None
+            Microscopic length scale, if None use self.VOL**(-self.ndime)
+        VOL : float or None
+            Volume of SVE, if None it is computed from domain (this
+            parameter becomes important when internal voids are present
+            and they cross boundary, so there's no way to compute SVE
+            volume reliably)
+        outer : str or None
+            group name of the outer boundary, if None, outer boundary will
+            be found and called 'outer'
+        Returns
+        -------
+        None.
+
+        """
         d = self.domain
-        b = d.boundary
-        # Discover outer and inner boundaries
-        edges = b.faces if d.ndime == 3 else b
-        segments = edges.conec[:, edges.etype.segments].reshape(-1, 2)
-        import networkx as nx
-        g = nx.Graph()
-        g.add_edges_from(segments)
-        # cycles = nx.cycle_basis(g)
-        cycles = [list(c) for c in nx.connected_components(g)]
-        if len(cycles) == 0:
-            raise ValueError("Wrong domain - no boundary")
-        elif len(cycles) == 1:
-            b.ngroups['outer'] = cycles[0]
-            b.ngroups['inner'] = []
-        else:  # search for outer boundary
-            bx = b.coors[:, 0]
-            bxmin = np.inf
-            for i, c in enumerate(cycles):
-                bxmin_c = bx[c].min()
-                if bxmin_c < bxmin:
-                    bxmin = bxmin_c
-                    idx = i
-            b.ngroups['outer'] = cycles.pop(idx)
-            # print cycles
-            # b.ngroups['inner'] = cycles
-        self.outer = 'outer'
-        self.inner = 'inner'
-        # Discover possible boundary edges
-        bcoors = b.coors
-        minx = bcoors[..., 0].min()
-        maxx = bcoors[..., 0].max()
-        miny = bcoors[..., 1].min()
-        maxy = bcoors[..., 1].max()
-        tolx = (maxx-minx) * 1e-8
-        toly = (maxy-miny) * 1e-8
-        if 'left' not in b.ngroups:
-            b.ngroups['left'] = \
-                np.abs(bcoors[..., 0] - minx) <= tolx
-        if 'right' not in b.ngroups:
-            b.ngroups['right'] = \
-                np.abs(bcoors[..., 0] - maxx) <= tolx
-        if 'bottom' not in b.ngroups:
-            b.ngroups['bottom'] = \
-                np.abs(bcoors[..., 1] - miny) <= toly
-        if 'top' not in b.ngroups:
-            b.ngroups['top'] = \
-                np.abs(bcoors[..., 1] - maxy) <= toly
-        if d.ndime == 3:
-            minz = bcoors[..., 2].min()
-            maxz = bcoors[..., 2].max()
-            tolz = (maxz-minz) * 1e-8
-            if 'back' not in b.ngroups:
-                b.ngroups['back'] = \
-                    np.abs(bcoors[..., 2] - minz) <= tolz
-            if 'front' not in b.ngroups:
-                b.ngroups['front'] = \
-                    np.abs(bcoors[..., 2] - maxz) <= tolz
-        # Set min and max coordinates
-        self.xmin = minx
-        self.xmax = maxx
-        self.ymin = miny
-        self.ymax = maxy
-        # Discover points for fixing
-        bcoors = b.coors
-        tol = abs(bcoors.max()-bcoors.min()) * 1e-8
-        # first point
-        idx = np.nonzero(np.abs(bcoors.T[0] -
-                                bcoors.T[0].min()) < tol)[0]
-        if len(idx) > 1:
-            idx = idx[np.abs(bcoors.T[1][idx] -
-                             bcoors.T[1][idx].min()) < tol]
-        if len(idx) > 1:
-            idx = idx[np.abs(bcoors.T[2][idx] -
-                             bcoors.T[2][idx].min()) < tol]
-        b.ngroups['x0'] = idx
-        # second point
-        idx = np.nonzero(np.abs(bcoors.T[1] -
-                                bcoors.T[1].min()) < tol)[0]
-        if len(idx) > 1:
-            idx = idx[np.abs(bcoors.T[0][idx] -
-                             bcoors.T[0][idx].max()) < tol]
-        if len(idx) > 1:
-            idx = idx[np.abs(bcoors.T[2][idx] -
-                             bcoors.T[2][idx].min()) < tol]
-        b.ngroups['x1'] = idx
-        # more points if 3D
-        if self.domain.ndime == 3:
-            # third point
-            idx = np.nonzero(np.abs(bcoors.T[1] -
-                                    bcoors.T[1].max()) < tol)[0]
-            if len(idx) > 1:
-                idx = idx[np.abs(bcoors.T[0][idx] -
-                                 bcoors.T[0][idx].min()) < tol]
-            if len(idx) > 1:
-                idx = idx[np.abs(bcoors.T[2][idx] -
-                                 bcoors.T[2][idx].min()) < tol]
-            b.ngroups['x2'] = idx
-            # fourth point
-            idx = np.nonzero(np.abs(bcoors.T[2] -
-                                    bcoors.T[2].max()) < tol)[0]
-            if len(idx) > 1:
-                idx = idx[np.abs(bcoors.T[0][idx] -
-                                 bcoors.T[0][idx].max()) < tol]
-            if len(idx) > 1:
-                idx = idx[np.abs(bcoors.T[1][idx] -
-                                 bcoors.T[1][idx].max()) < tol]
-            b.ngroups['x3'] = idx
-        else:
-            b.ngroups['x2'] = []
-            b.ngroups['x3'] = []
-
-    @property
-    def x0(self):
-        return self.domain.coors['x0']
+        nd = d.ndime
+        #
+        self.outer = '__OUTER__' if outer is None else outer
+        self.inner = 'BOUNDARY^__OUTER__'
+        d.ngroups['outer'] = d.ngroups[self.outer]
+        d.ngroups['inner'] = d.ngroups[self.inner]
+        #
+        # if d.boundary['__outer__'].nelem > 0 and VOL is None:
+        #    raise TypeError("Holes cross outer boundary! Please provide VOL.")
+        self._VOL = VOL
+        self.lsize = self.VOL**(1./nd) if lsize is None else lsize
 
     @property
     def VOL_outer(self):
+        #  def Vij(self):
         outb = self.domain.boundary[self.outer]
         ni = outb.normal
-        xi = outb.gcoors
+        xi = outb.gcoors - self.domain.XC
         vi = outb.gvol
-        return 0.5*np.einsum('egi,egi,eg->egi', xi, ni, vi).sum()
+        vout = np.einsum('egi,egj,eg->egij', xi, ni, vi).sum((0, 1))
+        return vout
+
+    @property
+    def VOL(self):
+        return self.VOL_outer[0, 0] if self._VOL is None else self._VOL
 
     @property
     def VOL_P(self):
@@ -151,82 +72,169 @@ class RVE(PlaneStrain):
     def VOL_M(self):
         return self.domain.vol
 
+    def VOLfunc(self, group=None, subdomain=None):
+        d = self.domain
+        if subdomain is not None:
+            d = d[subdomain]
+        outb = d.boundary
+        if group is not None:
+            outb = outb[group]
+        ni = outb.normal
+        xi = outb.gcoors - self.domain.XC
+        vi = outb.gvol
+        vout = np.einsum('egi,egj,eg->egij', xi, ni, vi).sum((0, 1))
+        return vout  # 0.5*np.einsum('egi,egi,eg->egi', xi, ni, vi).sum()
+    Vij = VOLfunc
+
+
+class ElasticSVE(SVE):
+    # FROM HERE NOT GENERAL, OPERATORS FOR SMALL STRAIN
     @property
-    def VOL(self):
-        return self.VOL_outer
+    def EPS(self):
+        if not hasattr(self, '_EPS'):
+            nd = self.domain.ndime
+            self._EPS = np.zeros((nd, nd))
+        return self._EPS
+
+    @EPS.setter
+    def EPS(self, eps):
+        if not hasattr(self, '_EPS'):
+            nd = self.domain.ndime
+            self._EPS = np.zeros((nd, nd))
+        eps = np.asarray(eps)
+        assert eps.shape == self._EPS.shape  # test dimension
+        assert np.allclose(eps.T, eps)       # test symmetry
+        self._EPS[:] = eps
+
+    def Nfunc(self, group=None, subdomain=None):
+        from fempy.fields.nfields import nVector
+        from fempy.fields.gfields import gScalar
+        from fempy.fields.operators import operator, lform
+        d = self.domain
+        if subdomain is not None:
+            d = d[subdomain]
+        b = d.boundary
+        if group is not None:
+            b = b[group]
+        n = b.normal
+        opu = operator(nVector(b))
+        opb = np.einsum('egnij,egk->egnijk', opu, n)
+        N = lform(gScalar(b, 1.), opb)
+        return N
+
+    def Bfunc(self, group=None, subdomain=None):
+        N = self.Nfunc(group, subdomain)
+        B = 0.5 * (N + N.swapaxes(-2, -1))
+        # B += 0.5*np.einsum('...mk,...ml->...kl', N, N)
+        return B
+
+    def Dfunc(self, group=None, subdomain=None):
+        N = self.Nfunc(group, subdomain)
+        D = 0.5 * (N - N.swapaxes(-2, -1))
+        # D -= 0.5*np.einsum('...mk,...ml->...kl', N, N)
+        return D
+
+    @property
+    def N(self):
+        return self.Nfunc(self.outer)
 
     @property
     def B(self):
-        from fempy.fields.nfields import nVector
-        from fempy.fields.gfields import gScalar
-        from fempy.fields.operators import operator, lform
-        b = self.domain.boundary[self.outer]
-        n = b.normal
-        opu = operator(nVector(b))
-        opb = np.einsum('egnij,egk->egnijk', opu, n)
-        opb = 0.5 * (opb + opb.swapaxes(-1, -2))
-        B = lform(gScalar(b, 1.), opb)
-        return B
+        return self.Bfunc(self.outer)
 
     @property
     def D(self):
-        from fempy.fields.nfields import nVector
-        from fempy.fields.gfields import gScalar
-        from fempy.fields.operators import operator, lform
-        b = self.domain.boundary[self.outer]
-        n = b.normal
-        opu = operator(nVector(b))
-        opb = np.einsum('egnij,egk->egnijk', opu, n)
-        opb = 0.5 * (opb - opb.swapaxes(-1, -2))
-        B = lform(gScalar(b, 1.), opb)
-        return B
+        return self.Bfunc(self.outer)
 
     @property
     def U(self):
-        x = self.domain.coors - self.x0
+        x = self.domain.coors - self.domain.XC
         U = dot(self.EPS, x)
         return U
 
-#    @property
-#    def U1(self):
-#        x = self.domain.coors - self.x0
-#        EPS = self.EPS.copy()
-#        EPS[0, 1] *= 2
-#        EPS[1, 0] = 0
-#        U = dot(EPS, x)
-#        return U
+    def _CIJKLfunc(self, group=None):
+        return tangent_cijkl_func(self, group=group)
 
     @property
-    def CIJKL(self):
+    def CIJKL_A(self):
+        r = np.einsum('egijkl,eg->ijkl',
+                      self.cijkl, self.domain.gvol)/self.VOL
+        return r
+
+    @property
+    def CIJKL_T(self):
         return tangent_cijkl(self)
 
     @property
-    def CIJKL_H(self):
-        return homogenize(self.CIJKL)
+    def CIJKL_I(self):
+        return isotropize(self.CIJKL)
 
     @property
-    def LAME_H(self):
-        CIJKL = self.CIJKL_H
+    def LAME(self):
+        CIJKL = self.CIJKL
         lam = CIJKL[0, 0, 1, 1]
         mu = CIJKL[0, 1, 0, 1]
         return lam, mu
 
     @property
-    def YOUNG_POISSON_H(self):
-        lam, mu = self.LAME_H
+    def YOUNG_POISSON(self):
+        lam, mu = self.LAME
         E = mu*(3*lam+2*mu)/(lam+mu)
         v = lam/(2*(lam+mu))
         return E, v
+
+    @property
+    def KAPPA_MU(self):
+        E, v = self.YOUNG_POISSON
+        kappa = E/(3*(1.-2.*v))
+        mu = E/(2*(1.+v))
+        return kappa, mu
+
+    def _SIGMAfunc(self, group=None):
+        sigma = self.sigma[group] if group is not None else self.sigma
+        # d = eps.domain
+        d = self.domain[group] if group is not None else self.domain
+        V = d.vol
+        r = np.einsum('egij,eg->ij', sigma, d.gvol)/V
+        return r
 
     @property
     def SIGMA(self):
         SIGMA = np.einsum('egij,eg->ij', self.sigma, self.domain.gvol)/self.VOL
         return SIGMA
 
+    def _EPSfunc(self, group=None):
+        eps = self.eps[group] if group is not None else self.eps
+        # d = eps.domain
+        d = self.domain[group] if group is not None else self.domain
+        V = d.vol
+        r = np.einsum('egij,eg->ij', eps, d.gvol)/V
+        return r
+
+    @property
+    def EPS1(self):
+        r = np.einsum('egij,eg->ij', self.eps, self.domain.gvol)/self.VOL
+        return r
+
     @property
     def EPS2(self):
         ieps = np.einsum('nijk,ni->njk', self.B, self.u).sum(0)
-        ieps = ieps/self.VOL_outer
+        # ieps = ieps/self.VOL_outer
+        # from fempy.rve.elastic.tangent import recover_E
+        # ieps = 2*recover_E(ieps, self.VOL_outer) #/self.VOL
+        from scipy.linalg import solve_lyapunov
+        ieps = 2*solve_lyapunov(self.VOL_outer.T, ieps)
+        return ieps
+
+    def EPS2func(self, group=None):
+        B = self.Bfunc(group=group)
+        V = self.VOLfunc(group=group)
+        ieps = np.einsum('nijk,ni->njk', B, self.u).sum(0)
+        # ieps = ieps/self.VOL_outer
+        # from fempy.rve.elastic.tangent import recover_E
+        # ieps = 2*recover_E(ieps, self.VOL_outer) #/self.VOL
+        from scipy.linalg import solve_lyapunov
+        ieps = 2*solve_lyapunov(V.T, ieps)
         return ieps
 
     @property
@@ -238,27 +246,225 @@ class RVE(PlaneStrain):
         ui = ui[self.outer]
         ieps = 0.5*(np.einsum('egi,egj,eg->egij', ui, ni, vi) +
                     np.einsum('egi,egj,eg->egji', ui, ni, vi)).sum(0).sum(0)
-        ieps = ieps/self.VOL_outer
+#        ieps = ieps/self.VOL_outer
+        from scipy.linalg import solve_lyapunov
+        ieps = 2*solve_lyapunov(self.VOL_outer.T, ieps)
         return ieps
 
     @property
     def ROT(self):
         ieps = np.einsum('nijk,ni->njk', self.D, self.u).sum(0)
-        return ieps/self.VOL_outer
+        from scipy.linalg import solve_lyapunov
+        ieps = 2*solve_lyapunov(self.VOL_outer.T, ieps)
+        return ieps
+
+    @property
+    def etilde(self):
+        return self.eps - self.EPS
+
+    @property
+    def utilde(self):
+        return self.u - self.U
+
+    @property
+    def stilde(self):
+        return self.sigma - self.SIGMA
+
+    @property
+    def utilde_outer(self):
+        return self.utilde.onboundary.subfield(self.outer)
+
+    @property
+    def etilde_outer(self):
+        from fempy.fields.algebra import tensordot
+        beps = tensordot(self.B.onboundary, self.utilde.onboundary,
+                         axes=([0], [0]))
+        return beps.ongauss.subfield(self.outer)
+
+    @property
+    def eps_outer(self):
+        from fempy.fields.algebra import tensordot
+        beps = tensordot(self.B.onboundary, self.u.onboundary,
+                         axes=([0], [0]))
+        return beps.ongauss.subfield(self.outer)
 
     @property
     def ENERGY(self):
-        return np.tensordot(self.EPS, self.SIGMA)
+        return np.tensordot(self.EPS1, self.SIGMA)
 
     @property
     def energy(self):
         m = self
-        return (tensordot(m.eps, m.sigma)*m.domain.gvol).sum()/m.VOL_outer
+        return (tensordot(m.eps, m.sigma)*m.domain.gvol).sum()/m.VOL
 
     @property
     def hill(self):
         return self.ENERGY - self.energy
 
+# class ElasticSVE_ubc(ElasticSVE):
+
+    def dik_update(self):
+        cijklb = self.cijkl.onboundary.subfield(self.outer)
+        b = cijklb.domain
+        n = b.normal
+        self.dik[:] = np.einsum('...ijkl,...j,...l', cijklb, n, n)/self.lsize
+        self.udik[:] = self.U.onboundary.ongauss
+
+    @property
+    def F(self):
+        from fempy.fields.nfields import nVector
+        from fempy.fields.gfields import gScalar
+        from fempy.fields.operators import operator, lform
+        b = self.domain.boundary
+        dik = self.dik
+        opu = operator(nVector(b))
+        x = b.gcoors - self.domain.XC
+        opb = np.einsum('egnij,egjk,egl->egnikl', opu, dik, x)
+        F = lform(gScalar(b, 1.), opb)
+        return F
+
+    def jaclm_func(self, outer='outer'):
+        nd = self.domain.ndime
+        B0 = self.Bfunc(outer).reshape(-1, nd**2).T
+        if nd == 2:
+            B = B0[[0, 1, 3]]
+            B[1] += B0[2]
+        else:  # 3
+            B = B0[[0, 1, 2, 4, 5, 8]]
+            B[1] = B[1]*2
+            B[2] = B[2]*2
+            B[4] = B[4]*2
+        return B
+
+    def rhslm_func(self, outer='outer'):
+        nd = self.domain.ndime
+        VOL_outer = self.VOLfunc(outer)
+        EPS0 = np.dot(self.EPS, VOL_outer)
+        # EPS = (EPS/2. + EPS.T/2.).ravel()
+        if nd == 2:
+            EPS0 = EPS0.ravel()
+            EPS = EPS0[[0, 1, 3]]
+            EPS[1] += EPS0[2]
+        else:  # 3
+            EPS0 = EPS0.ravel()
+            EPS = EPS0[[0, 1, 2, 4, 5, 8]]
+            EPS[1] = EPS[1]*2
+            EPS[2] = EPS[2]*2
+            EPS[4] = EPS[4]*2
+        return EPS
+
+    @property
+    def jaclm(self):
+        return self.jaclm_func()
+        # jaclm = []
+        # for out in self.outer_components:
+        #     jaclm += [self.jaclm_func(out)]
+        # return np.concatenate(tuple(jaclm))
+
+    @property
+    def rhslm(self):
+        return self.rhslm_func()
+        # rhslm = []
+        # for out in self.outer_components:
+        #     rhslm += [self.rhslm_func(out)]
+        # return np.concatenate(tuple(rhslm))
+
+    @property
+    def RIJKL(self):
+        b = self.domain.boundary
+        dik = self.dik
+        x = b.gcoors - self.domain.XC
+        gvol = b.gvol
+        Rijkl = np.einsum('egik,egl,egj,eg->ijkl', dik, x, x, gvol)
+        return Rijkl
+
+    @property
+    def CIJKL(self):
+        nd = self.domain.ndime
+        B = np.reshape(self.B, (-1, nd**2))
+        F = np.reshape(self.F, (-1, nd**2))
+        P = self.solver.P
+        M = self.Mlm
+        I = np.eye(nd**2)
+        V = self.VOL
+
+        PB = P*B
+        PF = P*F
+
+        part1 = self.RIJKL.reshape(nd**2, nd**2)
+        part2 = np.dot(F.T, PF)
+        FT_P_B = np.dot(F.T, PB) - V*I
+        BT_P_F = np.dot(B.T, PF) - V*I
+        part3_right = np.dot(M, BT_P_F)
+        part3 = np.dot(FT_P_B, part3_right)
+
+        CIJKL = (part1 - part2 + part3)/V
+        return CIJKL.reshape((nd, nd, nd, nd))
+
+    @property
+    def Mlm(self):
+        nd = self.domain.ndime
+        K = self.solver.Mlm
+        # * self.VOL  #self.VOL_outer**2 / self.VOL
+        if nd == 2:
+            M = np.array([K[0, 0], K[0, 1], K[0, 1], K[0, 2],
+                          K[1, 0], K[1, 1], K[1, 1], K[1, 2],
+                          K[1, 0], K[1, 1], K[1, 1], K[1, 2],
+                          K[2, 0], K[2, 1], K[2, 1], K[2, 2]])
+            M = M.reshape((4, 4))
+        else:  # 3
+            # 3-->1, 6-->2, 7-->5
+            # 4-->3, 5-->4, 8-->5
+            M = np.array([K[0, 0], K[0, 1], K[0, 2], K[0, 1], K[0, 3], K[0, 4], K[0, 2], K[0, 4], K[0, 5],
+                          K[1, 0], K[1, 1], K[1, 2], K[1, 1], K[1, 3], K[1, 4], K[1, 2], K[1, 4], K[1, 5],
+                          K[2, 0], K[2, 1], K[2, 2], K[2, 1], K[2, 3], K[2, 4], K[2, 2], K[2, 4], K[2, 5],
+                          K[1, 0], K[1, 1], K[1, 2], K[1, 1], K[1, 3], K[1, 4], K[1, 2], K[1, 4], K[1, 5],
+                          K[3, 0], K[3, 1], K[3, 2], K[3, 1], K[3, 3], K[3, 4], K[3, 2], K[3, 4], K[3, 5],
+                          K[4, 0], K[4, 1], K[4, 2], K[4, 1], K[4, 3], K[4, 4], K[4, 2], K[4, 4], K[4, 5],
+                          K[2, 0], K[2, 1], K[2, 2], K[2, 1], K[2, 3], K[2, 4], K[2, 2], K[2, 4], K[2, 5],
+                          K[4, 0], K[4, 1], K[4, 2], K[4, 1], K[4, 3], K[4, 4], K[4, 2], K[4, 4], K[4, 5],
+                          K[5, 0], K[5, 1], K[5, 2], K[5, 1], K[5, 3], K[5, 4], K[5, 2], K[5, 4], K[5, 5]])
+            M = M.reshape((9, 9))
+        return M
+
+    # def solve(self, **kwargs):
+    #     self.solver.update()
+    #     self.solve(self, **kwargs)
+    #     return self.u.copy()
+
+
+class PlaneStrainSVE(PlaneStrain, ElasticSVE):
+    pass
+
+
+class LinearElastic3DSVE(LinearElastic3D, ElasticSVE):
+    pass
+
 
 if __name__ == "__main__":
-    pass
+    # from fempy.geometry.shapes import Rectangles, Circles
+    # # d = Rectangles(a=[1., .5], b=[1., .5], elsize=0.05).gmsh.domain(order=2)
+    # d = Circles(r=[1000., 500.], elsize=100., hole=False).gmsh.domain(order=1)
+
+    # m = PlaneStrainSVE(d)  #, lsize=100)
+    # m.ev(20000, 0.3, 'D0')
+    # m.ev(2, 0.3, 'D1')
+    # m.EPS[:] = [[0.0001, 0.0001], [0.0001, -0.0001]]
+    # m.solve()  # verbose=True)
+    # m.preview('u')
+
+    from fempy.geometry import Box
+    g = Box()  # ball_in_ball(hole=True)
+    g.options.Mesh.CharacteristicLengthFactor = .5
+    # g.options.Mesh.OptimizeNetgen = 1
+    g.options.Mesh.Algorithm = 6  # Frontal
+    g.options.Mesh.Algorithm3D = 4  # Frontal
+    d = g.domain(1)
+    m = LinearElastic3DSVE(d)
+    m.ev(20000, 0.3)
+    # m.ev(2, 0.3, 'D1')
+    m.EPS = np.array([[0.0001, 0.0001, -0.0001],
+                      [0.0001, -0.0001, 0.0001],
+                      [-0.0001, 0.0001, 0.0001]])
+    m.solve()  # verbose=True)
+    m.preview('u')
