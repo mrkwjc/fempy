@@ -116,7 +116,7 @@ class BaseDomain(object):
             return self.root
         else:
             return self.index.superdomain.root
-    
+
     @property
     def is_superroot(self):
         return self is self.superroot
@@ -168,7 +168,7 @@ class BaseDomain(object):
         return nVector(self, self.index.nidx.coors)
     xyz = coors
     xi = coors
-    
+
     @property
     def x(self):
         return nScalar(self, self.x[:, 0])
@@ -676,7 +676,7 @@ def guess_dtype(ndime, edime):
     return cls
 
 
-# search for bounding box 
+# search for bounding box
 def _bbox(domain, rtol=1e-8):
     # Discover possible boundary edges
     d = domain
@@ -755,8 +755,8 @@ def _outin(domain):
         b.ngroups.local['__inner__'] = [item for cycle in cycles
                                   for item in cycle]
     if d.is_superroot:
-        b.ngroups['__OUTER__'] = b.ngroups.local['__outer__'] 
-        b.ngroups['__INNER__'] = b.ngroups.local['__inner__'] 
+        b.ngroups['__OUTER__'] = b.ngroups.local['__outer__']
+        b.ngroups['__INNER__'] = b.ngroups.local['__inner__']
     return
 
 
