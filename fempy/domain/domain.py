@@ -739,7 +739,7 @@ def _outin(domain):
     if len(cycles) == 0:
         b.ngroups.local['__outer__'] = []
         b.ngroups.local['__inner__'] = []
-        #raise ValueError("Wrong domain - no boundary")
+        # raise ValueError("Wrong domain - no boundary")
     elif len(cycles) == 1:
         b.ngroups.local['__outer__'] = cycles[0]
         b.ngroups.local['__inner__'] = []
@@ -753,7 +753,7 @@ def _outin(domain):
                 idx = i
         b.ngroups.local['__outer__'] = cycles.pop(idx)
         b.ngroups.local['__inner__'] = [item for cycle in cycles
-                                  for item in cycle]
+                                        for item in cycle]
     if d.is_superroot:
         b.ngroups['__OUTER__'] = b.ngroups.local['__outer__']
         b.ngroups['__INNER__'] = b.ngroups.local['__inner__']
