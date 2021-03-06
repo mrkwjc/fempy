@@ -5,7 +5,7 @@ Created on Tue Jun  3 12:35:53 2014
 @author: mwojc
 """
 from fempy.compat import builtins
-from fempy.backends import  np
+from fempy.backends import np
 from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
 # from fempy.fields.efields import eScalar
@@ -58,7 +58,10 @@ class BaseDomain(object):
         self.init(**kwargs)
 
     def init(self, **kwargs):
-        pass
+        rtol = kwargs.get('rtol', 1e-8)
+        _bbox(self, rtol)
+        _outin(self)
+        _rigid_fix(self, rtol)
 
     def subdomain(self, key):
         lst = self.egroups[key]
@@ -113,6 +116,14 @@ class BaseDomain(object):
             return self.root
         else:
             return self.index.superdomain.root
+    
+    @property
+    def is_superroot(self):
+        return self is self.superroot
+
+    @property
+    def is_face_domain(self):
+        return self.index.is_face_index()
 
     @property
     def dims(self):
@@ -155,6 +166,31 @@ class BaseDomain(object):
     @property   # @tools.hierarchical_field
     def coors(self):
         return nVector(self, self.index.nidx.coors)
+    xyz = coors
+    xi = coors
+    
+    @property
+    def x(self):
+        return nScalar(self, self.x[:, 0])
+
+    @property
+    def y(self):
+        if self.ndime >= 2:
+            return nScalar(self, self.x[:, 1])
+
+    @property
+    def z(self):
+        if self.ndime >= 3:
+            return nScalar(self, self.x[:, 2])
+
+    @property
+    def XC(self):
+        d = self
+        return np.einsum('egi,eg->i', d.coors.ongauss, d.gvol)/d.vol
+
+    @property
+    def xci(self):
+        return self.xi - self.XC
 
     @property
     def conec(self):
@@ -538,6 +574,7 @@ class Curve3D(Curve):
     3D curve with orientation tangent and normal
     """
     def init(self, **kwargs):
+        super().init()
         self.orientation = gVector(self, np.random.rand(3))
         if self.parent is not None:
             self.orientation[:] = self.parent.orientation[self.index.msk]
@@ -637,6 +674,144 @@ def guess_dtype(ndime, edime):
     else:
         raise ValueError("Sorry, %iD domains are not supported" % ndime)
     return cls
+
+
+# search for bounding box 
+def _bbox(domain, rtol=1e-8):
+    # Discover possible boundary edges
+    d = domain
+    nd = d.ndime
+    if nd == 0:
+        return
+    if len(d.coors) == 0:
+        return
+    if nd >= 1:
+        minx = d.coors[..., 0].min()
+        maxx = d.coors[..., 0].max()
+        tolx = (maxx-minx) * rtol
+        d.ngroups.local['__left__'] = np.abs(d.coors[..., 0] - minx) <= tolx
+        d.ngroups.local['__right__'] = np.abs(d.coors[..., 0] - maxx) <= tolx
+        if d.is_superroot:
+            d.ngroups['__LEFT__'] = d.ngroups.local['__left__']
+            d.ngroups['__RIGHT__'] = d.ngroups.local['__right__']
+    if nd >= 2:
+        miny = d.coors[..., 1].min()
+        maxy = d.coors[..., 1].max()
+        toly = (maxy-miny) * rtol
+        d.ngroups.local['__bottom__'] = np.abs(d.coors[..., 1] - miny) <= toly
+        d.ngroups.local['__top__'] = np.abs(d.coors[..., 1] - maxy) <= toly
+        if d.is_superroot:
+            d.ngroups['__BOTTOM__'] = d.ngroups.local['__bottom__']
+            d.ngroups['__TOP__'] = d.ngroups.local['__top__']
+    if nd == 3:
+        minz = d.coors[..., 2].min()
+        maxz = d.coors[..., 2].max()
+        tolz = (maxz-minz) * rtol
+        d.ngroups.local['__back__'] = np.abs(d.coors[..., 2] - minz) <= tolz
+        d.ngroups.local['__front__'] = np.abs(d.coors[..., 2] - maxz) <= tolz
+        if d.is_superroot:
+            d.ngroups['__BACK__'] = d.ngroups.local['__back__']
+            d.ngroups['__FRONT__'] = d.ngroups.local['__front__']
+    if nd == 1:
+        bbox = [(minx,), (maxx,)]
+    if nd == 2:
+        bbox = [(minx, miny), (maxx, maxy)]
+    if nd == 3:
+        bbox = [(minx, miny, minz), (maxx, maxy, maxz)]
+    domain.bbox = bbox
+    return
+
+
+def _outin(domain):
+    # TODO outer-inner should be on egroups
+    d = domain
+    b = d.boundary
+    if d.etype.ndime < 2:
+        return
+    # Discover outer and inner boundaries
+    edges = b.faces if d.etype.ndime == 3 else b
+    segments = edges.conec[:, edges.etype.segments].reshape(-1, 2)
+    import networkx as nx
+    g = nx.Graph()
+    g.add_edges_from(segments)
+    # cycles = nx.cycle_basis(g)
+    cycles = [list(c) for c in nx.connected_components(g)]
+    if len(cycles) == 0:
+        b.ngroups.local['__outer__'] = []
+        b.ngroups.local['__inner__'] = []
+        #raise ValueError("Wrong domain - no boundary")
+    elif len(cycles) == 1:
+        b.ngroups.local['__outer__'] = cycles[0]
+        b.ngroups.local['__inner__'] = []
+    else:  # search for outer boundary
+        bx = b.coors[:, 0]
+        bxmin = np.inf
+        for i, c in enumerate(cycles):
+            bxmin_c = bx[c].min()
+            if bxmin_c < bxmin:
+                bxmin = bxmin_c
+                idx = i
+        b.ngroups.local['__outer__'] = cycles.pop(idx)
+        b.ngroups.local['__inner__'] = [item for cycle in cycles
+                                  for item in cycle]
+    if d.is_superroot:
+        b.ngroups['__OUTER__'] = b.ngroups.local['__outer__'] 
+        b.ngroups['__INNER__'] = b.ngroups.local['__inner__'] 
+    return
+
+
+def _rigid_fix(domain, rtol=1e-8):
+    # Locate boundary points for rigid body movement fix
+    d = domain
+    b = d.boundary
+    nd = d.ndime
+    if b is None:
+        return
+    if len(b.coors) == 0:
+        return
+    bc = b.coors
+    tol = abs(bc.max()-bc.min()) * rtol
+    # first point
+    if nd >= 1:
+        idx = np.nonzero(np.abs(bc[:, 0] - bc[:, 0].min()) < tol)[0]
+        if len(idx) > 1:
+            idx = idx[np.abs(bc[:, 1][idx] - bc[:, 1][idx].min()) < tol]
+        if len(idx) > 1:
+            idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
+        d.ngroups.local['__x0__'] = idx
+        if d.is_superroot:
+            d.ngroups['__X0__'] = idx
+    # second point
+    if nd >= 2:
+        idx = np.nonzero(np.abs(bc[:, 1] - bc[:, 1].min()) < tol)[0]
+        if len(idx) > 1:
+            idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].max()) < tol]
+        if len(idx) > 1:
+            idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
+        d.ngroups.local['x1'] = idx
+        if d.is_superroot:
+            d.ngroups['__X1__'] = idx
+    # more points if 3D
+    if nd >= 3:
+        # third point
+        idx = np.nonzero(np.abs(bc[:, 1] - bc[:, 1].max()) < tol)[0]
+        if len(idx) > 1:
+            idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].min()) < tol]
+        if len(idx) > 1:
+            idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
+        d.ngroups.local['x2'] = idx
+        if d.is_superroot:
+            d.ngroups['__X2__'] = idx
+        # fourth point
+        idx = np.nonzero(np.abs(bc[:, 2] - bc[:, 2].max()) < tol)[0]
+        if len(idx) > 1:
+            idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].max()) < tol]
+        if len(idx) > 1:
+            idx = idx[np.abs(bc[:, 1][idx] - bc[:, 1][idx].max()) < tol]
+        d.ngroups.local['x3'] = idx
+        if d.is_superroot:
+            d.ngroups['__X3__'] = idx
+    return
 
 
 # TESTS
