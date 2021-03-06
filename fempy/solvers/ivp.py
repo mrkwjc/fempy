@@ -49,6 +49,7 @@ def _set_solution_at_time(m, t=None):
 class ODESolver(linear.LinearSolver):
     ode_solver = 'BDF'
     default_options = {'verbose': False}
+    _verbose = False
 
     def _divide_by_jact(self, v):
         if hasattr(self.model, 'jact'):
