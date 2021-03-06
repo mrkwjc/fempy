@@ -61,6 +61,8 @@ class HeatAndMoisture(Model):
         # self.PL = 101325.               # atmosferic pressure        [Pa]
         # solution related attributes
         self.mult = 1.0                 # multiplicator of humidity equation
+        #
+        self.time = 0.0
 
     @property
     def lhs(self):
