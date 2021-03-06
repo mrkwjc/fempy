@@ -70,6 +70,8 @@ class LinearElastic(Model):
         self.pij = gTensor(b)           # boundary stresses - element CS
         self.pi = gVector(b)            # boundary surface forces - elemet CS
         self.qi = gVector(b)            # boundary surface forces - global CS
+        self.dik = gTensor(b)           # boundary stiffness tensor
+        self.udik = gVector(b)          # boundary displacements for dik
 
         # displacement is our unknown
 #        self.lhs = self.u
@@ -127,19 +129,30 @@ class LinearElastic(Model):
         qi += dot(b.normal, self.p)
         qi += dot(b.tangent, self.t)
         qi += dot(transpose(b.uvw), self.pi)
-        qi += self.qi
+        qi += self.qi + dot(self.dik, self.udik)
         fb = lform(qi, operator(onboundary(u)))
         # Assemble thermal load
         fdT = integrate(self.sigma_dT)  # should be lform(sigma_dT, bu)
         return self.f + fw + fb + fdT
 
     @property
-    def jac(self):
+    def jacd(self):
         # Assemble stiffness matrix
         u = self.u
         nu = nabla(u)
         bu = 0.5*(nu + transpose(nu))     # small strain operator
         return qform(self.cijkl, bu, bu)  # the same trial and test
+
+    @property
+    def jacb(self):
+        # Assemble stiffness matrix
+        u = self.u.onboundary
+        op = operator(u)
+        return qform(self.dik, op, op)
+
+    @property
+    def jac(self):
+        return self.jacd + self.jacb
 
     @property
     def eps(self):
@@ -308,7 +321,7 @@ class Axisymmetry(PlaneStrain):
         return integral
 
     @property
-    def jac(self):
+    def jacd(self):
         # Plane strain part (non-linar solver works with this part only :))
         u = self.u
         nu = nabla(u)
