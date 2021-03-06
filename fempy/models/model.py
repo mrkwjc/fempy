@@ -33,28 +33,29 @@ class Model(object):
             args = args[1:]
             kwargs.pop('domain', None)  # remove domain from kwargs
         if domain is None:
-            self.setup_domain()
+            if hasattr(self, 'setup_domain'):
+                self.setup_domain()  # why no args?
+            else:
+                raise TypeError("Provide domain or define 'setup_domain'")
         else:
             self.domain = domain
+        #
         if hasattr(self, 'init'):
             self.init(**kwargs)
-        # now set solver...
+        #
+        if hasattr(self, 'setup'):
+            self.setup(*args, **kwargs)
+        #
+        if hasattr(self, 'setup_model'):
+            self.setup_model(*args, **kwargs)
+        #
+        # finally set solver...
         if 'solver' in kwargs:
             solver = kwargs['solver']
             del kwargs['solver']
         else:
             solver = self.default_solver
         self.solver = solver
-        # and make setups
-        if hasattr(self, 'setup'):
-            self.setup(*args, **kwargs)
-        self.setup_model(*args, **kwargs)
-
-    def setup_domain(self, *args, **kwargs):
-        raise TypeError("Provide a domain or define 'setup_domain' method")
-
-    def setup_model(self, *args, **kwargs):
-        pass
 
     def update(self):
         # get all names in model class and object
@@ -86,7 +87,7 @@ class Model(object):
 
     def solve(self, **opts):
         self.solver.solve(**opts)
-        return self.lhs
+        return self.lhs.copy()
 
     def preview(self, what='lhs', time=()):
         from fempy.geometry import gmsh_io
