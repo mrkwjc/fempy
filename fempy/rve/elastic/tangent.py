@@ -4,7 +4,7 @@ Created on Wed Jul 13 18:34:42 2016
 
 @author: mwojc
 """
-import numpy as np
+from fempy.backends import np
 
 
 def cijkl_to_voigt(C):
@@ -158,6 +158,8 @@ def tangent_cijkl(m, rtol=1e-3, group=None):
     for i in range(ndime):
         for j in range(i, ndime):
             deps = np.linalg.norm(EPS) * rtol/float(EPS.size)
+            if deps < 1e-12:
+                deps = rtol
             dEPS = EPS.copy()
             dEPS[i, j] += deps
             dEPS[j, i] += deps
@@ -250,13 +252,14 @@ def isotropize(C, thetas=None, w=None):
         if isinstance(thetas, int):
             thetas = np.linspace(0., 2*np.pi, thetas+1)[:-1]
         a, b, g = np.meshgrid(*([thetas]*3))
-        abg = np.vstack((a.ravel(), b.ravel(), g.ravel())).T
+        abg = np.vstack((a.ravel(), b.ravel(), g.ravel())).T.tolist()
         from scipy.spatial.transform import Rotation
-        R = Rotation.from_euler('xyz', abg, degrees=False)
-        R = R.as_matrix()
-        CI = np.einsum('n,nip,njq,nkr,nls,pqrs->ijkl', w, R, R, R, R, C,
-                       optimize=True)
-    return CI
+        for ax in ('xyz', 'xzy', 'yxz', 'yzx', 'zxy', 'zyx'):
+            R = Rotation.from_euler(ax, abg, degrees=False)
+            R = R.as_matrix()
+            C = np.einsum('n,nip,njq,nkr,nls,pqrs->ijkl', w, R, R, R, R, C,
+                          optimize=True)
+    return C
 
 
 def recover_E(M, V):
