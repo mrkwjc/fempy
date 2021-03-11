@@ -730,10 +730,15 @@ def _outin(domain):
         return
     # Discover outer and inner boundaries
     edges = b.faces if d.etype.ndime == 3 else b
+    if len(edges.conec) == 0:
+        b.ngroups.local['__outer__'] = []
+        b.ngroups.local['__inner__'] = []
+        return
+    # Below line raises error in CUPY if len(edges.conec) == 0
     segments = edges.conec[:, edges.etype.segments].reshape(-1, 2)
     import networkx as nx
     g = nx.Graph()
-    g.add_edges_from(segments)
+    g.add_edges_from(segments.tolist())  # tolist just for CUPY
     # cycles = nx.cycle_basis(g)
     cycles = [list(c) for c in nx.connected_components(g)]
     if len(cycles) == 0:
