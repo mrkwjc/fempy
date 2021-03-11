@@ -34,28 +34,33 @@ class Model(object):
             kwargs.pop('domain', None)  # remove domain from kwargs
         if domain is None:
             if hasattr(self, 'setup_domain'):
-                self.setup_domain()  # why no args?
+                self.setup_domain()  # ... for user #why no args?
             else:
                 raise TypeError("Provide domain or define 'setup_domain'")
         else:
             self.domain = domain
         #
+        # general setup  # OK
         if hasattr(self, 'init'):
             self.init(**kwargs)
         #
+        # general setup  # Need this?
         if hasattr(self, 'setup'):
             self.setup(*args, **kwargs)
         #
+        # setup_model...  for user
         if hasattr(self, 'setup_model'):
             self.setup_model(*args, **kwargs)
         #
-        # finally set solver...
+        # finally setup solver...  for user
         if 'solver' in kwargs:
-            solver = kwargs['solver']
+            self.solver = kwargs['solver']
             del kwargs['solver']
-        else:
-            solver = self.default_solver
-        self.solver = solver
+            return
+        if hasattr(self, 'setup_solver'):
+            self.setup_solver(*args, **kwargs)  # must set up self.solver
+            return
+        self.solver = self.default_solver
 
     def update(self):
         # get all names in model class and object
