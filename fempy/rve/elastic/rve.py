@@ -10,10 +10,11 @@ from fempy.rve.elastic.tangent import (tangent_cijkl, tangent_cijkl_func,
 from fempy.models.elastic import PlaneStrain, LinearElastic3D
 from fempy.fields.algebra import dot, tensordot
 from fempy.backends import np
+from fempy.domain.tools import cached_property
 
 
 class SVE:
-    def setup(self, lsize=None, VOL=None, outer=None, **kwargs):
+    def setup(self, ellsize=None, VOL=None, outer=None, **kwargs):
     # def __init__(self, model, lsize=None, VOL=None, outer=None):
         """
         General SVE class. Specific problems should inherit from here.
@@ -48,7 +49,7 @@ class SVE:
         # if d.boundary['__outer__'].nelem > 0 and VOL is None:
         #    raise TypeError("Holes cross outer boundary! Please provide VOL.")
         self._VOL = VOL
-        self.lsize = self.VOL**(1./nd) if lsize is None else lsize
+        self.ellsize = self.VOL**(1./nd) if ellsize is None else ellsize
 
     @property
     def VOL_outer(self):
@@ -302,12 +303,18 @@ class ElasticSVE(SVE):
         return self.ENERGY - self.energy
 
 # class ElasticSVE_ubc(ElasticSVE):
+    @property
+    def cijklb(self):  # just to call this once (inefficient in 3D CUPY)
+        if not hasattr(self, '_cijklb'):
+            self._cijklb = self.cijkl.onboundary.subfield(self.outer)
+        return self._cijklb
 
     def dik_update(self):
-        cijklb = self.cijkl.onboundary.subfield(self.outer)
+        # cijklb = self.cijkl.onboundary.subfield(self.outer)
+        cijklb = self.cijklb
         b = cijklb.domain
         n = b.normal
-        self.dik[:] = np.einsum('...ijkl,...j,...l', cijklb, n, n)/self.lsize
+        self.dik[:] = np.einsum('...ijkl,...j,...l', cijklb, n, n)/self.ellsize
         self.udik[:] = self.U.onboundary.ongauss
 
     @property
@@ -380,6 +387,8 @@ class ElasticSVE(SVE):
 
     @property
     def CIJKL(self):
+        if not self.solver.preconditioner.exact:
+            return self.CIJKL_T
         nd = self.domain.ndime
         B = np.reshape(self.B, (-1, nd**2))
         F = np.reshape(self.F, (-1, nd**2))
