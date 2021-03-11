@@ -27,7 +27,11 @@ try:
         def __init__(self, A, **kwargs):
             umfpack.assumeSortedIndices = A.has_sorted_indices
             self.umfpack = umfpack
-            self._LU = umfpack.splu(A.get(), **kwargs)
+            A = A.get()
+            # Needed for large matrices
+            A.indptr = A.indptr.astype(np.int64)
+            A.indices = A.indices.astype(np.int64)
+            self._LU = umfpack.splu(A, **kwargs)
 
         def solve(self, b):
             return np.asarray(self._LU.solve(np.asnumpy(b)))
