@@ -171,17 +171,17 @@ class BaseDomain(object):
 
     @property
     def x(self):
-        return nScalar(self, self.x[:, 0])
+        return nScalar(self, self.coors[:, 0])
 
     @property
     def y(self):
         if self.ndime >= 2:
-            return nScalar(self, self.x[:, 1])
+            return nScalar(self, self.coors[:, 1])
 
     @property
     def z(self):
         if self.ndime >= 3:
-            return nScalar(self, self.x[:, 2])
+            return nScalar(self, self.coors[:, 2])
 
     @property
     def XC(self):
@@ -189,7 +189,7 @@ class BaseDomain(object):
         return np.einsum('egi,eg->i', d.coors.ongauss, d.gvol)/d.vol
 
     @property
-    def xci(self):
+    def xic(self):
         return self.xi - self.XC
 
     @property
