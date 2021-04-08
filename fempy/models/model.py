@@ -104,6 +104,8 @@ class Model(object):
 
     @property
     def solver(self):
+        if not hasattr(self, '_solver'):
+            self.solver = self.default_solver(self)
         return self._solver
 
     @solver.setter
