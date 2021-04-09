@@ -239,8 +239,8 @@ def isotropize(C, thetas=None, w=None):
         R[..., 1, 1] = c
         R[..., 0, 1] = -s
         R[..., 1, 0] = s
-        CI = np.einsum('n,nip,njq,nkr,nls,pqrs->ijkl', w, R, R, R, R, C,
-                       optimize=True)
+        C = np.einsum('n,nip,njq,nkr,nls,pqrs->ijkl', w, R, R, R, R, C,
+                      optimize=True)
     else:  # 3
         if w is None:
             w = 30
@@ -260,6 +260,23 @@ def isotropize(C, thetas=None, w=None):
             C = np.einsum('n,nip,njq,nkr,nls,pqrs->ijkl', w, R, R, R, R, C,
                           optimize=True)
     return C
+
+
+def isotropize2(C):
+    # https://aip.scitation.org/doi/pdf/10.1063/1.434725, Eq. 19
+    nd = C.shape[0]
+    e = np.eye(nd)
+    I1 = np.einsum('ij,kl->ijkl', e, e)
+    I2 = np.einsum('ik,jl->ijkl', e, e)
+    I3 = np.einsum('il,jk->ijkl', e, e)
+    A = -np.ones((3, 3))
+    np.fill_diagonal(A, 4)
+    II = np.array([I1, I2, I3])
+    # eight order isotropization tensor, this is a constant
+    I = np.einsum('mijkl,mn,npqrs->ijklpqrs', II, A, II)/30.
+    CI = np.einsum('ijklpqrs,pqrs->ijkl', I, C)
+    return CI
+
 
 
 def recover_E(M, V):
