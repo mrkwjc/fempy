@@ -5,7 +5,7 @@ Created on Sat Oct  5 10:31:10 2013
 @author: mwojc
 """
 from fempy.geometry import tools
-from fempy.backends import  np
+from fempy.backends import np
 import subprocess
 import tempfile
 import os
@@ -67,7 +67,19 @@ class Gmsh(object):
             try:
                 open(os.path.realpath(geometry), 'r')
             except IOError:  # .geo code is assumed
-                geometry = self.__write_tempfile(geometry, suffix='.geo')
+                # string can define gmsh sdk model name
+                import gmsh
+                if geometry in gmsh.model.list():
+                    gmsh.model.setCurrent(geometry)
+                    gmsh.model.geo.synchronize()
+                    gmsh.model.occ.synchronize()
+                    gmsh.option.setNumber('Mesh.MshFileVersion', 2)
+                    gmsh.model.mesh.generate()
+                    fname = tempfile.gettempdir() + '/' + geometry + ".msh"
+                    gmsh.write(fname)
+                    geometry = fname
+                else:
+                    geometry = self.__write_tempfile(geometry, suffix='.geo')
             geometry = os.path.realpath(geometry)
             name, ext = os.path.splitext(geometry)
             if ext in ['.geo', '.msh']:

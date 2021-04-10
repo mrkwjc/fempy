@@ -87,6 +87,16 @@ class TestGmsh:
         d = gm.domain()
         assert d.nelem > 0
 
+    def test_gmsh_sdk_input(self):
+        import gmsh
+        from fempy.geometry import Gmsh
+        gmsh.initialize()
+        gmsh.model.add('test_model')
+        gmsh.model.occ.addRectangle(0, 0, 0, 1, 1)
+        g = Gmsh('test_model')
+        d = g.domain(order=2)
+        assert d.nelem > 0
+
     def test_multiple_physical_names(self):
         from fempy.tests.common import SquareWithCircle
         d = SquareWithCircle()
