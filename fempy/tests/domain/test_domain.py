@@ -156,7 +156,7 @@ class TestCurve(TestDomain):
         aaae(b.egroups['__outer__'], b.egroups['boundary'])
         assert len(b.egroups['__inner__']) == 0
         # print(b.nnode, b.nelem, d.interior.nelem, d.interior.nnode)
-        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
+        assert len(b.egroups['__outer__']) == 2
 
     def test_line3(self):
         coors = np.loadtxt(testdata + 'line3n.coors')
@@ -178,8 +178,7 @@ class TestCurve(TestDomain):
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__outer__'], b.egroups['boundary'])
         assert len(b.egroups['__inner__']) == 0
-        # print(b.nnode, b.nelem, d.interior.nelem, d.interior.nnode)
-        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
+        assert len(b.egroups['__outer__']) == 2
 
 
 class TestCurve2D(TestDomain):
@@ -203,7 +202,7 @@ class TestCurve2D(TestDomain):
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__outer__'], b.egroups['boundary'])
         assert len(b.egroups['__inner__']) == 0
-        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
+        assert len(b.egroups['__outer__']) == 2
 
     def test_line3(self):
         coors = np.loadtxt(testdata + 'circum3n.coors')
@@ -224,7 +223,7 @@ class TestCurve2D(TestDomain):
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__outer__'], b.egroups['boundary'])
         assert len(b.egroups['__inner__']) == 0
-        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
+        assert len(b.egroups['__outer__']) == 2
 
 
 class TestSurface3D(TestDomain):
@@ -299,8 +298,7 @@ class TestCurve3D(TestDomain):
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__outer__'], b.egroups['boundary'])
         assert len(b.egroups['__inner__']) == 0
-        # print(b.nnode, b.nelem, d.interior.nelem, d.interior.nnode)
-        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
+        assert len(b.egroups['__outer__']) == 2
 
     def test_line3(self):
         coors = np.loadtxt(testdata + 'spiral3n.coors')
@@ -325,8 +323,7 @@ class TestCurve3D(TestDomain):
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__outer__'], b.egroups['boundary'])
         assert len(b.egroups['__inner__']) == 0
-        # print(b.nnode, b.nelem, d.interior.nelem, d.interior.nnode)
-        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
+        assert len(b.egroups['__outer__']) == 2
 
 
 class TestSimpleDomain2D(common.Simple2D):
