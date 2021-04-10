@@ -726,7 +726,13 @@ def _outin(domain):
     # TODO outer-inner should be on egroups
     d = domain
     b = d.boundary
-    if d.etype.ndime < 2:
+    if d.etype.ndime == 0:
+        d.ngroups.local['__inner__'] = []
+        d.ngroups.local['__outer__'] = []
+        return
+    if d.etype.ndime == 1:
+        b.ngroups.local['__inner__'] = []
+        b.ngroups.local['__outer__'] = b.egroups['boundary']
         return
     # Discover outer and inner boundaries
     edges = b.faces if d.etype.ndime == 3 else b
@@ -744,7 +750,6 @@ def _outin(domain):
     if len(cycles) == 0:
         b.ngroups.local['__outer__'] = []
         b.ngroups.local['__inner__'] = []
-        # raise ValueError("Wrong domain - no boundary")
     elif len(cycles) == 1:
         b.ngroups.local['__outer__'] = cycles[0]
         b.ngroups.local['__inner__'] = []
@@ -774,7 +779,7 @@ def _rigid_fix(domain, rtol=1e-8):
         return
     if len(b.coors) == 0:
         return
-    bc = b.coors
+    bc = d.coors
     tol = abs(bc.max()-bc.min()) * rtol
     # first point
     if nd >= 1:
@@ -793,7 +798,7 @@ def _rigid_fix(domain, rtol=1e-8):
             idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].max()) < tol]
         if len(idx) > 1:
             idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
-        d.ngroups.local['x1'] = idx
+        d.ngroups.local['__x1__'] = idx
         if d.is_superroot:
             d.ngroups['__X1__'] = idx
     # more points if 3D
@@ -804,7 +809,7 @@ def _rigid_fix(domain, rtol=1e-8):
             idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].min()) < tol]
         if len(idx) > 1:
             idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
-        d.ngroups.local['x2'] = idx
+        d.ngroups.local['__x2__'] = idx
         if d.is_superroot:
             d.ngroups['__X2__'] = idx
         # fourth point
@@ -813,7 +818,7 @@ def _rigid_fix(domain, rtol=1e-8):
             idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].max()) < tol]
         if len(idx) > 1:
             idx = idx[np.abs(bc[:, 1][idx] - bc[:, 1][idx].max()) < tol]
-        d.ngroups.local['x3'] = idx
+        d.ngroups.local['__x3__'] = idx
         if d.is_superroot:
             d.ngroups['__X3__'] = idx
     return

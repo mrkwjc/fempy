@@ -35,6 +35,19 @@ class TestDomain(object):
         e.gijac
         e.egn
         e.egnk
+        e.xyz
+        e.xi
+        e.x
+        e.y
+        e.z
+        e.XC
+        e.xic
+        e.bbox
+
+        e.boundary.ngroups['__inner__']
+        e.boundary.ngroups['__outer__']
+        e.boundary.egroups['__inner__']
+        e.boundary.egroups['__outer__']
 
 
 class TestVolume(TestDomain):
@@ -46,6 +59,17 @@ class TestVolume(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Volume)
         self.call_attributes(d)
+        # test outer and inner
+        d = common.BoxWithBall(hole=True, order=1)
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
 
     def test_tetr10(self):
         coors = np.loadtxt(testdata + 'cylinder10n.coors')
@@ -55,6 +79,17 @@ class TestVolume(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Volume)
         self.call_attributes(d)
+        # test outer and inner
+        d = common.BoxWithBall(hole=True, order=2)
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
 
 
 class TestSurface(TestDomain):
@@ -66,6 +101,17 @@ class TestSurface(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Surface)
         self.call_attributes(d)
+        # test outer and inner
+        d = common.SquareWithCircle(hole=True, order=1)
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
 
     def test_tria6(self):
         coors = np.loadtxt(testdata + 'circle6n.coors')
@@ -75,6 +121,17 @@ class TestSurface(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Surface)
         self.call_attributes(d)
+        # test outer and inner
+        d = common.SquareWithCircle(hole=True, order=2)
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
 
 
 class TestCurve(TestDomain):
@@ -87,6 +144,19 @@ class TestCurve(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve)
         self.call_attributes(d)
+        # test outer and inner
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__outer__'], b.egroups['boundary'])
+        assert len(b.egroups['__inner__']) == 0
+        assert len(b.egroups['__outer__']) == 2
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__outer__'], b.egroups['boundary'])
+        assert len(b.egroups['__inner__']) == 0
+        # print(b.nnode, b.nelem, d.interior.nelem, d.interior.nnode)
+        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
 
     def test_line3(self):
         coors = np.loadtxt(testdata + 'line3n.coors')
@@ -97,6 +167,19 @@ class TestCurve(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve)
         self.call_attributes(d)
+        # test outer and inner
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__outer__'], b.egroups['boundary'])
+        assert len(b.egroups['__inner__']) == 0
+        assert len(b.egroups['__outer__']) == 2
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__outer__'], b.egroups['boundary'])
+        assert len(b.egroups['__inner__']) == 0
+        # print(b.nnode, b.nelem, d.interior.nelem, d.interior.nnode)
+        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
 
 
 class TestCurve2D(TestDomain):
@@ -112,6 +195,15 @@ class TestCurve2D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve2D)
         self.call_attributes(d)
+        # Closed curve - no boundary!
+        b = d.boundary
+        assert len(b.egroups['__outer__']) == 0
+        # test outer and inner - SUBDOMAIN
+        b = d['x>0'].boundary  # This should be non empty
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__outer__'], b.egroups['boundary'])
+        assert len(b.egroups['__inner__']) == 0
+        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
 
     def test_line3(self):
         coors = np.loadtxt(testdata + 'circum3n.coors')
@@ -124,6 +216,15 @@ class TestCurve2D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve2D)
         self.call_attributes(d)
+        # Closed curve - no boundary!
+        b = d.boundary
+        assert len(b.egroups['__outer__']) == 0
+        # test outer and inner - SUBDOMAIN
+        b = d['x>0'].boundary  # This should be non empty
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__outer__'], b.egroups['boundary'])
+        assert len(b.egroups['__inner__']) == 0
+        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
 
 
 class TestSurface3D(TestDomain):
@@ -138,6 +239,17 @@ class TestSurface3D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Surface3D)
         self.call_attributes(d)
+        # test outer and inner
+        d = common.SquareWithCircle(hole=True, order=1, rotate=True)
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
 
     def test_tria6(self):
         coors = np.loadtxt(testdata + 'paraboloid6n.coors')
@@ -150,6 +262,17 @@ class TestSurface3D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Surface3D)
         self.call_attributes(d)
+        # test outer and inner
+        d = common.SquareWithCircle(hole=True, order=2, rotate=True)
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
 
 
 class TestCurve3D(TestDomain):
@@ -165,6 +288,19 @@ class TestCurve3D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve3D)
         self.call_attributes(d)
+        # test outer and inner
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__outer__'], b.egroups['boundary'])
+        assert len(b.egroups['__inner__']) == 0
+        assert len(b.egroups['__outer__']) == 2
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__outer__'], b.egroups['boundary'])
+        assert len(b.egroups['__inner__']) == 0
+        # print(b.nnode, b.nelem, d.interior.nelem, d.interior.nnode)
+        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
 
     def test_line3(self):
         coors = np.loadtxt(testdata + 'spiral3n.coors')
@@ -178,6 +314,19 @@ class TestCurve3D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve3D)
         self.call_attributes(d)
+        # test outer and inner
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__outer__'], b.egroups['boundary'])
+        assert len(b.egroups['__inner__']) == 0
+        assert len(b.egroups['__outer__']) == 2
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__outer__'], b.egroups['boundary'])
+        assert len(b.egroups['__inner__']) == 0
+        # print(b.nnode, b.nelem, d.interior.nelem, d.interior.nnode)
+        # assert len(b.egroups['__outer__']) == 2  # NOK! TODO:
 
 
 class TestSimpleDomain2D(common.Simple2D):

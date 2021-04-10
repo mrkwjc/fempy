@@ -201,7 +201,7 @@ class Simple3D(object):
                       ngroups=self.ngroups)
 
 
-def SquareWithCircle():
+def SquareWithCircle(hole=False, order=1, rotate=False):
     """
     Produces square domain (a=1) with circular inclusion (r=0.25) for testing.
     """
@@ -211,9 +211,47 @@ def SquareWithCircle():
     C = Circle(r=0.25, center=(0, 0.))
     C.add_to_groups('c')
     R.add_hole(C)
-    G = R + C  # now we have C in 'c, domain', R in 'r, domain'
-    gm = Gmsh(G)
-    return gm.domain()
+    if not hole:
+        R = R + C  # now we have C in 'c, domain', R in 'r, domain'
+    if rotate:
+        R.rotate(np.pi/3., axis=[1., 1, 1])
+    gm = Gmsh(R)
+    return gm.domain(order=order)
+
+
+def BoxWithBall(hole=False, order=1):
+    """
+    Produces box domain (a=1) with spherical inclusion (r=0.25) for testing.
+    """
+    import gmsh
+    from fempy.geometry import Gmsh
+    gmsh.initialize()
+    gmsh.model.add('test_box_with_box')
+    box = gmsh.model.occ.addBox(-0.5, -0.5, -0.5, 1, 1, 1)
+    sphere = gmsh.model.occ.addSphere(0, 0, 0, 0.25)
+
+    if not hole:
+        gmsh.model.occ.fragment([(3, box)], [(3, sphere)])
+    else:
+        gmsh.model.occ.cut([(3, box)], [(3, sphere)])
+
+    entities3D = {3: 'box', 2: 'ball'}
+    entities2D = {8: 'left', 13: 'right',   # x-axis
+                  9: 'bottom', 11: 'top',   # y-axis
+                  10: 'front', 12: 'back',  # z-axis
+                  7: 'sphere'}
+    entities0D = {12: 'origin', 17: 'abc'}
+
+    if hole:
+        # gmsh.model.removeEntities([(3, sphere)], recursive=True)
+        entities3D.pop(2)
+
+    entities = {3: entities3D, 2: entities2D, 0: entities0D}
+    gmsh.option.setNumber('Mesh.ElementOrder', order)
+    g = Gmsh('test_box_with_box', entities=entities)
+    d = g.domain()
+    gmsh.model.remove()
+    return d
 
 
 if __name__ == "__main__":
@@ -229,3 +267,4 @@ if __name__ == "__main__":
     simple3D.domain3D
 
     SquareWithCircle()
+    BoxWithBall(hole=False, order=2)
