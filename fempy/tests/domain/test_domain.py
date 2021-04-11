@@ -59,6 +59,8 @@ class TestVolume(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Volume)
         self.call_attributes(d)
+
+    def test_tetr4_outer_inner(self):
         # test outer and inner
         d = common.BoxWithBall(hole=True, order=1)
         b = d.boundary
@@ -79,6 +81,8 @@ class TestVolume(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Volume)
         self.call_attributes(d)
+
+    def test_tetr10_outer_inner(self):
         # test outer and inner
         d = common.BoxWithBall(hole=True, order=2)
         b = d.boundary
@@ -101,6 +105,8 @@ class TestSurface(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Surface)
         self.call_attributes(d)
+
+    def test_tria3_outer_inner(self):
         # test outer and inner
         d = common.SquareWithCircle(hole=True, order=1)
         b = d.boundary
@@ -121,6 +127,8 @@ class TestSurface(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Surface)
         self.call_attributes(d)
+
+    def test_tria6_outer_inner(self):
         # test outer and inner
         d = common.SquareWithCircle(hole=True, order=2)
         b = d.boundary
@@ -144,7 +152,13 @@ class TestCurve(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve)
         self.call_attributes(d)
+
+    def test_line2_outer_inner(self):
         # test outer and inner
+        coors = np.loadtxt(testdata + 'line2n.coors')
+        coors.shape += (1,)
+        conec = np.loadtxt(testdata + 'line2n.conec', dtype=int)
+        d = Curve(coors, conec)
         b = d.boundary
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__outer__'], b.egroups['boundary'])
@@ -167,7 +181,13 @@ class TestCurve(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve)
         self.call_attributes(d)
+
+    def test_line3_outer_inner(self):
         # test outer and inner
+        coors = np.loadtxt(testdata + 'line3n.coors')
+        coors.shape += (1,)
+        conec = np.loadtxt(testdata + 'line3n.conec', dtype=int)
+        d = Curve(coors, conec)
         b = d.boundary
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__outer__'], b.egroups['boundary'])
@@ -194,7 +214,12 @@ class TestCurve2D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve2D)
         self.call_attributes(d)
+
+    def test_line2_outer_inner(self):
         # Closed curve - no boundary!
+        coors = np.loadtxt(testdata + 'circum2n.coors')
+        conec = np.loadtxt(testdata + 'circum2n.conec', dtype=int)
+        d = Curve2D(coors, conec)
         b = d.boundary
         assert len(b.egroups['__outer__']) == 0
         # test outer and inner - SUBDOMAIN
@@ -215,7 +240,12 @@ class TestCurve2D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve2D)
         self.call_attributes(d)
+
+    def test_line3_outer_inner(self):
         # Closed curve - no boundary!
+        coors = np.loadtxt(testdata + 'circum3n.coors')
+        conec = np.loadtxt(testdata + 'circum3n.conec', dtype=int)
+        d = Curve2D(coors, conec)
         b = d.boundary
         assert len(b.egroups['__outer__']) == 0
         # test outer and inner - SUBDOMAIN
@@ -238,6 +268,8 @@ class TestSurface3D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Surface3D)
         self.call_attributes(d)
+
+    def test_tria3_outer_inner(self):
         # test outer and inner
         d = common.SquareWithCircle(hole=True, order=1, rotate=True)
         b = d.boundary
@@ -261,6 +293,8 @@ class TestSurface3D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Surface3D)
         self.call_attributes(d)
+
+    def test_tria6_outer_inner(self):
         # test outer and inner
         d = common.SquareWithCircle(hole=True, order=2, rotate=True)
         b = d.boundary
@@ -287,7 +321,12 @@ class TestCurve3D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve3D)
         self.call_attributes(d)
+
+    def test_line2_outer_inner(self):
         # test outer and inner
+        coors = np.loadtxt(testdata + 'spiral2n.coors')
+        conec = np.loadtxt(testdata + 'spiral2n.conec', dtype=int)
+        d = Curve3D(coors, conec)
         b = d.boundary
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__outer__'], b.egroups['boundary'])
@@ -312,7 +351,12 @@ class TestCurve3D(TestDomain):
         d = Domain(coors, conec)
         assert isinstance(d, Curve3D)
         self.call_attributes(d)
+
+    def test_line3_outer_inner(self):
         # test outer and inner
+        coors = np.loadtxt(testdata + 'spiral3n.coors')
+        conec = np.loadtxt(testdata + 'spiral3n.conec', dtype=int)
+        d = Curve3D(coors, conec)
         b = d.boundary
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__outer__'], b.egroups['boundary'])
