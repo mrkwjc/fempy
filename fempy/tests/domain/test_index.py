@@ -383,6 +383,8 @@ class TestDomainIndex(Simple2D):
         assert d.faces.nnode == 4
         assert d.boundary.nelem == 2
         assert d.boundary.nnode == 2
+        assert self.domain1D.boundary['__OUTER__'].nelem == 1
+        assert d.boundary['__outer__'].nelem == 2
 
 
 if __name__ == '__main__':

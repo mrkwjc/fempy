@@ -729,45 +729,44 @@ def _outin(domain):
     if d.etype.ndime == 0:
         d.ngroups.local['__inner__'] = []
         d.ngroups.local['__outer__'] = []
-        return
-    if d.etype.ndime == 1:
+    elif d.etype.ndime == 1:
         b.ngroups.local['__inner__'] = []
-        b.ngroups.local['__outer__'] = b.egroups['boundary']
-        return
-    # Discover outer and inner boundaries
-    edges = b.faces if d.etype.ndime == 3 else b
-    if len(edges.conec) == 0:
-        b.ngroups.local['__outer__'] = []
-        b.ngroups.local['__inner__'] = []
-        return
-    # Below line raises error in CUPY if len(edges.conec) == 0
-    segments = edges.conec[:, edges.etype.segments].reshape(-1, 2)
-    import networkx as nx
-    g = nx.Graph()
-    g.add_edges_from(segments.tolist())  # tolist just for CUPY
-    # cycles = nx.cycle_basis(g)
-    cycles = [list(c) for c in nx.connected_components(g)]
-    if len(cycles) == 0:
-        b.ngroups.local['__outer__'] = []
-        b.ngroups.local['__inner__'] = []
-    elif len(cycles) == 1:
-        b.ngroups.local['__outer__'] = cycles[0]
-        b.ngroups.local['__inner__'] = []
-    else:  # search for outer boundary
-        bx = b.coors[:, 0]
-        bxmin = np.inf
-        for i, c in enumerate(cycles):
-            bxmin_c = bx[c].min()
-            if bxmin_c < bxmin:
-                bxmin = bxmin_c
-                idx = i
-        b.ngroups.local['__outer__'] = cycles.pop(idx)
-        b.ngroups.local['__inner__'] = [item for cycle in cycles
-                                        for item in cycle]
+        b.ngroups.local['__outer__'] = b.ngroups['boundary']
+    else:
+        # Discover outer and inner boundaries
+        edges = b.faces if d.etype.ndime == 3 else b
+        if len(edges.conec) == 0:
+            b.ngroups.local['__outer__'] = []
+            b.ngroups.local['__inner__'] = []
+            return
+        # Below line raises error in CUPY if len(edges.conec) == 0
+        segments = edges.conec[:, edges.etype.segments].reshape(-1, 2)
+        import networkx as nx
+        g = nx.Graph()
+        g.add_edges_from(segments.tolist())  # tolist just for CUPY
+        # cycles = nx.cycle_basis(g)
+        cycles = [list(c) for c in nx.connected_components(g)]
+        if len(cycles) == 0:
+            b.ngroups.local['__outer__'] = []
+            b.ngroups.local['__inner__'] = []
+        elif len(cycles) == 1:
+            b.ngroups.local['__outer__'] = cycles[0]
+            b.ngroups.local['__inner__'] = []
+        else:  # search for outer boundary
+            bx = b.coors[:, 0]
+            bxmin = np.inf
+            for i, c in enumerate(cycles):
+                bxmin_c = bx[c].min()
+                if bxmin_c < bxmin:
+                    bxmin = bxmin_c
+                    idx = i
+            b.ngroups.local['__outer__'] = cycles.pop(idx)
+            b.ngroups.local['__inner__'] = [item for cycle in cycles
+                                            for item in cycle]
     if d.is_superroot:
+        b = d if d.etype.ndime == 0 else b
         b.ngroups['__OUTER__'] = b.ngroups.local['__outer__']
         b.ngroups['__INNER__'] = b.ngroups.local['__inner__']
-    return
 
 
 def _rigid_fix(domain, rtol=1e-8):
