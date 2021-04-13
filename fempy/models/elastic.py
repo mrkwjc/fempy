@@ -187,7 +187,9 @@ class LinearElastic(Model):
     @property
     def lop(self):
         sigma_tot = tensordot(self.cijkl, self.eps)
-        return integrate(sigma_tot)
+        L1 = integrate(sigma_tot)
+        L2 = lform(dot(self.dik, ongauss(onboundary(self.u))))
+        return L1 + L2  # integrate(sigma_tot)
 
 
 class LinearElastic3D(LinearElastic):
@@ -276,7 +278,7 @@ class PlaneStress(LinearElastic2D):
         return gScalar(self.domain, eps33)
 
 
-class Axisymmetry(PlaneStrain):
+class Axisymmetry(PlaneStrain):  # TODO: not tested dik!
     def init(self, **kwargs):
         PlaneStrain.init(self, **kwargs)
         axis = kwargs.pop('axis', 'auto')

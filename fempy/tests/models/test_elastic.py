@@ -41,7 +41,7 @@ class Test_Elastic(object):
     def test_mesh1_axisym(self):
         coors = np.loadtxt(testdata + '/elastic/mesh1.coors')
         conec = np.loadtxt(testdata + '/elastic/mesh1.conec',
-                            dtype=int)
+                           dtype=int)
         sol = np.loadtxt(testdata + '/elastic/mesh1.axisym.sol')
 
         d = Domain(coors, conec)
@@ -67,7 +67,7 @@ class Test_Elastic(object):
     def test_mesh2_pstrain(self):
         coors = np.loadtxt(testdata + '/elastic/mesh2.coors')
         conec = np.loadtxt(testdata + '/elastic/mesh2.conec',
-                            dtype=int)
+                           dtype=int)
         sol = np.loadtxt(testdata + '/elastic/mesh2.pstrain.sol')
 
         d = Domain(coors, conec)
@@ -183,6 +183,7 @@ class Test_Elastic(object):
         assert np.allclose(m3D.sigma[..., 1, 1], -6.)
         assert np.allclose(m3D.res.sum(), 0.)
         assert np.allclose(m3D.res['~(left+right)'], 0.)
+        assert np.allclose(m3D.jac_times_lhs, m3D.lop)
 
         m2D = Thermal2DPlaneStrain()
         m2D.solve()
@@ -191,6 +192,7 @@ class Test_Elastic(object):
         assert np.allclose(m2D.sigmaz, -6.)
         assert np.allclose(m2D.res.sum(), 0.)
         assert np.allclose(m2D.res['~(bottom_left+bottom_right)'], 0.)
+        assert np.allclose(m2D.jac_times_lhs, m2D.lop)
 
     def test_thermal_plane_strain_dist(self):
         class Thermal3D(elastic.LinearElastic3D):
@@ -227,6 +229,7 @@ class Test_Elastic(object):
 #        preview_field(m3D.sigma[..., 1, 1], name='sigmaz', d=m3D.domain)
         assert np.allclose(m3D.res.sum(), 0.)
         assert np.allclose(m3D.res['~(left+right)'], 0.)
+        assert np.allclose(m3D.jac_times_lhs, m3D.lop)
 
         m2D = Thermal2DPlaneStrain()
         m2D.solve()
@@ -234,6 +237,7 @@ class Test_Elastic(object):
 #        preview_field(m2D.sigmaz, name='sigmaz', d=m2D.domain)
         assert np.allclose(m2D.res.sum(), 0.)
         assert np.allclose(m2D.res['~(bottom_left+bottom_right)'], 0.)
+        assert np.allclose(m2D.jac_times_lhs, m2D.lop)
 
         # Solutions should be close
         assert np.allclose(m2D.u.max(), m3D.u.max(), 4)
@@ -305,8 +309,73 @@ class Test_Elastic(object):
         m.bcs['__fix0__', (0, 1)] = True
         m.bcs['__fix1__', (   1)] = True
         m.solve()
-        m.preview()
+        # m.preview()
         assert np.abs(m.u).max() < 1.  # finite solution
+
+    def test_dik_3D(self):
+        d = common.BoxWithBall(hole=True)
+        from fempy.models import LinearElastic3D
+        m = LinearElastic3D(d)
+        m.ev(10000, 0.2)
+        m.gravity[:] = [0., -9.80655, 0.]
+        m.rho[:] = 1
+        #
+        cijklb = m.cijkl.onboundary.subfield('__BOTTOM__')
+        x = d.boundary.coors.ongauss - d.XC
+        b = cijklb.domain
+        n = b.normal
+        m.dik['__BOTTOM__'] = np.einsum('...ijkl,...j,...l', cijklb, n, n)
+        m.udik['__BOTTOM__', :, 1] = -np.abs(x['__BOTTOM__', :, 0]) * 0.1
+        m.solve()
+        # m.preview()
+        assert np.allclose(m.jac_times_lhs, m.lop)
+        # from fempy.fields.operators import ongauss, onboundary, lform, dot
+        # L2 = lform(dot(m.dik, ongauss(onboundary(m.u)) - m.udik))
+        # assert np.allclose(L2, m.res.onboundary)
+
+    def test_dik_2D_pstrain(self):
+        d = common.SquareWithCircle(hole=True)
+        from fempy.models import PlaneStrain
+        m = PlaneStrain(d)
+        m.ev(10000, 0.2)
+        m.gravity[:] = [0., -9.80655]
+        m.rho[:] = 1
+        #
+        cijklb = m.cijkl.onboundary.subfield('__BOTTOM__')
+        x = d.boundary.coors.ongauss - d.XC
+        b = cijklb.domain
+        n = b.normal
+        m.dik['__BOTTOM__'] = np.einsum('...ijkl,...j,...l', cijklb, n, n)
+        m.udik['__BOTTOM__', :, 1] = -np.abs(x['__BOTTOM__', :, 0]) * 0.1
+        m.solve()
+        # m.preview()
+        assert np.allclose(m.jac_times_lhs, m.lop)
+        # from fempy.fields.operators import ongauss, onboundary, lform, dot
+        # L2 = lform(dot(m.dik, ongauss(onboundary(m.u)) - m.udik))
+        # assert np.allclose(L2, m.res.onboundary)
+
+    def test_dik_2D_pstress(self):
+        d = common.SquareWithCircle(hole=True)
+        from fempy.models import PlaneStress
+        m = PlaneStress(d)
+        m.ev(10000, 0.2)
+        m.gravity[:] = [0., -9.80655]
+        m.rho[:] = 1
+        #
+        cijklb = m.cijkl.onboundary.subfield('__BOTTOM__')
+        x = d.boundary.coors.ongauss - d.XC
+        b = cijklb.domain
+        n = b.normal
+        m.dik['__BOTTOM__'] = np.einsum('...ijkl,...j,...l', cijklb, n, n)
+        m.udik['__BOTTOM__', :, 1] = -np.abs(x['__BOTTOM__', :, 0]) * 0.1
+        m.solve()
+        # m.preview()
+        assert np.allclose(m.jac_times_lhs, m.lop)
+        # from fempy.fields.operators import ongauss, onboundary, lform, dot
+        # L2 = lform(dot(m.dik, ongauss(onboundary(m.u)) - m.udik))
+        # assert np.allclose(L2, m.res.onboundary)
+
+    # TODO: test axisymmetry dik
 
 
 if __name__ == '__main__':

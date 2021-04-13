@@ -219,6 +219,12 @@ def SquareWithCircle(hole=False, order=1, rotate=False):
     return gm.domain(order=order)
 
 
+def _random_string(length):
+    import random
+    import string
+    return ''.join(random.choice(string.ascii_letters)
+                   for m in range(length))
+
 def BoxWithBall(hole=False, order=1):
     """
     Produces box domain (a=1) with spherical inclusion (r=0.25) for testing.
@@ -226,7 +232,8 @@ def BoxWithBall(hole=False, order=1):
     import gmsh
     from fempy.geometry import Gmsh
     gmsh.initialize()
-    gmsh.model.add('test_box_with_box')
+    fname = 'test_box_with_ball'  # _' + _random_string(4)
+    gmsh.model.add(fname)
     box = gmsh.model.occ.addBox(-0.5, -0.5, -0.5, 1, 1, 1)
     sphere = gmsh.model.occ.addSphere(0, 0, 0, 0.25)
 
@@ -248,9 +255,10 @@ def BoxWithBall(hole=False, order=1):
 
     entities = {3: entities3D, 2: entities2D, 0: entities0D}
     gmsh.option.setNumber('Mesh.ElementOrder', order)
-    g = Gmsh('test_box_with_box', entities=entities)
+    g = Gmsh(fname, entities=entities)
     d = g.domain()
     gmsh.model.remove()
+    # gmsh.finalize()
     return d
 
 
