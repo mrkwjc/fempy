@@ -282,6 +282,32 @@ class Test_Elastic(object):
 #        preview_field(m2D.epsz, name='epsz', d=m2D.domain)
         assert np.allclose(m2D.epsz, 0.0003)
 
+    def test_rigid_fix_3D(self):
+        d = common.BoxWithBall(hole=True)
+        from fempy.models import LinearElastic3D
+        m = LinearElastic3D(d)
+        m.ev(10000, 0.2)
+        m.gravity[:] = [0., -9.80655, 0.]
+        m.rho[:] = 1
+        m.bcs['__fix0__', (0, 1, 2)] = True
+        m.bcs['__fix1__', (   1, 2)] = True
+        m.bcs['__fix2__', (   1   )] = True
+        m.solve()
+        assert np.abs(m.u).max() < 1.  # finite solution
+
+    def test_rigid_fix_2D(self):
+        d = common.SquareWithCircle(hole=True)
+        from fempy.models import PlaneStrain
+        m = PlaneStrain(d)
+        m.ev(10000, 0.2)
+        m.gravity[:] = [0., -9.80655]
+        m.rho[:] = 1
+        m.bcs['__fix0__', (0, 1)] = True
+        m.bcs['__fix1__', (   1)] = True
+        m.solve()
+        m.preview()
+        assert np.abs(m.u).max() < 1.  # finite solution
+
 
 if __name__ == '__main__':
     # Run tests from current file

@@ -774,55 +774,49 @@ def _outin(domain):
 def _rigid_fix(domain, rtol=1e-8):
     # Locate boundary points for rigid body movement fix
     d = domain
-    b = d.boundary
     nd = d.ndime
-    if b is None:
+    if len(d.coors) == 0:
         return
-    if len(b.coors) == 0:
-        return
-    bc = d.coors
-    tol = abs(bc.max()-bc.min()) * rtol
+    tol = abs(d.coors.max()-d.coors.min()) * rtol
     # first point
     if nd >= 1:
-        idx = np.nonzero(np.abs(bc[:, 0] - bc[:, 0].min()) < tol)[0]
+        x = d.coors[:, 0]
+        idx = np.nonzero(np.abs(x - x.min()) < tol)[0]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 1][idx] - bc[:, 1][idx].min()) < tol]
+            y = d.coors[:, 1][idx]
+            idx = idx[np.abs(y - y.min()) < tol]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
-        d.ngroups.local['__x0__'] = idx
+            z = d.coors[:, 2][idx]
+            idx = idx[np.abs(z - z.min()) < tol]
+        d.ngroups.local['__fix0__'] = idx
         if d.is_superroot:
-            d.ngroups['__X0__'] = idx
+            d.ngroups['__FIX0__'] = idx
     # second point
     if nd >= 2:
-        idx = np.nonzero(np.abs(bc[:, 1] - bc[:, 1].min()) < tol)[0]
+        y = d.coors[:, 1]
+        idx = np.nonzero(np.abs(y - y.min()) < tol)[0]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].max()) < tol]
+            x = d.coors[:, 0][idx]
+            idx = idx[np.abs(x - x.max()) < tol]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
-        d.ngroups.local['__x1__'] = idx
+            z = d.coors[:, 2][idx]
+            idx = idx[np.abs(z - z.min()) < tol]
+        d.ngroups.local['__fix1__'] = idx
         if d.is_superroot:
-            d.ngroups['__X1__'] = idx
-    # more points if 3D
+            d.ngroups['__FIX1__'] = idx
+    # third point
     if nd >= 3:
-        # third point
-        idx = np.nonzero(np.abs(bc[:, 1] - bc[:, 1].max()) < tol)[0]
+        z = d.coors[:, 2]
+        idx = np.nonzero(np.abs(z - z.max()) < tol)[0]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].min()) < tol]
+            y = d.coors[:, 1][idx]
+            idx = idx[np.abs(y - y.min()) < tol]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
-        d.ngroups.local['__x2__'] = idx
+            x = d.coors[:, 0][idx]
+            idx = idx[np.abs(x - x.min()) < tol]
+        d.ngroups.local['__fix2__'] = idx
         if d.is_superroot:
-            d.ngroups['__X2__'] = idx
-        # fourth point
-        idx = np.nonzero(np.abs(bc[:, 2] - bc[:, 2].max()) < tol)[0]
-        if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].max()) < tol]
-        if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 1][idx] - bc[:, 1][idx].max()) < tol]
-        d.ngroups.local['__x3__'] = idx
-        if d.is_superroot:
-            d.ngroups['__X3__'] = idx
-    return
+            d.ngroups['__FIX2__'] = idx
 
 
 # TESTS

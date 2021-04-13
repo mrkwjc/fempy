@@ -77,6 +77,11 @@ class TestDomain(object):
         d.boundary.egroups['__LEFT__']
         d.boundary.egroups['__RIGHT__']
 
+        d.ngroups['__fix0__']
+        d.ngroups['__FIX0__']
+        d.boundary.ngroups['__fix0__']
+        d.boundary.ngroups['__FIX0__']
+
 
 class TestVolume(TestDomain):
     def test_tetr4(self):
