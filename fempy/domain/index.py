@@ -271,7 +271,9 @@ class DomainIndex(HierarchicalIndex):
         domain = self.domain
         while domain.faces is not None and b is None:
             index = domain.faces.index
-            b = index.search_nodes_in_eidx(key)
+            b = index.search_nodes_in_nidx(key)
+            if b is None:
+                b = index.search_nodes_in_eidx(key)
             if b is not None:
                 b = index.nidx.on(self.nidx, b)
             domain = domain.faces
