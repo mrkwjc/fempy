@@ -96,6 +96,7 @@ class TestGmsh:
         g = Gmsh('test_model')
         d = g.domain(order=2)
         assert d.nelem > 0
+        gmsh.model.remove()
 
     def test_multiple_physical_names(self):
         from fempy.tests.common import SquareWithCircle

@@ -258,7 +258,6 @@ def BoxWithBall(hole=False, order=1):
     g = Gmsh(fname, entities=entities)
     d = g.domain()
     gmsh.model.remove()
-    # gmsh.finalize()
     return d
 
 
