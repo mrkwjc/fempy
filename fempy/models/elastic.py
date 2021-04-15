@@ -278,7 +278,8 @@ class PlaneStress(LinearElastic2D):
         return gScalar(self.domain, eps33)
 
 
-class Axisymmetry(PlaneStrain):  # TODO: not tested dik!
+# TODO: not implemented and not tested dT!
+class Axisymmetry(PlaneStrain):
     def init(self, **kwargs):
         PlaneStrain.init(self, **kwargs)
         axis = kwargs.pop('axis', 'auto')
@@ -320,7 +321,9 @@ class Axisymmetry(PlaneStrain):  # TODO: not tested dik!
         # Must add sigmaz contribution to first equation
         integralz = lform(self.sigmaz/self.radius)
         integral[..., 0] += integralz
-        return integral
+        # dik contribution
+        L2 = lform(dot(self.dik, ongauss(onboundary(self.u))))
+        return integral + L2
 
     @property
     def jacd(self):
@@ -347,36 +350,6 @@ class Axisymmetry(PlaneStrain):  # TODO: not tested dik!
         # Sum and return
         # Note: resulting jacobian is not symmetric anymore...
         return K1 + K2 + K3 + K4
-
-
-class Truss2D(LinearElastic2D):
-    def init(self, *args, **kwargs):
-        nd = self.domain.ndime
-        ed = self.domain.etype.ndime
-        assert nd == 2 and ed == 1, "2D curve domain is required"
-        LinearElastic.init(self, **kwargs)
-        self.cijkl3D = gField(self.domain, np.zeros((3, 3, 3, 3)))
-        self.aij3D = gField(self.domain, np.zeros((3, 3)))
-
-    @property
-    def rhs(self):
-#        u = self.u
-#        b = self.domain
-#        # Assemble body forces - weight
-#        weight = dot(self.rho, self.gravity)
-#        fw = lform(weight, operator(u))
-#        # Assemble boundary surface forces
-#        qi = dot(self.pij, b.normal)
-#        qi += dot(b.normal, self.p)
-#        qi += dot(b.tangent, self.t)
-#        qi += dot(transpose(b.uvw), self.pi)
-#        qi += self.qi
-#        fb = lform(qi, operator(onboundary(u)))
-#        # Assemble thermal load
-#        fdT = integrate(self.sigma_dT)  # should be lform(sigma_dT, bu)
-        return self.f #+ fw + fb + fdT
-    
-    
 
 
 # TESTS

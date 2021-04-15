@@ -375,8 +375,23 @@ class Test_Elastic(object):
         # L2 = lform(dot(m.dik, ongauss(onboundary(m.u)) - m.udik))
         # assert np.allclose(L2, m.res.onboundary)
 
-    # TODO: test axisymmetry dik
-
+    def test_dik_2D_axisymmetry(self):
+        d = common.SquareWithCircle(hole=True)
+        from fempy.models import Axisymmetry
+        m = Axisymmetry(d)
+        m.ev(10000, 0.2)
+        m.gravity[:] = [0., -9.80655]
+        m.rho[:] = 1
+        #
+        cijklb = m.cijkl.onboundary.subfield('__BOTTOM__')
+        x = d.boundary.coors.ongauss - d.XC
+        b = cijklb.domain
+        n = b.normal
+        m.dik['__BOTTOM__'] = np.einsum('...ijkl,...j,...l', cijklb, n, n)
+        m.udik['__BOTTOM__', :, 1] = -np.abs(x['__BOTTOM__', :, 0]) * 0.1
+        m.solve()
+        # m.preview()
+        assert np.allclose(m.jac_times_lhs, m.lop)
 
 if __name__ == '__main__':
     # Run tests from current file
