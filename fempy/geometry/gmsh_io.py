@@ -301,6 +301,12 @@ def read_buffer(f):
     return points, cells, point_data, cell_data, field_data
 
 
+def _write_encoded(fh, string):
+    if 'b' in fh.mode:
+        string = string.encode('utf-8')  # encode if we write to binary
+    fh.write(string)
+
+
 def write(
         filename,
         points,
@@ -346,36 +352,37 @@ def write(
     with open(filename, mode) as fh:
         mode_idx = 0 if is_ascii else 1
         size_of_double = 8
-        fh.write((
-            '$MeshFormat\n2.2 {} {}\n'.format(mode_idx, size_of_double)
-            ).encode('utf-8'))
+
+        # Header
+        _write_encoded(fh, '$MeshFormat\n2.2 {} {}\n'.format(mode_idx,
+                                                             size_of_double))
         if not is_ascii:  # binary
             fh.write(struct.pack('i', 1))
-            fh.write('\n'.encode('utf-8'))
-        fh.write('$EndMeshFormat\n'.encode('utf-8'))
+            _write_encoded(fh, '\n')
+        _write_encoded(fh, '$EndMeshFormat\n')
 
         # Write nodes
-        fh.write('$Nodes\n'.encode('utf-8'))
-        fh.write('{}\n'.format(len(points)).encode('utf-8'))
+        _write_encoded(fh, '$Nodes\n')
+        _write_encoded(fh, '{}\n'.format(len(points)))
         if is_ascii:
             for k, x in enumerate(points):
-                fh.write(
-                    '{} {!r} {!r} {!r}\n'.format(k+1, x[0], x[1], x[2])
-                    .encode('utf-8')
-                    )
+                _write_encoded(fh,
+                               '{} {!r} {!r} {!r}\n'.format(k+1,
+                                                            x[0], x[1], x[2])
+                               )
         else:
             dtype = [('index', numpy.int32), ('x', numpy.float64, (3,))]
             tmp = numpy.empty(len(points), dtype=dtype)
             tmp['index'] = 1 + numpy.arange(len(points))
             tmp['x'] = points
             fh.write(tmp.tobytes())
-            fh.write('\n'.encode('utf-8'))
-        fh.write('$EndNodes\n'.encode('utf-8'))
+            _write_encoded(fh, '\n')
+        _write_encoded(fh, '$EndNodes\n')
 
-        fh.write('$Elements\n'.encode('utf-8'))
+        _write_encoded(fh, '$Elements\n')
         # count all cells
         total_num_cells = sum([data.shape[0] for _, data in cells.items()])
-        fh.write('{}\n'.format(total_num_cells).encode('utf-8'))
+        _write_encoded(fh, '{}\n'.format(total_num_cells))
 
         consecutive_index = 0
         cell_numbers = {}
@@ -412,12 +419,12 @@ def write(
                     + ' ' + str(fcd.shape[1]) \
                     + ' {} {}\n'
                 for k, c in enumerate(node_idcs):
-                    fh.write(
-                        form.format(
+                    _write_encoded(
+                        fh, form.format(
                             consecutive_index + k + 1,
                             ' '.join([str(val) for val in fcd[k]]),
                             ' '.join([str(cc + 1) for cc in c])
-                            ).encode('utf-8')
+                            )
                         )
             else:
                 # header
@@ -431,11 +438,10 @@ def write(
                 a += 1 + consecutive_index
                 array = numpy.hstack([a, fcd, node_idcs + 1])
                 fh.write(array.tobytes())
-
             consecutive_index += len(node_idcs)
         if not is_ascii:
-            fh.write('\n'.encode('utf-8'))
-        fh.write('$EndElements\n'.encode('utf-8'))
+            _write_encoded(fh, '\n')
+        _write_encoded(fh, '$EndElements\n')
 
         # Write point data
         num_nodes = len(points)
@@ -447,15 +453,15 @@ def write(
                 f = arr.shape[1]
                 assert n == num_nodes
                 assert f in (1, 3, 9)
-                fh.write('$NodeData\n'.encode('utf-8'))
-                fh.write('{}\n'.format('1').encode('utf-8'))
-                fh.write(('"'+data_name+'"\n').encode('utf-8'))
-                fh.write('{}\n'.format('1').encode('utf-8'))
-                fh.write('{}\n'.format(str(float(time))).encode('utf-8'))
-                fh.write('{}\n'.format('3').encode('utf-8'))
-                fh.write('{}\n'.format(str(i)).encode('utf-8'))
-                fh.write('{}\n'.format(str(f)).encode('utf-8'))
-                fh.write('{}\n'.format(str(n)).encode('utf-8'))
+                _write_encoded(fh, '$NodeData\n')
+                _write_encoded(fh, '{}\n'.format('1'))
+                _write_encoded(fh, '"'+data_name+'"\n')
+                _write_encoded(fh, '{}\n'.format('1'))
+                _write_encoded(fh, '{}\n'.format(str(float(time))))
+                _write_encoded(fh, '{}\n'.format('3'))
+                _write_encoded(fh, '{}\n'.format(str(i)))
+                _write_encoded(fh, '{}\n'.format(str(f)))
+                _write_encoded(fh, '{}\n'.format(str(n)))
                 if not is_ascii:
                     dtype = [('index', numpy.int32),
                              ('field', numpy.float64, (f,))]
@@ -463,13 +469,13 @@ def write(
                     tmp['index'] = 1 + numpy.arange(n)
                     tmp['field'] = arr
                     fh.write(tmp.tobytes())
-                    fh.write('\n'.encode('utf-8'))
+                    _write_encoded(fh, '\n')
                 else:
                     form = '{} '+'{}\n'*f
                     for nidx in range(n):
                         nf = [nidx+1] + arr[nidx].tolist()
-                        fh.write(form.format(*nf).encode('utf-8'))
-                fh.write('$EndNodeData\n'.encode('utf-8'))
+                        _write_encoded(fh, form.format(*nf))
+                _write_encoded(fh, '$EndNodeData\n')
 
         # Write element data
         for cell_type_i, cell_data_i in cell_data.items():
@@ -483,15 +489,15 @@ def write(
                     f = arr.shape[1]
                     assert n == num_cells
                     assert f in (1, 3, 9)
-                    fh.write('$ElementData\n'.encode('utf-8'))
-                    fh.write('{}\n'.format('1').encode('utf-8'))
-                    fh.write(('"'+data_name+'"\n').encode('utf-8'))
-                    fh.write('{}\n'.format('1').encode('utf-8'))
-                    fh.write('{}\n'.format(str(float(time))).encode('utf-8'))
-                    fh.write('{}\n'.format('3').encode('utf-8'))
-                    fh.write('{}\n'.format(str(i)).encode('utf-8'))
-                    fh.write('{}\n'.format(str(f)).encode('utf-8'))
-                    fh.write('{}\n'.format(str(n)).encode('utf-8'))
+                    _write_encoded(fh, '$ElementData\n')
+                    _write_encoded(fh, '{}\n'.format('1'))
+                    _write_encoded(fh, '"'+data_name+'"\n')
+                    _write_encoded(fh, '{}\n'.format('1'))
+                    _write_encoded(fh, '{}\n'.format(str(float(time))))
+                    _write_encoded(fh, '{}\n'.format('3'))
+                    _write_encoded(fh, '{}\n'.format(str(i)))
+                    _write_encoded(fh, '{}\n'.format(str(f)))
+                    _write_encoded(fh, '{}\n'.format(str(n)))
                     if not is_ascii:
                         dtype = [('index', numpy.int32),
                                  ('field', numpy.float64, (f,))]
@@ -499,13 +505,13 @@ def write(
                         tmp['index'] = 1 + cell_numbers_i
                         tmp['field'] = arr
                         fh.write(tmp.tobytes())
-                        fh.write('\n'.encode('utf-8'))
+                        _write_encoded(fh, '\n')
                     else:
                         form = '{} '+'{}\n'*f
                         for ni, nidx in enumerate(cell_numbers_i):
                             nf = [nidx+1] + arr[ni].tolist()
-                            fh.write(form.format(*nf).encode('utf-8'))
-                    fh.write('$EndElementData\n'.encode('utf-8'))
+                            _write_encoded(fh, form.format(*nf))
+                    _write_encoded(fh, '$EndElementData\n')
     return
 
 
