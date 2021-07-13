@@ -100,21 +100,14 @@ class Gmsh(object):
                 geometry = name + '.msh'
             else:
                 raise ValueError("Unknown geometry type: %s" % ext)
-#            except IOError:
-#                pass
-#        elif isinstance(geometry, (tuple, list)):  # .geo and .msh files
-#            pass
-#        else:  # Geometry or Pygmsh objects
-#            from fempy.geometry import Geometry as FempyGeometry
-#            geometries = (FempyGeometry,)
-#            try:
-#                from pygmsh.built_in import Geometry as PygmshGeometry
-#                geometries = geometries + (PygmshGeometry, )
-#                # geometries.append(PygmshGeometry)
-#            except:
-#                pass
-#            if not isinstance(geometry, geometries):
-#                raise ValueError("Unknown geometry type: %s" % geometry)
+        else:  
+            from fempy.geometry import Geometry
+            if not isinstance(geometry, (Geometry, tuple, list)):
+                # meshio Mesh instance
+                from fempy.domain.tools import random_string
+                name = random_string()+ '.msh'
+                geometry.write(name, file_format="gmsh22", binary=False)
+                geometry = name
         self.geometry = geometry
         self.verbose = verbose
         self.options = GmshOptions()
