@@ -403,19 +403,28 @@ Characteristic Length{{pts_v0[]}} = {};
     return geometry
 
 
-def Cylinder(x0=(0, 0, 0.), axis=(0, 0, 1.), radius=0.5, angle=None,
+def Cylinder(x0=(0, 0, 0.), axis=(0, 1, 0.), radius=0.5, angle=2*np.pi,
              elsize=None, elsize_factor=1., **kwargs):
-    import pygmsh
+    import gmsh
     from fempy.geometry import Gmsh
+    gmsh.initialize()
+    gmsh.model.add('cylinder')
+    gmsh.model.setCurrent('cylinder')
+    x, y, z = x0
+    dx, dy, dz = axis
     elsize = 0.2 * radius * elsize_factor if elsize is None else elsize
-    g = pygmsh.opencascade.Geometry()
-    g.add_cylinder(x0, axis, radius, angle=angle, char_length=elsize)
-    geometry = Gmsh(g, entities={3: {1: 'domain'},
-                                 2: {1: 'side', 2: 'top', 3: 'bottom'},
-                                 1: {1: 'top_egde', 2: 'side_edge',
-                                     3: 'bottom_egde'},
-                                 0: {1: 'top_point', 2: 'bottom_point'},
-                                 })
+    #
+    gmsh.model.occ.addCylinder(x, y, z, dx, dy, dz, radius, angle=angle)
+    gmsh.model.mesh.setSizeCallback(lambda dim, tag, x, y, z: elsize)
+    #
+    geometry = Gmsh('cylinder',
+                    entities={3: {1: 'domain'},
+                              2: {1: 'side', 2: 'top', 3: 'bottom'},
+                              1: {1: 'top_egde', 2: 'side_edge',
+                                  3: 'bottom_egde'},
+                              0: {1: 'top_point', 2: 'bottom_point'},
+                              }
+                    )
     return geometry
 
 
