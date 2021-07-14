@@ -75,7 +75,8 @@ class Gmsh(object):
                     gmsh.model.occ.synchronize()
                     gmsh.option.setNumber('Mesh.MshFileVersion', 2)
                     gmsh.model.mesh.generate()
-                    fname = tempfile.gettempdir() + '/' + geometry + ".msh"
+                    fname = os.path.join(tempfile.gettempdir(),
+                                         geometry + ".msh")
                     gmsh.write(fname)
                     geometry = fname
                 else:
@@ -105,7 +106,8 @@ class Gmsh(object):
             if not isinstance(geometry, (Geometry, tuple, list)):
                 # meshio Mesh instance
                 from fempy.domain.tools import random_string
-                name = random_string()+ '.msh'
+                name = os.path.join(tempfile.gettempdir(),
+                                    random_string() + '.msh')
                 geometry.write(name, file_format="gmsh22", binary=False)
                 geometry = name
         self.geometry = geometry
@@ -214,9 +216,6 @@ class Gmsh(object):
                 return ''
         elif isinstance(g, (tuple, list)):  # .geo and .msh file
             string = open(g[0], 'r').read()
-        elif hasattr(g, 'get_code'):
-            # Pygmsh only currently
-            string = g.get_code()
         else:
             # Geometry object is assumed
             string = ''

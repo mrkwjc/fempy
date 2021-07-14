@@ -58,7 +58,6 @@ class TestShapes:
         # Box().gmsh.preview()
         
     def test_cylinder(self):
-        pytest.importorskip("pygmsh")
         g = Cylinder()
         g.gmsh.msh
         g.gmsh.domain()
