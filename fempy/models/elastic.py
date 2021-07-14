@@ -159,6 +159,7 @@ class LinearElastic(Model):
         du = grad(self.u)
         eps = 0.5*(du + transpose(du))
         return eps
+    eps3D = eps
 
     @property
     def rot(self):
@@ -183,6 +184,7 @@ class LinearElastic(Model):
     def sigma(self):
         sigma = tensordot(self.cijkl, self.eps - self.eps_dT)
         return sigma
+    sigma3D = sigma
 
     @property
     def lop(self):
@@ -233,6 +235,20 @@ class LinearElastic2D(LinearElastic):
     def aij22(self):
         return gScalar(self.domain, self.aij3D[..., 2, 2])
 
+    @property
+    def sigma3D(self):
+        sigma3D = gField(self.domain, np.zeros((3, 3)))
+        sigma3D[..., :2, :2] = self.sigma
+        sigma3D[..., 2, 2] = self.sigmaz
+        return sigma3D
+
+    @property
+    def eps3D(self):
+        eps3D = gField(self.domain, np.zeros((3, 3)))
+        eps3D[..., :2, :2] = self.eps
+        eps3D[..., 2, 2] = self.epsz
+        return eps3D
+
 
 class PlaneStrain(LinearElastic2D):
     @property
@@ -241,6 +257,10 @@ class PlaneStrain(LinearElastic2D):
         sigma_dT[..., 0, 0] += self.c0022 * self.aij22 * self.dT
         sigma_dT[..., 1, 1] += self.c1122 * self.aij22 * self.dT
         return sigma_dT
+
+    @property
+    def epsz(self):
+        return gScalar(self.domain)
 
     @property
     def sigmaz(self):
@@ -276,6 +296,10 @@ class PlaneStress(LinearElastic2D):
         eps11 = eps[..., 1, 1]
         eps33 = -(c0011/c0000) * (eps00 + eps11) + eps_dT[..., 0, 0]  # isotropic
         return gScalar(self.domain, eps33)
+
+    @property
+    def sigmaz(self):
+        return gScalar(self.domain)
 
 
 # TODO: not implemented and not tested dT!

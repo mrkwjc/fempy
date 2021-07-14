@@ -9,6 +9,7 @@ from fempy.domain.domain import Domain
 import fempy.models.elastic as elastic
 from fempy.solvers.tools import model_test
 from fempy.tests import testdata, common
+from fempy.fields.algebra import tensordot
 
 
 class Test_Elastic(object):
@@ -102,6 +103,10 @@ class Test_Elastic(object):
         assert np.allclose(m.lhs, sol, atol=1e-7)
         assert np.allclose(m.jac_times_lhs, m.lop)
         model_test(m, x0=sol)
+        # test 3D
+        E1 = tensordot(m.sigma3D, m.eps3D)
+        E2 = tensordot(m.sigma, m.eps)
+        assert np.allclose(E1, E2)
 
     def test_simple_pstress(self):
         sol = np.loadtxt(testdata + '/elastic/simple.pstress.sol')
@@ -118,6 +123,10 @@ class Test_Elastic(object):
         assert np.allclose(m.lhs, sol)
         assert np.allclose(m.jac_times_lhs, m.lop)
         model_test(m, x0=sol)
+        # test 3D
+        E1 = tensordot(m.sigma3D, m.eps3D)
+        E2 = tensordot(m.sigma, m.eps)
+        assert np.allclose(E1, E2)
 
     def test_simple_axisym(self):
         sol = np.loadtxt(testdata + '/elastic/simple.axisym.sol')
@@ -132,6 +141,10 @@ class Test_Elastic(object):
         assert np.allclose(m.lhs, sol)
         assert np.allclose(m.jac_times_lhs, m.lop)
         model_test(m, x0=sol)
+        # test 3D
+        E1 = tensordot(m.sigma3D, m.eps3D)
+        E2 = tensordot(m.sigma, m.eps) + m.sigmaz * m.epsz
+        assert np.allclose(E1, E2)
 
     def test_simple_3D(self):
         sol = np.loadtxt(testdata + '/elastic/simple.3D.sol')
@@ -146,6 +159,10 @@ class Test_Elastic(object):
         assert np.allclose(m.lhs, sol, atol=1e-7)
         assert np.allclose(m.jac_times_lhs, m.lop)
         model_test(m, x0=sol)
+        # test 3D
+        E1 = tensordot(m.sigma3D, m.eps3D)
+        E2 = tensordot(m.sigma, m.eps)
+        assert np.allclose(E1, E2)
 
     def test_thermal_plane_strain(self):
         class Thermal3D(elastic.LinearElastic3D):
