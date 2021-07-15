@@ -203,6 +203,19 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
     #     res += other
     #     return res
 
+    def __repr__(self):
+        s = 'Field type:   {}\n'.format(self.__class__.__name__)
+        if hasattr(self, 'domain'):
+            s += 'Field domain: {}\n'.format(
+                self.domain.__class__.__name__)
+            s += '    etype: {}\n'.format(self.domain.etype.__class__.__name__)
+            s += '    nnode: {}\n'.format(self.domain.nnode)
+            s += '    nelem: {}\n'.format(self.domain.nelem)
+        s += 'Field data:\n'
+        s += repr(self.field)
+
+        return s
+
     def copy(self):
         copied_data = self.field.copy()
         cp = self.__class__(copied_data, self.prefix, self.groups)
@@ -252,6 +265,10 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         return cp
     ################
 
+
+    @property
+    def flags(self):
+        return self.field.flags
 
     @property
     def size(self):
