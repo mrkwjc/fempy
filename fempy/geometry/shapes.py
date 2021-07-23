@@ -105,11 +105,13 @@ class Rectangle2(Shape):
         self.ABCD.gmsh.preview(default)
 
 
-def Rectangles(a=[1., 0.5], b=[1., 0.5], lb=None, hole=False, **kwargs):
+def Rectangles(a=[1., 0.5], b=[1., 0.5], lb=None, hole=False,
+               periodic=False, **kwargs):
     assert len(a) == len(b)     # a and b have to be of the same length
     assert a == sorted(a, reverse=True)  # a have to be in descending order
     assert b == sorted(b, reverse=True)  # b have to be in descending order
-    rectangles = [Rectangle(a[0], b[0], group='D0', **kwargs)]
+    rectangles = [Rectangle(a[0], b[0], group='D0', periodic=periodic,
+                            **kwargs)]
     for i in range(1, len(a)):
         rec = Rectangle(a[i], b[i], group='D'+str(i), **kwargs)
         rectangles[-1].add_hole(rec)
