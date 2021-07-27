@@ -225,7 +225,8 @@ def _random_string(length):
     return ''.join(random.choice(string.ascii_letters)
                    for m in range(length))
 
-def BoxWithBall(hole=False, order=1):
+
+def BoxWithBall(hole=False, order=1, elsize=0.5):
     """
     Produces box domain (a=1) with spherical inclusion (r=0.25) for testing.
     """
@@ -255,9 +256,11 @@ def BoxWithBall(hole=False, order=1):
 
     entities = {3: entities3D, 2: entities2D, 0: entities0D}
     gmsh.option.setNumber('Mesh.ElementOrder', order)
+    gmsh.option.setNumber('Mesh.MeshSizeMax', elsize)
     g = Gmsh(fname, entities=entities)
     d = g.domain()
     gmsh.model.remove()
+    #gmsh.finalize()
     return d
 
 

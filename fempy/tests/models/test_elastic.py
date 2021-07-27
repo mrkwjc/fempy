@@ -410,6 +410,98 @@ class Test_Elastic(object):
         # m.preview()
         assert np.allclose(m.jac_times_lhs, m.lop)
 
+    def test_isotropy_3D(self):
+        d = common.BoxWithBall(hole=False, order=2, elsize=0.2)
+        m = elastic.LinearElastic3D(d)
+        m.bcs['left', 0] = True
+        m.bcs['bottom', 1] = True
+        m.bcs['front+back', 2] = True
+        m.u['front', 2] = 0.001
+        m.ev(10000, 0.2)
+        m.solve()
+
+        e22 = 0.001
+        e00 = m.u['right', 0].mean()
+        e11 = m.u['top', 1].mean()
+
+        assert np.allclose(-e00/e22, 0.2, rtol=1e-5)
+        assert np.allclose(-e11/e22, 0.2, rtol=1e-5)
+
+    def test_orthotropy_3D(self):
+        d = common.BoxWithBall(hole=False, order=2, elsize=0.2)
+        m = elastic.LinearElastic3D(d)
+        m.bcs['left', 0] = True
+        m.bcs['bottom', 1] = True
+        m.bcs['front+back', 2] = True
+        m.u['front', 2] = 0.001
+        C = elastic.orthotropic_cijkl(1, 2, 3, 0.3, 0.5, 0.7, 2, 1, 4)
+        m.cijkl3D[:, :] = C
+        m.solve()
+        # m.preview()
+
+        e22 = 0.001
+        e00 = m.u['right', 0].mean()
+        e11 = m.u['top', 1].mean()
+
+        assert np.allclose(-e00/e22, 0.5, rtol=1e-5)
+        assert np.allclose(-e11/e22, 0.7, rtol=1e-5)
+
+        # print(-e00/e22, 0.5)
+        # print(-e11/e22, 0.7)
+
+    def test_transverse_isotropy_plane_strain_isoplane(self):
+        from fempy.geometry.shapes import Rectangle
+        d = Rectangle(elsize=0.2).gmsh.domain(order=2)
+        m = elastic.PlaneStrain(d)
+        m.bcs['left', 0] = True
+        m.bcs['bottom+top', 1] = True
+        m.u['top', 1] = 0.001
+        C = elastic.transverse_isotropic_cijkl(1, 2, 0.2, 0.35, 4, axis=3)
+        m.cijkl3D[:, :] = C
+        m.solve()
+        e00_a = m.u['right', 0].mean()
+
+        d = Rectangle(elsize=0.2).gmsh.domain(order=2)
+        m = elastic.PlaneStrain(d)
+        m.bcs['left+right', 0] = True
+        m.bcs['bottom', 1] = True
+        m.u['right', 0] = 0.001
+        C = elastic.transverse_isotropic_cijkl(1, 2, 0.2, 0.35, 4, axis=3)
+        m.cijkl3D[:, :] = C
+        m.solve()
+        e11_b = m.u['top', 1].mean()
+
+        assert np.allclose(e00_a, e11_b)
+
+    def test_transverse_isotropy_plane_strain_orthoplane(self):
+        from fempy.geometry.shapes import Rectangle
+        d = Rectangle(elsize=0.2).gmsh.domain(order=2)
+        m = elastic.PlaneStrain(d)
+        m.bcs['left', 0] = True
+        m.bcs['bottom+top', 1] = True
+        m.u['top', 1] = 0.001
+        C = elastic.transverse_isotropic_cijkl(1, 2, 0.2, 0.35, 4, axis=1)
+        m.cijkl3D[:, :] = C
+        m.solve()
+        e00_a = m.u['right', 0].mean()
+        s_a = m.sigmaz.mean()
+
+        d = Rectangle(elsize=0.2).gmsh.domain(order=2)
+        m = elastic.PlaneStrain(d)
+        m.bcs['left+right', 0] = True
+        m.bcs['bottom', 1] = True
+        m.u['right', 0] = 0.001
+        C = elastic.transverse_isotropic_cijkl(1, 2, 0.2, 0.35, 4, axis=2)
+        m.cijkl3D[:, :] = C
+        m.solve()
+        e11_b = m.u['top', 1].mean()
+        s_b = m.sigmaz.mean()
+
+        assert np.allclose(e00_a, e11_b)
+        assert np.allclose(s_a, s_b)
+
+
+
 if __name__ == '__main__':
     # Run tests from current file
     from fempy.tests import testmodule

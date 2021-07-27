@@ -5,15 +5,15 @@ Created on Wed May 18 12:07:58 2016
 @author: mwojc
 """
 from fempy.models.model import Model
-from fempy.fields.nfields import nVector, nScalar
+from fempy.fields.nfields import nVector
 from fempy.fields.gfields import gField, gScalar, gVector
-from fempy.fields.gfields import gTensor, gTensor3, gTensor4
+from fempy.fields.gfields import gTensor, gTensor4
 from fempy.fields.operators import grad, operator, onboundary, nabla
 from fempy.fields.operators import qform, lform, integrate, ongauss
 from fempy.fields.operators import BaseOperator
 from fempy.fields.algebra import dot, transpose, tensordot
 import fempy.solvers.linear as linear
-from fempy.backends import  np
+from fempy.backends import np
 
 
 def lame2cijkl(lam, mu, ndime=3):
@@ -42,6 +42,93 @@ def ev2cijkl(E, v, ndime=3):
     lam = (E*v)/((1.+v)*(1.-2.*v))
     mu = E/(2*(1.+v))
     return lame2cijkl(lam, mu, ndime)
+
+
+def orthotropic_cijkl(E1, E2, E3, v12, v13, v23, G12, G13, G23):
+    E1 = np.asarray(E1)
+    cijkl = np.zeros(E1.shape + (3,)*4)
+    v21 = v12*E1/E2
+    v31 = v13*E1/E3
+    v32 = v23*E2/E3
+    D = (1 - v12*v21 - v23*v32 - v31*v13 - 2*v12*v23*v31)/(E1*E2*E3)
+    i0, i1, i2 = 0, 1, 2
+    cijkl[..., i0, i0, i0, i0] = (1 - v23*v32)/(E2*E3*D)
+    cijkl[..., i1, i1, i1, i1] = (1 - v13*v31)/(E1*E3*D)
+    cijkl[..., i2, i2, i2, i2] = (1 - v12*v21)/(E1*E2*D)
+    cijkl[..., i0, i0, i1, i1] = (v12 + v13*v32)/(E2*E3*D)
+    cijkl[..., i1, i1, i0, i0] = cijkl[..., i0, i0, i1, i1]
+    cijkl[..., i0, i0, i2, i2] = (v13 + v12*v23)/(E2*E3*D)
+    cijkl[..., i2, i2, i0, i0] = cijkl[..., i0, i0, i2, i2]
+    cijkl[..., i1, i1, i2, i2] = (v23 + v21*v13)/(E1*E3*D)
+    cijkl[..., i2, i2, i1, i1] = cijkl[..., i1, i1, i2, i2]
+    cijkl[..., i0, i1, i0, i1] = G12
+    cijkl[..., i0, i1, i1, i0] = G12
+    cijkl[..., i1, i0, i0, i1] = G12
+    cijkl[..., i1, i0, i1, i0] = G12
+    cijkl[..., i0, i2, i0, i2] = G13
+    cijkl[..., i0, i2, i2, i0] = G13
+    cijkl[..., i2, i0, i0, i2] = G13
+    cijkl[..., i2, i0, i2, i0] = G13
+    cijkl[..., i1, i2, i1, i2] = G23
+    cijkl[..., i1, i2, i2, i1] = G23
+    cijkl[..., i2, i1, i1, i2] = G23
+    cijkl[..., i2, i1, i2, i1] = G23
+    return cijkl
+
+
+def transverse_isotropic_cijkl(Ep, Et, vp, vtp, Gtp, axis=(0, 0, 1.)):
+    """
+    Transvere isotropy
+
+    Parameters
+    ----------
+    Ep  : float
+        Young modulus in isotropic plane
+    Et  : float
+        Young modulus in transverse direction
+    vp  : float
+        Poison ratio in isotropic plane
+    vtp : float
+        Ratio of strain appearing in transverse direction when applying
+        uniform tension in isotropic plane (eps_tt / eps_pp).
+    Gtp : float
+        Shear modulus for transverse-isotropic planes
+    axis : 1, 2, 3 or tuple of floats
+        Orientation of transverse axis. The default is (0, 0, 1.).
+    """
+    # first define tensor assuming axis 3 as a transverse direction
+    E1 = Ep
+    E2 = Ep
+    E3 = Et
+    v12 = vp
+    v13 = vtp * Et/Ep  # must be recalculated for vpt  (1 is isotropic axis)
+    v23 = vtp * Et/Ep  # must be recalculated for vpt  (2 is isotropic axis)
+    G12 = 0.5*Ep/(1+vp)
+    G13 = Gtp  # == Gpt
+    G23 = Gtp  # == Gpt
+    cijkl = orthotropic_cijkl(E1, E2, E3, v12, v13, v23, G12, G13, G23)
+    # now rotate cijkl to match transverse axis as defined be axis
+    from fempy.geometry.tools import rotation_matrix_from_vectors
+    axis = (0, 0, 1.) if axis == 3 else axis
+    axis = (0, 1., 0) if axis == 2 else axis
+    axis = (1., 0, 0) if axis == 1 else axis
+    R = rotation_matrix_from_vectors([0, 0, 1], axis)
+    cijkl = np.einsum('...ip,...jq,...kr,...ls,pqrs->ijkl',
+                      R, R, R, R, cijkl)
+    return cijkl
+
+
+def isotropic_cijkl(E, v):
+    E1 = E
+    E2 = E
+    E3 = E
+    v12 = v
+    v13 = v
+    v23 = v
+    G12 = 0.5*E/(1+v)
+    G13 = 0.5*E/(1+v)
+    G23 = 0.5*E/(1+v)
+    return orthotropic_cijkl(E1, E2, E3, v12, v13, v23, G12, G13, G23)
 
 
 class LinearElastic(Model):
@@ -294,7 +381,8 @@ class PlaneStress(LinearElastic2D):
         c0011 = self.cijkl[..., 0, 0, 1, 1]
         eps00 = eps[..., 0, 0]
         eps11 = eps[..., 1, 1]
-        eps33 = -(c0011/c0000) * (eps00 + eps11) + eps_dT[..., 0, 0]  # isotropic
+        # isotropic only!
+        eps33 = -(c0011/c0000) * (eps00 + eps11) + eps_dT[..., 0, 0]
         return gScalar(self.domain, eps33)
 
     @property
