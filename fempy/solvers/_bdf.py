@@ -51,12 +51,18 @@ class FempyBDF(BDF):
             return fempy_jac.step_solve(db)
         self.solve_lu = solve_lu
 
-    def _step_impl(self):
-        toreturn = super(FempyBDF, self)._step_impl()
+        self.fempy_jac.model.stepper = self
+
+    def step(self):
+        if hasattr(self.fempy_jac.model, 'prepare_time_step'):
+            self.fempy_jac.model.prepare_time_step()
+        toreturn = super(FempyBDF, self).step()
 #        nlhs = self.fempy_jac.nlhs
 #        bcsr = self.fempy_jac.bcsr
 #        ybcsr = self.fempy_jac.x_bcsr
 #        self.y[:nlhs][bcsr] = ybcsr
+        if hasattr(self.fempy_jac.model, 'finalize_time_step'):
+            self.fempy_jac.model.finalize_time_step()
         if self.fempy_jac._verbose:
             print('{:10f}: TIME STEP ACCEPTED'.format(self.t))
         return toreturn
