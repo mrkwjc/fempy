@@ -171,17 +171,17 @@ class BaseDomain(object):
 
     @property
     def x(self):
-        return nScalar(self, self.x[:, 0])
+        return nScalar(self, self.coors[:, 0])
 
     @property
     def y(self):
         if self.ndime >= 2:
-            return nScalar(self, self.x[:, 1])
+            return nScalar(self, self.coors[:, 1])
 
     @property
     def z(self):
         if self.ndime >= 3:
-            return nScalar(self, self.x[:, 2])
+            return nScalar(self, self.coors[:, 2])
 
     @property
     def XC(self):
@@ -189,7 +189,7 @@ class BaseDomain(object):
         return np.einsum('egi,eg->i', d.coors.ongauss, d.gvol)/d.vol
 
     @property
-    def xci(self):
+    def xic(self):
         return self.xi - self.XC
 
     @property
@@ -678,12 +678,13 @@ def guess_dtype(ndime, edime):
 
 # search for bounding box
 def _bbox(domain, rtol=1e-8):
-    # Discover possible boundary edges
+    # Discover domain edges
     d = domain
     nd = d.ndime
     if nd == 0:
         return
     if len(d.coors) == 0:
+        domain.bbox = None
         return
     if nd >= 1:
         minx = d.coors[..., 0].min()
@@ -718,7 +719,7 @@ def _bbox(domain, rtol=1e-8):
         bbox = [(minx, miny), (maxx, maxy)]
     if nd == 3:
         bbox = [(minx, miny, minz), (maxx, maxy, maxz)]
-    domain.bbox = bbox
+    domain.bbox = np.asarray(bbox)
     return
 
 
@@ -726,97 +727,96 @@ def _outin(domain):
     # TODO outer-inner should be on egroups
     d = domain
     b = d.boundary
-    if d.etype.ndime < 2:
+    f = d.faces
+    if f is None:
         return
-    # Discover outer and inner boundaries
-    edges = b.faces if d.etype.ndime == 3 else b
-    if len(edges.conec) == 0:
-        b.ngroups.local['__outer__'] = []
-        b.ngroups.local['__inner__'] = []
-        return
-    # Below line raises error in CUPY if len(edges.conec) == 0
-    segments = edges.conec[:, edges.etype.segments].reshape(-1, 2)
-    import networkx as nx
-    g = nx.Graph()
-    g.add_edges_from(segments.tolist())  # tolist just for CUPY
-    # cycles = nx.cycle_basis(g)
-    cycles = [list(c) for c in nx.connected_components(g)]
-    if len(cycles) == 0:
-        b.ngroups.local['__outer__'] = []
-        b.ngroups.local['__inner__'] = []
-        # raise ValueError("Wrong domain - no boundary")
-    elif len(cycles) == 1:
-        b.ngroups.local['__outer__'] = cycles[0]
-        b.ngroups.local['__inner__'] = []
-    else:  # search for outer boundary
-        bx = b.coors[:, 0]
-        bxmin = np.inf
-        for i, c in enumerate(cycles):
-            bxmin_c = bx[c].min()
-            if bxmin_c < bxmin:
-                bxmin = bxmin_c
-                idx = i
-        b.ngroups.local['__outer__'] = cycles.pop(idx)
-        b.ngroups.local['__inner__'] = [item for cycle in cycles
-                                        for item in cycle]
+    elif d.etype.ndime == 1:
+        f.ngroups.local['__inner__'] = []
+        f.ngroups.local['__outer__'] = f.ngroups['boundary']
+    else:
+        # Discover outer and inner boundaries
+        edges = b.faces if d.etype.ndime == 3 else b
+        if len(edges.conec) == 0:
+            f.ngroups.local['__outer__'] = []
+            f.ngroups.local['__inner__'] = []
+            return
+        # Below line raises error in CUPY if len(edges.conec) == 0
+        segments = edges.conec[:, edges.etype.segments].reshape(-1, 2)
+        import networkx as nx
+        g = nx.Graph()
+        g.add_edges_from(segments.tolist())  # tolist just for CUPY
+        # cycles = nx.cycle_basis(g)
+        cycles = [list(c) for c in nx.connected_components(g)]
+        if len(cycles) == 0:
+            f.ngroups.local['__outer__'] = []
+            f.ngroups.local['__inner__'] = []
+        elif len(cycles) == 1:
+            idx = edges.index.nidx.lst[cycles[0]]  # on parent
+            f.ngroups.local['__outer__'] = idx  # cycles[0]
+            f.ngroups.local['__inner__'] = []
+        else:  # search for outer boundary
+            bx = b.coors[:, 0]
+            bxmin = np.inf
+            for i, c in enumerate(cycles):
+                bxmin_c = bx[c].min()
+                if bxmin_c < bxmin:
+                    bxmin = bxmin_c
+                    idx = i
+            cycles = [edges.index.nidx.lst[c] for c in cycles]  # on parent
+            f.ngroups.local['__outer__'] = cycles.pop(idx)
+            f.ngroups.local['__inner__'] = [item for cycle in cycles
+                                            for item in cycle]
     if d.is_superroot:
-        b.ngroups['__OUTER__'] = b.ngroups.local['__outer__']
-        b.ngroups['__INNER__'] = b.ngroups.local['__inner__']
-    return
+        f.ngroups['__OUTER__'] = f.ngroups.local['__outer__']
+        f.ngroups['__INNER__'] = f.ngroups.local['__inner__']
 
 
 def _rigid_fix(domain, rtol=1e-8):
     # Locate boundary points for rigid body movement fix
     d = domain
-    b = d.boundary
     nd = d.ndime
-    if b is None:
+    if len(d.coors) == 0:
         return
-    if len(b.coors) == 0:
-        return
-    bc = b.coors
-    tol = abs(bc.max()-bc.min()) * rtol
+    tol = abs(d.coors.max()-d.coors.min()) * rtol
     # first point
     if nd >= 1:
-        idx = np.nonzero(np.abs(bc[:, 0] - bc[:, 0].min()) < tol)[0]
+        x = d.coors[:, 0]
+        idx = np.nonzero(np.abs(x - x.min()) < tol)[0]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 1][idx] - bc[:, 1][idx].min()) < tol]
+            y = d.coors[:, 1][idx]
+            idx = idx[np.abs(y - y.min()) < tol]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
-        d.ngroups.local['__x0__'] = idx
+            z = d.coors[:, 2][idx]
+            idx = idx[np.abs(z - z.min()) < tol]
+        d.ngroups.local['__fix0__'] = idx
         if d.is_superroot:
-            d.ngroups['__X0__'] = idx
+            d.ngroups['__FIX0__'] = idx
     # second point
     if nd >= 2:
-        idx = np.nonzero(np.abs(bc[:, 1] - bc[:, 1].min()) < tol)[0]
+        y = d.coors[:, 1]
+        idx = np.nonzero(np.abs(y - y.min()) < tol)[0]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].max()) < tol]
+            x = d.coors[:, 0][idx]
+            idx = idx[np.abs(x - x.max()) < tol]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
-        d.ngroups.local['x1'] = idx
+            z = d.coors[:, 2][idx]
+            idx = idx[np.abs(z - z.min()) < tol]
+        d.ngroups.local['__fix1__'] = idx
         if d.is_superroot:
-            d.ngroups['__X1__'] = idx
-    # more points if 3D
+            d.ngroups['__FIX1__'] = idx
+    # third point
     if nd >= 3:
-        # third point
-        idx = np.nonzero(np.abs(bc[:, 1] - bc[:, 1].max()) < tol)[0]
+        z = d.coors[:, 2]
+        idx = np.nonzero(np.abs(z - z.max()) < tol)[0]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].min()) < tol]
+            y = d.coors[:, 1][idx]
+            idx = idx[np.abs(y - y.min()) < tol]
         if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 2][idx] - bc[:, 2][idx].min()) < tol]
-        d.ngroups.local['x2'] = idx
+            x = d.coors[:, 0][idx]
+            idx = idx[np.abs(x - x.min()) < tol]
+        d.ngroups.local['__fix2__'] = idx
         if d.is_superroot:
-            d.ngroups['__X2__'] = idx
-        # fourth point
-        idx = np.nonzero(np.abs(bc[:, 2] - bc[:, 2].max()) < tol)[0]
-        if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 0][idx] - bc[:, 0][idx].max()) < tol]
-        if len(idx) > 1:
-            idx = idx[np.abs(bc[:, 1][idx] - bc[:, 1][idx].max()) < tol]
-        d.ngroups.local['x3'] = idx
-        if d.is_superroot:
-            d.ngroups['__X3__'] = idx
-    return
+            d.ngroups['__FIX2__'] = idx
 
 
 # TESTS

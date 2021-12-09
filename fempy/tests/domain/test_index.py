@@ -340,7 +340,7 @@ class TestDomainIndex(Simple2D):
                           np.asarray([[3], [4], [6], [7]]),
                           unique=True)
 
-    def test_subdomain_indexing_ngroups(self):
+    def test_subdomain_indexing_ngroups2D(self):
         d = self.domain2D
         q4 = d['q4']
         assert np.allclose(d.coors[q4], d.coors['q4'])
@@ -354,7 +354,7 @@ class TestDomainIndex(Simple2D):
         d.ngroups['qb'] = qb.index
         assert np.allclose(d.coors['qb'], qb.coors)
 
-    def test_subdomain_indexing_egroups(self):
+    def test_subdomain_indexing_egroups2D(self):
         d = self.domain2D
         q4 = d['q4']
         assert np.allclose(d.gvol[q4], d.gvol['q4'])
@@ -366,6 +366,25 @@ class TestDomainIndex(Simple2D):
         assert np.allclose(d.gvol['qb'], qb.gvol)
         d.egroups['qb'] = qb.index
         assert np.allclose(d.gvol['qb'], qb.gvol)
+
+    def test_subdomain_indexing_egroups1D(self):
+        d = self.domain1D
+        bo = d['b+o']
+        assert np.allclose(d.gvol[bo], d.gvol['b+o'])
+        assert np.allclose(d.gvol[bo.index], d.gvol['b+o'])
+        assert np.allclose(bo.gvol[d], bo.gvol)
+        assert np.allclose(bo.gvol[d.index], bo.gvol)
+
+    def test_subdomains_1D(self):
+        d = self.domain1D['b+o']
+        assert d.nelem == 3
+        assert d.nnode == 4
+        assert d.faces.nelem == 6
+        assert d.faces.nnode == 4
+        assert d.boundary.nelem == 2
+        assert d.boundary.nnode == 2
+        assert self.domain1D.boundary['__OUTER__'].nelem == 1
+        assert d.boundary['__outer__'].nelem == 2
 
 
 if __name__ == '__main__':

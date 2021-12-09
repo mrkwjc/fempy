@@ -5,7 +5,7 @@ Created on Sat Oct  5 10:31:10 2013
 @author: mwojc
 """
 from fempy.geometry import tools
-from fempy.backends import  np
+from fempy.backends import np
 import subprocess
 import tempfile
 import os
@@ -67,7 +67,20 @@ class Gmsh(object):
             try:
                 open(os.path.realpath(geometry), 'r')
             except IOError:  # .geo code is assumed
-                geometry = self.__write_tempfile(geometry, suffix='.geo')
+                # string can define gmsh sdk model name
+                import gmsh
+                if geometry in gmsh.model.list():
+                    gmsh.model.setCurrent(geometry)
+                    gmsh.model.geo.synchronize()
+                    gmsh.model.occ.synchronize()
+                    gmsh.option.setNumber('Mesh.MshFileVersion', 2)
+                    gmsh.model.mesh.generate()
+                    fname = os.path.join(tempfile.gettempdir(),
+                                         geometry + ".msh")
+                    gmsh.write(fname)
+                    geometry = fname
+                else:
+                    geometry = self.__write_tempfile(geometry, suffix='.geo')
             geometry = os.path.realpath(geometry)
             name, ext = os.path.splitext(geometry)
             if ext in ['.geo', '.msh']:
@@ -88,21 +101,15 @@ class Gmsh(object):
                 geometry = name + '.msh'
             else:
                 raise ValueError("Unknown geometry type: %s" % ext)
-#            except IOError:
-#                pass
-#        elif isinstance(geometry, (tuple, list)):  # .geo and .msh files
-#            pass
-#        else:  # Geometry or Pygmsh objects
-#            from fempy.geometry import Geometry as FempyGeometry
-#            geometries = (FempyGeometry,)
-#            try:
-#                from pygmsh.built_in import Geometry as PygmshGeometry
-#                geometries = geometries + (PygmshGeometry, )
-#                # geometries.append(PygmshGeometry)
-#            except:
-#                pass
-#            if not isinstance(geometry, geometries):
-#                raise ValueError("Unknown geometry type: %s" % geometry)
+        else:  
+            from fempy.geometry import Geometry
+            if not isinstance(geometry, (Geometry, tuple, list)):
+                # meshio Mesh instance
+                from fempy.domain.tools import random_string
+                name = os.path.join(tempfile.gettempdir(),
+                                    random_string() + '.msh')
+                geometry.write(name, file_format="gmsh22", binary=False)
+                geometry = name
         self.geometry = geometry
         self.verbose = verbose
         self.options = GmshOptions()
@@ -209,9 +216,6 @@ class Gmsh(object):
                 return ''
         elif isinstance(g, (tuple, list)):  # .geo and .msh file
             string = open(g[0], 'r').read()
-        elif hasattr(g, 'get_code'):
-            # Pygmsh only currently
-            string = g.get_code()
         else:
             # Geometry object is assumed
             string = ''

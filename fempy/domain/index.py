@@ -271,7 +271,9 @@ class DomainIndex(HierarchicalIndex):
         domain = self.domain
         while domain.faces is not None and b is None:
             index = domain.faces.index
-            b = index.search_nodes_in_eidx(key)
+            b = index.search_nodes_in_nidx(key)
+            if b is None:
+                b = index.search_nodes_in_eidx(key)
             if b is not None:
                 b = index.nidx.on(self.nidx, b)
             domain = domain.faces
@@ -452,8 +454,9 @@ class DomainIndex(HierarchicalIndex):
                 assert len(kov) == n, 'Invalid boolean index length'
                 idx = np.nonzero(kov)[0]
             else:  # integer array
-                assert kov.max() < n, 'Invalid integer index entry'
-                idx = kov
+                if kov.shape == () or len(kov) > 0:
+                    assert kov.max() < n, 'Invalid integer index entry'
+                idx = kov  # What if no integer?  TODO
         return idx
 
     def create_faces(self):
@@ -478,14 +481,18 @@ class DomainIndex(HierarchicalIndex):
             lst = self.lst
             # pdomain = domain.parent
             pdomain = self.parent.domain
-            if len(lst) == 0:  # CUPY needs this, numpy does not
-                shape = (0,) + pdomain.etype.faces.shape
-                dtype = pdomain.index.conec.dtype
-                fconec = np.empty(shape, dtype=dtype)
-            else:
-                fconec = pdomain.index.conec[lst][:, pdomain.etype.faces]
-            fconec = fconec.reshape(-1, fconec.shape[-1])  # reshape to 2D
-            flst = tools.in2d(pdomain.faces.index.conec, fconec)
+            # if len(lst) == 0:  # CUPY needs this, numpy does not
+            #     shape = (0,) + pdomain.etype.faces.shape
+            #     dtype = pdomain.index.conec.dtype
+            #     fconec = np.empty(shape, dtype=dtype)
+            # else:
+            #     fconec = pdomain.index.conec[lst][:, pdomain.etype.faces]
+            # fconec = fconec.reshape(-1, fconec.shape[-1])  # reshape to 2D
+            # flst = tools.in2d(pdomain.faces.index.conec, fconec)
+            i = self.N  # or self.parent.n
+            j = self.domain.etype.nfaces
+            fidxarr = np.arange(i*j).reshape(i, j)
+            flst = fidxarr[lst].ravel()
             faces = pdomain.faces.subdomain(flst)
             # handle boundary
             fidx = faces.index
