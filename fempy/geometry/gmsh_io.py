@@ -103,6 +103,7 @@ def read_buffer(f):
     field_data = {}
     cell_data = {}
     point_data = {}
+    physical_names = {}  # groups!
 
     has_additional_tag_data = False
     is_ascii = None
@@ -140,6 +141,13 @@ def read_buffer(f):
             num_phys_names = int(line)
             for _ in range(num_phys_names):
                 line = f.readline().decode('utf-8')
+                dim, num, name = line.strip().split(' ')
+                dim = int(dim)
+                num = int(num)
+                name = name.replace('"', '')
+                if dim not in physical_names:
+                    physical_names[dim] = {}
+                physical_names[dim][num] = name
 #                key = line.split(' ')[2].replace('"', '').replace('\n', '')
 #                phys_group = int(line.split(' ')[1])
 #                field_data[key] = phys_group
@@ -298,7 +306,7 @@ def read_buffer(f):
     field_data = {k: np.asarray(v) for k, v in field_data.items()}
     # CC Handle cupy fields
 
-    return points, cells, point_data, cell_data, field_data
+    return points, cells, point_data, cell_data, field_data, physical_names
 
 
 def write(

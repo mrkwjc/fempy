@@ -404,7 +404,8 @@ class Gmsh(object):
         from fempy.geometry import gmsh_io
         msh = self.msh
         mfn = self.__write_tempfile(msh, suffix='.msh')
-        points, cells, point_data, cell_data, field_data = gmsh_io.read(mfn)
+        points, cells, point_data, cell_data, field_data, physical_names = \
+            gmsh_io.read(mfn)
         os.remove(mfn)
         # Coordinates - remove unnecessary dimensions (3D --> 2D mostly)
         from fempy.geometry import tools
@@ -446,7 +447,11 @@ class Gmsh(object):
                     try:
                         group = self.groups[dim][gn]
                     except:
-                        group = 'gmsh_physical_%s_%s' % (self.__dims[dim], gn)
+                        try:
+                            group = physical_names[dim][gn]
+                        except:
+                            group = 'gmsh_physical_%s_%s' % (self.__dims[dim],
+                                                             gn)
                 egroups[dim][group] = np.nonzero(pdata == gn)[0]
         # print(egroups)
         return coors, conecs, etypes, egroups

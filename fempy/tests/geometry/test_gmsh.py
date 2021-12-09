@@ -87,6 +87,13 @@ class TestGmsh:
         d = gm.domain()
         assert d.nelem > 0
 
+    def test_read_physical_names(self):
+        n = testdata + '/gmsh/layers.msh'
+        gm = Gmsh(n)
+        d = gm.domain()
+        assert d['Surface_1'].nelem > 0
+        assert d.boundary['bottom'].nelem > 0
+
     def test_multiple_physical_names(self):
         from fempy.tests.common import SquareWithCircle
         d = SquareWithCircle()
