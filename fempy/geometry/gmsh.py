@@ -192,7 +192,7 @@ class Gmsh(object):
 ##        iperm[perm] = np.arange(len(perm), dtype=int)
 ##        conec = iperm[conec]
 ##        for i in range(dim-1, -1, -1):
-##            conecs[i] = iperm[np.asarray(conecs[i], dtype=np.int)]
+##            conecs[i] = iperm[np.asarray(conecs[i], dtype=int)]
 ##        # END RENUMBERING NODES
 #        dom = Domain(coors, eidx, etype)  # , egroups[dim])
 #        for key, gpos in egroups[dim].items():
@@ -201,7 +201,7 @@ class Gmsh(object):
 #        for i in range(dim-1, -1, -1):
 #            if i in egroups:
 #                for key, gpos in egroups[i].items():
-#                    fconec = np.asarray(conecs[i], dtype=np.int)
+#                    fconec = np.asarray(conecs[i], dtype=int)
 #                    fconec = fconec.reshape(fconec.shape[-2:])[gpos] # compat
 #                    faces.egroups.set_group_by_conec(key, fconec, glob=True)
 #            faces = faces.faces

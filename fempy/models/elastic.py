@@ -20,8 +20,8 @@ def lame2cijkl(lam, mu, ndime=3):
     """
     Works for 3D and plain strain
     """
-    lam = np.asarray(lam, dtype=np.float)
-    mu = np.asarray(mu, dtype=np.float)
+    lam = np.asarray(lam, dtype=float)
+    mu = np.asarray(mu, dtype=float)
     assert lam.shape == mu.shape
     cijkl = np.zeros(lam.shape + (ndime,)*4)
     for i in range(ndime):
@@ -36,8 +36,8 @@ def ev2cijkl(E, v, ndime=3):
     """
     Works for 3D and plain strain
     """
-    E = np.asarray(E, dtype=np.float)
-    v = np.asarray(v, dtype=np.float)
+    E = np.asarray(E, dtype=float)
+    v = np.asarray(v, dtype=float)
     assert E.shape == v.shape
     lam = (E*v)/((1.+v)*(1.-2.*v))
     mu = E/(2*(1.+v))

@@ -84,8 +84,8 @@ if sparse.linalg.usplu is not None:
 
         def method(self, A, **options):
             # Needed for large matrices
-            A.indptr = A.indptr.astype(np.int64)
-            A.indices = A.indices.astype(np.int64)
+            A.indptr = A.indptr.astype(int)
+            A.indices = A.indices.astype(int)
             return sparse.linalg.usplu(A)
 
 

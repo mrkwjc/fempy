@@ -313,7 +313,7 @@ class DomainIndex(HierarchicalIndex):
         else:
             value = tools.expr(self.nvalue, key)
         if not isinstance(value, np.ndarray) or \
-            not value.dtype == np.bool or \
+            not value.dtype == bool or \
                 not value.shape == (self.nidx.n,):
             raise KeyError("Key expression does not evaluate "
                            "to proper boolean mask: '%s, %s'" % (key, value))
@@ -331,7 +331,7 @@ class DomainIndex(HierarchicalIndex):
             idx = np.nonzero(self.nexpr(kov))[0]
         else:  # bool or int
             kov = np.asarray(kov)
-            if kov.dtype == np.bool:
+            if kov.dtype == bool:
                 assert len(kov) == n, 'Invalid boolean index length'
                 idx = np.nonzero(kov)[0]
             else:  # integer array
@@ -432,7 +432,7 @@ class DomainIndex(HierarchicalIndex):
             # value = tools._expr(lambda x: evalue(domain, x), key)
             value = tools.expr(self.evalue, key, sort=sort)
         if not isinstance(value, np.ndarray) or \
-            not value.dtype == np.bool or \
+            not value.dtype == bool or \
                 not value.shape == (self.n,):
             raise KeyError("Key does not evaluate "
                            "to proper boolean mask: '%s, %s'" % (key, value))
@@ -450,7 +450,7 @@ class DomainIndex(HierarchicalIndex):
             idx = np.nonzero(self.eexpr(kov, sort=sort))[0]
         else:  # bool or int
             kov = np.asarray(kov)
-            if kov.dtype == np.bool:
+            if kov.dtype == bool:
                 assert len(kov) == n, 'Invalid boolean index length'
                 idx = np.nonzero(kov)[0]
             else:  # integer array

@@ -188,6 +188,10 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         try:
             return self.field.__cuda_array_interface__
         except AttributeError:
+            # this is for creating cupy array from numpy field like this
+            # cf = cupy.asarray(f)
+            # import cupy
+            # return cupy.asarray(self.field).__cuda_array_interface__
             pass
 
     # def __eq__(self, other):

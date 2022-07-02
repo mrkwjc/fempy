@@ -103,9 +103,7 @@ def norm(a, ord=None, axis=None, keepdims=False):
         if ax.ndim == 0:
             ax = ax.item()  # CC just find simpler way to get ax
         else:
-            ax = tuple(np.asnumpy(ax))  # CC as bove
-        # if not isinstance(ax, (int, np.int, np.int64, np.int32, np.int8)):
-        #     ax = tuple(ax)
+            ax = tuple(np.asnumpy(ax))  # CC as above
     norm = np.linalg.norm(a, ord=ord, axis=ax, keepdims=keepdims)
     return a.factory(norm)
 

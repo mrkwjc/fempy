@@ -29,8 +29,8 @@ try:
             self.umfpack = umfpack
             A = A.get()
             # Needed for large matrices
-            A.indptr = A.indptr.astype(np.int64)
-            A.indices = A.indices.astype(np.int64)
+            A.indptr = A.indptr.astype(int)
+            A.indices = A.indices.astype(int)
             self._LU = umfpack.splu(A, **kwargs)
 
         def solve(self, b):

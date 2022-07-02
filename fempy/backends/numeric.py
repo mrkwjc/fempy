@@ -4,7 +4,7 @@
 Imports numpy/cupy namespace
 
 
-Known cupy bugs:
+Known cupy bugs (corrected in newer versions):
     1. np.unique fails on 0-length array
     2. a.__setitem__ fails when value is an object with
        __cuda_array_interface__
@@ -14,7 +14,6 @@ import os
 import numpy
 from numpy import *
 from numpy import abs, min, max, all, any
-from builtins import int, float, bool
 from numpy import lib
 from numpy import testing
 

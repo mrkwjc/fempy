@@ -161,7 +161,7 @@ def renumbering_data(n, lst):
         msk = np.ones_like(lst, dtype=bool)
         return len(lst), lst, pos, msk
     if isinstance(lst, np.ndarray):
-        if lst.dtype == np.bool:
+        if lst.dtype == bool:
             lst = np.nonzero(lst)[0]
         lst = [lst]
     lst = [np.asarray(l).ravel() for l in lst]
@@ -169,7 +169,7 @@ def renumbering_data(n, lst):
     if len(lst):
         lst = np.unique(lst)  # CC unique does not accept empty arr
         assert n > np.max(lst)  # CC max(lst) works terribly slow
-    pos = np.zeros(n, dtype=np.int) - 1
+    pos = np.zeros(n, dtype=int) - 1
     pos[lst] = np.arange(lst.shape[0])
     msk = pos >= 0
     return len(lst), lst, pos, msk
@@ -234,7 +234,7 @@ def unique_rows_lex(a, sort=False, strict=True, tol=1e-8):
     numbers in idx.
     """
     if len(a) == 0:
-        return np.array([], dtype=np.int), np.array([], dtype=np.bool)
+        return np.array([], dtype=int), np.array([], dtype=bool)
     a = np.asarray(a)
     if sort:
         a = np.sort(a)      # sort rows
@@ -340,14 +340,14 @@ def agree_rows(a, b, sort=False, tol=1e-8):
 
 
 def bool_index(n, value):
-    # if isinstance(value, np.ndarray) and value.dtype == np.bool and \
+    # if isinstance(value, np.ndarray) and value.dtype == bool and \
     #         len(value) == self.n and len(value.shape) == 1:
     #     return value
     msk = np.zeros(n, dtype=bool)
     if not isinstance(value, slice):
         value = np.asarray(value).ravel()
-        if value.dtype != np.bool and value.dtype != np.int:
-            value = value.astype(np.int)
+        if value.dtype != bool and value.dtype != int:
+            value = value.astype(int)
     msk[value] = True
     return msk
 

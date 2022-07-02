@@ -132,7 +132,7 @@ class TestIndexingTools(object):
         assert np.allclose(idx, [0, 7, 1, 6, 2, 5, 3, 4])
         assert np.allclose(msk, [1, 0, 1, 0, 1, 0, 1, 0])
         # float
-        c = c.astype(np.float)
+        c = c.astype(float)
         idx, msk = unique_rows_lex(c, sort=True, strict=False)
         assert np.allclose(idx, [0, 7, 1, 6, 2, 5, 3, 4])
         assert np.allclose(msk, [1, 0, 1, 0, 1, 0, 1, 0]) 
@@ -153,7 +153,7 @@ class TestIndexingTools(object):
                            [True]*4 + [False]*4)
         assert np.allclose(unique_rows(c2, sort=True, strict=False),
                            [True]*4 + [False]*4)
-        assert len(unique_rows(np.array([], dtype=np.int))) == 0
+        assert len(unique_rows(np.array([], dtype=int))) == 0
 
     def test_duplicate_rows(self):
         a = np.arange(12).reshape(4, 3)
@@ -163,7 +163,7 @@ class TestIndexingTools(object):
                            [1, 2, 3, 4, 5, 6, 7, 8])
         assert np.allclose(duplicate_rows(c, sort=True),
                            [1, 2, 3, 4, 4, 3, 2, 1])
-        assert len(duplicate_rows(np.array([], dtype=np.int))) == 0
+        assert len(duplicate_rows(np.array([], dtype=int))) == 0
 
     def test_in2d(self):
         a = np.arange(12).reshape(4, 3)

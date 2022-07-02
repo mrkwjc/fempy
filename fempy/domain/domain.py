@@ -338,8 +338,8 @@ class BaseDomain(object):
         x = self.coors[..., 0]
         if ax in ['auto', 'minx']:
             ax = float(np.min(x))  # CC ax can be an array here
-        assert isinstance(ax, (np.float, np.int)), "Axis must be a number" \
-                                                   " (x coordinate)"
+        assert isinstance(ax, (float, int)), "Axis must be a number" \
+                                             " (x coordinate)"
         assert (x >= ax).all(), "All x coordinates must be greater than axis"
         self._axis = float(ax)  # CC ax can be an array here
         # when axis is changed other things change

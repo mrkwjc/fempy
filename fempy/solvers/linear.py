@@ -266,7 +266,7 @@ class LinearSolver(Solver):
         # bcs is optional, we create it here, but we
         # should not rely on its existence in solvers
         if not hasattr(m, 'bcs'):
-            m.bcs = m.lhs.astype(np.bool)  # CC np.zeros_like(m.lhs,
+            m.bcs = m.lhs.astype(bool)  # CC np.zeros_like(m.lhs,
             m.bcs[:] = False               # dtype=bool)
         # now lagrange multipliers part, created only if jaclm exists in model
         if hasattr(m, 'jaclm'):
