@@ -1,6 +1,5 @@
 from fempy.backends import np
-from .utils import make_system
-# from pyamg.util.linalg import norm
+from cupyx.scipy.sparse.linalg._iterative import _make_system as make_system
 norm = np.linalg.norm
 from warnings import warn
 
@@ -77,7 +76,7 @@ def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
 
     """
     # Convert inputs to linear system, with error checking
-    A, M, x, b, postprocess = make_system(A, M, x0, b)
+    A, M, x, b = make_system(A, M, x0, b)
 
     # Ensure that warnings are always reissued from this function
     # import warnings
@@ -102,7 +101,7 @@ def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
     if normb == 0.0:
         normb = 1.0
     if normr < tol*normb:
-        return (postprocess(x), 0)
+        return x, 0
 
     # Scale tol by ||r_0||_2
     if normr != 0.0:
@@ -111,14 +110,14 @@ def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
     # Is this a one dimensional matrix?
     if A.shape[0] == 1:
         entry = np.ravel(A*np.array([1.0], dtype=xtype))
-        return (postprocess(b/entry), 0)
+        return b/entry, 0  # (postprocess(b/entry), 0)
 
     rstar = r.copy()
     p = r.copy()
 
     rrstarOld = np.inner(rstar.conjugate(), r)
 
-    iter = 0
+    iters = 0
 
     # Begin BiCGStab
     while True:
@@ -150,7 +149,7 @@ def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
         # p_{j+1} = r_{j+1} + beta*(p_j - omega*A*M*p)
         p = r + beta*(p - omega*AMp)
 
-        iter += 1
+        iters += 1
 
         normr = norm(r)
 
@@ -161,26 +160,26 @@ def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
             callback(x)
 
         if normr < tol:
-            return (postprocess(x), 0)
+            return x, 0
 
-        if iter == maxiter:
-            return (postprocess(x), iter)
+        if iters == maxiter:
+            return x, iters
 
 
 if __name__ == '__main__':
     import cupyx
     n = 500
     A = cupyx.scipy.sparse.rand(n, n, density=0.2)
-    A = A*A.transpose() + cupyx.scipy.sparse.eye(n) * 100
+    A = A+A.transpose() + cupyx.scipy.sparse.eye(n) * 100
     b = np.random.rand(n)
     x0 = np.random.rand(n)
     x = bicgstab(A, b, x0)[0]
     np.testing.assert_array_almost_equal(A.dot(x), b)
 
     iD = 1./A.diagonal()
-    from fempy.solvers._sparse.linalg.interface import LinearOperator
+    from fempy.backends import sparse
     def matvec(b):
         return iD*b
-    M = LinearOperator(A.shape, matvec=matvec)
+    M = sparse.linalg.LinearOperator(A.shape, matvec=matvec)
     x = bicgstab(A, b, x0, M=M)[0]
     np.testing.assert_array_almost_equal(A.dot(x), b)
