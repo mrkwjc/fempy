@@ -18,15 +18,14 @@ from numpy import lib
 from numpy import testing
 
 # Check FEMPY_BACKEND environment variable
-# backend = 'cupy'
-backend = os.environ.get('FEMPY_BACKEND', 'numpy')
+# backend = os.environ.get('FEMPY_BACKEND', 'numpy')
+backend = 'cupy'
 
 
 if backend in ['cupy', 'Cupy', 'CUPY']:
     try:
         import cupy
         import cupyx
-        # import cupyx.scipy.sparse.linalg
         cupy.empty((1,))  # Test if cupy works
         from cupy import ndarray
         from cupy import (empty, empty_like, eye, identity, ones,
@@ -36,6 +35,7 @@ if backend in ['cupy', 'Cupy', 'CUPY']:
         from cupy import (arange, linspace, logspace, meshgrid, mgrid,
                           ogrid, ix_)
         from cupy import (diag, diagflat, tri, tril, triu)
+        from cupy import (savetxt, loadtxt)
         from cupy import random
         from cupy import lib
         from cupy import testing
@@ -43,22 +43,13 @@ if backend in ['cupy', 'Cupy', 'CUPY']:
 
         # Wrap asnumpy for field handling
         _asnumpy0 = asnumpy
+
         def asnumpy(a):
             return _asnumpy0(a.field if hasattr(a, 'field') else a)
         cupy.asnumpy = asnumpy
 
-        ### Functions not supported by cupy
-        def loadtxt(*args, **kwargs):
-            npa = numpy.loadtxt(*args, **kwargs)
-            return asarray(npa)
-
-        def savetxt(fname, a, **kwargs):
-            numpy.savetxt(fname, asnumpy(a), **kwargs)
-
+        # Cupy has no add.at
         def addat(a, indices, b=None):
-            # return cupyx.scatter_add(a, indices, b)
-            # TODO: use here general wrapping as in __array_function__
-            wrap = None
             if hasattr(a, 'field'):
                 a = a.field
             if hasattr(indices, 'field'):
@@ -66,14 +57,11 @@ if backend in ['cupy', 'Cupy', 'CUPY']:
             if hasattr(b, 'field'):
                 b = b.field
             cupyx.scatter_add(a, indices, b)
-            # return res  # cupyx.scatter_add(a, indices, b)
 
         # Cupy has no intersect1d
         def intersect1d(a, b, assume_unique=False):
             a = a[in1d(a, b, assume_unique=assume_unique).reshape(a.shape)]
-            if len(a):  # bug in cupy, unique not accepting empty array
-                a = unique(a)
-            return a
+            return unique(a)
 
     except Exception as e:
         import warnings
