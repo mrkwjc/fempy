@@ -633,7 +633,7 @@ class EllipticalArc(Curve):
                 )
         A = sqrt(2)*sqrt(usa)/2.
         B = sqrt(2)*sqrt(usb)/2.
-        return A, B
+        return float(A), float(B)  # CC better to have floats here
 
     @property
     def _lines(self):

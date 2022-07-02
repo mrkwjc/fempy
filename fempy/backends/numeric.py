@@ -48,7 +48,7 @@ if backend in ['cupy', 'Cupy', 'CUPY']:
             return _asnumpy0(a.field if hasattr(a, 'field') else a)
         cupy.asnumpy = asnumpy
 
-        # Functions not supported by cupy
+        ### Functions not supported by cupy
         def loadtxt(*args, **kwargs):
             npa = numpy.loadtxt(*args, **kwargs)
             return asarray(npa)
@@ -69,22 +69,6 @@ if backend in ['cupy', 'Cupy', 'CUPY']:
             cupyx.scatter_add(a, indices, b)
             # return res  # cupyx.scatter_add(a, indices, b)
 
-        # Cupy has very poor implementation of in1d so we need to replace it
-        def in1d(ar1, ar2, assume_unique=False, invert=False):
-            ar1 = asarray(ar1).ravel()
-            ar2 = asarray(ar2).ravel()
-
-            if ar1.size == 0 or ar2.size == 0:
-                if invert:
-                    return cupy.ones(ar1.shape, dtype=cupy.bool_)
-                else:
-                    return cupy.zeros(ar1.shape, dtype=cupy.bool_)
-            # Use brilliant searchsorted trick
-            ar2 = cupy.sort(ar2)
-            v1 = cupy.searchsorted(ar2, ar1, 'left')
-            v2 = cupy.searchsorted(ar2, ar1, 'right')
-            return v1 == v2 if invert else v1 != v2
-
         # Cupy has no intersect1d
         def intersect1d(a, b, assume_unique=False):
             a = a[in1d(a, b, assume_unique=assume_unique).reshape(a.shape)]
@@ -92,26 +76,11 @@ if backend in ['cupy', 'Cupy', 'CUPY']:
                 a = unique(a)
             return a
 
-        # Cupy has no interp - numpy fallback
-        def interp(x, xp, fp, left=None, right=None, period=None):
-            x1 = _asnumpy0(x)
-            xp1 = _asnumpy0(xp)
-            fp1 = _asnumpy0(fp)
-            f = numpy.interp(x1, xp1, fp1, left, right, period)
-            f = asarray(f)
-            if hasattr(x, 'factory'):
-                f = x.factory(f)
-            return f
-
     except Exception as e:
         import warnings
         warnings.warn("Cupy is not working because of the error: %s: %s. "
                       "Falling back to numpy." % (type(e).__name__, e.args[0]))
         backend = 'numpy'
-        # import traceback
-        # msg = traceback.format_exception_only(type(e), e)[0]
-        # print('Cupy not imported!')
-        # print(msg)
 
 
 if backend in ['numpy', 'Numpy', 'NUMPY']:
