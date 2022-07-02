@@ -31,19 +31,10 @@ class Test_Dump_and_Preview(object):
         gmsh_io._preview(*data + ('-parse_and_exit',))  # no display
 
     def test_3D_model_preview(self):
-        pytest.importorskip("pygmsh")
         from fempy.models.elastic import LinearElastic
         # 3D
-        from fempy.geometry import Gmsh
-        from pygmsh.built_in import Geometry
-        pg = Geometry()
-        pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.025)
-        g = Gmsh(pg, entities={2: {19: 'right',
-                                   20: 'top',
-                                   21: 'front',
-                                   22: 'back',
-                                   23: 'bottom',
-                                   24: 'left'}})
+        from fempy.geometry.shapes import Box
+        g = Box(0.3, 0.1, 0.1, origin=(0, 0, 0))
         d = g.domain(order=1)
         m = LinearElastic(d)
         m.ev(20000, 0.3)

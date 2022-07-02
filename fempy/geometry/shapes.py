@@ -417,7 +417,7 @@ def Cylinder(x0=(0, 0, 0.), axis=(0, 1, 0.), radius=0.5, angle=2*np.pi,
     elsize = 0.2 * radius * elsize_factor if elsize is None else elsize
     #
     gmsh.model.occ.addCylinder(x, y, z, dx, dy, dz, radius, angle=angle)
-    gmsh.model.mesh.setSizeCallback(lambda dim, tag, x, y, z: elsize)
+    gmsh.model.mesh.setSizeCallback(lambda dim, tag, x, y, z, lc: elsize)
     #
     geometry = Gmsh('cylinder',
                     entities={3: {1: 'domain'},
