@@ -7,7 +7,8 @@ Created on Tue Jun 28 12:54:09 2016
 from __future__ import print_function
 from fempy.compat import reload
 import inspect
-from fempy.backends import  np, numpy
+import numpy
+from fempy.backends import np
 import fempy.solvers.methods as methods
 import fempy.solvers.precon as precon
 import fempy.solvers.nonlin as nonlin

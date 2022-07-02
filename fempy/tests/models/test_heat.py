@@ -4,7 +4,8 @@ Created on Tue Jun 28 11:17:33 2016
 
 @author: mwojc
 """
-from fempy.backends import np, numpy
+import numpy
+from fempy.backends import np
 from fempy.compat import pickle
 from fempy.domain.domain import Domain
 from fempy.models.heat import Heat

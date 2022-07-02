@@ -6,28 +6,25 @@ Created on Mon Sep 14 18:40:27 2020
 @author: mwojc
 """
 
-from . import numeric as np
-numpy = np.numpy
-cupy = np.cupy
+__all__ = ['np', 'sparse', 'interpolate']
 
 
-if cupy is not None:
+from . import _np as np
+
+
+if np.cupy is not None:
     import cupyx
     import cupyx.scipy.sparse.linalg
     sparse = cupyx.scipy.sparse
     # add custom functions to cupyx.scipy.sparse
-    from . import _sparse
-    from ._sparse import linalg
-    sparse.linalg.bicgstab = _sparse.linalg.bicgstab
-    sparse.linalg.usplu = _sparse.linalg.usplu
+    from ._sparse import usplu, bicgstab
+    sparse.linalg.bicgstab = bicgstab
+    sparse.linalg.usplu = usplu
     # Add fallback scipy interpolate
     from . import _interpolate as interpolate
 else:
     import scipy.sparse as sparse
     import scipy.sparse.linalg
-    try:
-        from scikits import umfpack
-        sparse.linalg.usplu = umfpack.splu
-    except:
-        sparse.linalg.usplu = None
+    from ._sparse import usplu
+    sparse.linalg.usplu = usplu
     import scipy.interpolate as interpolate

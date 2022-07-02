@@ -1,12 +1,41 @@
 from fempy.backends import np
 from cupyx.scipy.sparse.linalg._iterative import _make_system as make_system
-norm = np.linalg.norm
-from warnings import warn
 
 
-__all__ = ['bicgstab']
+# Wrap umfpack direct solver
+try:
+    from scikits import umfpack
+
+    if np.cupy is None:
+        usplu = umfpack.splu
+    else:
+
+        class usplu:
+            def __init__(self, A, **kwargs):
+                umfpack.assumeSortedIndices = A.has_sorted_indices
+                self.umfpack = umfpack
+                A = A.get()
+                # Needed for large matrices
+                A.indptr = A.indptr.astype(int)
+                A.indices = A.indices.astype(int)
+                self._LU = umfpack.splu(A, **kwargs)
+
+            def solve(self, b):
+                return np.asarray(self._LU.solve(np.asnumpy(b)))
+
+            @property
+            def L(self):
+                raise NotImplementedError
+
+            @property
+            def U(self):
+                raise NotImplementedError
+
+except ImportError:
+    usplu = None
 
 
+# Add bicgstab solver which is not yet in cupyx (taken from pyamg project)
 def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
              callback=None, residuals=None, atol=1e-8):
     """Biconjugate Gradient Algorithm with Stabilization.
@@ -90,14 +119,14 @@ def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
 
     # Prep for method
     r = b - A*x
-    normr = norm(r)
+    normr = np.linalg.norm(r)
 
     if residuals is not None:
         residuals[:] = [normr]
 
     # Check initial guess ( scaling by b, if b != 0,
     #   must account for case when norm(b) is very small)
-    normb = norm(b)
+    normb = np.linalg.norm(b)
     if normb == 0.0:
         normb = 1.0
     if normr < tol*normb:
@@ -151,7 +180,7 @@ def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
 
         iters += 1
 
-        normr = norm(r)
+        normr = np.linalg.norm(r)
 
         if residuals is not None:
             residuals.append(normr)
