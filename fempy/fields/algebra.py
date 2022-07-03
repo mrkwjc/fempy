@@ -4,6 +4,7 @@ Created on Tue Nov 18 23:24:04 2014
 
 @author: mwojc
 """
+import math
 from fempy.backends import  np
 from fempy.fields import tools
 from fempy.domain.tools import cached_property, invalidate_caches
@@ -115,7 +116,7 @@ def normalize(a, ord=2, axis=-1):
 def flatten(a):
     if not isinstance(a, Field):
         return a.flatten()
-    fa = np.reshape(a, a.pshape + (np.prod(a.sshape, dtype=int),))
+    fa = np.reshape(a, a.pshape + (-1,))  # (math.prod(a.sshape, dtype=int),))
     return a.factory(fa)
 
 
@@ -131,7 +132,7 @@ def eye_like(a, k=0):  # Valid for 2D fields
 
 
 def psort(pvals, pvecs):
-    M = np.prod(pvals.shape[:-1])
+    M = math.prod(pvals.shape[:-1])
     N = pvals.shape[-1]
     ishape = pvals.shape[:-1] + (1,)
     #

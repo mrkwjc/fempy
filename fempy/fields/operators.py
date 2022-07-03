@@ -4,7 +4,7 @@ Created on Tue Nov 18 23:24:04 2014
 
 @author: mwojc
 """
-
+import math
 from fempy.backends import np
 from fempy.backends import sparse
 from fempy.fields.algebra import dot, transpose
@@ -105,7 +105,7 @@ class Operator(BaseOperator):
         egn = f.domain.egn
         if f.sufix > 0:
             ss = f.sshape
-            pss = np.prod(ss, dtype=int)
+            pss = math.prod(ss)
             op = np.zeros((pss, pss) + egn.shape)
             op[np.arange(pss), np.arange(pss)] = egn
             ax = list(range(len(op.shape)))
@@ -113,7 +113,7 @@ class Operator(BaseOperator):
             op = op.reshape(op.shape[:-2] + ss*2)
             egn = op
             # ss = f.sshape
-            # eye = np.eye(np.prod(ss)).reshape(ss*2)
+            # eye = np.eye(math.prod(ss)).reshape(ss*2)
             # egn = np.einsum('egn...,...->egn...', egn, eye)
             # TODO: use numpy as_strided here for memory saving
         egn = BaseOperator.__new__(cls, field, egn)
@@ -127,7 +127,7 @@ class Nabla(BaseOperator):
         egnk = f.domain.egnk
         if f.sufix > 0:
             ss = f.sshape
-            pss = np.prod(ss, dtype=int)
+            pss = math.prod(ss)
             op = np.zeros((pss, pss) + egnk.shape)
             op[np.arange(pss), np.arange(pss)] = egnk
             ax = list(range(len(op.shape)))
@@ -135,7 +135,7 @@ class Nabla(BaseOperator):
             op = op.reshape(op.shape[:-3] + ss*2 + (op.shape[-1],))
             egnk = op
             # ss = f.sshape
-            # eye = np.eye(np.prod(ss, dtype=int)).reshape(ss*2)
+            # eye = np.eye(math.prod(ss)).reshape(ss*2)
             # egnk = np.einsum('egnk...,...->egn...k', egnk, eye)
             # TODO: use numpy as_strided here for memory saving
         egnk = BaseOperator.__new__(cls, field, egnk)

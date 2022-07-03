@@ -4,6 +4,7 @@ Created on Fri Jul  4 11:39:16 2014
 
 @author: mwojc
 """
+import math
 import numpy
 from fempy.backends import np
 
@@ -338,7 +339,7 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
 
     @property
     def ssize(self):
-        return np.prod(self.sshape, dtype=int)
+        return math.prod(self.sshape)
 
     @property
     def paxes(self):
