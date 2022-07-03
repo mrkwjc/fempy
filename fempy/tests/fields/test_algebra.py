@@ -103,6 +103,14 @@ class Test_Algebra:
         np.testing.assert_almost_equal(f(self.fs, self.v)[0, 0],
                                        transpose(npf(self.v, self.fs[0, 0])))
 
+    def test_ufuncs(self):
+        assert (self.fs * self.ft).shape == (20, 10, 3, 3)
+        assert (self.fs + self.fv).shape == (20, 10, 3)
+        assert (self.v - self.fv).shape == (20, 10, 3)
+        assert (self.v - self.fv).shape == (20, 10, 3)
+        assert (self.ft > self.fs).shape == (20, 10, 3, 3)
+        assert (self.ft == 1.).shape == (20, 10, 3, 3)
+
 
 class TestTensorCalc:
     t3 = Field(np.random.rand(20, 10, 3, 3), 2)

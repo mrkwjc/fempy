@@ -126,6 +126,20 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
             if isinstance(inp, Field):
                 inp = inp.field
             npinputs.append(inp)
+        if len(npinputs) == 2:
+            x1, x2 = npinputs
+            types = (list, tuple, int, float, bool)
+            x1 = np.asarray(x1) if isinstance(x1, types) else x1
+            x2 = np.asarray(x2) if isinstance(x2, types) else x2
+            if x1.ndim > x2.ndim:
+                if x2.shape == x1.shape[:x2.ndim]:
+                    x2 = x2.view()
+                    x2.shape += (1,)*(x1.ndim - x2.ndim)
+            if x1.ndim < x2.ndim:
+                if x1.shape == x2.shape[:x1.ndim]:
+                    x1 = x1.view()
+                    x1.shape += (1,)*(x2.ndim - x1.ndim)
+            npinputs = [x1, x2]
         npkwargs = {}
         for key, val in kwargs.items():
             if isinstance(val, Field):
