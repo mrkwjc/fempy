@@ -250,6 +250,9 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
     def all(self, *args, **kwargs):
         return self.wrap(np.all(self.field, *args, **kwargs))
 
+    def any(self, *args, **kwargs):
+        return self.wrap(np.any(self.field, *args, **kwargs))
+
     def sum(self, *args, **kwargs):
         return self.wrap(np.sum(self.field, *args, **kwargs))
 
