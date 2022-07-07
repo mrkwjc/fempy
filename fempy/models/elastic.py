@@ -268,15 +268,21 @@ class LinearElastic(Model):
         return sigma_dT
 
     @property
+    def sigma_tot(self):
+        sigma_tot = tensordot(self.cijkl, self.eps)
+        return sigma_tot
+
+    @property
     def sigma(self):
-        sigma = tensordot(self.cijkl, self.eps - self.eps_dT)
+        # sigma = tensordot(self.cijkl, self.eps - self.eps_dT)
+        sigma = self.sigma_tot - self.sigma_dT
         return sigma
     sigma3D = sigma
 
     @property
     def lop(self):
-        sigma_tot = tensordot(self.cijkl, self.eps)
-        L1 = integrate(sigma_tot)
+        # sigma_tot = tensordot(self.cijkl, self.eps)
+        L1 = integrate(self.sigma_tot)
         L2 = lform(dot(self.dik, ongauss(onboundary(self.u))))
         return L1 + L2  # integrate(sigma_tot)
 
