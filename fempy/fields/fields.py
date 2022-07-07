@@ -22,7 +22,6 @@ def _field_axis(field, axis):
         return tuple(a + field.prefix for a in axis)
 
 
-
 def implements(numpy_function):
     """Register an __array_function__ implementation for MyArray objects."""
     def decorator(func):
@@ -246,7 +245,7 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
 
     def trace(self, *args, **kwargs):
         return self.field.trace(*args, **kwargs)
-        
+
     def all(self, *args, **kwargs):
         return self.wrap(np.all(self.field, *args, **kwargs))
 
@@ -267,7 +266,7 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
 
     def __len__(self, *args, **kwargs):
         return len(self.field)
-    
+
     def reshape(self, *args, **kwargs):
         # return self.wrap(np.reshape(self.field, *args, **kwargs))
         return self.wrap(self.field.reshape(*args, **kwargs))
@@ -283,10 +282,9 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
     def astype(self, dtype):
         # inefficient, data is copied twice, at copy and astype
         cp = self.copy()
-        cp.field = cp.field.astype(dtype)  
+        cp.field = cp.field.astype(dtype)
         return cp
     ################
-
 
     @property
     def flags(self):
@@ -307,7 +305,7 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
     @property
     def base(self):
         return self.field
-    
+
     @property
     def shape(self):
         return self.field.shape
