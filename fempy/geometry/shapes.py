@@ -397,9 +397,9 @@ pts_v0[] = PointsOf{{Volume{{v0}};}};
 Characteristic Length{{pts_v0[]}} = {};
 """.format(str(origin+(a, b, c))[1:-1], elsize)
     geometry = Gmsh(code, entities={3: {1: 'domain'},
-                                    2: {1: 'back', 2: 'front',
+                                    2: {1: 'bottom', 2: 'top',
                                         3: 'left', 4: 'right',
-                                        5: 'bottom', 6: 'top'},
+                                        5: 'back', 6: 'front'},
                                     0: {2: 'origin', 7: 'abc'}
                                     })
     return geometry

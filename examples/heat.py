@@ -48,27 +48,19 @@ def test_s1():
 
 
 def test_p2_3D():
-    from fempy.geometry import Gmsh
-    from pygmsh.built_in import Geometry
-    pg = Geometry()
-    pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
-    g = Gmsh(pg, entities={2: {19: 'right',
-                               20: 'top',
-                               21: 'front',
-                               22: 'back',
-                               23: 'bottom',
-                               24: 'left'}})
+    from fempy.geometry.shapes import Box
+    g = Box(0.3, 0.1, 0.1, origin=(0, 0, 0))
     d = g.domain(order=1)
     m = Heat(d)
     m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
 
-    m.alpha['left+bottom'] = 8.
-    m.epsilon['left+bottom'] = 0.85
-    m.Text['left+bottom'] = 293.15
+    m.alpha['left + bottom'] = 8.
+    m.epsilon['left + bottom'] = 0.85
+    m.Text['left + bottom'] = 293.15
 
-    m.alpha['right+top'] = 25.
-    m.epsilon['right+top'] = 0.85
-    m.Text['right+top'] = 1273.15
+    m.alpha['right + top'] = 25.
+    m.epsilon['right + top'] = 0.85
+    m.Text['right + top'] = 1273.15
 
     m.solve(verbose=True)
     m.preview()
@@ -76,16 +68,8 @@ def test_p2_3D():
 
 
 def test_s1_3D():
-    from fempy.geometry import Gmsh
-    from pygmsh.built_in import Geometry
-    pg = Geometry()
-    pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
-    g = Gmsh(pg, entities={2: {19: 'right',
-                               20: 'top',
-                               21: 'front',
-                               22: 'back',
-                               23: 'bottom',
-                               24: 'left'}})
+    from fempy.geometry.shapes import Box
+    g = Box(0.3, 0.1, 0.1, origin=(0, 0, 0))
     d = g.domain(order=1)
     m = Heat(d)
     m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -104,16 +88,8 @@ def test_s1_3D():
 
 
 def test_3D():
-    from fempy.geometry import Gmsh
-    from pygmsh.built_in import Geometry
-    pg = Geometry()
-    pg.add_box(0, 0.3, 0, 0.1, 0, 0.1, 0.0125)
-    g = Gmsh(pg, entities={2: {19: 'right',
-                               20: 'top',
-                               21: 'front',
-                               22: 'back',
-                               23: 'bottom',
-                               24: 'left'}})
+    from fempy.geometry.shapes import Box
+    g = Box(0.3, 0.1, 0.1, origin=(0, 0, 0))
     d = g.domain(order=1)
     m = Heat(d)
     m.kij[:] = [[1., 0, 0], [0, 1., 0], [0, 0, 1.]]
@@ -158,7 +134,7 @@ def test_p2_time():
     from fempy.solvers import ivp
     from fempy.fields.operators import ongauss
     from fempy.geometry import Rectangle
-    from fempy.backends import  np
+    from fempy.backends import np
 
     # Class
     class MyHeat(Heat):
@@ -178,7 +154,7 @@ def test_p2_time():
             m.time0 = 0.
             m.time1 = 120*60.
             self.bcs['left'] = True
-            #self.bcseq = [['bottom_right', 'top_right']]
+            # self.bcseq = [['bottom_right', 'top_right']]
 
         def kij_update(self):
             T = ongauss(self.T)
@@ -209,8 +185,8 @@ def test_p2_time():
     # Initial state
     d = Rectangle(0.3, 0.1, elsize_factor=0.5).gmsh.domain(order=2)
     m = MyHeat(d)
-    m.solve(verbose=True)
-    m.preview()
+    m.solve(verbose=True, first_step=60.)
+    m.preview(time=50)
     return m
 
 

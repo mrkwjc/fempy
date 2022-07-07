@@ -69,6 +69,8 @@ class Gmsh(object):
             except IOError:  # .geo code is assumed
                 # string can define gmsh sdk model name
                 import gmsh
+                if not gmsh.is_initialized():
+                    gmsh.initialize()
                 if geometry in gmsh.model.list():
                     gmsh.model.setCurrent(geometry)
                     gmsh.model.geo.synchronize()

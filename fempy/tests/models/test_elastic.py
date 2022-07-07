@@ -174,8 +174,8 @@ class Test_Elastic(object):
             def setup_model(self):
                 self.bcs['left'] = [False, True, False]
                 self.bcs['right'] = [False, True, False]
-                self.bcs['back*left*bottom'] = [True, True, True]
-                self.bcs['front*left*bottom'] = [False, True, True]
+                self.bcs['bottom*left*back'] = [True, True, True]
+                self.bcs['top*left*back'] = [False, True, True]
                 self.ev(20000., 0.3)
                 self.alpha(1e-4)
                 self.T[:] += 3.
@@ -221,8 +221,8 @@ class Test_Elastic(object):
             def setup_model(self):
                 self.bcs['left'] = [False, True, False]
                 self.bcs['right'] = [False, True, False]
-                self.bcs['back*left*bottom'] = [True, True, True]
-                self.bcs['front*left*bottom'] = [False, True, True]
+                self.bcs['bottom*left*back'] = [True, True, True]
+                self.bcs['top*left*back'] = [False, True, True]
                 self.ev(20000., 0.3)
                 self.alpha(1e-4)
                 self.T[:] += 1*self.domain.gcoors[..., 0]
@@ -269,10 +269,10 @@ class Test_Elastic(object):
             def setup_model(self):
                 # self.bcs['left'] = [False, True, False]
                 # self.bcs['right'] = [False, True, False]
-                self.bcs['back*left*bottom'] = [True, True, True]
-                self.bcs['front*left*bottom'] = [False, False, True]
-                self.bcs['back*right*bottom'] = [True, False, False]
-                self.bcs['back*left*top'] = [False, True, False]
+                self.bcs['bottom*left*back'] = [True, True, True]
+                self.bcs['top*left*back'] = [False, False, True]
+                self.bcs['bottom*right*back'] = [True, False, False]
+                self.bcs['bottom*left*front'] = [False, True, False]
                 # self.bcs['abc'] = [True, True, True]
                 self.ev(20000., 0.3)
                 self.alpha(1e-4)
