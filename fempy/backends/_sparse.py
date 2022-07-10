@@ -1,5 +1,4 @@
 from fempy.backends import np
-from cupyx.scipy.sparse.linalg._iterative import _make_system as make_system
 
 
 # Wrap umfpack direct solver
@@ -105,7 +104,9 @@ def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
 
     """
     # Convert inputs to linear system, with error checking
-    A, M, x, b = make_system(A, M, x0, b)
+    # _make_system = np.cupyx.scipy.sparse.linalg._iterative._make_system
+    from cupyx.scipy.sparse.linalg._iterative import _make_system
+    A, M, x, b = _make_system(A, M, x0, b)
 
     # Ensure that warnings are always reissued from this function
     # import warnings
