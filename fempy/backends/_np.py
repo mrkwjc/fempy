@@ -19,7 +19,7 @@ from numpy import testing
 
 # Check FEMPY_BACKEND environment variable
 backend = os.environ.get('FEMPY_BACKEND', 'numpy')
-# backend = 'cupy'
+#backend = 'cupy'
 
 
 if backend in ['cupy', 'Cupy', 'CUPY']:
@@ -57,11 +57,6 @@ if backend in ['cupy', 'Cupy', 'CUPY']:
             if hasattr(b, 'field'):
                 b = b.field
             cupyx.scatter_add(a, indices, b)
-
-        # Cupy has no intersect1d
-        def intersect1d(a, b, assume_unique=False):
-            a = a[in1d(a, b, assume_unique=assume_unique).reshape(a.shape)]
-            return unique(a)
 
     except Exception as e:
         import warnings
