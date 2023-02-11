@@ -338,7 +338,7 @@ def lform(f, v=None):
     # R_enA = F_egBA * N_egnAB
     # A = i_1 ... i_n
     # B = j_1 ... j_n
-    d = f.domain
+    d = f.domain if v is None else v.nfield.domain
     # Use 'operator' by default
     if v is None:
         fn = f

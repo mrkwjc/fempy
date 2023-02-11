@@ -78,7 +78,7 @@ class nField(Field):
 
     def eij(self, other=None):
         other = self if other is None else other
-        assert self.domain is other.domain  # sorry domain must be the same!
+        # assert self.domain is other.domain  # sorry domain must be the same!
         as_strided = np.lib.stride_tricks.as_strided
         if self is other:
             eipos = self.eipos
