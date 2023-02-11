@@ -4,7 +4,7 @@ Created on Wed Feb 19 07:14:03 2014
 
 @author: mwojc
 """
-from fempy.backends import  np
+from fempy.backends import np
 from fempy.geometry import geometry as g
 
 
@@ -154,7 +154,9 @@ def Polygon(coors, group='', close=True, surface=True, **kwargs):
         return geo
 
 
-def Layers2D(H=[1.], L=[1.], firstL=True, elsize=None, elsize_factor=1.):
+def Layers2D(H=[1.], L=[1.], firstL=True, layer0_N=-1,
+             elsize=None, elsize_factor=1.):
+    firstL = False if layer0_N > 0 else firstL
     points = []
     lines = []
     left = []
@@ -186,9 +188,15 @@ def Layers2D(H=[1.], L=[1.], firstL=True, elsize=None, elsize_factor=1.):
         if i > 0:
             pts0 = points[i-1]
             lin0 = lines[i-1]
-            llin = g.Line(pts0[0], pts[0], groups='left')
-            rlin = g.Line(pts0[-1], pts[-1], groups='right')
-            layer = g.PlaneSurface(lin + [rlin] + lin0 + [llin],
+            llin = g.Line(pts0[0], pts[0], groups='left,left%s' % str(i-1))
+            rlin = g.Line(pts0[-1], pts[-1], groups='right,right%s' % str(i-1))
+            lin1 = lin
+            if i == 1 and layer0_N > 0:
+                lin0 = lin0[:layer0_N]
+                # lines[0] = lin0
+                lin1 = lin[:layer0_N]
+                rlin = g.Line(pts0[layer0_N], pts[layer0_N], groups='right0')
+            layer = g.PlaneSurface(lin1 + [rlin] + lin0 + [llin],
                                    groups='layer%s' % str(i-1))
             left.append(llin)
             right.append(rlin)
