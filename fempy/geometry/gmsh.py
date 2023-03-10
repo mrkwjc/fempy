@@ -132,16 +132,18 @@ class Gmsh(object):
         self.custom += line
 
     def domain(self, order=None, etype=None, verbose=False,
-               skip_gmsh_groups=False, skip_groups=False):
+               skip_gmsh_groups=False, skip_groups=False, scale=1.):
         # Set options
         if order:
             if order in [1, 2]:
-                self.options.Mesh.ElementOrder = order
+                # self.options.Mesh.ElementOrder = order
+                self.add_custom_line(f"Mesh.ElementOrder = {order}")
             else:
                 raise ValueError('Not supported order: %s' % order)
         self.verbose = verbose
         # Create fempy domain
         coors, conecs, etypes, egroups = self.__parse_msh()
+        coors = scale*coors
         for i, c in conecs.items():
             c = np.asarray(c, dtype=int)
             conecs[i] = c.reshape(c.shape[-2:])  # parse_msh_meshio compat

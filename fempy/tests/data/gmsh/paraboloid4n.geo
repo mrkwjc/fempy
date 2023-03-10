@@ -10,6 +10,9 @@ Line(4) = {2, 4};
 Line Loop(6) = {1, 3, -2, -4};
 Ruled Surface(6) = {6};
 
-Mesh.Algorithm = 11;
 Mesh.ElementOrder = 1;
-Mesh.CharacteristicLengthFactor = 0.1;
+Transfinite Line "*" = 10;
+Transfinite Surface "*";
+Recombine Surface "*";
+//Mesh.Algorithm = 11;
+//Mesh.CharacteristicLengthFactor = 0.1;
