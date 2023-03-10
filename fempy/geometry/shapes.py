@@ -317,7 +317,7 @@ def RandomHull(r=1., n=10, center=(0, 0), res=200, clcurve=0, group='',
 
     spline = g.Spline(hull(), groups=prefix+'boundary')
     vertices = spline.poly(res=res)
-    while not LinearRing(vertices).is_simple:
+    while not LinearRing(np.asnumpy(vertices)).is_simple:
         spline = g.Spline(hull(), groups=prefix+'boundary')
         vertices = spline.poly(res=res)
     if 'elsize' not in kwargs:

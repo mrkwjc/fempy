@@ -116,8 +116,8 @@ def contains(polygon, points, tol=1e-7):
         from shapely.geometry import Polygon, MultiPoint
         for plane in [(0, 1), (0, 2), (1, 2)]:
             plane = np.asarray(plane)  # CC tuple index not supported
-            poly = polygon[:, plane]
-            pts = points[:, plane]
+            poly = np.asnumpy(polygon[:, plane])  # asnumpy needed by Cupy
+            pts = np.asnumpy(points[:, plane])    # asnumpy needed by Cupy
             if not colinear(poly, tol):
                 p = Polygon(poly).contains(MultiPoint(pts))
                 return p
@@ -132,8 +132,8 @@ def disjoint(polygon, points, tol=1e-7):
         from shapely.geometry import Polygon, MultiPoint
         for plane in [(0, 1), (0, 2), (1, 2)]:
             plane = np.asarray(plane)  # CC tuple index not supported
-            poly = polygon[:, plane]
-            pts = points[:, plane]
+            poly = np.asnumpy(polygon[:, plane])  # asnumpy needed by Cupy
+            pts = np.asnumpy(points[:, plane])    # asnumpy needed by Cupy
             if not colinear(poly, tol):
                 p = Polygon(poly).disjoint(MultiPoint(pts))
                 return p
