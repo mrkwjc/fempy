@@ -201,7 +201,7 @@ class Simple3D(object):
                       ngroups=self.ngroups)
 
 
-def SquareWithCircle(hole=False, order=1, rotate=False):
+def SquareWithCircle(hole=False, order=1, rotate=False, quads=False):
     """
     Produces square domain (a=1) with circular inclusion (r=0.25) for testing.
     """
@@ -216,6 +216,8 @@ def SquareWithCircle(hole=False, order=1, rotate=False):
     if rotate:
         R.rotate(np.pi/3., axis=[1., 1, 1])
     gm = Gmsh(R)
+    if quads:
+        gm.add_custom_line('Mesh.Algorithm = 11;')
     return gm.domain(order=order)
 
 

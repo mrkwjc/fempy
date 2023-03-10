@@ -4,7 +4,7 @@ Created on Mon Feb 10 16:20:15 2014
 
 @author: mwojc
 """
-from fempy.backends import  np
+from fempy.backends import np
 
 
 class Element(object):
@@ -197,43 +197,6 @@ class Line32(Element):
         return dshp2
 
 
-# class Line32a(Element):
-#     """
-#     3-noded line with 2 Gauss points
-#     """
-#     # Name used throughout fempy
-#     name = 'line3a'
-#     # Coordinates of nodes
-#     ncoors = np.array([[-1.], [1.], [0.]])
-#     # Coordinates and weights of Gauss points
-#     gcoors = np.array([[-0.577350269189626], [0.577350269189626]])
-#     gweights = np.array([1., 1.])
-#     # Face ordering
-#     faces = np.array([[0], [1]])
-#     # Face element type
-#     btype = Point10
-#     # Element segments (specific for 1D elements only)
-#     segments = [[0, 2], [2, 1]]
-
-#     # Shape functions...
-#     def shp(self, xloc):
-#         xi, = xloc
-#         shp = np.zeros(3)
-#         shp[0] = 0.5*(1.0-xi)
-#         shp[1] = 0.5*(1.0+xi)
-#         shp[2] = 0.
-#         return shp
-
-#     # ...and their derivatives
-#     def shpd(self, xloc):
-#         xi, = xloc
-#         dshp = np.zeros((3, 1))
-#         dshp[0, 0] = -0.5
-#         dshp[1, 0] = 0.5
-#         dshp[2, 0] = 0.
-#         return dshp
-
-
 class Tria31(Element):
     """
     3-noded triangle with 1 Gauss point
@@ -286,12 +249,57 @@ class Tria33(Tria31):
     btype = Line22
 
 
+class Quad44(Element):
+    """
+    4-noded quadrangle with 4 Gauss points
+    """
+    # Name used throughout fempy
+    name = 'quad4'
+    # Coordinates of nodes
+    ncoors = np.array([[-1., -1.], [1., -1.], [1., 1.], [-1, 1.]])
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[-1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), +1/np.sqrt(3)],
+                       [-1/np.sqrt(3), +1/np.sqrt(3)]])
+    gweights = np.array([1., 1., 1., 1.])
+    # Face ordering
+    faces = np.array([[0, 1], [1, 2], [2, 3], [3, 0]])
+    # Face element type
+    btype = Line21
+
+    # Shape functions...
+    def shp(self, xloc):
+        xi, et = xloc
+        shp = np.zeros(4)
+        shp[0] = (1-xi)*(1-et)/4.
+        shp[1] = (1+xi)*(1-et)/4.
+        shp[2] = (1+xi)*(1+et)/4.
+        shp[3] = (1-xi)*(1+et)/4.
+        return shp
+
+    # ...and their derivatives
+    def shpd(self, xloc):
+        xi, et = xloc
+        dshp = np.zeros((4, 2))
+        dshp[0, 0] = -(1-et)/4.
+        dshp[1, 0] = +(1-et)/4.
+        dshp[2, 0] = +(1+et)/4.
+        dshp[3, 0] = -(1+et)/4.
+        dshp[0, 1] = -(1-xi)/4.
+        dshp[1, 1] = -(1+xi)/4.
+        dshp[2, 1] = +(1+xi)/4.
+        dshp[3, 1] = +(1-xi)/4.
+        return dshp
+
+
 class Tria63(Element):
     """
     6-noded triangle with 3 Gauss points
     """
     # Name used throughout fempy
     name = 'tria6'
+    # Coordinates of nodes
     ncoors = np.array([[0., 0.], [1., 0.], [0., 1.],
                        [.5, 0.], [.5, .5], [0., .5]])
     # Coordinates and weights of Gauss points
@@ -364,56 +372,6 @@ class Tria63(Element):
         dshp2[4, 1, 1] = 0.
         dshp2[5, 1, 1] = -8.
         return dshp2
-
-
-# class Tria63a(Element):
-#     """
-#     6-noded triangle with 3 Gauss points
-#     """
-#     # Name used throughout fempy
-#     name = 'tria6a'
-#     ncoors = np.array([[0., 0.], [1., 0.], [0., 1.],
-#                        [.5, 0.], [.5, .5], [0., .5]])
-#     # Coordinates and weights of Gauss points
-#     gcoors = np.array([[0.166666666666667, 0.166666666666667],
-#                        [0.666666666666667, 0.166666666666667],
-#                        [0.166666666666667, 0.666666666666667]])
-#     gweights = np.array([0.166666666666666, 0.166666666666666,
-#                          0.166666666666666])
-#     # Face ordering
-#     faces = np.array([[0, 1, 3], [1, 2, 4], [2, 0, 5]])
-#     # Face element type
-#     btype = Line32a
-
-#     # Shape functions...
-#     def shp(self, xloc):
-#         xi, et = xloc
-#         shp = np.zeros(6)
-#         shp[0] = 1.-xi-et
-#         shp[1] = xi
-#         shp[2] = et
-#         shp[3] = 0.
-#         shp[4] = 0.
-#         shp[5] = 0.
-#         return shp
-
-#     # ...and their derivatives
-#     def shpd(self, xloc):
-#         xi, et = xloc
-#         dshp = np.zeros((6, 2))
-#         dshp[0, 0] = -1.
-#         dshp[1, 0] = 1.
-#         dshp[2, 0] = 0.
-#         dshp[3, 0] = 0.
-#         dshp[4, 0] = 0.
-#         dshp[5, 0] = 0.
-#         dshp[0, 1] = -1.
-#         dshp[1, 1] = 0.
-#         dshp[2, 1] = 1.
-#         dshp[3, 1] = 0.
-#         dshp[4, 1] = 0.
-#         dshp[5, 1] = 0.
-#         return dshp
 
 
 class Tetr41(Element):
@@ -659,6 +617,7 @@ etypes = {'point': Point10,
           'line2': Line21,
           'line3': Line32,
           'tria3': Tria31,
+          'quad4': Quad44,
           'tria6': Tria63,
           'tetr4': Tetr41,
           'tetr10': Tetr104}
@@ -668,6 +627,7 @@ edims = {(0, 1):  etypes['point'],
          (1, 2):  etypes['line2'],
          (1, 3):  etypes['line3'],
          (2, 3):  etypes['tria3'],
+         (2, 4):  etypes['quad4'],
          (2, 6):  etypes['tria6'],
          (3, 4):  etypes['tetr4'],
          (3, 10): etypes['tetr10']
@@ -676,6 +636,7 @@ edims = {(0, 1):  etypes['point'],
 
 def guess_etype(coors, conec, etype=None):
     enode = conec.shape[1] if len(conec.shape) == 2 else coors.domain.nenod
+    ndime = coors.coors.shape[1] if hasattr(coors, 'coors') else coors.shape[1]
     if etype is not None:
         if isinstance(etype, str) and etype in etypes:  # element string
             try:
@@ -707,7 +668,11 @@ def guess_etype(coors, conec, etype=None):
             else:
                 etype = Tria31
         elif enode == 4:
-            etype = Tetr41  # tetr4
+            if ndime == 2:
+                etype = Quad44
+            else:
+                # TODO, this is wrong for shells with quad elements!
+                etype = Tetr41  # tetr4
         elif enode == 6:  # tria6
             etype = Tria63
         elif enode == 10:  # tetr10

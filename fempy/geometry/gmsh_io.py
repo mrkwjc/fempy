@@ -76,6 +76,7 @@ _fempy_to_meshio_type = {
         'line2': 'line',
         'line3': 'line3',
         'tria3': 'triangle',
+        'quad4': 'quad',
         'tria6': 'triangle6',
         'tetr4': 'tetra',
         'tetr10': 'tetra10'

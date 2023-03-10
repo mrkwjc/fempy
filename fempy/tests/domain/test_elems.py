@@ -5,7 +5,7 @@ Created on Sat Nov 22 22:47:46 2014
 @author: mwojc
 """
 
-from fempy.backends import  np
+from fempy.backends import np
 import fempy.domain.elems as elems
 from fempy.domain.domain import Domain
 
@@ -25,6 +25,8 @@ class TestElements(object):
                 e.gshp
                 e.gshpd
                 e.gshpd2
+                e.nshp
+                e.nshpd
                 e.ngauss
                 e.nnode
                 e.ndime
@@ -37,6 +39,8 @@ class TestElements(object):
                 e.bgshpd
                 e.bgshpd2
                 e.nfaces
+
+                assert np.allclose(e.nshp, np.eye(e.nnode))
 
     def test_line21(self):
         allc = np.allclose
