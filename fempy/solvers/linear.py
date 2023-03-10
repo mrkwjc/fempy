@@ -360,7 +360,7 @@ class LinearSolver(Solver):
             self.nbcs = 0
             self.bcsr = np.zeros_like(lhs, bool)  # always have bcsr
         # and bcseq
-        if hasattr(m, 'bcseq'):
+        if hasattr(m, 'bcseq') and m.bcseq is not None:
             self.bcseq0, self.bcseq1, self.bcseqc = _unroll_bcseq(m)
             self.x_bcseq0 = lhs[self.bcseq0].copy()
             self.x_bcseq1 = lhs[self.bcseq1].copy()
@@ -586,8 +586,8 @@ class LinearSolver(Solver):
         return self.r
 
     def lsolve(self, **options):
-        self.update_model()
         if not hasattr(self, 'K'):  # not initialized yet?
+            # self.update_model()
             self.update()
         x0 = self.x
         b = self.b
@@ -600,7 +600,7 @@ class LinearSolver(Solver):
 
     def update(self, x=None, f=None):  # f is here for scipy compatibility
         # assign x to model and call its update if it exists
-        # self.update_model(x)
+        self.update_model(x)
         # clear current data grab new data from model
         self.clear()
         self.x0 = self.x  # here we set also all shaping data
