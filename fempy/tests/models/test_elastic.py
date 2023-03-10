@@ -172,10 +172,10 @@ class Test_Elastic(object):
                 self.domain = self.geometry.gmsh.domain()
 
             def setup_model(self):
-                self.bcs['left'] = [False, True, False]
-                self.bcs['right'] = [False, True, False]
+                self.bcs['bottom'] = [False, True, False]
+                self.bcs['top'] = [False, True, False]
                 self.bcs['bottom*left*back'] = [True, True, True]
-                self.bcs['top*left*back'] = [False, True, True]
+                self.bcs['right*bottom*back'] = [False, True, True]
                 self.ev(20000., 0.3)
                 self.alpha(1e-4)
                 self.T[:] += 3.
@@ -199,7 +199,7 @@ class Test_Elastic(object):
 #        preview_field(m3D.sigma[..., 1, 1], name='sigmaz', d=m3D.domain)
         assert np.allclose(m3D.sigma[..., 1, 1], -6.)
         assert np.allclose(m3D.res.sum(), 0.)
-        assert np.allclose(m3D.res['~(left+right)'], 0.)
+        assert np.allclose(m3D.res['~(bottom+top)'], 0.)
         assert np.allclose(m3D.jac_times_lhs, m3D.lop)
 
         m2D = Thermal2DPlaneStrain()
@@ -219,10 +219,10 @@ class Test_Elastic(object):
                 self.domain = self.geometry.gmsh.domain(1)
 
             def setup_model(self):
-                self.bcs['left'] = [False, True, False]
-                self.bcs['right'] = [False, True, False]
+                self.bcs['bottom'] = [False, True, False]
+                self.bcs['top'] = [False, True, False]
                 self.bcs['bottom*left*back'] = [True, True, True]
-                self.bcs['top*left*back'] = [False, True, True]
+                self.bcs['right*bottom*back'] = [False, True, True]
                 self.ev(20000., 0.3)
                 self.alpha(1e-4)
                 self.T[:] += 1*self.domain.gcoors[..., 0]
@@ -245,7 +245,7 @@ class Test_Elastic(object):
 #        from fempy.geometry.gmsh_io import preview_field
 #        preview_field(m3D.sigma[..., 1, 1], name='sigmaz', d=m3D.domain)
         assert np.allclose(m3D.res.sum(), 0.)
-        assert np.allclose(m3D.res['~(left+right)'], 0.)
+        assert np.allclose(m3D.res['~(bottom+top)'], 0.)
         assert np.allclose(m3D.jac_times_lhs, m3D.lop)
 
         m2D = Thermal2DPlaneStrain()
@@ -270,8 +270,8 @@ class Test_Elastic(object):
                 # self.bcs['left'] = [False, True, False]
                 # self.bcs['right'] = [False, True, False]
                 self.bcs['bottom*left*back'] = [True, True, True]
-                self.bcs['top*left*back'] = [False, False, True]
-                self.bcs['bottom*right*back'] = [True, False, False]
+                self.bcs['right*bottom*back'] = [False, False, True]
+                self.bcs['left*top*back'] = [True, False, False]
                 self.bcs['bottom*left*front'] = [False, True, False]
                 # self.bcs['abc'] = [True, True, True]
                 self.ev(20000., 0.3)
