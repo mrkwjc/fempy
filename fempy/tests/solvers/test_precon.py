@@ -26,7 +26,7 @@ class Test_Preconditioners:
     def get_rhs(self, n):
         return np.random.rand(n)
 
-    def setup(self):
+    def setup_method(self):
         n = 10
         Ad, As = self.get_dense_sparse_matrix(n)
         b = self.get_rhs(n)

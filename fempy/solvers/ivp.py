@@ -8,8 +8,11 @@ from __future__ import print_function
 import warnings
 import scipy.sparse
 from scipy.integrate import solve_ivp
-from scipy.optimize.nonlin import KrylovJacobian
-from fempy.backends import  np
+try:
+    from scipy.optimize import KrylovJacobian
+except ImportError:
+    from scipy.optimize.nonlin import KrylovJacobian
+from fempy.backends import np
 from fempy.solvers import linear
 from fempy.solvers import _bdf
 
