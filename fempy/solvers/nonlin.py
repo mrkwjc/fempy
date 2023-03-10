@@ -16,11 +16,13 @@ class NonLinearSolver(linear.IterativeSolver):
     def callback(self, x, f=None):
         if hasattr(self.model, 'callback'):
             self.model.callback(x, f)
-        self.update(x)
+        if self._niter > 0:
+            self.update(x)
+        self._niter += 1
 
     def nsolve(self, **options):
-        self.lsolve(maxiter=1)
-        # self.update()
+        self.update()
+        self.lsolve(maxiter=1)  # jacobian UPDATED!
 
         options = self.getopts(options)
         F = self.residual
@@ -37,7 +39,7 @@ class NonLinearSolver(linear.IterativeSolver):
         options.update(inner_options)
         options['inner_atol'] = 0.  # set atol explicitly
         M = self.M
-
+        self._niter = 0
         x = newton_krylov(F, x0, method=method, inner_M=M,
                           callback=self.callback, **options)
         self.x = x
