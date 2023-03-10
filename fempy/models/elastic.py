@@ -140,7 +140,7 @@ class LinearElastic(Model):
         # on domain nodes
         self.u = nVector(d)             # displacement
         self.f = nVector(d)             # explicit right hand side forces
-        self.bcsu = nVector(d, False)   # Dirichlet boundary conditions
+        self._bcs = nVector(d, False)   # Dirichlet boundary conditions
         # on domain integration points
         self.cijkl3D = gTensor4(d)      # material tensor
         self.aij3D = gTensor(d)         # thermal expansion [1/K]
@@ -173,7 +173,7 @@ class LinearElastic(Model):
 
     @property
     def bcs(self):
-        return self.bcsu
+        return self._bcs
 
     def lame(self, lam, mu, egroups=None):
         cijkl = lame2cijkl(lam, mu)
@@ -207,7 +207,7 @@ class LinearElastic(Model):
     @property
     def rhs(self):
         u = self.u
-        b = self.domain.boundary
+        b = u.domain.boundary
         # Assemble body forces - weight
         weight = dot(self.rho, self.gravity)
         fw = lform(weight, operator(u))
