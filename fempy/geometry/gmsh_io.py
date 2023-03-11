@@ -79,6 +79,7 @@ _fempy_to_meshio_type = {
         'quad4': 'quad',
         'tria6': 'triangle6',
         'tetr4': 'tetra',
+        'hexa8': 'hexahedron',
         'tetr10': 'tetra10'
         }
 _meshio_to_fempy_type = {v: k for k, v in _fempy_to_meshio_type.items()}

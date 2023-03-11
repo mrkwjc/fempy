@@ -500,6 +500,41 @@ class Test_Elastic(object):
         assert np.allclose(e00_a, e11_b)
         assert np.allclose(s_a, s_b)
 
+    def test_tria_quad(self):
+        from fempy.models.elastic import PlaneStrain
+        m = PlaneStrain(common.Square(7))
+        m.ev(20000, 0.3)
+        m.bcs['__bottom__', 1] = True
+        m.bcs['__bottom__*__left__'] = True
+        m.p['__top__'] = -50.
+        m.solve()
+        assert np.allclose(m.u['__top__', 1], -1.5925e-2)
+
+        m = PlaneStrain(common.Square(7, quads=True))
+        m.ev(20000, 0.3)
+        m.bcs['__bottom__', 1] = True
+        m.bcs['__bottom__*__left__'] = True
+        m.p['__top__'] = -50.
+        m.solve()
+        assert np.allclose(m.u['__top__', 1], -1.5925e-2)
+
+    def test_hexa_tetra(self):
+        from fempy.models.elastic import LinearElastic3D
+        m = LinearElastic3D(common.Box(7))
+        m.ev(20000, 0.3)
+        m.bcs['__bottom__', 1] = True
+        m.bcs['__bottom__*__left__*__back__'] = True
+        m.p['__top__'] = -50.
+        m.solve()
+        assert np.allclose(m.u['__top__', 1], -1.75e-2)
+
+        m = LinearElastic3D(common.Box(7, hexa=True))
+        m.ev(20000, 0.3)
+        m.bcs['__bottom__', 1] = True
+        m.bcs['__bottom__*__left__*__back__'] = True
+        m.p['__top__'] = -50.
+        m.solve()
+        assert np.allclose(m.u['__top__', 1], -1.75e-2)
 
 
 if __name__ == '__main__':

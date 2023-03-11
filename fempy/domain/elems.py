@@ -437,6 +437,83 @@ class Tetr44(Tetr41):
     btype = Tria33
 
 
+class Hexa88(Element):
+    """
+    8-noded hexahedra with 8 Gauss points
+    """
+    # Name used throughout fempy
+    name = 'hexa8'
+    # Coordinates of nodes
+    ncoors = np.array([[-1., -1., -1.],
+                       [+1., -1., -1.],
+                       [+1., +1., -1.],
+                       [-1,  +1., -1.],
+                       [-1., -1., +1.],
+                       [+1., -1., +1.],
+                       [+1., +1., +1.],
+                       [-1,  +1., +1.]])
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[-1/np.sqrt(3), -1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), -1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), +1/np.sqrt(3), -1/np.sqrt(3)],
+                       [-1/np.sqrt(3), +1/np.sqrt(3), -1/np.sqrt(3)],
+                       [-1/np.sqrt(3), -1/np.sqrt(3), +1/np.sqrt(3)],
+                       [+1/np.sqrt(3), -1/np.sqrt(3), +1/np.sqrt(3)],
+                       [+1/np.sqrt(3), +1/np.sqrt(3), +1/np.sqrt(3)],
+                       [-1/np.sqrt(3), +1/np.sqrt(3), +1/np.sqrt(3)]])
+    gweights = np.array([1., 1., 1., 1., 1., 1., 1., 1.])
+    # Face ordering
+    faces = np.array([[0, 4, 7, 3], [1, 2, 6, 5],
+                      [1, 5, 4, 0], [2, 3, 7, 6],
+                      [0, 3, 2, 1], [4, 5, 6, 7]])
+    # Face element type
+    btype = Quad44
+
+    # Shape functions...
+    def shp(self, xloc):
+        xi, et, ze = xloc
+        shp = np.zeros(8)
+        shp[0] = (1-xi)*(1-et)*(1-ze)/8.
+        shp[1] = (1+xi)*(1-et)*(1-ze)/8.
+        shp[2] = (1+xi)*(1+et)*(1-ze)/8.
+        shp[3] = (1-xi)*(1+et)*(1-ze)/8.
+        shp[4] = (1-xi)*(1-et)*(1+ze)/8.
+        shp[5] = (1+xi)*(1-et)*(1+ze)/8.
+        shp[6] = (1+xi)*(1+et)*(1+ze)/8.
+        shp[7] = (1-xi)*(1+et)*(1+ze)/8.
+        return shp
+
+    # ...and their derivatives
+    def shpd(self, xloc):
+        xi, et, ze = xloc
+        dshp = np.zeros((8, 3))
+        dshp[0, 0] = -(1-et)*(1-ze)/8.
+        dshp[1, 0] = +(1-et)*(1-ze)/8.
+        dshp[2, 0] = +(1+et)*(1-ze)/8.
+        dshp[3, 0] = -(1+et)*(1-ze)/8.
+        dshp[4, 0] = -(1-et)*(1+ze)/8.
+        dshp[5, 0] = +(1-et)*(1+ze)/8.
+        dshp[6, 0] = +(1+et)*(1+ze)/8.
+        dshp[7, 0] = -(1+et)*(1+ze)/8.
+        dshp[0, 1] = -(1-xi)*(1-ze)/8.
+        dshp[1, 1] = -(1+xi)*(1-ze)/8.
+        dshp[2, 1] = +(1+xi)*(1-ze)/8.
+        dshp[3, 1] = +(1-xi)*(1-ze)/8.
+        dshp[4, 1] = -(1-xi)*(1+ze)/8.
+        dshp[5, 1] = -(1+xi)*(1+ze)/8.
+        dshp[6, 1] = +(1+xi)*(1+ze)/8.
+        dshp[7, 1] = +(1-xi)*(1+ze)/8.
+        dshp[0, 2] = -(1-xi)*(1-et)/8.
+        dshp[1, 2] = -(1+xi)*(1-et)/8.
+        dshp[2, 2] = -(1+xi)*(1+et)/8.
+        dshp[3, 2] = -(1-xi)*(1+et)/8.
+        dshp[4, 2] = +(1-xi)*(1-et)/8.
+        dshp[5, 2] = +(1+xi)*(1-et)/8.
+        dshp[6, 2] = +(1+xi)*(1+et)/8.
+        dshp[7, 2] = +(1-xi)*(1+et)/8.
+        return dshp
+
+
 class Tetr104(Element):
     """
     10-noded tetrahedra with 4 Gauss points
@@ -620,6 +697,7 @@ etypes = {'point': Point10,
           'quad4': Quad44,
           'tria6': Tria63,
           'tetr4': Tetr41,
+          'hexa8': Hexa88,
           'tetr10': Tetr104}
 
 
@@ -630,6 +708,7 @@ edims = {(0, 1):  etypes['point'],
          (2, 4):  etypes['quad4'],
          (2, 6):  etypes['tria6'],
          (3, 4):  etypes['tetr4'],
+         (3, 8):  etypes['hexa8'],
          (3, 10): etypes['tetr10']
          }
 
@@ -675,6 +754,8 @@ def guess_etype(coors, conec, etype=None):
                 etype = Tetr41  # tetr4
         elif enode == 6:  # tria6
             etype = Tria63
+        elif enode == 8:  # hexa8
+            etype = Hexa88
         elif enode == 10:  # tetr10
             etype = Tetr104
         else:

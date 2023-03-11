@@ -262,7 +262,60 @@ def BoxWithBall(hole=False, order=1, elsize=0.5):
     g = Gmsh(fname, entities=entities)
     d = g.domain()
     gmsh.model.remove()
-    #gmsh.finalize()
+    gmsh.finalize()
+    return d
+
+
+def Box(N=7, elsize=1., order=1, name=None, verbose=False, hexa=False):
+    """
+    Produces haxahedralized box.
+    """
+    import gmsh
+    from fempy.geometry import Gmsh
+    gmsh.initialize()
+    name = f'vox{N}' if name is None else name
+    gmsh.model.add(name)
+    gmsh.option.setNumber('Mesh.MshFileVersion', 2)
+    gmsh.option.setNumber('Mesh.Algorithm3D', 10)
+    gmsh.option.setNumber("General.Terminal", verbose)
+
+    gmsh.model.occ.addBox(0, 0, 0, N, N, N, tag=1)
+    gmsh.model.occ.synchronize()
+
+    gmsh.option.setNumber('Mesh.MeshSizeMax', elsize)
+    gmsh.option.setNumber('Mesh.ElementOrder', order)
+    if hexa:
+        assert order == 1
+        gmsh.model.mesh.setTransfiniteAutomatic()
+    d = Gmsh(name).domain()
+    gmsh.model.remove()
+    gmsh.finalize()
+    return d
+
+
+def Square(N=7, elsize=1., order=1, name=None, verbose=False, quads=False):
+    """
+    Produces haxahedralized box.
+    """
+    import gmsh
+    from fempy.geometry import Gmsh
+    gmsh.initialize()
+    name = f'vox{N}' if name is None else name
+    gmsh.model.add(name)
+    gmsh.option.setNumber('Mesh.MshFileVersion', 2)
+    gmsh.option.setNumber("General.Terminal", verbose)
+
+    gmsh.model.occ.addRectangle(0, 0, 0, N, N, tag=1)
+    gmsh.model.occ.synchronize()
+
+    gmsh.option.setNumber('Mesh.MeshSizeMax', elsize)
+    gmsh.option.setNumber('Mesh.ElementOrder', order)
+    if quads:
+        assert order == 1
+        gmsh.model.mesh.setTransfiniteAutomatic()
+    d = Gmsh(name).domain()
+    gmsh.model.remove()
+    gmsh.finalize()
     return d
 
 
@@ -280,3 +333,5 @@ if __name__ == "__main__":
 
     SquareWithCircle()
     BoxWithBall(hole=False, order=2)
+    Box(9, hexa=True)  # .preview()
+    Square(9, quads=True)  # .preview()
