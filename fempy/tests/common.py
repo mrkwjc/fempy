@@ -259,6 +259,9 @@ def BoxWithBall(hole=False, order=1, elsize=0.5):
     entities = {3: entities3D, 2: entities2D, 0: entities0D}
     gmsh.option.setNumber('Mesh.ElementOrder', order)
     gmsh.option.setNumber('Mesh.MeshSizeMax', elsize)
+    gmsh.option.setNumber('Mesh.HighOrderOptimize', 1)
+    # gmsh.model.mesh.optimize('HighOrder')
+
     g = Gmsh(fname, entities=entities)
     d = g.domain()
     gmsh.model.remove()
@@ -331,7 +334,7 @@ if __name__ == "__main__":
     simple3D.domain2D
     simple3D.domain3D
 
-    SquareWithCircle()
-    BoxWithBall(hole=False, order=2)
-    Box(9, hexa=True)  # .preview()
-    Square(9, quads=True)  # .preview()
+    #SquareWithCircle()
+    #BoxWithBall(hole=False, order=2)
+    #Box(9, hexa=True)  # .preview()
+    #Square(9, quads=True)  # .preview()
