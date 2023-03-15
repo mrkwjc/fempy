@@ -110,7 +110,7 @@ class TestVolume(TestDomain):
 
     def test_hexa8_outer_inner(self):
         # test outer and inner
-        d = common.Voxels(7, order=1)
+        d = common.Box(7, order=1, hexa=True)
         self.call_attributes(d)
         self.get_built_in_ngroups(d)
         b = d.boundary
