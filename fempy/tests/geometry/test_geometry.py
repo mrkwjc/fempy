@@ -331,9 +331,9 @@ class TestPlaneSurface(TestPrimitivies):
     def test_cw_ccw_xz(self):
         ABC = PlaneSurface([self.JB, self.AB, self.AJ])
         assert ABC._PlaneSurface__get_orientation() == 1
-        assert ABC.curves == [self.JB, self.AB, self.AJ]
-        assert ABC.corient == [1, -1, 1]
-        ABC.orientation = 'counterclockwise'
+        assert ABC.curves == [self.JB, self.AJ, self.AB]
+        assert ABC.corient == [-1, -1, 1]
+        ABC.orientation = 'clockwise'
         assert ABC.curves == [self.JB, self.AB, self.AJ]
         assert ABC.corient == [1, -1, 1]
 

@@ -832,18 +832,31 @@ class PlaneSurface(Surface):
             return True
         return False
 
+    # def __get_orientation(self):
+    #     poly = self.poly()
+    #     pcenter = poly[:-1].mean(axis=0) + 10*self.tol  # shift a bit to
+    #                                                     # avoid perfect symm.
+    #     vectors = poly - pcenter
+    #     lengths = np.sqrt((vectors**2).sum(1))
+    #     slengths = lengths[0:-1] * lengths[1:]
+    #     dots = (vectors[0:-1] * vectors[1:]).sum(1)
+    #     cross = np.cross(vectors[0:-1], vectors[1:])
+    #     angles = np.arccos((dots/slengths).round(15))
+    #     signs = np.sign(cross.sum(1))  # cross.sum(1): dot product with [1,1,1]
+    #     if (angles*signs).sum() < 0:  # is possible = 0 here? no, if no symm.
+    #         return -1  # clockwise
+    #     return 1  # counter-clockwise
+
     def __get_orientation(self):
+        # https://stackoverflow.com/a/1165943/1606022
         poly = self.poly()
-        pcenter = poly[:-1].mean(axis=0) + 10*self.tol  # shift a bit to
-                                                        # avoid perfect symm.
-        vectors = poly - pcenter
-        lengths = np.sqrt((vectors**2).sum(1))
-        slengths = lengths[0:-1] * lengths[1:]
-        dots = (vectors[0:-1] * vectors[1:]).sum(1)
-        cross = np.cross(vectors[0:-1], vectors[1:])
-        angles = np.arccos((dots/slengths).round(15))
-        signs = np.sign(cross.sum(1))  # cross.sum(1): dot product with [1,1,1]
-        if (angles*signs).sum() < 0:  # is possible = 0 here? no, if no symm.
+        poly = tools.remove_dimensions(poly)
+        x2 = poly[1:, 0]
+        y2 = poly[1:, 1]
+        x1 = poly[:-1, 0]
+        y1 = poly[:-1, 1]
+        s = ((x2 - x1)*(y2 + y1)).sum()
+        if s > 0:
             return -1  # clockwise
         return 1  # counter-clockwise
 
