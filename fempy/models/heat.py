@@ -26,7 +26,7 @@ class Heat(Model):
         self.kij = gTensor(d)           # heat conductivity        [W/m*K]
         self.cp = gScalar(d, 1.)        # heat capacity (isobaric) [J/kg*K]
         self.rho = gScalar(d, 1.)       # material density         [kg/m**3]
-        self.h = gScalar(d)             # heat source              [W/kg]
+        self.h = gScalar(d)             # heat source              [W/m**3]
         # on boundary
         self.q = gScalar(b)             # RHS explicit flux        [W/m**2]
         self.Text = gScalar(b, 273.15)  # external temperature on boundary [K]
@@ -50,8 +50,9 @@ class Heat(Model):
         T = self.T
         Tb = onboundary(T)
         # Assemble sources
-        source = dot(self.rho, self.h)
-        qs = lform(source, operator(T))
+        # source = dot(self.rho, self.h)
+        # qs = lform(source, operator(T))
+        qs = lform(self.h, operator(T))
         # Assemble convective heat transfer on boundary
         transfer = dot(self.alpha, self.Text)  # ongauss(Tb) - self.Text)
         qt = lform(transfer, operator(Tb))
