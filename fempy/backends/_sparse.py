@@ -34,6 +34,37 @@ except ImportError:
     usplu = None
 
 
+# Wrap pypardiso direct solver
+try:
+    from pypardiso import PyPardisoSolver
+
+    if np.cupy is None:
+        class psplu:
+            def __init__(self, A, **kwargs):
+                self._LU = PyPardisoSolver(**kwargs)
+                self._LU.factorize(A)
+                self.A = A
+
+            def solve(self, b):
+                return self._LU.solve(self.A, b)
+    else:
+        class psplu:
+            def __init__(self, A, **kwargs):
+                A = A.get()
+                # Needed for large matrices
+                # A.indptr = A.indptr.astype(int)
+                # A.indices = A.indices.astype(int)
+                self._LU = PyPardisoSolver(**kwargs)
+                self._LU.factorize(A)
+                self.A = A
+
+            def solve(self, b):
+                return np.asarray(self._LU.solve(self.A, np.asnumpy(b)))
+
+except ImportError:
+    psplu = None
+
+
 # Add bicgstab solver which is not yet in cupyx (taken from pyamg project)
 def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
              callback=None, residuals=None, atol=1e-8):
