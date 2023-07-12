@@ -654,6 +654,13 @@ except AttributeError:
     pass
 
 
+try:
+    class PyPardisoSolver(DirectSolver):
+        default_preconditioner = precon.pypardiso
+except AttributeError:
+    pass
+
+
 class IterativeSolver(LinearSolver):
     default_preconditioner = precon.inexact
     default_method = methods.iterative

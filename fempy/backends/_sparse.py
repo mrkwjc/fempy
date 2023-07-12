@@ -34,6 +34,35 @@ except ImportError:
     usplu = None
 
 
+# Wrap pypardiso direct solver
+try:
+    import pypardiso
+
+    if np.cupy is None:
+        class psplu:
+            def __init__(self, A, **kwargs):
+                self.A = A
+
+            def solve(self, b):
+                # this works on default pypardiso.PyPardisoSolver, A is
+                # factorized, so recalling spsolve with the same A is fast
+                x = pypardiso.spsolve(self.A, b, factorize=True)
+                return x
+    else:
+        class psplu:
+            def __init__(self, A, **kwargs):
+                self.A = A.get()
+
+            def solve(self, b):
+                # this works on default pypardiso.PyPardisoSolver, A is
+                # factorized, so recalling spsolve with the same A is fast
+                x = pypardiso.spsolve(self.A, np.asnumpy(b), factorize=True)
+                return np.asarray(x)
+
+except ImportError:
+    psplu = None
+
+
 # Add bicgstab solver which is not yet in cupyx (taken from pyamg project)
 def bicgstab(A, b, x0=None, tol=1e-8, maxiter=None, xtype=None, M=None,
              callback=None, residuals=None, atol=1e-8):

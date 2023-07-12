@@ -52,6 +52,14 @@ class Test_Preconditioners:
         x = p(self.As)*self.b
         assert np.allclose(x, self.x)
 
+    def test_pypardiso_preconditioner(self):
+        pytest.importorskip('pypardiso')
+        p = precon.pypardiso()
+        x = p(self.Ad)*self.b
+        assert np.allclose(x, self.x)
+        x = p(self.As)*self.b
+        assert np.allclose(x, self.x)
+
     @pytest.mark.skipif(np.cupy is not None,
                         reason='pyamg not working with cupy')
     def test_amg_preconditioner(self):
