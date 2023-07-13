@@ -50,13 +50,16 @@ if backend in ['cupy', 'Cupy', 'CUPY']:
 
         # Cupy has no add.at
         def addat(a, indices, b=None):
-            if hasattr(a, 'field'):
-                a = a.field
-            if hasattr(indices, 'field'):
-                indices = indices.field
-            if hasattr(b, 'field'):
-                b = b.field
-            cupyx.scatter_add(a, indices, b)
+            if int(cupy.__version__.split('.')[0]) < 12:
+                if hasattr(a, 'field'):
+                    a = a.field
+                if hasattr(indices, 'field'):
+                    indices = indices.field
+                if hasattr(b, 'field'):
+                    b = b.field
+                cupyx.scatter_add(a, indices, b)
+            else:
+                return add.at(a, indices, b)
 
     except Exception as e:
         import warnings

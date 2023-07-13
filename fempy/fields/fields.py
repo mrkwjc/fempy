@@ -356,7 +356,7 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         return self.__class__(data, prefix=self.prefix, groups=self.groups)
 
     def wrap(self, data):
-        if isinstance(data, np.dtype):
+        if isinstance(data, np.dtype) or data is None:
             return data
         if not isinstance(data, tuple):
             data = np.asarray(data)
