@@ -105,6 +105,7 @@ class Simple2D(object):
                       ngroups=self.ngroups)
 
     def domain2Dmv(self, v=[0, 0]):
+        v = np.asarray(v)
         self.coors[4] += v  # move center point
         d = self.domain2D
         self.coors[4] -= v  # restore center point
