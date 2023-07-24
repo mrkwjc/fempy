@@ -350,6 +350,19 @@ class Test_nField(Simple3D):
         assert isinstance(np.sum(f, f.saxes), nScalar)
         assert isinstance(np.sum(f, 0), np.ndarray)
 
+    def test_average(self):
+        d = self.domain
+        f = nField(d, [2, 3, 4.])  # scalar
+        assert np.allclose(f.average, [2, 3, 4])
+        f[0] = 0
+        assert not np.allclose(f.average, [2, 3, 4])
+        f = nField(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])  # tensor
+        assert np.allclose(f.average,
+                           [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
+        f[0] = 0
+        assert not np.allclose(f.average,
+                               [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
+
 
 if __name__ == '__main__':
     # Run tests from current file

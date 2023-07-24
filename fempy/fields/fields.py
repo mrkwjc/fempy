@@ -310,6 +310,10 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
     def shape(self):
         return self.field.shape
 
+    @property
+    def average(self):
+        return self.mean(axis=self.paxes)
+
     def __getitem__(self, key):
         key = self._get_key(key)
         return np.ndarray.__getitem__(self.field, key)

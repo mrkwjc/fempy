@@ -55,6 +55,15 @@ class nField(Field):
         self.domain = getattr(field, 'domain', None)
 
     @property
+    def average(self):
+        IDX = 'IJKLMNOPQR'[:self.prefix]
+        idx = 'ijklmnopqr'[:self.sufix]
+        subs = f'{IDX}{idx},{IDX}->{idx}'
+        jvol = self.domain.nvol
+        vol = self.domain.vol
+        return np.einsum(subs, self, jvol)/vol
+
+    @property
     def ndofs(self):
         return math.prod(self.sshape)
 

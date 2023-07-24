@@ -56,6 +56,15 @@ class gField(Field):
         self.domain = getattr(field, 'domain', None)
 
     @property
+    def average(self):
+        IDX = 'IJKLMNOPQR'[:self.prefix]
+        idx = 'ijklmnopqr'[:self.sufix]
+        subs = f'{IDX}{idx},{IDX}->{idx}'
+        jvol = self.domain.gvol
+        vol = self.domain.vol
+        return np.einsum(subs, self, jvol)/vol
+
+    @property
     def groups(self):
         return self.domain.egroups
 

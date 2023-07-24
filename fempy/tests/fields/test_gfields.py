@@ -359,6 +359,19 @@ class Test_gField(common.Simple3D):
         assert type(dot(v, v)) == gScalar
         assert type(dot(t2, t2)) == gTensor
 
+    def test_average(self):
+        d = self.domain
+        f = gField(d, [2, 3, 4.])  # scalar
+        assert np.allclose(f.average, [2, 3, 4])
+        f[0] = 0
+        assert not np.allclose(f.average, [2, 3, 4])
+        f = gField(d, [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])  # tensor
+        assert np.allclose(f.average,
+                           [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
+        f[0] = 0
+        assert not np.allclose(f.average,
+                               [[1., 1., 0.], [1., 1., 0.], [2., 2., 1.]])
+
 
 if __name__ == '__main__':
     # Run tests from current file

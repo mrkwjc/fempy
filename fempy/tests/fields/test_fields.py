@@ -120,6 +120,10 @@ class Test_Field:
         assert isinstance(np.sum(f, 2), Field)
         assert isinstance(np.sum(f, 0), np.ndarray)
 
+    def test_average(self):
+        f = Field(self.r4, 2)
+        assert np.allclose(f.average, self.r4.mean(axis=(0, 1)))
+
 
 if __name__ == '__main__':
     # Run tests from current file
