@@ -413,6 +413,7 @@ class LinearSolver(Solver):
         return self.l - self.b
 
     def _update_K(self):
+        # self.K = None if self.preconditioner is None else self.model.jac
         self.K = self.model.jac
 
     def _update_B(self):
@@ -671,20 +672,26 @@ class BicgstabSolver(LinearSolver):
     default_method = methods.bicgstab
 
 
+class GmresSolver(LinearSolver):
+    default_preconditioner = precon.inexact
+    default_method = methods.gmres
+
+
+class CgsSolver(LinearSolver):
+    default_preconditioner = precon.inexact
+    default_method = methods.cgs
+
+
+# class CgSolver(LinearSolver):
+#     default_preconditioner = precon.inexact
+#     default_method = methods.cg
+
+
 if np.cupy is None:
     class LgmresSolver(LinearSolver):
         default_preconditioner = precon.inexact
         default_method = methods.lgmres
 
-
-    class GmresSolver(LinearSolver):
-        default_preconditioner = precon.inexact
-        default_method = methods.gmres
-
-
-    class CgsSolver(LinearSolver):
-        default_preconditioner = precon.inexact
-        default_method = methods.cgs
 
 
 # if pyamg is present

@@ -50,26 +50,20 @@ class bicgstab(iterative):
 #     method = staticmethod(sparse.linalg.cg)
 
 
+class cgs(iterative):
+    # default_options = {'atol': 'legacy'}  # old behavior
+    method = staticmethod(sparse.linalg.cgs)
+
+
+class gmres(iterative):
+    method = staticmethod(sparse.linalg.gmres)
+    # default_options = {'atol': 'legacy'}  # old behavior
+
+
 if np.cupy is None:
     class lgmres(iterative):
         # default_options = {'atol': 'legacy'}  # old behavior
         method = staticmethod(sparse.linalg.lgmres)
-
-
-    class gmres(iterative):
-        method = staticmethod(sparse.linalg.gmres)
-        default_options = {'atol': 'legacy'}  # old behavior
-
-
-    # Seems to not work without preconditioner
-    #class cg(iterative):
-    #    method = staticmethod(sparse.linalg.cg)
-
-
-    class cgs(iterative):
-        default_options = {'atol': 'legacy'}  # old behavior
-        method = staticmethod(sparse.linalg.cgs)
-
 
     # This is solver only for symmetric systems - need to be tested
     # class Minres(IterativeSolver):
