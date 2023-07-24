@@ -312,11 +312,13 @@ def Square(N=7, elsize=1., order=1, name=None, verbose=False, quads=False):
     gmsh.model.occ.addRectangle(0, 0, 0, N, N, tag=1)
     gmsh.model.occ.synchronize()
 
+    incomplete = np.allclose(order, 1.5)
     gmsh.option.setNumber('Mesh.MeshSizeMax', elsize)
-    gmsh.option.setNumber('Mesh.ElementOrder', order)
+    gmsh.option.setNumber('Mesh.ElementOrder', order if not incomplete else 2)
     if quads:
-        assert order == 1
         gmsh.model.mesh.setTransfiniteAutomatic()
+        if incomplete:
+            gmsh.option.setNumber('Mesh.SecondOrderIncomplete', 1)
     d = Gmsh(name).domain()
     gmsh.model.remove()
     gmsh.finalize()

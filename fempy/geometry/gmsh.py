@@ -50,6 +50,7 @@ class Gmsh(object):
                 'hexahedron27': 12,
                 'prism18':      13,
                 'pyramid14':    14,
+                'quad8':        16,
                 'line4':        26,
                 'quad16':       36,
                 }
@@ -138,6 +139,9 @@ class Gmsh(object):
             if order in [1, 2]:
                 # self.options.Mesh.ElementOrder = order
                 self.add_custom_line(f"Mesh.ElementOrder = {order}")
+            elif np.allclose(order, 1.5):
+                self.add_custom_line("Mesh.ElementOrder = 2")
+                self.add_custom_line("Mesh.SecondOrderIncomplete = 1")
             else:
                 raise ValueError('Not supported order: %s' % order)
         self.verbose = verbose
