@@ -8,7 +8,7 @@ from fempy.compat import builtins
 from fempy.backends import np
 from fempy.fields.nfields import nScalar, nVector
 from fempy.fields.gfields import gScalar, gVector, gTensor, gMatrix
-# from fempy.fields.efields import eScalar
+from fempy.fields.efields import eScalar
 from fempy.fields.algebra import normalize
 from fempy.domain.elems import guess_etype
 import fempy.domain.tools as tools
@@ -239,8 +239,8 @@ class BaseDomain(object):
     @property
     def evol(self):
         evol = self.gvol.sum(1)
-        return evol
-        # return eScalar(self, evol)
+        # return evol
+        return eScalar(self, evol)
 
     @property
     def vol(self):
