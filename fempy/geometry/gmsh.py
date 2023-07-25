@@ -33,7 +33,8 @@ class Gmsh(object):
                  13: (3, 'pris18'),
                  14: (3, 'pyra14'),
                  15: (0, 'point'),
-                 16: (2, 'quad8')}
+                 16: (2, 'quad8'),
+                 17: (3, 'hexa20')}
     __meshio_eltypes = {
                 'vertex':       15,
                 'line':          1,
@@ -51,6 +52,7 @@ class Gmsh(object):
                 'prism18':      13,
                 'pyramid14':    14,
                 'quad8':        16,
+                'hexahedron20': 17,
                 'line4':        26,
                 'quad16':       36,
                 }

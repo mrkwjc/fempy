@@ -45,6 +45,7 @@ num_nodes_per_cell = {
     'prism18': 18,
     'pyramid14': 14,
     'quad8': 8,
+    'hexahedron20': 20,
     'line4': 4,
     'quad16': 16,
     }
@@ -68,6 +69,7 @@ _gmsh_to_meshio_type = {
         13: 'prism18',
         14: 'pyramid14',
         16: 'quad8',
+        17: 'hexahedron20',
         26: 'line4',
         36: 'quad16',
         }
@@ -78,12 +80,13 @@ _fempy_to_meshio_type = {
         'line2': 'line',
         'line3': 'line3',
         'tria3': 'triangle',
-        'quad4': 'quad',
         'tria6': 'triangle6',
+        'quad4': 'quad',
         'quad8': 'quad8',
         'tetr4': 'tetra',
+        'tetr10': 'tetra10',
         'hexa8': 'hexahedron',
-        'tetr10': 'tetra10'
+        'hexa20': 'hexahedron20'
         }
 _meshio_to_fempy_type = {v: k for k, v in _fempy_to_meshio_type.items()}
 

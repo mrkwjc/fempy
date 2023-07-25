@@ -108,22 +108,6 @@ class TestVolume(TestDomain):
         aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
         assert len(b.egroups['__inner__']) > 0
 
-    def test_hexa8_outer_inner(self):
-        # test outer and inner
-        d = common.Box(7, order=1, hexa=True)
-        self.call_attributes(d)
-        self.get_built_in_ngroups(d)
-        b = d.boundary
-        aaae = np.testing.assert_array_almost_equal
-        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
-        assert len(b.egroups['__inner__']) == 0
-        aaae(d.coors['__OUTER__'], b.coors['__OUTER__'])
-        # test outer and inner - SUBDOMAIN
-        b = d.interior.boundary
-        aaae = np.testing.assert_array_almost_equal
-        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
-        assert len(b.egroups['__inner__']) == 0
-
     def test_tetr10(self):
         coors = np.loadtxt(testdata + 'cylinder10n.coors')
         conec = np.loadtxt(testdata + 'cylinder10n.conec', dtype=int)
@@ -147,6 +131,40 @@ class TestVolume(TestDomain):
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
         assert len(b.egroups['__inner__']) > 0
+
+    def test_hexa8_outer_inner(self):
+        # test outer and inner
+        d = common.Box(7, order=1, hexa=True)
+        assert d.etype.name == 'hexa8'
+        self.call_attributes(d)
+        self.get_built_in_ngroups(d)
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) == 0
+        aaae(d.coors['__OUTER__'], b.coors['__OUTER__'])
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) == 0
+
+    def test_hexa20_outer_inner(self):
+        # test outer and inner
+        d = common.Box(7, order=1.5, hexa=True)
+        assert d.etype.name == 'hexa20'
+        self.call_attributes(d)
+        self.get_built_in_ngroups(d)
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) == 0
+        aaae(d.coors['__OUTER__'], b.coors['__OUTER__'])
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) == 0
 
     def test_bbox_Volume3D(self):
         d = common.BoxWithBall(hole=True, order=2)
