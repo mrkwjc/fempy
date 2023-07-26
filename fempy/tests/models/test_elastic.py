@@ -538,6 +538,15 @@ class Test_Elastic(object):
         m.solve()
         assert np.allclose(m.u['__top__', 1], -1.5925e-2)
 
+        m = PlaneStrain(common.Square(7, order=2, quads=True))
+        assert m.domain.etype.name == 'quad9'
+        m.ev(20000, 0.3)
+        m.bcs['__bottom__', 1] = True
+        m.bcs['__bottom__*__left__'] = True
+        m.p['__top__'] = -50.
+        m.solve()
+        assert np.allclose(m.u['__top__', 1], -1.5925e-2)
+
     def test_hexa_tetra(self):
         from fempy.models.elastic import LinearElastic3D
         m = LinearElastic3D(common.Box(7, order=1))

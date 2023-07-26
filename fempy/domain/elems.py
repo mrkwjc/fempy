@@ -523,6 +523,129 @@ class Quad84(Quad89):
     gweights = np.array([1., 1., 1., 1.])
 
 
+class Quad99(Element):
+    """
+    9-noded quadrangle with 9 Gauss points
+    """
+    # Name used throughout fempy
+    name = 'quad9'
+    # Coordinates of nodes
+    ncoors = np.array([[-1., -1.], [1., -1.], [1., 1.], [-1, 1.],
+                       [0, -1], [1, 0], [0, 1], [-1, 0], [0., 0.]])
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[-np.sqrt(0.6), -np.sqrt(0.6)],
+                       [np.sqrt(0.6), -np.sqrt(0.6)],
+                       [np.sqrt(0.6), np.sqrt(0.6)],
+                       [-np.sqrt(0.6), np.sqrt(0.6)],
+                       [0, -np.sqrt(0.6)],
+                       [np.sqrt(0.6), 0],
+                       [0, np.sqrt(0.6)],
+                       [-np.sqrt(0.6), 0],
+                       [0., 0.]])
+    gweights = np.array([25/81., 25/81., 25/81., 25/81.,
+                         40/81., 40/81., 40/81., 40/81.,
+                         64/81.])
+    # Face ordering
+    faces = np.array([[0, 1, 4], [1, 2, 5], [2, 3, 6], [3, 0, 7]])
+    # Face element type
+    btype = Line32
+
+    # Shape functions...
+    def shp(self, xloc):
+        xi, et = xloc
+        shp = np.zeros(9)
+        shp[0] = xi*(1-xi)*et*(1-et)/4.
+        shp[1] = -xi*(1+xi)*et*(1-et)/4.
+        shp[2] = xi*(1+xi)*et*(1+et)/4.
+        shp[3] = -xi*(1-xi)*et*(1+et)/4.
+        shp[4] = -(1+xi)*(1-xi)*(1-et)*et/2.
+        shp[5] = xi*(1+xi)*(1+et)*(1-et)/2.
+        shp[6] = (1+xi)*(1-xi)*(1+et)*et/2.
+        shp[7] = -xi*(1-xi)*(1-et)*(1+et)/2.
+        shp[8] = (1-xi**2)*(1-et**2)
+        return shp
+
+    # ...and their derivatives
+    def shpd(self, xloc):
+        xi, et = xloc
+        dshp = np.zeros((9, 2))
+        dshp[0, 0] = 0.25*et*(et - 1)*(2*xi - 1)
+        dshp[0, 1] = 0.25*xi*(2*et - 1)*(xi - 1)
+        dshp[1, 0] = 0.25*et*(et - 1)*(2*xi + 1)
+        dshp[1, 1] = 0.25*xi*(2*et - 1)*(xi + 1)
+        dshp[2, 0] = 0.25*et*(et + 1)*(2*xi + 1)
+        dshp[2, 1] = 0.25*xi*(2*et + 1)*(xi + 1)
+        dshp[3, 0] = 0.25*et*(et + 1)*(2*xi - 1)
+        dshp[3, 1] = 0.25*xi*(2*et + 1)*(xi - 1)
+        dshp[4, 0] = et*xi*(1 - et)
+        dshp[4, 1] = 0.5*(1 - 2*et)*(xi - 1)*(xi + 1)
+        dshp[5, 0] = 0.5*(et - 1)*(et + 1)*(-2*xi - 1)
+        dshp[5, 1] = et*xi*(-xi - 1)
+        dshp[6, 0] = et*xi*(-et - 1)
+        dshp[6, 1] = 0.5*(-2*et - 1)*(xi - 1)*(xi + 1)
+        dshp[7, 0] = 0.5*(1 - 2*xi)*(et - 1)*(et + 1)
+        dshp[7, 1] = et*xi*(1 - xi)
+        dshp[8, 0] = 2*xi*(et**2 - 1)
+        dshp[8, 1] = 2*et*(xi**2 - 1)
+        return dshp
+
+    # ...and their second derivatives
+    def shpd2(self, xloc):
+        xi, et = xloc
+        dshp2 = np.zeros((9, 2, 2))
+        dshp2[0, 0, 0] = 0.5*et*(et - 1)
+        dshp2[0, 0, 1] = (2*et - 1)*(0.5*xi - 0.25)
+        dshp2[0, 1, 0] = (0.5*et - 0.25)*(2*xi - 1)
+        dshp2[0, 1, 1] = 0.5*xi*(xi - 1)
+        dshp2[1, 0, 0] = 0.5*et*(et - 1)
+        dshp2[1, 0, 1] = (2*et - 1)*(0.5*xi + 0.25)
+        dshp2[1, 1, 0] = (0.5*et - 0.25)*(2*xi + 1)
+        dshp2[1, 1, 1] = 0.5*xi*(xi + 1)
+        dshp2[2, 0, 0] = 0.5*et*(et + 1)
+        dshp2[2, 0, 1] = (2*et + 1)*(0.5*xi + 0.25)
+        dshp2[2, 1, 0] = (0.5*et + 0.25)*(2*xi + 1)
+        dshp2[2, 1, 1] = 0.5*xi*(xi + 1)
+        dshp2[3, 0, 0] = 0.5*et*(et + 1)
+        dshp2[3, 0, 1] = (2*et + 1)*(0.5*xi - 0.25)
+        dshp2[3, 1, 0] = (0.5*et + 0.25)*(2*xi - 1)
+        dshp2[3, 1, 1] = 0.5*xi*(xi - 1)
+        dshp2[4, 0, 0] = et*(1 - et)
+        dshp2[4, 0, 1] = xi*(1 - 2*et)
+        dshp2[4, 1, 0] = xi*(1.0 - 2.0*et)
+        dshp2[4, 1, 1] = 1.0 - 1.0*xi**2
+        dshp2[5, 0, 0] = 1.0 - 1.0*et**2
+        dshp2[5, 0, 1] = et*(-2.0*xi - 1.0)
+        dshp2[5, 1, 0] = et*(-2*xi - 1)
+        dshp2[5, 1, 1] = -xi*(xi + 1)
+        dshp2[6, 0, 0] = -et*(et + 1)
+        dshp2[6, 0, 1] = xi*(-2*et - 1)
+        dshp2[6, 1, 0] = xi*(-2.0*et - 1.0)
+        dshp2[6, 1, 1] = 1.0 - 1.0*xi**2
+        dshp2[7, 0, 0] = 1.0 - 1.0*et**2
+        dshp2[7, 0, 1] = et*(1.0 - 2.0*xi)
+        dshp2[7, 1, 0] = et*(1 - 2*xi)
+        dshp2[7, 1, 1] = xi*(1 - xi)
+        dshp2[8, 0, 0] = 2*et**2 - 2
+        dshp2[8, 0, 1] = 4*et*xi
+        dshp2[8, 1, 0] = 4*et*xi
+        dshp2[8, 1, 1] = 2*xi**2 - 2
+        return dshp2
+
+
+class Quad94(Quad89):
+    """
+    9-noded quadrangle with 4 Gauss points
+    """
+    # Name used throughout fempy
+    name = 'quad9r'
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[-1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), +1/np.sqrt(3)],
+                       [-1/np.sqrt(3), +1/np.sqrt(3)]])
+    gweights = np.array([1., 1., 1., 1.])
+
+
 class Tetr41(Element):
     """
     4-noded tetrahedra with 1 Gauss points
@@ -1297,6 +1420,8 @@ etypes = {'point': Point10,
           'quad4r': Quad41,
           'quad8': Quad89,
           'quad8r': Quad84,
+          'quad9': Quad99,
+          'quad9r': Quad94,
           'tetr4': Tetr41,
           'tetr10': Tetr104,
           'hexa8': Hexa88,
@@ -1312,6 +1437,7 @@ edims = {(0, 1):  etypes['point'],
          (2, 6):  etypes['tria6'],
          (2, 4):  etypes['quad4'],
          (2, 8):  etypes['quad8'],
+         (2, 9):  etypes['quad9'],
          (3, 4):  etypes['tetr4'],
          (3, 10): etypes['tetr10'],
          (3, 8):  etypes['hexa8'],
@@ -1366,6 +1492,8 @@ def guess_etype(coors, conec, etype=None):
             else:
                 # TODO, this is wrong for shells with quad elements!
                 etype = Hexa88
+        elif enode == 9:  # quad9
+            etype = Quad99
         elif enode == 10:  # tetr10
             etype = Tetr104
         elif enode == 20:  # hexa20

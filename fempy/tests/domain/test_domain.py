@@ -270,6 +270,23 @@ class TestSurface(TestDomain):
         aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
         assert len(b.egroups['__inner__']) > 0
 
+    def test_quad9_outer_inner(self):
+        # test outer and inner
+        d = common.SquareWithCircle(hole=True, order=2, quads=True)
+        assert d.etype.name == 'quad9'
+        self.call_attributes(d)
+        self.get_built_in_ngroups(d)
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+        aaae(d.coors['__OUTER__'], b.coors['__OUTER__'])
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+
     def test_bbox_Surface2D(self):
         d = common.SquareWithCircle(hole=True, order=2)
         aaae = np.testing.assert_array_almost_equal
@@ -554,6 +571,34 @@ class TestSurface3D(TestDomain):
         # test outer and inner
         d = common.SquareWithCircle(hole=True, order=1.5, rotate=True,
                                     quads=True)
+        assert d.etype.name == 'quad8'
+        b = d.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+        aaae(d.coors['__OUTER__'], b.coors['__OUTER__'])
+        # test outer and inner - SUBDOMAIN
+        b = d.interior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+
+    def test_quad9(self):
+        from fempy.geometry import Gmsh
+        c = Gmsh(testdata + 'gmsh/paraboloid9n.geo').domain(order=2)
+        assert c.etype.name == 'quad9'
+        self.call_attributes(c)
+        c.tangent
+        c.normal
+        c.gjac
+        assert isinstance(c, Surface3D)
+        self.get_built_in_ngroups(c)
+
+    def test_quad9_outer_inner(self):
+        # test outer and inner
+        d = common.SquareWithCircle(hole=True, order=2, rotate=True,
+                                    quads=True)
+        assert d.etype.name == 'quad9'
         b = d.boundary
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
