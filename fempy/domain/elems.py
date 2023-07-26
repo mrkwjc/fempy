@@ -396,6 +396,17 @@ class Quad44(Element):
         return dshp2
 
 
+class Quad41(Quad44):
+    """
+    4-noded quadrangle with 1 Gauss point
+    """
+    # Name used throughout fempy
+    name = 'quad4r'
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[0., 0.]])
+    gweights = np.array([4.])
+
+
 class Quad89(Element):
     """
     8-noded (serendipity) quadrangle with 9 Gauss points
@@ -496,6 +507,20 @@ class Quad89(Element):
         dshp2[6, 1, 1] = 0
         dshp2[7, 1, 1] = 1.0*xi - 1.0
         return dshp2
+
+
+class Quad84(Quad89):
+    """
+    8-noded quadrangle with 4 Gauss points
+    """
+    # Name used throughout fempy
+    name = 'quad8r'
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[-1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), +1/np.sqrt(3)],
+                       [-1/np.sqrt(3), +1/np.sqrt(3)]])
+    gweights = np.array([1., 1., 1., 1.])
 
 
 class Tetr41(Element):
@@ -874,9 +899,22 @@ class Hexa88(Element):
         return dshp2
 
 
+class Hexa81(Hexa88):
+    """
+    8-noded hexahedra with 1 Gauss point
+    """
+    # Name used throughout fempy
+    name = 'hexa8r'
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[0., 0., 0.]])
+    gweights = np.array([8.])
+    # Face element type
+    btype = Quad41
+
+
 class Hexa2027(Element):
     """
-    8-noded hexahedra with 8 Gauss points
+    20-noded hexahedra with 27 Gauss points
     """
     # Name used throughout fempy
     name = 'hexa20'
@@ -1229,6 +1267,26 @@ class Hexa2027(Element):
         return dshp2
 
 
+class Hexa208(Hexa2027):
+    """
+    20-noded hexahedra with 8 Gauss points
+    """
+    # Name used throughout fempy
+    name = 'hexa20r'
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[-1/np.sqrt(3), -1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), -1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), +1/np.sqrt(3), -1/np.sqrt(3)],
+                       [-1/np.sqrt(3), +1/np.sqrt(3), -1/np.sqrt(3)],
+                       [-1/np.sqrt(3), -1/np.sqrt(3), +1/np.sqrt(3)],
+                       [+1/np.sqrt(3), -1/np.sqrt(3), +1/np.sqrt(3)],
+                       [+1/np.sqrt(3), +1/np.sqrt(3), +1/np.sqrt(3)],
+                       [-1/np.sqrt(3), +1/np.sqrt(3), +1/np.sqrt(3)]])
+    gweights = np.array([1., 1., 1., 1., 1., 1., 1., 1.])
+    # Face element type
+    btype = Quad84
+
+
 # Convenience definitions
 etypes = {'point': Point10,
           'line2': Line21,
@@ -1236,13 +1294,16 @@ etypes = {'point': Point10,
           'tria3': Tria31,
           'tria6': Tria63,
           'quad4': Quad44,
+          'quad4r': Quad41,
           'quad8': Quad89,
+          'quad8r': Quad84,
           'tetr4': Tetr41,
           'tetr10': Tetr104,
           'hexa8': Hexa88,
-          'hexa20': Hexa2027
+          'hexa8r': Hexa81,
+          'hexa20': Hexa2027,
+          'hexa20r': Hexa208
           }
-
 
 edims = {(0, 1):  etypes['point'],
          (1, 2):  etypes['line2'],
