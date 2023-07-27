@@ -549,14 +549,16 @@ class NGroups(collections.abc.MutableMapping):
             return tools.bool_index(self.domain.index.nidx.n, idx)
         if sortby is not None:
             coors = self.domain.coors[idx]
+            nd = self.domain.ndime
             for sc in sortby:
                 c = 0 if sc in (0, 'x') else None
                 c = 1 if c is None and sc in (1, 'y') else c
                 c = 2 if c is None and sc in (2, 'z') else c
                 assert c is not None, "Wrong sorting definition"
-                assert c < coors.shape[1], "Sorry, cannot sort by {}-th "
-                "dimension".format(c)
-                si = coors[:, c].argsort()
+                assert c < nd, f"Sorry, cannot sort by {c}-th dimension"
+                var = coors[:, c]
+                var += (1e-10*coors).sum(1)  # this allows for unique sort
+                si = var.argsort()
                 idx = idx[si]
                 coors = coors[si]
         if reverse:
