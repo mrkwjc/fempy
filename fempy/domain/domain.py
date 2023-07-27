@@ -724,7 +724,7 @@ def _bbox(domain, rtol=1e-8):
 
 
 def _outin(domain):
-    # TODO outer-inner should be on egroups
+    # TODO outer-inner should be on egroups not ngroups
     d = domain
     b = d.boundary
     f = d.faces
@@ -741,7 +741,20 @@ def _outin(domain):
             f.ngroups.local['__inner__'] = []
             return
         # Below line raises error in CUPY if len(edges.conec) == 0
-        segments = edges.conec[:, edges.etype.segments].reshape(-1, 2)
+        # segments = edges.conec[:, edges.etype.segments].reshape(-1, 2)
+        segments = edges.index.conec_on(b.index)[:, edges.etype.segments]
+        segments = segments.reshape(-1, 2)
+        if d.etype.name in ['hexa27', 'hexa27r']:
+            # this includes internal quad9 node to segments
+            # otherwise the __outer__, __inner__ face elements
+            # cannot be re-constructed from node index.
+            # this hack will disappear if __outer__, __inner__ will be
+            # properly implemented using directly face elements (not nodes!)
+            si1 = b.conec[:, (0, -1)]
+            si2 = b.conec[:, (1, -1)]
+            segments = np.concatenate((segments, si1, si2))
+        # edge_conec = tools.duplicate_rows(edges.conec, sort=True)
+        # edge_conec = edge_conec.reshape(-1, b.etype.nfaces)
         import networkx as nx
         g = nx.Graph()
         g.add_edges_from(segments.tolist())  # tolist just for CUPY
@@ -751,7 +764,7 @@ def _outin(domain):
             f.ngroups.local['__outer__'] = []
             f.ngroups.local['__inner__'] = []
         elif len(cycles) == 1:
-            idx = edges.index.nidx.lst[cycles[0]]  # on parent
+            idx = b.index.nidx.lst[cycles[0]]  # on parent (faces)
             f.ngroups.local['__outer__'] = idx  # cycles[0]
             f.ngroups.local['__inner__'] = []
         else:  # search for outer boundary
@@ -762,7 +775,7 @@ def _outin(domain):
                 if bxmin_c < bxmin:
                     bxmin = bxmin_c
                     idx = i
-            cycles = [edges.index.nidx.lst[c] for c in cycles]  # on parent
+            cycles = [b.index.nidx.lst[c] for c in cycles]  # on parent
             f.ngroups.local['__outer__'] = cycles.pop(idx)
             f.ngroups.local['__inner__'] = [item for cycle in cycles
                                             for item in cycle]

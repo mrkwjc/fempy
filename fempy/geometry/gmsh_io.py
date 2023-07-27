@@ -87,7 +87,8 @@ _fempy_to_meshio_type = {
         'tetr4': 'tetra',
         'tetr10': 'tetra10',
         'hexa8': 'hexahedron',
-        'hexa20': 'hexahedron20'
+        'hexa20': 'hexahedron20',
+        'hexa27': 'hexahedron27'
         }
 _meshio_to_fempy_type = {v: k for k, v in _fempy_to_meshio_type.items()}
 

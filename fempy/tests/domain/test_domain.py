@@ -144,10 +144,10 @@ class TestVolume(TestDomain):
         assert len(b.egroups['__inner__']) == 0
         aaae(d.coors['__OUTER__'], b.coors['__OUTER__'])
         # test outer and inner - SUBDOMAIN
-        b = d.interior.boundary
+        b = d.exterior.boundary
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
-        assert len(b.egroups['__inner__']) == 0
+        assert len(b.egroups['__inner__']) > 0
 
     def test_hexa20_outer_inner(self):
         # test outer and inner
@@ -161,10 +161,27 @@ class TestVolume(TestDomain):
         assert len(b.egroups['__inner__']) == 0
         aaae(d.coors['__OUTER__'], b.coors['__OUTER__'])
         # test outer and inner - SUBDOMAIN
-        b = d.interior.boundary
+        b = d.exterior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
+
+    def test_hexa27_outer_inner(self):
+        # test outer and inner
+        d = common.Box(7, order=2, hexa=True)
+        assert d.etype.name == 'hexa27'
+        self.call_attributes(d)
+        self.get_built_in_ngroups(d)
+        b = d.boundary
         aaae = np.testing.assert_array_almost_equal
         aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
         assert len(b.egroups['__inner__']) == 0
+        aaae(d.coors['__OUTER__'], b.coors['__OUTER__'])
+        # test outer and inner - SUBDOMAIN
+        b = d.exterior.boundary
+        aaae = np.testing.assert_array_almost_equal
+        aaae(b.egroups['__inner__'], b.egroups['boundary^__outer__'])
+        assert len(b.egroups['__inner__']) > 0
 
     def test_bbox_Volume3D(self):
         d = common.BoxWithBall(hole=True, order=2)

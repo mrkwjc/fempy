@@ -585,6 +585,15 @@ class Test_Elastic(object):
         m.solve()
         assert np.allclose(m.u['__top__', 1], -1.75e-2)
 
+        m = LinearElastic3D(common.Box(7, order=2, hexa=True))
+        assert m.domain.etype.name == 'hexa27'
+        m.ev(20000, 0.3)
+        m.bcs['__bottom__', 1] = True
+        m.bcs['__bottom__*__left__*__back__'] = True
+        m.p['__top__'] = -50.
+        m.solve()
+        assert np.allclose(m.u['__top__', 1], -1.75e-2)
+
 
 if __name__ == '__main__':
     # Run tests from current file

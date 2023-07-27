@@ -142,15 +142,6 @@ class Line21(Element):
         return dshp
 
 
-class Line22(Line21):
-    """
-    2-noded line with 2 Gauss points
-    """
-    # Coordinates and weights of Gauss points
-    gcoors = np.array([[-0.577350269189626], [0.577350269189626]])
-    gweights = np.array([1., 1.])
-
-
 class Line32(Element):
     """
     3-noded line with 2 Gauss points
@@ -233,20 +224,6 @@ class Tria31(Element):
         dshp[1, 1] = 0.
         dshp[2, 1] = 1.
         return dshp
-
-
-class Tria33(Tria31):
-    """
-    3-noded triangle with 3 Gauss points
-    """
-    # Coordinates and weights of Gauss points
-    gcoors = np.array([[0.166666666666667, 0.166666666666667],
-                       [0.666666666666667, 0.166666666666667],
-                       [0.166666666666667, 0.666666666666667]])
-    gweights = np.array([0.166666666666666, 0.166666666666666,
-                         0.166666666666666])
-    # Face element type
-    btype = Line22
 
 
 class Tria63(Element):
@@ -632,7 +609,7 @@ class Quad99(Element):
         return dshp2
 
 
-class Quad94(Quad89):
+class Quad94(Quad99):
     """
     9-noded quadrangle with 4 Gauss points
     """
@@ -1067,7 +1044,7 @@ class Hexa2027(Element):
     gcoors = np.array([[-_xg, -_xg, -_xg],
                        [+_xg, -_xg, -_xg],
                        [+_xg, +_xg, -_xg],
-                       [-_xg,  +_xg, -_xg],
+                       [-_xg, +_xg, -_xg],
                        [-_xg, -_xg, +_xg],
                        [+_xg, -_xg, +_xg],
                        [+_xg, +_xg, +_xg],
@@ -1410,6 +1387,479 @@ class Hexa208(Hexa2027):
     btype = Quad84
 
 
+class Hexa2727(Element):
+    """
+    27-noded hexahedra with 27 Gauss points
+    """
+    # Name used throughout fempy
+    name = 'hexa27'
+    # Coordinates of nodes
+    ncoors = np.array([[-1., -1., -1.],
+                       [+1., -1., -1.],
+                       [+1., +1., -1.],
+                       [-1., +1., -1.],
+                       [-1., -1., +1.],
+                       [+1., -1., +1.],
+                       [+1., +1., +1.],
+                       [-1., +1., +1.],
+                       [+0,  -1., -1.],
+                       [-1., +0., -1.],
+                       [-1., -1., +0.],
+                       [+1., +0., -1.],
+                       [+1., -1., +0.],
+                       [+0., +1., -1.],
+                       [+1., +1., +0.],
+                       [-1., +1., +0.],
+                       [+0., -1., +1.],
+                       [-1., +0., +1.],
+                       [+1., +0., +1.],
+                       [+0., +1., +1.],
+                       [+0., +0., -1.],
+                       [+0., -1., +0.],
+                       [-1., +0., +0.],
+                       [+1., +0., +0.],
+                       [+0., +1., +0.],
+                       [+0., +0., +1.],
+                       [+0., +0., +0.]])
+    # Coordinates and weights of Gauss points
+    _xg = np.sqrt(0.6)
+    gcoors = np.array([[-_xg, -_xg, -_xg],
+                       [+_xg, -_xg, -_xg],
+                       [+_xg, +_xg, -_xg],
+                       [-_xg, +_xg, -_xg],
+                       [-_xg, -_xg, +_xg],
+                       [+_xg, -_xg, +_xg],
+                       [+_xg, +_xg, +_xg],
+                       [-_xg, +_xg, +_xg],
+                       [+0,  -_xg, -_xg],
+                       [-_xg, +0., -_xg],
+                       [-_xg, -_xg, +0.],
+                       [+_xg, +0., -_xg],
+                       [+_xg, -_xg, +0.],
+                       [+0., +_xg, -_xg],
+                       [+_xg, +_xg, +0.],
+                       [-_xg, +_xg, +0.],
+                       [+0., -_xg, +_xg],
+                       [-_xg, +0., +_xg],
+                       [+_xg, +0., +_xg],
+                       [+0., +_xg, +_xg],
+                       [+0., +0., -_xg],
+                       [+0., -_xg, +0.],
+                       [-_xg, +0., +0.],
+                       [+_xg, +0., +0.],
+                       [+0., +_xg, +0.],
+                       [+0., +0., +_xg],
+                       [+0., +0., +0.]])
+    _w1 = (5*5*5)/(9*9*9)
+    _w2 = (5*5*8)/(9*9*9)
+    _w3 = (5*8*8)/(9*9*9)
+    _w4 = (8*8*8)/(9*9*9)
+    gweights = np.array([_w1, _w1, _w1, _w1, _w1, _w1, _w1, _w1,
+                         _w2, _w2, _w2, _w2,
+                         _w2, _w2, _w2, _w2,
+                         _w2, _w2, _w2, _w2,
+                         _w3, _w3, _w3, _w3, _w3, _w3,
+                         _w4])
+    # Face ordering
+    faces = np.array([[0, 4, 7, 3, 10, 17, 15, 9, 22],
+                      [1, 2, 6, 5, 11, 14, 18, 12, 23],
+                      [1, 5, 4, 0, 12, 16, 10, 8, 21],
+                      [2, 3, 7, 6, 13, 15, 19, 14, 24],
+                      [0, 3, 2, 1, 9, 13, 11, 8, 20],
+                      [4, 5, 6, 7, 16, 18, 19, 17, 25]])
+    # Face element type
+    btype = Quad99
+
+    # Shape functions...
+    def shp(self, xloc):
+        xi, et, ze = xloc
+        shp = np.zeros(27)
+        shp[0] = -0.125*et*xi*ze*(1 - et)*(1 - xi)*(1 - ze)
+        shp[1] = 0.125*et*xi*ze*(1 - et)*(1 - ze)*(xi + 1)
+        shp[2] = -0.125*et*xi*ze*(1 - ze)*(et + 1)*(xi + 1)
+        shp[3] = 0.125*et*xi*ze*(1 - xi)*(1 - ze)*(et + 1)
+        shp[4] = 0.125*et*xi*ze*(1 - et)*(1 - xi)*(ze + 1)
+        shp[5] = -0.125*et*xi*ze*(1 - et)*(xi + 1)*(ze + 1)
+        shp[6] = 0.125*et*xi*ze*(et + 1)*(xi + 1)*(ze + 1)
+        shp[7] = -0.125*et*xi*ze*(1 - xi)*(et + 1)*(ze + 1)
+        shp[8] = 0.25*et*ze*(1 - et)*(1 - xi**2)*(1 - ze)
+        shp[9] = 0.25*xi*ze*(1 - et**2)*(1 - xi)*(1 - ze)
+        shp[10] = 0.25*et*xi*(1 - et)*(1 - xi)*(1 - ze**2)
+        shp[11] = -0.25*xi*ze*(1 - et**2)*(1 - ze)*(xi + 1)
+        shp[12] = -0.25*et*xi*(1 - et)*(1 - ze**2)*(xi + 1)
+        shp[13] = -0.25*et*ze*(1 - xi**2)*(1 - ze)*(et + 1)
+        shp[14] = 0.25*et*xi*(1 - ze**2)*(et + 1)*(xi + 1)
+        shp[15] = -0.25*et*xi*(1 - xi)*(1 - ze**2)*(et + 1)
+        shp[16] = -0.25*et*ze*(1 - et)*(1 - xi**2)*(ze + 1)
+        shp[17] = -0.25*xi*ze*(1 - et**2)*(1 - xi)*(ze + 1)
+        shp[18] = 0.25*xi*ze*(1 - et**2)*(xi + 1)*(ze + 1)
+        shp[19] = 0.25*et*ze*(1 - xi**2)*(et + 1)*(ze + 1)
+        shp[20] = -ze*(0.5 - 0.5*xi**2)*(1 - et**2)*(1 - ze)
+        shp[21] = -et*(0.5 - 0.5*xi**2)*(1 - et)*(1 - ze**2)
+        shp[22] = -xi*(0.5 - 0.5*et**2)*(1 - xi)*(1 - ze**2)
+        shp[23] = xi*(0.5 - 0.5*et**2)*(1 - ze**2)*(xi + 1)
+        shp[24] = et*(0.5 - 0.5*xi**2)*(1 - ze**2)*(et + 1)
+        shp[25] = ze*(0.5 - 0.5*xi**2)*(1 - et**2)*(ze + 1)
+        shp[26] = (1 - et**2)*(1 - xi**2)*(1 - ze**2)
+        return shp
+
+    # ...and their derivatives
+    def shpd(self, xloc):
+        xi, et, ze = xloc
+        dshp = np.zeros((27, 3))
+        dshp[0, 0] = 0.125*et*ze*(et - 1)*(2*xi - 1)*(ze - 1)
+        dshp[0, 1] = 0.125*xi*ze*(2*et - 1)*(xi - 1)*(ze - 1)
+        dshp[0, 2] = 0.125*et*xi*(et - 1)*(xi - 1)*(2*ze - 1)
+        dshp[1, 0] = 0.125*et*ze*(et - 1)*(2*xi + 1)*(ze - 1)
+        dshp[1, 1] = 0.125*xi*ze*(2*et - 1)*(xi + 1)*(ze - 1)
+        dshp[1, 2] = 0.125*et*xi*(et - 1)*(xi + 1)*(2*ze - 1)
+        dshp[2, 0] = 0.125*et*ze*(et + 1)*(2*xi + 1)*(ze - 1)
+        dshp[2, 1] = 0.125*xi*ze*(2*et + 1)*(xi + 1)*(ze - 1)
+        dshp[2, 2] = 0.125*et*xi*(et + 1)*(xi + 1)*(2*ze - 1)
+        dshp[3, 0] = 0.125*et*ze*(et + 1)*(2*xi - 1)*(ze - 1)
+        dshp[3, 1] = 0.125*xi*ze*(2*et + 1)*(xi - 1)*(ze - 1)
+        dshp[3, 2] = 0.125*et*xi*(et + 1)*(xi - 1)*(2*ze - 1)
+        dshp[4, 0] = 0.125*et*ze*(et - 1)*(2*xi - 1)*(ze + 1)
+        dshp[4, 1] = 0.125*xi*ze*(2*et - 1)*(xi - 1)*(ze + 1)
+        dshp[4, 2] = 0.125*et*xi*(et - 1)*(xi - 1)*(2*ze + 1)
+        dshp[5, 0] = 0.125*et*ze*(et - 1)*(2*xi + 1)*(ze + 1)
+        dshp[5, 1] = 0.125*xi*ze*(2*et - 1)*(xi + 1)*(ze + 1)
+        dshp[5, 2] = 0.125*et*xi*(et - 1)*(xi + 1)*(2*ze + 1)
+        dshp[6, 0] = 0.125*et*ze*(et + 1)*(2*xi + 1)*(ze + 1)
+        dshp[6, 1] = 0.125*xi*ze*(2*et + 1)*(xi + 1)*(ze + 1)
+        dshp[6, 2] = 0.125*et*xi*(et + 1)*(xi + 1)*(2*ze + 1)
+        dshp[7, 0] = 0.125*et*ze*(et + 1)*(2*xi - 1)*(ze + 1)
+        dshp[7, 1] = 0.125*xi*ze*(2*et + 1)*(xi - 1)*(ze + 1)
+        dshp[7, 2] = 0.125*et*xi*(et + 1)*(xi - 1)*(2*ze + 1)
+        dshp[8, 0] = -0.5*et*xi*ze*(et - 1)*(ze - 1)
+        dshp[8, 1] = 0.25*ze*(1 - 2*et)*(xi**2 - 1)*(ze - 1)
+        dshp[8, 2] = 0.25*et*(1 - 2*ze)*(et - 1)*(xi**2 - 1)
+        dshp[9, 0] = 0.25*ze*(1 - 2*xi)*(et**2 - 1)*(ze - 1)
+        dshp[9, 1] = -0.5*et*xi*ze*(xi - 1)*(ze - 1)
+        dshp[9, 2] = 0.25*xi*(1 - 2*ze)*(et**2 - 1)*(xi - 1)
+        dshp[10, 0] = 0.25*et*(1 - 2*xi)*(et - 1)*(ze**2 - 1)
+        dshp[10, 1] = 0.25*xi*(1 - 2*et)*(xi - 1)*(ze**2 - 1)
+        dshp[10, 2] = -0.5*et*xi*ze*(et - 1)*(xi - 1)
+        dshp[11, 0] = 0.25*ze*(et**2 - 1)*(-2*xi - 1)*(ze - 1)
+        dshp[11, 1] = -0.5*et*xi*ze*(xi + 1)*(ze - 1)
+        dshp[11, 2] = 0.25*xi*(1 - 2*ze)*(et**2 - 1)*(xi + 1)
+        dshp[12, 0] = 0.25*et*(et - 1)*(-2*xi - 1)*(ze**2 - 1)
+        dshp[12, 1] = 0.25*xi*(1 - 2*et)*(xi + 1)*(ze**2 - 1)
+        dshp[12, 2] = -0.5*et*xi*ze*(et - 1)*(xi + 1)
+        dshp[13, 0] = -0.5*et*xi*ze*(et + 1)*(ze - 1)
+        dshp[13, 1] = 0.25*ze*(-2*et - 1)*(xi**2 - 1)*(ze - 1)
+        dshp[13, 2] = 0.25*et*(1 - 2*ze)*(et + 1)*(xi**2 - 1)
+        dshp[14, 0] = 0.25*et*(et + 1)*(-2*xi - 1)*(ze**2 - 1)
+        dshp[14, 1] = 0.25*xi*(-2*et - 1)*(xi + 1)*(ze**2 - 1)
+        dshp[14, 2] = -0.5*et*xi*ze*(et + 1)*(xi + 1)
+        dshp[15, 0] = 0.25*et*(1 - 2*xi)*(et + 1)*(ze**2 - 1)
+        dshp[15, 1] = 0.25*xi*(-2*et - 1)*(xi - 1)*(ze**2 - 1)
+        dshp[15, 2] = -0.5*et*xi*ze*(et + 1)*(xi - 1)
+        dshp[16, 0] = -0.5*et*xi*ze*(et - 1)*(ze + 1)
+        dshp[16, 1] = 0.25*ze*(1 - 2*et)*(xi**2 - 1)*(ze + 1)
+        dshp[16, 2] = 0.25*et*(et - 1)*(xi**2 - 1)*(-2*ze - 1)
+        dshp[17, 0] = 0.25*ze*(1 - 2*xi)*(et**2 - 1)*(ze + 1)
+        dshp[17, 1] = -0.5*et*xi*ze*(xi - 1)*(ze + 1)
+        dshp[17, 2] = 0.25*xi*(et**2 - 1)*(xi - 1)*(-2*ze - 1)
+        dshp[18, 0] = 0.25*ze*(et**2 - 1)*(-2*xi - 1)*(ze + 1)
+        dshp[18, 1] = -0.5*et*xi*ze*(xi + 1)*(ze + 1)
+        dshp[18, 2] = 0.25*xi*(et**2 - 1)*(xi + 1)*(-2*ze - 1)
+        dshp[19, 0] = -0.5*et*xi*ze*(et + 1)*(ze + 1)
+        dshp[19, 1] = 0.25*ze*(-2*et - 1)*(xi**2 - 1)*(ze + 1)
+        dshp[19, 2] = 0.25*et*(et + 1)*(xi**2 - 1)*(-2*ze - 1)
+        dshp[20, 0] = 1.0*xi*ze*(et**2 - 1)*(ze - 1)
+        dshp[20, 1] = 1.0*et*ze*(xi**2 - 1)*(ze - 1)
+        dshp[20, 2] = 0.5*(et**2 - 1)*(xi**2 - 1)*(2*ze - 1)
+        dshp[21, 0] = 1.0*et*xi*(et - 1)*(ze**2 - 1)
+        dshp[21, 1] = 0.5*(2*et - 1)*(xi**2 - 1)*(ze**2 - 1)
+        dshp[21, 2] = 1.0*et*ze*(et - 1)*(xi**2 - 1)
+        dshp[22, 0] = 0.5*(et**2 - 1)*(2*xi - 1)*(ze**2 - 1)
+        dshp[22, 1] = 1.0*et*xi*(xi - 1)*(ze**2 - 1)
+        dshp[22, 2] = 1.0*xi*ze*(et**2 - 1)*(xi - 1)
+        dshp[23, 0] = 0.5*(et**2 - 1)*(2*xi + 1)*(ze**2 - 1)
+        dshp[23, 1] = 1.0*et*xi*(xi + 1)*(ze**2 - 1)
+        dshp[23, 2] = 1.0*xi*ze*(et**2 - 1)*(xi + 1)
+        dshp[24, 0] = 1.0*et*xi*(et + 1)*(ze**2 - 1)
+        dshp[24, 1] = 0.5*(2*et + 1)*(xi**2 - 1)*(ze**2 - 1)
+        dshp[24, 2] = 1.0*et*ze*(et + 1)*(xi**2 - 1)
+        dshp[25, 0] = 1.0*xi*ze*(et**2 - 1)*(ze + 1)
+        dshp[25, 1] = 1.0*et*ze*(xi**2 - 1)*(ze + 1)
+        dshp[25, 2] = 0.5*(et**2 - 1)*(xi**2 - 1)*(2*ze + 1)
+        dshp[26, 0] = -2*xi*(et**2 - 1)*(ze**2 - 1)
+        dshp[26, 1] = -2*et*(xi**2 - 1)*(ze**2 - 1)
+        dshp[26, 2] = -2*ze*(et**2 - 1)*(xi**2 - 1)
+        return dshp
+
+    # ...and their second derivatives
+    def shpd2(self, xloc):
+        xi, et, ze = xloc
+        dshp2 = np.zeros((27, 3, 3))
+        dshp2[0, 0, 0] = 0.25*et*ze*(et - 1)*(ze - 1)
+        dshp2[0, 0, 1] = 0.125*ze*(2*et - 1)*(2*xi - 1)*(ze - 1)
+        dshp2[0, 0, 2] = 0.125*et*(et - 1)*(2*xi - 1)*(2*ze - 1)
+        dshp2[0, 1, 0] = 0.125*ze*(2*et - 1)*(2*xi - 1)*(ze - 1)
+        dshp2[0, 1, 1] = 0.25*xi*ze*(xi - 1)*(ze - 1)
+        dshp2[0, 1, 2] = 0.125*xi*(2*et - 1)*(xi - 1)*(2*ze - 1)
+        dshp2[0, 2, 0] = 0.125*et*(et - 1)*(2*xi - 1)*(2*ze - 1)
+        dshp2[0, 2, 1] = 0.125*xi*(2*et - 1)*(xi - 1)*(2*ze - 1)
+        dshp2[0, 2, 2] = 0.25*et*xi*(et - 1)*(xi - 1)
+        dshp2[1, 0, 0] = 0.25*et*ze*(et - 1)*(ze - 1)
+        dshp2[1, 0, 1] = 0.125*ze*(2*et - 1)*(2*xi + 1)*(ze - 1)
+        dshp2[1, 0, 2] = 0.125*et*(et - 1)*(2*xi + 1)*(2*ze - 1)
+        dshp2[1, 1, 0] = 0.125*ze*(2*et - 1)*(2*xi + 1)*(ze - 1)
+        dshp2[1, 1, 1] = 0.25*xi*ze*(xi + 1)*(ze - 1)
+        dshp2[1, 1, 2] = 0.125*xi*(2*et - 1)*(xi + 1)*(2*ze - 1)
+        dshp2[1, 2, 0] = 0.125*et*(et - 1)*(2*xi + 1)*(2*ze - 1)
+        dshp2[1, 2, 1] = 0.125*xi*(2*et - 1)*(xi + 1)*(2*ze - 1)
+        dshp2[1, 2, 2] = 0.25*et*xi*(et - 1)*(xi + 1)
+        dshp2[2, 0, 0] = 0.25*et*ze*(et + 1)*(ze - 1)
+        dshp2[2, 0, 1] = 0.125*ze*(2*et + 1)*(2*xi + 1)*(ze - 1)
+        dshp2[2, 0, 2] = 0.125*et*(et + 1)*(2*xi + 1)*(2*ze - 1)
+        dshp2[2, 1, 0] = 0.125*ze*(2*et + 1)*(2*xi + 1)*(ze - 1)
+        dshp2[2, 1, 1] = 0.25*xi*ze*(xi + 1)*(ze - 1)
+        dshp2[2, 1, 2] = 0.125*xi*(2*et + 1)*(xi + 1)*(2*ze - 1)
+        dshp2[2, 2, 0] = 0.125*et*(et + 1)*(2*xi + 1)*(2*ze - 1)
+        dshp2[2, 2, 1] = 0.125*xi*(2*et + 1)*(xi + 1)*(2*ze - 1)
+        dshp2[2, 2, 2] = 0.25*et*xi*(et + 1)*(xi + 1)
+        dshp2[3, 0, 0] = 0.25*et*ze*(et + 1)*(ze - 1)
+        dshp2[3, 0, 1] = 0.125*ze*(2*et + 1)*(2*xi - 1)*(ze - 1)
+        dshp2[3, 0, 2] = 0.125*et*(et + 1)*(2*xi - 1)*(2*ze - 1)
+        dshp2[3, 1, 0] = 0.125*ze*(2*et + 1)*(2*xi - 1)*(ze - 1)
+        dshp2[3, 1, 1] = 0.25*xi*ze*(xi - 1)*(ze - 1)
+        dshp2[3, 1, 2] = 0.125*xi*(2*et + 1)*(xi - 1)*(2*ze - 1)
+        dshp2[3, 2, 0] = 0.125*et*(et + 1)*(2*xi - 1)*(2*ze - 1)
+        dshp2[3, 2, 1] = 0.125*xi*(2*et + 1)*(xi - 1)*(2*ze - 1)
+        dshp2[3, 2, 2] = 0.25*et*xi*(et + 1)*(xi - 1)
+        dshp2[4, 0, 0] = 0.25*et*ze*(et - 1)*(ze + 1)
+        dshp2[4, 0, 1] = 0.125*ze*(2*et - 1)*(2*xi - 1)*(ze + 1)
+        dshp2[4, 0, 2] = 0.125*et*(et - 1)*(2*xi - 1)*(2*ze + 1)
+        dshp2[4, 1, 0] = 0.125*ze*(2*et - 1)*(2*xi - 1)*(ze + 1)
+        dshp2[4, 1, 1] = 0.25*xi*ze*(xi - 1)*(ze + 1)
+        dshp2[4, 1, 2] = 0.125*xi*(2*et - 1)*(xi - 1)*(2*ze + 1)
+        dshp2[4, 2, 0] = 0.125*et*(et - 1)*(2*xi - 1)*(2*ze + 1)
+        dshp2[4, 2, 1] = 0.125*xi*(2*et - 1)*(xi - 1)*(2*ze + 1)
+        dshp2[4, 2, 2] = 0.25*et*xi*(et - 1)*(xi - 1)
+        dshp2[5, 0, 0] = 0.25*et*ze*(et - 1)*(ze + 1)
+        dshp2[5, 0, 1] = 0.125*ze*(2*et - 1)*(2*xi + 1)*(ze + 1)
+        dshp2[5, 0, 2] = 0.125*et*(et - 1)*(2*xi + 1)*(2*ze + 1)
+        dshp2[5, 1, 0] = 0.125*ze*(2*et - 1)*(2*xi + 1)*(ze + 1)
+        dshp2[5, 1, 1] = 0.25*xi*ze*(xi + 1)*(ze + 1)
+        dshp2[5, 1, 2] = 0.125*xi*(2*et - 1)*(xi + 1)*(2*ze + 1)
+        dshp2[5, 2, 0] = 0.125*et*(et - 1)*(2*xi + 1)*(2*ze + 1)
+        dshp2[5, 2, 1] = 0.125*xi*(2*et - 1)*(xi + 1)*(2*ze + 1)
+        dshp2[5, 2, 2] = 0.25*et*xi*(et - 1)*(xi + 1)
+        dshp2[6, 0, 0] = 0.25*et*ze*(et + 1)*(ze + 1)
+        dshp2[6, 0, 1] = 0.125*ze*(2*et + 1)*(2*xi + 1)*(ze + 1)
+        dshp2[6, 0, 2] = 0.125*et*(et + 1)*(2*xi + 1)*(2*ze + 1)
+        dshp2[6, 1, 0] = 0.125*ze*(2*et + 1)*(2*xi + 1)*(ze + 1)
+        dshp2[6, 1, 1] = 0.25*xi*ze*(xi + 1)*(ze + 1)
+        dshp2[6, 1, 2] = 0.125*xi*(2*et + 1)*(xi + 1)*(2*ze + 1)
+        dshp2[6, 2, 0] = 0.125*et*(et + 1)*(2*xi + 1)*(2*ze + 1)
+        dshp2[6, 2, 1] = 0.125*xi*(2*et + 1)*(xi + 1)*(2*ze + 1)
+        dshp2[6, 2, 2] = 0.25*et*xi*(et + 1)*(xi + 1)
+        dshp2[7, 0, 0] = 0.25*et*ze*(et + 1)*(ze + 1)
+        dshp2[7, 0, 1] = 0.125*ze*(2*et + 1)*(2*xi - 1)*(ze + 1)
+        dshp2[7, 0, 2] = 0.125*et*(et + 1)*(2*xi - 1)*(2*ze + 1)
+        dshp2[7, 1, 0] = 0.125*ze*(2*et + 1)*(2*xi - 1)*(ze + 1)
+        dshp2[7, 1, 1] = 0.25*xi*ze*(xi - 1)*(ze + 1)
+        dshp2[7, 1, 2] = 0.125*xi*(2*et + 1)*(xi - 1)*(2*ze + 1)
+        dshp2[7, 2, 0] = 0.125*et*(et + 1)*(2*xi - 1)*(2*ze + 1)
+        dshp2[7, 2, 1] = 0.125*xi*(2*et + 1)*(xi - 1)*(2*ze + 1)
+        dshp2[7, 2, 2] = 0.25*et*xi*(et + 1)*(xi - 1)
+        dshp2[8, 0, 0] = -0.5*et*ze*(et - 1)*(ze - 1)
+        dshp2[8, 0, 1] = 0.5*xi*ze*(1 - 2*et)*(ze - 1)
+        dshp2[8, 0, 2] = 0.5*et*xi*(1 - 2*ze)*(et - 1)
+        dshp2[8, 1, 0] = -0.5*xi*ze*(2*et - 1)*(ze - 1)
+        dshp2[8, 1, 1] = -0.5*ze*(xi**2 - 1)*(ze - 1)
+        dshp2[8, 1, 2] = 0.25*(1 - 2*ze)*(2*et - 1)*(xi**2 - 1)
+        dshp2[8, 2, 0] = -0.5*et*xi*(et - 1)*(2*ze - 1)
+        dshp2[8, 2, 1] = 0.25*(1 - 2*et)*(xi**2 - 1)*(2*ze - 1)
+        dshp2[8, 2, 2] = -0.5*et*(et - 1)*(xi**2 - 1)
+        dshp2[9, 0, 0] = -0.5*ze*(et**2 - 1)*(ze - 1)
+        dshp2[9, 0, 1] = -0.5*et*ze*(2*xi - 1)*(ze - 1)
+        dshp2[9, 0, 2] = 0.25*(1 - 2*ze)*(et**2 - 1)*(2*xi - 1)
+        dshp2[9, 1, 0] = 0.5*et*ze*(1 - 2*xi)*(ze - 1)
+        dshp2[9, 1, 1] = -0.5*xi*ze*(xi - 1)*(ze - 1)
+        dshp2[9, 1, 2] = 0.5*et*xi*(1 - 2*ze)*(xi - 1)
+        dshp2[9, 2, 0] = 0.25*(1 - 2*xi)*(et**2 - 1)*(2*ze - 1)
+        dshp2[9, 2, 1] = -0.5*et*xi*(xi - 1)*(2*ze - 1)
+        dshp2[9, 2, 2] = -0.5*xi*(et**2 - 1)*(xi - 1)
+        dshp2[10, 0, 0] = -0.5*et*(et - 1)*(ze**2 - 1)
+        dshp2[10, 0, 1] = 0.25*(1 - 2*et)*(2*xi - 1)*(ze**2 - 1)
+        dshp2[10, 0, 2] = -0.5*et*ze*(et - 1)*(2*xi - 1)
+        dshp2[10, 1, 0] = 0.25*(1 - 2*xi)*(2*et - 1)*(ze**2 - 1)
+        dshp2[10, 1, 1] = -0.5*xi*(xi - 1)*(ze**2 - 1)
+        dshp2[10, 1, 2] = -0.5*xi*ze*(2*et - 1)*(xi - 1)
+        dshp2[10, 2, 0] = 0.5*et*ze*(1 - 2*xi)*(et - 1)
+        dshp2[10, 2, 1] = 0.5*xi*ze*(1 - 2*et)*(xi - 1)
+        dshp2[10, 2, 2] = -0.5*et*xi*(et - 1)*(xi - 1)
+        dshp2[11, 0, 0] = -0.5*ze*(et**2 - 1)*(ze - 1)
+        dshp2[11, 0, 1] = -0.5*et*ze*(2*xi + 1)*(ze - 1)
+        dshp2[11, 0, 2] = 0.25*(1 - 2*ze)*(et**2 - 1)*(2*xi + 1)
+        dshp2[11, 1, 0] = 0.5*et*ze*(-2*xi - 1)*(ze - 1)
+        dshp2[11, 1, 1] = -0.5*xi*ze*(xi + 1)*(ze - 1)
+        dshp2[11, 1, 2] = 0.5*et*xi*(1 - 2*ze)*(xi + 1)
+        dshp2[11, 2, 0] = 0.25*(et**2 - 1)*(-2*xi - 1)*(2*ze - 1)
+        dshp2[11, 2, 1] = -0.5*et*xi*(xi + 1)*(2*ze - 1)
+        dshp2[11, 2, 2] = -0.5*xi*(et**2 - 1)*(xi + 1)
+        dshp2[12, 0, 0] = -0.5*et*(et - 1)*(ze**2 - 1)
+        dshp2[12, 0, 1] = 0.25*(1 - 2*et)*(2*xi + 1)*(ze**2 - 1)
+        dshp2[12, 0, 2] = -0.5*et*ze*(et - 1)*(2*xi + 1)
+        dshp2[12, 1, 0] = 0.25*(2*et - 1)*(-2*xi - 1)*(ze**2 - 1)
+        dshp2[12, 1, 1] = -0.5*xi*(xi + 1)*(ze**2 - 1)
+        dshp2[12, 1, 2] = -0.5*xi*ze*(2*et - 1)*(xi + 1)
+        dshp2[12, 2, 0] = 0.5*et*ze*(et - 1)*(-2*xi - 1)
+        dshp2[12, 2, 1] = 0.5*xi*ze*(1 - 2*et)*(xi + 1)
+        dshp2[12, 2, 2] = -0.5*et*xi*(et - 1)*(xi + 1)
+        dshp2[13, 0, 0] = -0.5*et*ze*(et + 1)*(ze - 1)
+        dshp2[13, 0, 1] = 0.5*xi*ze*(-2*et - 1)*(ze - 1)
+        dshp2[13, 0, 2] = 0.5*et*xi*(1 - 2*ze)*(et + 1)
+        dshp2[13, 1, 0] = -0.5*xi*ze*(2*et + 1)*(ze - 1)
+        dshp2[13, 1, 1] = -0.5*ze*(xi**2 - 1)*(ze - 1)
+        dshp2[13, 1, 2] = 0.25*(1 - 2*ze)*(2*et + 1)*(xi**2 - 1)
+        dshp2[13, 2, 0] = -0.5*et*xi*(et + 1)*(2*ze - 1)
+        dshp2[13, 2, 1] = 0.25*(-2*et - 1)*(xi**2 - 1)*(2*ze - 1)
+        dshp2[13, 2, 2] = -0.5*et*(et + 1)*(xi**2 - 1)
+        dshp2[14, 0, 0] = -0.5*et*(et + 1)*(ze**2 - 1)
+        dshp2[14, 0, 1] = 0.25*(-2*et - 1)*(2*xi + 1)*(ze**2 - 1)
+        dshp2[14, 0, 2] = -0.5*et*ze*(et + 1)*(2*xi + 1)
+        dshp2[14, 1, 0] = 0.25*(2*et + 1)*(-2*xi - 1)*(ze**2 - 1)
+        dshp2[14, 1, 1] = -0.5*xi*(xi + 1)*(ze**2 - 1)
+        dshp2[14, 1, 2] = -0.5*xi*ze*(2*et + 1)*(xi + 1)
+        dshp2[14, 2, 0] = 0.5*et*ze*(et + 1)*(-2*xi - 1)
+        dshp2[14, 2, 1] = 0.5*xi*ze*(-2*et - 1)*(xi + 1)
+        dshp2[14, 2, 2] = -0.5*et*xi*(et + 1)*(xi + 1)
+        dshp2[15, 0, 0] = -0.5*et*(et + 1)*(ze**2 - 1)
+        dshp2[15, 0, 1] = 0.25*(-2*et - 1)*(2*xi - 1)*(ze**2 - 1)
+        dshp2[15, 0, 2] = -0.5*et*ze*(et + 1)*(2*xi - 1)
+        dshp2[15, 1, 0] = 0.25*(1 - 2*xi)*(2*et + 1)*(ze**2 - 1)
+        dshp2[15, 1, 1] = -0.5*xi*(xi - 1)*(ze**2 - 1)
+        dshp2[15, 1, 2] = -0.5*xi*ze*(2*et + 1)*(xi - 1)
+        dshp2[15, 2, 0] = 0.5*et*ze*(1 - 2*xi)*(et + 1)
+        dshp2[15, 2, 1] = 0.5*xi*ze*(-2*et - 1)*(xi - 1)
+        dshp2[15, 2, 2] = -0.5*et*xi*(et + 1)*(xi - 1)
+        dshp2[16, 0, 0] = -0.5*et*ze*(et - 1)*(ze + 1)
+        dshp2[16, 0, 1] = 0.5*xi*ze*(1 - 2*et)*(ze + 1)
+        dshp2[16, 0, 2] = 0.5*et*xi*(et - 1)*(-2*ze - 1)
+        dshp2[16, 1, 0] = -0.5*xi*ze*(2*et - 1)*(ze + 1)
+        dshp2[16, 1, 1] = -0.5*ze*(xi**2 - 1)*(ze + 1)
+        dshp2[16, 1, 2] = 0.25*(2*et - 1)*(xi**2 - 1)*(-2*ze - 1)
+        dshp2[16, 2, 0] = -0.5*et*xi*(et - 1)*(2*ze + 1)
+        dshp2[16, 2, 1] = 0.25*(1 - 2*et)*(xi**2 - 1)*(2*ze + 1)
+        dshp2[16, 2, 2] = -0.5*et*(et - 1)*(xi**2 - 1)
+        dshp2[17, 0, 0] = -0.5*ze*(et**2 - 1)*(ze + 1)
+        dshp2[17, 0, 1] = -0.5*et*ze*(2*xi - 1)*(ze + 1)
+        dshp2[17, 0, 2] = 0.25*(et**2 - 1)*(2*xi - 1)*(-2*ze - 1)
+        dshp2[17, 1, 0] = 0.5*et*ze*(1 - 2*xi)*(ze + 1)
+        dshp2[17, 1, 1] = -0.5*xi*ze*(xi - 1)*(ze + 1)
+        dshp2[17, 1, 2] = 0.5*et*xi*(xi - 1)*(-2*ze - 1)
+        dshp2[17, 2, 0] = 0.25*(1 - 2*xi)*(et**2 - 1)*(2*ze + 1)
+        dshp2[17, 2, 1] = -0.5*et*xi*(xi - 1)*(2*ze + 1)
+        dshp2[17, 2, 2] = -0.5*xi*(et**2 - 1)*(xi - 1)
+        dshp2[18, 0, 0] = -0.5*ze*(et**2 - 1)*(ze + 1)
+        dshp2[18, 0, 1] = -0.5*et*ze*(2*xi + 1)*(ze + 1)
+        dshp2[18, 0, 2] = 0.25*(et**2 - 1)*(2*xi + 1)*(-2*ze - 1)
+        dshp2[18, 1, 0] = 0.5*et*ze*(-2*xi - 1)*(ze + 1)
+        dshp2[18, 1, 1] = -0.5*xi*ze*(xi + 1)*(ze + 1)
+        dshp2[18, 1, 2] = 0.5*et*xi*(xi + 1)*(-2*ze - 1)
+        dshp2[18, 2, 0] = 0.25*(et**2 - 1)*(-2*xi - 1)*(2*ze + 1)
+        dshp2[18, 2, 1] = -0.5*et*xi*(xi + 1)*(2*ze + 1)
+        dshp2[18, 2, 2] = -0.5*xi*(et**2 - 1)*(xi + 1)
+        dshp2[19, 0, 0] = -0.5*et*ze*(et + 1)*(ze + 1)
+        dshp2[19, 0, 1] = 0.5*xi*ze*(-2*et - 1)*(ze + 1)
+        dshp2[19, 0, 2] = 0.5*et*xi*(et + 1)*(-2*ze - 1)
+        dshp2[19, 1, 0] = -0.5*xi*ze*(2*et + 1)*(ze + 1)
+        dshp2[19, 1, 1] = -0.5*ze*(xi**2 - 1)*(ze + 1)
+        dshp2[19, 1, 2] = 0.25*(2*et + 1)*(xi**2 - 1)*(-2*ze - 1)
+        dshp2[19, 2, 0] = -0.5*et*xi*(et + 1)*(2*ze + 1)
+        dshp2[19, 2, 1] = 0.25*(-2*et - 1)*(xi**2 - 1)*(2*ze + 1)
+        dshp2[19, 2, 2] = -0.5*et*(et + 1)*(xi**2 - 1)
+        dshp2[20, 0, 0] = 1.0*ze*(et**2 - 1)*(ze - 1)
+        dshp2[20, 0, 1] = 2.0*et*xi*ze*(ze - 1)
+        dshp2[20, 0, 2] = 1.0*xi*(et**2 - 1)*(2*ze - 1)
+        dshp2[20, 1, 0] = 2.0*et*xi*ze*(ze - 1)
+        dshp2[20, 1, 1] = 1.0*ze*(xi**2 - 1)*(ze - 1)
+        dshp2[20, 1, 2] = 1.0*et*(xi**2 - 1)*(2*ze - 1)
+        dshp2[20, 2, 0] = 1.0*xi*(et**2 - 1)*(2*ze - 1)
+        dshp2[20, 2, 1] = 1.0*et*(xi**2 - 1)*(2*ze - 1)
+        dshp2[20, 2, 2] = 1.0*(et**2 - 1)*(xi**2 - 1)
+        dshp2[21, 0, 0] = 1.0*et*(et - 1)*(ze**2 - 1)
+        dshp2[21, 0, 1] = 1.0*xi*(2*et - 1)*(ze**2 - 1)
+        dshp2[21, 0, 2] = 2.0*et*xi*ze*(et - 1)
+        dshp2[21, 1, 0] = 1.0*xi*(2*et - 1)*(ze**2 - 1)
+        dshp2[21, 1, 1] = 1.0*(xi**2 - 1)*(ze**2 - 1)
+        dshp2[21, 1, 2] = 1.0*ze*(2*et - 1)*(xi**2 - 1)
+        dshp2[21, 2, 0] = 2.0*et*xi*ze*(et - 1)
+        dshp2[21, 2, 1] = 1.0*ze*(2*et - 1)*(xi**2 - 1)
+        dshp2[21, 2, 2] = 1.0*et*(et - 1)*(xi**2 - 1)
+        dshp2[22, 0, 0] = 1.0*(et**2 - 1)*(ze**2 - 1)
+        dshp2[22, 0, 1] = 1.0*et*(2*xi - 1)*(ze**2 - 1)
+        dshp2[22, 0, 2] = 1.0*ze*(et**2 - 1)*(2*xi - 1)
+        dshp2[22, 1, 0] = 1.0*et*(2*xi - 1)*(ze**2 - 1)
+        dshp2[22, 1, 1] = 1.0*xi*(xi - 1)*(ze**2 - 1)
+        dshp2[22, 1, 2] = 2.0*et*xi*ze*(xi - 1)
+        dshp2[22, 2, 0] = 1.0*ze*(et**2 - 1)*(2*xi - 1)
+        dshp2[22, 2, 1] = 2.0*et*xi*ze*(xi - 1)
+        dshp2[22, 2, 2] = 1.0*xi*(et**2 - 1)*(xi - 1)
+        dshp2[23, 0, 0] = 1.0*(et**2 - 1)*(ze**2 - 1)
+        dshp2[23, 0, 1] = 1.0*et*(2*xi + 1)*(ze**2 - 1)
+        dshp2[23, 0, 2] = 1.0*ze*(et**2 - 1)*(2*xi + 1)
+        dshp2[23, 1, 0] = 1.0*et*(2*xi + 1)*(ze**2 - 1)
+        dshp2[23, 1, 1] = 1.0*xi*(xi + 1)*(ze**2 - 1)
+        dshp2[23, 1, 2] = 2.0*et*xi*ze*(xi + 1)
+        dshp2[23, 2, 0] = 1.0*ze*(et**2 - 1)*(2*xi + 1)
+        dshp2[23, 2, 1] = 2.0*et*xi*ze*(xi + 1)
+        dshp2[23, 2, 2] = 1.0*xi*(et**2 - 1)*(xi + 1)
+        dshp2[24, 0, 0] = 1.0*et*(et + 1)*(ze**2 - 1)
+        dshp2[24, 0, 1] = 1.0*xi*(2*et + 1)*(ze**2 - 1)
+        dshp2[24, 0, 2] = 2.0*et*xi*ze*(et + 1)
+        dshp2[24, 1, 0] = 1.0*xi*(2*et + 1)*(ze**2 - 1)
+        dshp2[24, 1, 1] = 1.0*(xi**2 - 1)*(ze**2 - 1)
+        dshp2[24, 1, 2] = 1.0*ze*(2*et + 1)*(xi**2 - 1)
+        dshp2[24, 2, 0] = 2.0*et*xi*ze*(et + 1)
+        dshp2[24, 2, 1] = 1.0*ze*(2*et + 1)*(xi**2 - 1)
+        dshp2[24, 2, 2] = 1.0*et*(et + 1)*(xi**2 - 1)
+        dshp2[25, 0, 0] = 1.0*ze*(et**2 - 1)*(ze + 1)
+        dshp2[25, 0, 1] = 2.0*et*xi*ze*(ze + 1)
+        dshp2[25, 0, 2] = 1.0*xi*(et**2 - 1)*(2*ze + 1)
+        dshp2[25, 1, 0] = 2.0*et*xi*ze*(ze + 1)
+        dshp2[25, 1, 1] = 1.0*ze*(xi**2 - 1)*(ze + 1)
+        dshp2[25, 1, 2] = 1.0*et*(xi**2 - 1)*(2*ze + 1)
+        dshp2[25, 2, 0] = 1.0*xi*(et**2 - 1)*(2*ze + 1)
+        dshp2[25, 2, 1] = 1.0*et*(xi**2 - 1)*(2*ze + 1)
+        dshp2[25, 2, 2] = 1.0*(et**2 - 1)*(xi**2 - 1)
+        dshp2[26, 0, 0] = -2*(et**2 - 1)*(ze**2 - 1)
+        dshp2[26, 0, 1] = 4*et*xi*(1 - ze**2)
+        dshp2[26, 0, 2] = 4*xi*ze*(1 - et**2)
+        dshp2[26, 1, 0] = 4*et*xi*(1 - ze**2)
+        dshp2[26, 1, 1] = -2*(xi**2 - 1)*(ze**2 - 1)
+        dshp2[26, 1, 2] = 4*et*ze*(1 - xi**2)
+        dshp2[26, 2, 0] = 4*xi*ze*(1 - et**2)
+        dshp2[26, 2, 1] = 4*et*ze*(1 - xi**2)
+        dshp2[26, 2, 2] = -2*(et**2 - 1)*(xi**2 - 1)
+        return dshp2
+
+
+class Hexa278(Hexa2727):
+    """
+    27-noded hexahedra with 8 Gauss points
+    """
+    # Name used throughout fempy
+    name = 'hexa27r'
+    # Coordinates and weights of Gauss points
+    gcoors = np.array([[-1/np.sqrt(3), -1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), -1/np.sqrt(3), -1/np.sqrt(3)],
+                       [+1/np.sqrt(3), +1/np.sqrt(3), -1/np.sqrt(3)],
+                       [-1/np.sqrt(3), +1/np.sqrt(3), -1/np.sqrt(3)],
+                       [-1/np.sqrt(3), -1/np.sqrt(3), +1/np.sqrt(3)],
+                       [+1/np.sqrt(3), -1/np.sqrt(3), +1/np.sqrt(3)],
+                       [+1/np.sqrt(3), +1/np.sqrt(3), +1/np.sqrt(3)],
+                       [-1/np.sqrt(3), +1/np.sqrt(3), +1/np.sqrt(3)]])
+    gweights = np.array([1., 1., 1., 1., 1., 1., 1., 1.])
+    # Face element type
+    btype = Quad94
+
+
 # Convenience definitions
 etypes = {'point': Point10,
           'line2': Line21,
@@ -1427,7 +1877,9 @@ etypes = {'point': Point10,
           'hexa8': Hexa88,
           'hexa8r': Hexa81,
           'hexa20': Hexa2027,
-          'hexa20r': Hexa208
+          'hexa20r': Hexa208,
+          'hexa27': Hexa2727,
+          'hexa27r': Hexa278
           }
 
 edims = {(0, 1):  etypes['point'],
@@ -1442,6 +1894,7 @@ edims = {(0, 1):  etypes['point'],
          (3, 10): etypes['tetr10'],
          (3, 8):  etypes['hexa8'],
          (3, 20):  etypes['hexa20'],
+         (3, 27):  etypes['hexa27']
          }
 
 
@@ -1498,6 +1951,8 @@ def guess_etype(coors, conec, etype=None):
             etype = Tetr104
         elif enode == 20:  # hexa20
             etype = Hexa2027
+        elif enode == 27:  # hexa27
+            etype = Hexa2727
         else:
             raise ValueError("Element type is not recognized!")
         etype = etype()
