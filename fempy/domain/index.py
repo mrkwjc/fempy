@@ -618,7 +618,8 @@ class EGroups(collections.abc.MutableMapping):
         kov = self._get_idx_from_domain_or_index(kov)
         idx = self.domain.index.egroup(kov, sort)  # boolean should be here?
         if boolean:
-            return tools.bool_index(self.domian.index.n, idx)
+            return tools.bool_index(self.domain.index.n, idx)
+        return idx
 
 
 class AssembleInfo(object):

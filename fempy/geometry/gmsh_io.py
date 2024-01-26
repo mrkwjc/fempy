@@ -83,6 +83,7 @@ _fempy_to_meshio_type = {
         'tria6': 'triangle6',
         'quad4': 'quad',
         'quad8': 'quad8',
+        'quad8r': 'quad8',
         'quad9': 'quad9',
         'tetr4': 'tetra',
         'tetr10': 'tetra10',
