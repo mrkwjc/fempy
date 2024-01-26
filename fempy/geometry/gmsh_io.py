@@ -83,13 +83,18 @@ _fempy_to_meshio_type = {
         'tria6': 'triangle6',
         'quad4': 'quad',
         'quad8': 'quad8',
-        'quad8r': 'quad8',
         'quad9': 'quad9',
+        'quad4r': 'quad',
+        'quad8r': 'quad8',
+        'quad9r': 'quad9',
         'tetr4': 'tetra',
         'tetr10': 'tetra10',
         'hexa8': 'hexahedron',
         'hexa20': 'hexahedron20',
-        'hexa27': 'hexahedron27'
+        'hexa27': 'hexahedron27',
+        'hexa8r': 'hexahedron',
+        'hexa20r': 'hexahedron20',
+        'hexa27r': 'hexahedron27'
         }
 _meshio_to_fempy_type = {v: k for k, v in _fempy_to_meshio_type.items()}
 
