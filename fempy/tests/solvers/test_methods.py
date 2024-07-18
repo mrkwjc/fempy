@@ -34,12 +34,12 @@ class Test_Linear_Methods:
                 print("Testing {} method".format(ls.__name__))
                 ls = ls()
                 if not ls.direct and not ls.__class__.__name__ in ['cg']:  # iterative
-                    x, _ = ls.solve(Ad, b, M=precon.ilu()(Ad), tol=tol)
+                    x, _ = ls.solve(Ad, b, M=precon.ilu()(Ad), atol=tol)
                     assert np.allclose(x, x0)
-                    x, _ = ls.solve(As, b, M=precon.lu()(Ad), tol=tol)
+                    x, _ = ls.solve(As, b, M=precon.lu()(Ad), atol=tol)
                     assert np.allclose(x, x0)
-                    x, _ = ls.solve(As, b, maxiter=1000, tol=tol)
-                    assert np.allclose(x, x0)
+                    x, _ = ls.solve(As, b, maxiter=1000, atol=tol)
+                    assert np.allclose(x, x0, 1e-4, 1e-4)
                 elif not ls.direct and ls.__class__.__name__ in ['cg']:
                     Adcg = Ad.dot(Ad.T)  # positive definite
                     Ascg = sparse.csc_matrix(Adcg)

@@ -41,7 +41,7 @@ class iterative(linear):
 
 
 class bicgstab(iterative):
-    default_options = {'atol': 'legacy'}  # old behavior
+    # default_options = {'atol': 'legacy'}  # old behavior
     method = staticmethod(sparse.linalg.bicgstab)
 
 
@@ -50,9 +50,9 @@ class bicgstab(iterative):
 #     method = staticmethod(sparse.linalg.cg)
 
 
-class cgs(iterative):
-    # default_options = {'atol': 'legacy'}  # old behavior
-    method = staticmethod(sparse.linalg.cgs)
+# class cgs(iterative):
+#     # default_options = {'atol': 'legacy'}  # old behavior
+#     method = staticmethod(sparse.linalg.cgs)
 
 
 class gmres(iterative):

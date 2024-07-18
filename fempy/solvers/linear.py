@@ -677,9 +677,9 @@ class GmresSolver(LinearSolver):
     default_method = methods.gmres
 
 
-class CgsSolver(LinearSolver):
-    default_preconditioner = precon.inexact
-    default_method = methods.cgs
+# class CgsSolver(LinearSolver):
+#     default_preconditioner = precon.inexact
+#     default_method = methods.cgs
 
 
 # class CgSolver(LinearSolver):

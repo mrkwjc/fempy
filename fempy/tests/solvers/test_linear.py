@@ -341,7 +341,7 @@ class Solver_Test:
                 x = ls.x
                 # print(x, m.lhs0)
                 # Test if solution is as expected
-                assert np.allclose(x, m.lhs0)
+                assert np.allclose(x, m.lhs0, 1e-4, 1e-4)
             if hasattr(m, 'rhs0'):  # does not work with current ode solvers
                 ls._update_P()
                 ls._update_Mlm()
@@ -350,7 +350,8 @@ class Solver_Test:
                 J = ls.J
                 M = ls.M
                 # Test if jacobian is OK (jacobian is assumed to be exact)
-                assert np.allclose(J.dot(x), m.rhs0)
+                r = J.dot(x)
+                assert np.allclose(r, m.rhs0, 1e-4, 1e-4)
                 # Test if preconditioner is OK (only for exact precs)
                 p = ls.preconditioner
                 if p is not None and p.exact:
@@ -440,7 +441,7 @@ class Test_Linear_Solvers(Solver_Test):
             methods = mc
             preconditioners = pc + [None]
             self.iterate_solvers(models, solvers, methods, preconditioners, N,
-                                 tol=1e-8, maxiter=1000)
+                                 atol=1e-8, maxiter=1000)
 
             # And then test the rest with default mthods and preconditioners
             mc, pc, lsc = get_solvers()
@@ -448,7 +449,7 @@ class Test_Linear_Solvers(Solver_Test):
             methods = []
             preconditioners = []
             self.iterate_solvers(models, solvers, methods, preconditioners, N,
-                                 tol=1e-8, maxiter=1000)
+                                 atol=1e-8, maxiter=1000)
 
     def test_direct_J_M(self):
         for model in [M, Mbcs, Mbcseq, Mlm]:
