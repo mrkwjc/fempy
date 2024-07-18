@@ -192,7 +192,7 @@ class Field(numpy.lib.mixins.NDArrayOperatorsMixin):
         # else:
         #     return self.wrap(func(*args, **kwargs))
 
-    def __array__(self, dtype=None):
+    def __array__(self, dtype=None, copy=None):
         if dtype is not None:
             return self.field.astype(dtype)
         return self.field

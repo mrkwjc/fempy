@@ -631,7 +631,7 @@ def prepare_field_data(f, name, d=None, data=None, time=0.):
             f1 = tools.add_dimensions(f1)
         elif f.sshape == (d.ndime,)*2:           # eTensor
             if d.ndime < 3:
-                fz = np.zeros((d.nelem, 3, 3))
+                fz = np.zeros((d.nelem, 3, 3), dtype=f1.dtype)
                 fz[..., :d.ndime, :d.ndime] = f1
                 f1 = fz
         else:

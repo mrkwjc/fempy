@@ -297,7 +297,7 @@ def in2d(a, b, sort=False, tol=1e-8):
     """
     n = len(a)
     dp = duplicate_rows(np.concatenate([a, b]), sort=sort, tol=tol)
-    return np.in1d(dp[:n], dp[n:])
+    return np.isin(dp[:n], dp[n:])
 
 
 def agree_rows(a, b, sort=False, tol=1e-8):

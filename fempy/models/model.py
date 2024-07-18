@@ -34,7 +34,9 @@ class Model(object):
             kwargs.pop('domain', None)  # remove domain from kwargs
         if domain is None:
             if hasattr(self, 'setup_domain'):
-                self.setup_domain()  # ... for user #why no args?
+                domain = self.setup_domain(*args, **kwargs)  # ... for user #why no args?
+                if domain is not None:
+                    self.domain = domain
             else:
                 raise TypeError("Provide domain or define 'setup_domain'")
         else:
