@@ -523,6 +523,7 @@ class LinearSolver(Solver):
         return _append(lx, llm)
 
     def _matvecM(self, b):
+        b = b.astype(self.model.rhs.dtype, copy=False)  # this is for LOP
         P = self.P
         if not self.nlm:
             x = P.dot(b)
@@ -551,7 +552,11 @@ class LinearSolver(Solver):
     def _Js(self):
         if self.K is None:
             return
-        J = self.K.copy()  # Should we copy?
+        if hasattr(self.K, 'tocsc'):
+            K = self.K.tolil()
+        else:
+            K = self.K
+        J = K.copy()  # Should we copy?
         if self.nbcseq:
             c0, c1, c2 = self.bcseqc
             bcseq0 = self.bcseq0
