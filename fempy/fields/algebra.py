@@ -45,7 +45,7 @@ def tensordot(a, b, axes=2):
     else:
         axes = np.asarray(axes)
         if len(axes.shape) == 1:
-            axes.shape = (2, 1)
+            axes = axes.reshape(2, 1)
     sar = sa
     sbr = sb
     for ai, bi in axes.T:

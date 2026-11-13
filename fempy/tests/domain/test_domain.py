@@ -328,7 +328,7 @@ class TestSurface(TestDomain):
 class TestCurve(TestDomain):
     def test_line2(self):
         coors = np.loadtxt(testdata + 'line2n.coors')
-        coors.shape += (1,)
+        coors = coors[:, None]
         conec = np.loadtxt(testdata + 'line2n.conec', dtype=int)
         c = Curve(coors, conec, 'line2')
         self.call_attributes(c)
@@ -340,7 +340,7 @@ class TestCurve(TestDomain):
     def test_line2_outer_inner(self):
         # test outer and inner
         coors = np.loadtxt(testdata + 'line2n.coors')
-        coors.shape += (1,)
+        coors = coors[:, None]
         conec = np.loadtxt(testdata + 'line2n.conec', dtype=int)
         d = Curve(coors, conec)
         b = d.boundary
@@ -359,7 +359,7 @@ class TestCurve(TestDomain):
 
     def test_line3(self):
         coors = np.loadtxt(testdata + 'line3n.coors')
-        coors.shape += (1,)
+        coors = coors[:, None]
         conec = np.loadtxt(testdata + 'line3n.conec', dtype=int)
         c = Curve(coors, conec, 'line3')
         self.call_attributes(c)
@@ -371,7 +371,7 @@ class TestCurve(TestDomain):
     def test_line3_outer_inner(self):
         # test outer and inner
         coors = np.loadtxt(testdata + 'line3n.coors')
-        coors.shape += (1,)
+        coors = coors[:, None]
         conec = np.loadtxt(testdata + 'line3n.conec', dtype=int)
         d = Curve(coors, conec)
         b = d.boundary
@@ -389,7 +389,7 @@ class TestCurve(TestDomain):
 
     def test_bbox_Curve1D(self):
         coors = np.loadtxt(testdata + 'line3n.coors')
-        coors.shape += (1,)
+        coors = coors[:, None]
         conec = np.loadtxt(testdata + 'line3n.conec', dtype=int)
         d = Curve(coors, conec)
         aaae = np.testing.assert_array_almost_equal

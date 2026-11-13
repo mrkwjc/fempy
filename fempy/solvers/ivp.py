@@ -19,6 +19,18 @@ from fempy.solvers import _bdf
 hasattr = linear.hasattr
 
 
+def _add_at(A, i, j, v):
+    """A[i, j] += v working also for scipy sparse matrices (SciPy >= 1.18
+    does not support in-place addition of a scalar to sparse matrices)."""
+    if scipy.sparse.issparse(A):
+        vals = A[i, j]  # sparse or np.matrix, depending on format
+        if scipy.sparse.issparse(vals):
+            vals = vals.toarray()
+        A[i, j] = np.asarray(vals).ravel() + v
+    else:
+        A[i, j] += v
+
+
 def _identity_like(A, n=None):
     if A is None:
         return
@@ -231,7 +243,7 @@ class BDFSolver(ODESolver):
                 bcseq1 = self.bcseq1
                 c01 = c0/c1 * (-c / (1. - c))  # WE HACK HERE ...
                 K[bcseq0] += K[bcseq1]
-                K[bcseq0, bcseq1] -= 1.  # ... AND HERE ...
+                _add_at(K, bcseq0, bcseq1, -1.)  # ... AND HERE ...
                 K[:, bcseq0] -= linear._multiply(K[:, bcseq1], c01)
                 bcsr[bcseq1] = True
             K0 = K[~bcsr]
@@ -271,11 +283,11 @@ class BDFSolver(ODESolver):
     def _Js(self):
         J = super(self.__class__, self)._Js
         if self.nbcs:
-            J[self.bcsr, self.bcsr] += -self.c  # bcsr size!
+            _add_at(J, self.bcsr, self.bcsr, -self.c)  # bcsr size!
         if self.nbcseq:
             J[self.bcseq1] *= -self.c
-            J[self.bcseq1, self.bcseq1] += 1.
-            J[self.bcseq0, self.bcseq1] -= 1.
+            _add_at(J, self.bcseq1, self.bcseq1, 1.)
+            _add_at(J, self.bcseq0, self.bcseq1, -1.)
         return J
 
     # and Jsparse ...
