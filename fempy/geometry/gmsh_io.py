@@ -23,6 +23,7 @@ import numpy
 import logging
 import struct
 import subprocess
+import sys
 import os
 import inspect
 
@@ -732,8 +733,14 @@ def _preview(points, cells, point_data, cell_data, *opts):
     fname = tools.tmpfname('.msh')
     _dump(fname, points, cells, point_data, cell_data)
     gmsh = tools.GMSH_PATH
-    out = subprocess.call([gmsh, fname] + list(opts),
-                          stderr=subprocess.STDOUT)
+    proc = subprocess.Popen([gmsh, fname] + list(opts),
+                            stderr=subprocess.PIPE, text=True)
+    for line in proc.stderr:
+        # harmless warning from fontconfig >= 2.17 used by gmsh GUI (fltk)
+        if 'Fontconfig warning: using without calling FcInit()' in line:
+            continue
+        sys.stdout.write(line)
+    out = proc.wait()
     # subprocess.Popen(['gmsh', fname] + list(gmsh_opts), shell=False)
     os.remove(fname)  # remove to not clutter the system
     return out

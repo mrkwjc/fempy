@@ -242,9 +242,10 @@ class BDFSolver(ODESolver):
                 bcseq0 = self.bcseq0
                 bcseq1 = self.bcseq1
                 c01 = c0/c1 * (-c / (1. - c))  # WE HACK HERE ...
-                K[bcseq0] += K[bcseq1]
-                _add_at(K, bcseq0, bcseq1, -1.)  # ... AND HERE ...
-                K[:, bcseq0] -= linear._multiply(K[:, bcseq1], c01)
+                with linear._sparse_structure_change():
+                    K[bcseq0] += K[bcseq1]
+                    _add_at(K, bcseq0, bcseq1, -1.)  # ... AND HERE ...
+                    K[:, bcseq0] -= linear._multiply(K[:, bcseq1], c01)
                 bcsr[bcseq1] = True
             K0 = K[~bcsr]
             K0 = K0[:, ~bcsr]

@@ -5,7 +5,10 @@ Created on Sat Oct  7 10:44:36 2017
 @author: mwojc
 """
 from fempy.compat import builtins
+import contextlib
 import inspect
+import warnings
+from scipy.sparse import SparseEfficiencyWarning
 from fempy.backends import np
 from fempy.backends import sparse
 from fempy.solvers import precon
@@ -211,6 +214,16 @@ def _unroll_bcseq(m):
     bcseq1 = bcseq1[sidx]
     bcseqc = bcseqc[:, sidx]
     return bcseq0, bcseq1, bcseqc
+
+
+@contextlib.contextmanager
+def _sparse_structure_change():
+    """Silence SparseEfficiencyWarning for intended in-place changes of the
+    sparsity structure (few rows/columns of csc matrix for bcseq). Converting
+    to lil instead is several times slower here."""
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore', SparseEfficiencyWarning)
+        yield
 
 
 def _multiply(A, b):
@@ -448,8 +461,9 @@ class LinearSolver(Solver):
                 bcseq0 = self.bcseq0
                 bcseq1 = self.bcseq1
                 c01 = c0/c1
-                K[bcseq0] += K[bcseq1]
-                K[:, bcseq0] -= _multiply(K[:, bcseq1], c01)  # elementwise
+                with _sparse_structure_change():
+                    K[bcseq0] += K[bcseq1]
+                    K[:, bcseq0] -= _multiply(K[:, bcseq1], c01)  # elementwise
                 bcsr[bcseq1] = True
             K0 = K[~bcsr]
             K0 = K0[:, ~bcsr]

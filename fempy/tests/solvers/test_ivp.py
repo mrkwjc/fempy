@@ -221,7 +221,7 @@ class Test_Ivp_Solvers(test_linear.Solver_Test):
         # print(m.M*b)
         Js = m.Jsparse
         from scipy.sparse import linalg
-        splu = linalg.splu(Js)
+        splu = linalg.splu(Js.tocsc())
         # print(splu.solve(b))
         # print(m.M*b - splu.solve(b))
         # print Js[0]
