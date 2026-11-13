@@ -301,23 +301,3 @@ class ViscoElastic(Model):
         self._time = value
         self._elastic.time = value
         self._visco.time = value
-
-
-if __name__ == "__main__":
-    class Visco(ViscoElastic):
-        def rhs_update(self):
-            t = self.time
-            self._elastic.p['top'] = 10*t if t < 0.1 else 0.
-
-    from fempy.geometry.shapes import Rectangle
-    d = Rectangle().gmsh.domain()
-    m = Visco(d)
-    m.ev(20000, 0.2, 0.001, 0.001)
-    # m.eta(10.)
-    m.rho(2.)
-    m.bcsv['bottom'] = True
-    m.bcsu['bottom'] = True
-    m.time1 = 0.3
-    m.solve(verbose=True, atol=1e-4, max_step=0.005)
-    m.preview('u', 100)
-    m.preview_dump('test', 'all', 100)
