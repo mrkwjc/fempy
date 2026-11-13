@@ -658,6 +658,11 @@ class AssembleInfo(object):
     def nnode(self):
         return self.domain.nnode
 
+    @tools.cached_property
+    def qform_patterns(self):
+        """Cache of sparsity patterns used by qform (see QformPattern)."""
+        return {}
+
     def invalidate_caches(self):
         tools.invalidate_caches(self)
 

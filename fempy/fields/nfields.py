@@ -88,23 +88,13 @@ class nField(Field):
     def eij(self, other=None):
         other = self if other is None else other
         # assert self.domain is other.domain  # sorry domain must be the same!
-        as_strided = np.lib.stride_tricks.as_strided
-        if self is other:
-            eipos = self.eipos
-            m, n = eipos.shape
-            sz = eipos.itemsize
-            ei = as_strided(eipos, shape=(m, n, n), strides=(n*sz, sz, 0))
-            ej = as_strided(eipos, shape=(m, n, n), strides=(n*sz, 0, sz))
-            return ei, ej
-        else:
-            eipos1 = self.eipos
-            eipos2 = other.eipos
-            m, n1 = eipos1.shape
-            m, n2 = eipos2.shape
-            sz = eipos1.itemsize
-            ei = as_strided(eipos1, shape=(m, n1, n2), strides=(n1*sz, sz, 0))
-            ej = as_strided(eipos2, shape=(m, n1, n2), strides=(n2*sz, 0, sz))
-            return ei, ej
+        # Broadcast views (zero strides): no memory is copied
+        eipos1 = self.eipos
+        eipos2 = eipos1 if self is other else other.eipos
+        shape = eipos1.shape + eipos2.shape[1:]
+        ei = np.broadcast_to(eipos1[:, :, None], shape)
+        ej = np.broadcast_to(eipos2[:, None, :], shape)
+        return ei, ej
 
     @property
     def groups(self):
