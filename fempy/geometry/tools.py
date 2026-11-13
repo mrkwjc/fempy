@@ -288,6 +288,7 @@ class CubicSpline(object):
             return 6*a
         else:
             raise ValueError("Wrong derivative order: %i" % (diff, ))
+    __call__ = eval
 
 
 class NaturalSpline(CubicSpline):

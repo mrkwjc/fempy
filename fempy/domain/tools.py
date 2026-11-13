@@ -287,6 +287,25 @@ def duplicate_rows(a, sort=False, tol=1e-8):
     return d
 
 
+def duplicate_rows_mask(a, sort=False, tol=1e-8):
+    """
+    Computes tags for the duplicate rows in 2D array
+
+    Arguments like in unique_rows_lex.
+
+    Returns 'dups' - an integer array with the same integer tag for duplicate
+    rows in 'a'. Tags are numbered from 1 to the number of strictly unique
+    (possibly sorted first). The order of tags is ruled by lexical sort
+    of 'a.T'
+    """
+    idx, mask = unique_rows_lex(a, sort=sort, strict=False, tol=tol)
+    # mark duplicates with subsequent integers
+    dups = np.cumsum(mask)
+    d = np.zeros_like(dups)
+    d[idx] = dups
+    return d, idx[mask]  #[np.lexsort((mask, idx))]
+
+
 def in2d(a, b, sort=False, tol=1e-8):
     """
     Test whether 'b' rows are present in 'a'.

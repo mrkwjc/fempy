@@ -400,6 +400,16 @@ def qform(A, u=None, v=None):
     i = np.ravel(i)  # np.asnumpy(i.ravel())    ## CC asnumpy!
     j = np.ravel(j)  # np.asnumpy(j.ravel())    ## CC asnumpy!
     K = sparse.coo_matrix((k, (i, j)), shape=shape).tocsc()  # assemble
+    # from fempy.domain import tools
+    # ij = np.asarray([i, j])
+    # dups, mask = tools.duplicate_rows_mask(ij.T)
+    # k2 = np.zeros(dups.max())
+    # np.addat(k2, dups-1, k)
+    # ij2 = ij[:, mask]
+    # K = sparse.coo_matrix((k2, ij2), shape=shape).tocsc()  # assemble
+    # j2 = j[mask]
+    # i2 = i[mask]
+    # K = sparse.coo_matrix((k2, (i2, j2)), shape=shape).tocsc()  # assemble
     return K
 
 
