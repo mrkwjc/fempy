@@ -109,3 +109,8 @@ venv.bak/
 # myown
 hyde/
 oldies/
+
+# Old, non-working RVE scripts kept for reference
+fempy/rve/elastic/old/
+fempy/rve/elastic/old2/
+examples/elastic_transformed.py

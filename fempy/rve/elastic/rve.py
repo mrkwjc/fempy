@@ -533,32 +533,3 @@ class PlaneStrainSVE(PlaneStrain, ElasticSVE):
 
 class LinearElastic3DSVE(LinearElastic3D, ElasticSVE):
     pass
-
-
-if __name__ == "__main__":
-    # from fempy.geometry.shapes import Rectangles, Circles
-    # # d = Rectangles(a=[1., .5], b=[1., .5], elsize=0.05).gmsh.domain(order=2)
-    # d = Circles(r=[1000., 500.], elsize=100., hole=False).gmsh.domain(order=1)
-
-    # m = PlaneStrainSVE(d)  #, lsize=100)
-    # m.ev(20000, 0.3, 'D0')
-    # m.ev(2, 0.3, 'D1')
-    # m.EPS[:] = [[0.0001, 0.0001], [0.0001, -0.0001]]
-    # m.solve()  # verbose=True)
-    # m.preview('u')
-
-    from fempy.geometry import Box
-    g = Box()  # ball_in_ball(hole=True)
-    g.options.Mesh.CharacteristicLengthFactor = .5
-    # g.options.Mesh.OptimizeNetgen = 1
-    g.options.Mesh.Algorithm = 6  # Frontal
-    g.options.Mesh.Algorithm3D = 4  # Frontal
-    d = g.domain(1)
-    m = LinearElastic3DSVE(d, ellsize=0.01)
-    m.ev(20000, 0.3)
-    # m.ev(2, 0.3, 'D1')
-    m.EPS = np.array([[0.0001, 0.0001, -0.0001],
-                      [0.0001, -0.0001, 0.0001],
-                      [-0.0001, 0.0001, 0.0001]])
-    m.solve()  # verbose=True)
-    m.preview('u')

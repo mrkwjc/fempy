@@ -236,7 +236,10 @@ class PoissonSVE(Poisson):
         nd = self.domain.ndime
         nn = self.domain.nnode
         self.alpha[:] = 0.    # to be sure nothing is added to jac
-        self.bcs['__left__*__bottom__*__back__'] = True  # fix single point
+        corner = '__left__*__bottom__'
+        if nd == 3:
+            corner += '*__back__'
+        self.bcs[corner] = True  # fix single point
         self.solver.update()  # jac is recreated with bcs added
         B = self.B
         Bstar = np.zeros((nn, nd))
@@ -262,71 +265,3 @@ class PoissonSVE(Poisson):
     #     self.rhslm = np.asarray(Pj)*self.domain.vol
     #     self.solver.update()  # jac is recreated with bcs added
     #     self.solve()
-
-
-
-if __name__ == "__main__":
-    from fempy.geometry.gmsh import Gmsh
-    from fempy.geometry.shapes import Rectangles, Circles, Rectangle, Circle, Box
-    d = Rectangles(a=[1., .5], b=[1., .5], elsize=0.05).gmsh.domain(order=2)
-    d = Circles(r=[1., .5], elsize=.05, hole=False).gmsh.domain(order=2)
-    
-    # a = 1
-    # g1 = Rectangle(a=a, b=a, elsize=0.05*a, group='D0')
-    # g2 = Circle(r=a*0.2821, center=[0.1,0.1], elsize=0.05*a, group='D1')
-    # g1.add_hole(g2)
-    # g = g1+g2
-    # d = g.gmsh.domain(order=2)
-    d = Box().gmsh.domain(2)
-
-    # from fempy.compat import pickle
-    # with open('/home/mwojc/desk/papers/2023kkmgiig/paper/python/hull0.geometry', 'rb') as f:
-    #     g = pickle.load(f)
-    # g.elsize_factor = 0.25
-    # d = g.gmsh.domain(1)
-
-    #d = Gmsh('/home/mwojc/git/fempy/fempy/rve/elastic/eXlNZEGd.msh').domain()
-    #d = Gmsh('/home/mwojc/git/fempy/fempy/rve/elastic/klxAreGw.msh').domain()
-
-
-    m = PoissonSVE(d)
-    m.aij[:, ..., 0, 0] = 1
-    m.aij[:, ..., 1, 1] = 1
-    m.aij[:, ..., 2, 2] = 1
-
-    #m.aij['D1', ..., 0, 0] = 0.001
-    #m.aij['D1', ..., 1, 1] = 0.001
-    
-    #m.aij['inclusions', ..., 0, 0] = 0.001
-    #m.aij['inclusions', ..., 1, 1] = 0.001
-    # m.aij['H', ..., 0, 0] = 0.001
-    # m.aij['H', ..., 1, 1] = 0.001
-    # m.aij['H', ..., 2, 2] = 0.001
-    # m.alpha[:] = np.einsum('...ij,...i,...j', m.aij.onboundary/0.0001,
-    #                        m.domain.boundary.normal, m.domain.boundary.normal)
-    #m.ell = 1000
-    A, p = m.solve_periodic([0,1,0])
-    # m.ev(20000, 0.3, 'D0')
-    # m.ev(2, 0.3, 'D1')
-    # m.EPS[:] = [[0.0001, 0.0001], [0.0001, -0.0001]]
-    # m.solve()  # verbose=True)
-    # m.preview('u')
-
-
-    # from fempy.geometry import Box
-    # g = Box()  # ball_in_ball(hole=True)
-    # g.options.Mesh.CharacteristicLengthFactor = .5
-    # # g.options.Mesh.OptimizeNetgen = 1
-    # g.options.Mesh.Algorithm = 6  # Frontal
-    # g.options.Mesh.Algorithm3D = 4  # Frontal
-    # d = g.domain(1)
-    
-    
-    # m = LinearElastic3DSVE(d, ellsize=0.01)
-    # m.ev(20000, 0.3)
-    # # m.ev(2, 0.3, 'D1')
-    # m.EPS = np.array([[0.0001, 0.0001, -0.0001],
-    #                   [0.0001, -0.0001, 0.0001],
-    #                   [-0.0001, 0.0001, 0.0001]])
-    # m.solve()  # verbose=True)
-    # m.preview('u')
