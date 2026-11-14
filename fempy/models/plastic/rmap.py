@@ -39,7 +39,7 @@ class ReturnMapping:
             C = cijkl[i]
             A = tensordot(C, M)
             gamma = tensordot(B, dsigma[i])/tensordot(A, B)
-            depsp[i] += dot(gamma, M)
+            depsp[i] += eta*dot(gamma, M)
             # record trials as previous values
             psigma = tsigma.copy()
             pf = f.copy()

@@ -45,6 +45,27 @@ class TestReturnMapping(object):
         assert abs((sigma - psigma - dsigma).sum()) > 0
         assert abs((cijkl - cijkl_ep).sum()) > 0
 
+    def test_additive_decomposition(self):
+        """Stress correction equals the elastic stress of the plastic
+        strain increment: trial stress - sigma = C : depsp."""
+        from fempy.fields.algebra import tensordot
+        for nd in (2, 3):
+            F = DruckerPrager(30, 1)
+            G = DruckerPrager(3)
+            RM = ReturnMapping(F, G)
+            psigma = Field(-np.random.rand(50, 3, nd, nd), 2)
+            psigma = psigma + transpose(psigma)  # symmetrize
+            dsigma = 0.1*psigma
+            cijkl = Field(np.zeros((50, 3) + (nd,)*4), 2)
+            cijkl[:] = lame2cijkl(1, 1, ndime=nd)
+            trial = psigma + dsigma
+            sigma, depsp, n = RM.sigma_ep(psigma, dsigma.copy(), cijkl)
+            assert n > 0
+            np.testing.assert_allclose(
+                np.asarray(trial - sigma),
+                np.asarray(tensordot(cijkl, depsp)),
+                atol=1e-12*np.abs(np.asarray(dsigma)).max())
+
 
 if __name__ == '__main__':
     # Run tests from current file
