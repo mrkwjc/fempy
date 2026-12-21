@@ -98,7 +98,9 @@ def test_fit_batch_failures_and_padding(monkeypatch):
 def test_fit_batch_points_in_problems_order(monkeypatch):
     """Each batch's points in the order of the problems (each problem its
     own fixed k0: the points' problems), whatever the threads' order; the
-    padding copies of the first; the same fits run to run."""
+    padding copies of the first; the same fits run to run (to round-off:
+    the batches' sizes follow the threads, XLA's batched kernels round by
+    size)."""
     app = Rod()
     probs = problems(app, 6)
     own = [{"data": p["data"], "params": {"k0": t["k0"]}}
@@ -116,7 +118,9 @@ def test_fit_batch_points_in_problems_order(monkeypatch):
         assert idx[n:] == [idx[0]] * (len(ps) - n)  # (the copies)
     again = app.fit_batch("flow", own, ["k1"], batch=4)
     for f, g in zip(fits, again):
-        assert f.evaluations == g.evaluations and f.x == g.x
+        assert f.evaluations == g.evaluations and f.x.keys() == g.x.keys()
+        for n in f.x:
+            np.testing.assert_allclose(f.x[n], g.x[n], rtol=1e-12)
 
 
 def test_fit_batch_padding_without_check_runs(monkeypatch):
