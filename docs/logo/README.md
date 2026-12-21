@@ -26,7 +26,7 @@ The files are in [`docs/_static/logo`](../_static/logo):
 | `fempy-icon-32.svg`, `fempy-icon-16.svg` | the flat icons for 32 and 16 px |
 | `fempy-icon-<size>.png` | icons, 16 to 512 px (180 px: `apple-touch-icon`; 512 px: avatars) |
 | `favicon.ico` | favicon (16, 32 and 48 px) |
-| `fempy-social-light.png`, `-dark.png` | 1280 x 640, a repository's social preview |
+| `fempy-social-light.png`, `-dark.png` | 1280 x 640, a repository's social preview: the wordmark and the tagline under it |
 
 ## Regenerating
 

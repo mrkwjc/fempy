@@ -25,7 +25,8 @@ Files (OUTDIR, default docs/_static/logo):
   fempy-icon-32.svg, fempy-icon-16.svg   the flat icons (32 px, 16 px)
   fempy-icon-<16|32|48|64|128|180|512>.png, favicon.ico (16, 32, 48)
   fempy-social-light.png, -dark.png      1280 x 640 (a repository's
-                                         social preview)
+                                         social preview): the wordmark
+                                         and the tagline under it
 
 PNG from the SVG by rsvg-convert (librsvg) or cairosvg; ICO and the social
 previews by Pillow.
@@ -74,6 +75,9 @@ PAD = 0.01                      # margin, fraction of the plate's size
 RASTER = 512                    # pixels of the field's image (a side)
 INK = {"light": "#26292f", "dark": "#e8eaee"}   # the text
 PAGE = {"light": "#ffffff", "dark": "#0d1117"}  # social previews
+MUTED = {"light": "#59606b", "dark": "#9ea5b0"}  # their tagline
+SOCIAL = dict(word=0.70, tag=0.70, gap=0.07)   # widths (of 1280), the gap
+#                                               (of the wordmark's height)
 WORD_SIZE, WORD_GAP = 0.58, 0.16    # the f, the gap (of the mark's height)
 ICON_SIZES = (16, 32, 48, 64, 128, 180, 512)
 
@@ -358,15 +362,39 @@ def png(svg, out, width):
         cairosvg.svg2png(url=str(svg), write_to=str(out), output_width=width)
 
 
+def tagline_svg(mode):
+    """The tagline (glyphs.json) in MUTED, its ink edge to edge."""
+    t = json.loads((HERE / "glyphs.json").read_text())["tagline"]
+    tag = MPath(np.array(t["vertices"]), np.array(t["codes"], np.uint8))
+    flip = tag.transformed(Affine2D().scale(100, -100))   # (SVG: y down)
+    (a, b), (c, e) = flip.get_extents().get_points()
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'
+            f'{num(a)} {num(b)} {num(c - a)} {num(e - b)}">'
+            f'<title>{t["text"]}</title>'
+            f'<path d="{svg_d(flip)}" fill="{MUTED[mode]}"/></svg>\n')
+
+
 def social(out, mode):
-    """1280 x 640: the wordmark centred, 62% of the width."""
+    """1280 x 640: the wordmark and the tagline under it, both
+    SOCIAL widths of the image, centred as one block."""
     from PIL import Image
-    tmp = out / f".social-{mode}.png"
-    png(out / f"fempy-wordmark-{mode}.svg", tmp, int(0.62 * 1280))
-    wm = Image.open(io.BytesIO(tmp.read_bytes())).convert("RGBA")
-    tmp.unlink()
+
+    def raster(svg_text, name, width):
+        src, tmp = out / f".{name}.svg", out / f".{name}.png"
+        src.write_text(svg_text)
+        png(src, tmp, int(width * 1280))
+        im = Image.open(io.BytesIO(tmp.read_bytes())).convert("RGBA")
+        src.unlink()
+        tmp.unlink()
+        return im
+    wm = raster((out / f"fempy-wordmark-{mode}.svg").read_text(),
+                f"social-{mode}", SOCIAL["word"])
+    tg = raster(tagline_svg(mode), f"tagline-{mode}", SOCIAL["tag"])
+    gap = int(SOCIAL["gap"] * wm.height)
+    top = (640 - wm.height - gap - tg.height) // 2
     im = Image.new("RGBA", (1280, 640), PAGE[mode])
-    im.alpha_composite(wm, ((1280 - wm.width) // 2, (640 - wm.height) // 2))
+    im.alpha_composite(wm, ((1280 - wm.width) // 2, top))
+    im.alpha_composite(tg, ((1280 - tg.width) // 2, top + wm.height + gap))
     im.convert("RGB").save(out / f"fempy-social-{mode}.png")
 
 

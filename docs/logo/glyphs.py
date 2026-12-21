@@ -8,6 +8,9 @@ glyphs.json (make_logo.py reads them, so the logo needs no fonts):
                  Inter's GNOME build, at weight 500; SIL Open Font
                  License); 'f_top' the height of its f, 'left' and
                  'right' its edges
+  tagline        "Finite element method in Python, built on JAX" in Inter
+                 Regular (the same font at weight 400), for the social
+                 previews; 'left' and 'right' its edges
 
 Units: the font size (em), baseline at y = 0; each glyph the 'codes' and
 'vertices' of a matplotlib Path (1 MOVETO, 2 LINETO, 3 CURVE3, 4 CURVE4,
@@ -29,6 +32,8 @@ HERE = Path(__file__).parent
 CMMIB = "/usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb"
 ADWAITA = "/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf"   # (variable)
 WEIGHT = 500                                 # (Inter Medium)
+TAGLINE = "Finite element method in Python, built on JAX"
+TAG_WEIGHT = 400                             # (Inter Regular)
 
 
 def tex_partial():
@@ -52,19 +57,33 @@ def tex_partial():
     return MPath(np.array(verts), np.array(codes, np.uint8))
 
 
-def wordmark():
-    """'fempy' in Inter Medium, and the height of its f."""
+def inter(weight):
+    """Adwaita Sans at the weight: (FontProperties, its temporary file's
+    directory, kept alive by the caller)."""
     from fontTools.ttLib import TTFont
     from fontTools.varLib.instancer import instantiateVariableFont
     t = TTFont(ADWAITA)
-    instantiateVariableFont(t, {"wght": WEIGHT}, inplace=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        f = Path(tmp) / "instance.ttf"
-        t.save(f)
-        prop = FontProperties(fname=f)
+    instantiateVariableFont(t, {"wght": weight}, inplace=True)
+    tmp = tempfile.TemporaryDirectory()
+    f = Path(tmp.name) / "instance.ttf"
+    t.save(f)
+    return FontProperties(fname=f), tmp
+
+
+def wordmark():
+    """'fempy' in Inter Medium, and the height of its f."""
+    prop, tmp = inter(WEIGHT)
+    with tmp:
         word = TextPath((0, 0), "fempy", size=1.0, prop=prop)
         f_top = TextPath((0, 0), "f", size=1.0, prop=prop).get_extents().y1
     return word, f_top
+
+
+def tagline():
+    """TAGLINE in Inter Regular."""
+    prop, tmp = inter(TAG_WEIGHT)
+    with tmp:
+        return TextPath((0, 0), TAGLINE, size=1.0, prop=prop)
 
 
 def outline(p):
@@ -75,13 +94,17 @@ def outline(p):
 
 def main():
     word, f_top = wordmark()
+    tag = tagline()
     ext = word.get_extents()
     data = {"about": __doc__.strip().splitlines()[0],
             "units": "em; baseline y = 0",
             "partial": outline(tex_partial()),
             "wordmark": dict(outline(word), f_top=round(float(f_top), 6),
                              left=round(float(ext.x0), 6),
-                             right=round(float(ext.x1), 6))}
+                             right=round(float(ext.x1), 6)),
+            "tagline": dict(outline(tag), text=TAGLINE,
+                            left=round(float(tag.get_extents().x0), 6),
+                            right=round(float(tag.get_extents().x1), 6))}
     f = HERE / "glyphs.json"
     f.write_text(json.dumps(data, separators=(",", ":")))
     print(f, f.stat().st_size, "bytes")
