@@ -1,0 +1,8 @@
+# 2026-11-17T13:08:33+01:00  commit 5852815 (einsum)  numactl node 1: Xeon Gold 5220R, JAX_PLATFORMS=cpu; pypardiso 0.4.7, pyamg 5.4.1, jax 0.11.2; --skip scipy
+JAX device: cpu cpu
+    mesh  free dofs  assembly    scipy  general  symmetric    reuse          amg           cg       cg-amg amg-reuse   (seconds)
+    10^3       3630      0.01        -     0.06       0.03     0.02     0.25 (10)     0.08 ( 98)     0.17 (13)      0.12
+    20^3      26460      0.04        -     0.39       0.34     0.18     1.01 (15)     0.87 (197)     1.08 (16)      0.71
+    30^3      86490      0.16        -     1.95       1.62     1.02     4.00 (16)     4.00 (297)     3.22 (17)      1.97
+    40^3     201720      0.32        -     7.97       5.74     4.24     9.29 (15)    12.85 (397)     7.15 (16)      3.86
+    50^3     390150      0.61        -    28.02      18.05    14.77    20.17 (17)    36.56 (497)    13.61 (18)      7.22

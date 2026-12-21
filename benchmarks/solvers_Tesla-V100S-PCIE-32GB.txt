@@ -1,0 +1,8 @@
+# 2026-11-17T21:40:18+01:00  commit 2efa06d+gpu-amg-setup  numactl node 0: Tesla V100S-PCIE-32GB, Xeon Gold 5220R (node 0); pypardiso 0.4.7, pyamg 5.4.1, numba 0.68.0, jax 0.11.2; --skip scipy
+JAX device: gpu Tesla V100S-PCIE-32GB
+    mesh  free dofs  assembly    scipy  general  symmetric    reuse          amg           cg       cg-amg amg-reuse   (seconds)
+    10^3       3630      0.00        -     0.08       0.03     0.02     0.24 (10)     0.01 ( 98)     0.03 (13)      0.00
+    20^3      26460      0.00        -     0.40       0.35     0.18     0.92 (15)     0.02 (197)     0.08 (16)      0.01
+    30^3      86490      0.01        -     2.14       1.62     1.02     3.72 (16)     0.04 (297)     0.21 (16)      0.02
+    40^3     201720      0.01        -     9.25       6.00     4.46     8.52 (15)     0.10 (397)     0.44 (16)      0.03
+    50^3     390150      0.02        -    32.49      19.89    16.72    17.52 (17)     0.22 (497)     0.84 (18)      0.07

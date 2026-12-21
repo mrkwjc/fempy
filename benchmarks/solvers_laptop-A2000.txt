@@ -1,0 +1,9 @@
+# 2026-11-18T00:36:03+01:00  commit 377c11d (gpu-amg-setup)  laptop: CPU 14 threads, RTX A2000 8GB Laptop GPU; pypardiso 0.4.7, pyamg 5.4.1, numba 0.68.0, jax 0.11.2; --skip scipy
+JAX device: gpu NVIDIA RTX A2000 8GB Laptop GPU
+    mesh  free dofs  assembly    scipy  general  symmetric    reuse          amg           cg       cg-amg amg-reuse   (seconds)
+    10^3       3630      0.00        -     0.48       0.03     0.01     0.68 (10)     0.01 ( 98)     0.16 (13)      0.03
+    20^3      26460      0.01        -     0.32       0.28     0.16     0.53 (15)     0.09 (197)     0.08 (16)      0.02
+    30^3      86490      0.04        -     2.21       1.57     1.24     2.01 (16)     0.21 (297)     0.24 (16)      0.07
+    50^3     390150      0.15        -    46.63      26.22    23.56    10.15 (17)     1.63 (497)     0.90 (18)      0.30
+    70^3    1058610      0.39        -   640.35     198.37   190.49    40.39 (17)     6.30 (696)     2.82 (18)      0.99
+

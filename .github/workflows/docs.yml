@@ -1,0 +1,119 @@
+name: docs
+
+# The documentation built with warnings as errors (the gallery runs the
+# examples) on pushes to the main branch, release tags, pull requests
+# and by hand (gh workflow run docs --ref <branch>). Published to the
+# versioned site (deploy below) only from main and release tags, and
+# only once the repository is public; until then the build runs only by
+# hand.
+on:
+  push:
+    branches: [main]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+    paths-ignore:
+      - "fempy/tests/**"
+      - "benchmarks/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/tests.yml"
+  pull_request:
+    paths-ignore:
+      - "fempy/tests/**"
+      - "benchmarks/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # a newer push supersedes a build of a branch; a release's build runs
+  # to the end
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    # by hand only while the repository is private (billed minutes)
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: System libraries for the gmsh wheel
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglu1-mesa libxcursor1 libxft2 \
+            libxinerama1 libxrender1
+      - run: pip install -e ".[docs,pardiso]"
+      - name: CPU of the runner (JAX's cache keys include it)
+        id: cpu
+        run: echo "id=$(grep -m2 -E '^(model name|flags)' /proc/cpuinfo | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+      - name: JAX compilation cache (per CPU, between runs; reset above 1.5 GB)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/fempy/jax
+          key: jax-${{ runner.os }}-docs-${{ steps.cpu.outputs.id }}-${{ hashFiles('fempy/**/*.py', 'examples/*.py') }}
+          restore-keys: jax-${{ runner.os }}-docs-${{ steps.cpu.outputs.id }}-
+      - name: Sphinx (warnings are errors; the gallery runs the examples)
+        env:
+          JAX_PLATFORMS: cpu
+          MPLBACKEND: Agg
+        run: sphinx-build -W --keep-going docs docs/_build/html
+      - name: Reset an oversized compilation cache
+        if: always()
+        run: |
+          d=~/.cache/fempy/jax
+          if [ -d "$d" ] && [ "$(du -sm "$d" | cut -f1)" -gt 1500 ]; then
+            rm -rf "$d"/*
+          fi
+      # the built pages, for the deploy job and to look at a pull
+      # request's docs (the run's artifacts)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: html
+          path: docs/_build/html
+          retention-days: 7
+
+  deploy:
+    # the site is the gh-pages branch (served by GitHub Pages, "Deploy
+    # from a branch"): main -> dev/, a release tag vX.Y.Z -> X.Y/ and
+    # stable/ (see .github/scripts/deploy_docs.py); never from a private
+    # repository (its Pages site would be public)
+    needs: build
+    if: >-
+      ${{ !github.event.repository.private &&
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: docs-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: html
+          path: html
+      - name: The site so far (empty before the first deploy)
+        run: |
+          mkdir site
+          if git fetch --depth 1 origin gh-pages; then
+            git archive FETCH_HEAD | tar -x -C site
+          fi
+      - name: This build into the site; versions.json, the root's redirect
+        run: python .github/scripts/deploy_docs.py html site "$GITHUB_REF_NAME"
+      - name: Publish (one commit, force-pushed; the site keeps no history)
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          export GIT_INDEX_FILE="$RUNNER_TEMP/site-index"
+          git --work-tree=site add -A
+          commit=$(git commit-tree "$(git write-tree)" \
+                   -m "Docs: $GITHUB_REF_NAME at ${GITHUB_SHA::7}")
+          git push --force origin "$commit:refs/heads/gh-pages"

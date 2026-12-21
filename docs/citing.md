@@ -1,0 +1,50 @@
+# Citing fempy
+
+If fempy helps your research, please cite it. The reference is kept in
+the file
+[CITATION.cff](https://github.com/mrkwjc/fempy/blob/main/CITATION.cff)
+of the repository, from which GitHub's "Cite this repository" button
+gives it in the APA and BibTeX formats. In what follows, the reference
+is given in the BibTeX format, and the support that fempy has received
+is acknowledged.
+
+## Reference
+
+In the BibTeX format, fempy is cited as follows.
+
+```bibtex
+@software{fempy,
+  author = {Wojciechowski, Marek},
+  title = {fempy: finite element method in {Python}, built on {JAX}},
+  url = {https://github.com/mrkwjc/fempy},
+  license = {Apache-2.0}
+}
+```
+
+The version that was used should be added in the field `version`, so
+that the results can be reproduced. The version of an installed fempy is
+given by `fempy.__version__`.
+
+## Acknowledgements
+
+The development of fempy was supported by the European Regional
+Development Fund (project RPLD.01.01.00-10-0003/18, realized at Łódź
+University of Technology, Poland). The Polish high-performance computing
+infrastructure PLGrid (HPC Center: WCSS) is gratefully acknowledged for
+providing computer facilities and support within computational grant no.
+PLG/2026/020435.
+
+fempy is built on the work of others. Its automatic differentiation,
+compilation and vectorization are those of JAX{footcite:p}`jax2018`, and
+its arrays and sparse matrices are those of
+NumPy{footcite:p}`harris2020` and SciPy{footcite:p}`virtanen2020`. The
+optional solvers are PARDISO{footcite:p}`schenk2004` of the Intel oneMKL
+library, called through
+[pypardiso](https://github.com/haasad/PyPardiso), and cuDSS of NVIDIA,
+called through [nvmath-python](https://github.com/NVIDIA/nvmath-python).
+The meshes of the examples are made with Gmsh{footcite:p}`geuzaine2009`.
+
+## References
+
+```{footbibliography}
+```

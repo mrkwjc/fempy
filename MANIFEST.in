@@ -1,0 +1,3 @@
+# files of the sdist besides the package and those setuptools adds
+# (README, LICENSE, pyproject.toml)
+include CHANGELOG.md CITATION.cff

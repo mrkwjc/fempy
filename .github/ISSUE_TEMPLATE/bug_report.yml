@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as documented, or fails.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: script
+    attributes:
+      label: A script that shows it
+      description: As short as possible, runnable as it is.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The full traceback for an error, or the wrong result.
+      render: text
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: >-
+        The output of
+        `python -c "import sys, jax, fempy; print(fempy.__version__, jax.__version__, sys.version, jax.devices())"`
+      render: text
+    validations:
+      required: true

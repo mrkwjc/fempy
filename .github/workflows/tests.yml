@@ -1,0 +1,225 @@
+name: tests
+
+# pushes to the main branch, pull requests and by hand (gh workflow run
+# tests --ref <branch>); changes of the documentation alone skipped
+# (docs.yml builds it). While the repository is private, the jobs run
+# only by hand (their "if"): runs started by pushes are skipped. By hand,
+# the input "jobs" picks them: gh workflow run tests --ref <branch> -f
+# jobs="core platforms" (default: all).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+      - "CITATION.cff"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/scripts/deploy_docs.py"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+      - "CITATION.cff"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/scripts/deploy_docs.py"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Jobs to run: all, or some of lint core full platforms"
+        default: all
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # glibc arenas per thread (XLA, MKL) keep their free memory: long-lived
+  # xdist workers grew to ~4 GB each; two arenas keep them flat
+  MALLOC_ARENA_MAX: "2"
+  # JAX's caches cleared after each test module (a worker's compiled
+  # functions accumulate otherwise); each worker's peak memory and the
+  # modules raising it most at the end of a pytest run (conftest.py)
+  FEMPY_TEST_CLEAR: "1"
+  FEMPY_TEST_MEMORY: "1"
+
+jobs:
+  lint:
+    # by hand only while the repository is private (billed minutes)
+    if: >-
+      ${{ (!github.event.repository.private ||
+      github.event_name == 'workflow_dispatch') &&
+      (github.event_name != 'workflow_dispatch' ||
+      inputs.jobs == 'all' || contains(inputs.jobs, 'lint')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyflakes
+      - run: pyflakes fempy examples verification benchmarks applications
+
+  core:
+    # minimum install: optional features must skip cleanly
+    # by hand only while the repository is private (billed minutes)
+    if: >-
+      ${{ (!github.event.repository.private ||
+      github.event_name == 'workflow_dispatch') &&
+      (github.event_name != 'workflow_dispatch' ||
+      inputs.jobs == 'all' || contains(inputs.jobs, 'core')) }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -e ".[test]"
+      - name: CPU of the runner (JAX's cache keys include it)
+        id: cpu
+        run: echo "id=$(grep -m2 -E '^(model name|flags)' /proc/cpuinfo | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+      - name: JAX compilation cache (per CPU, between runs; reset above 1.5 GB)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/fempy/jax
+          key: jax-${{ runner.os }}-py${{ matrix.python-version }}-${{ steps.cpu.outputs.id }}-${{ hashFiles('fempy/**/*.py') }}
+          restore-keys: jax-${{ runner.os }}-py${{ matrix.python-version }}-${{ steps.cpu.outputs.id }}-
+      - run: python -m pytest -q -n auto
+      - name: Reset an oversized compilation cache
+        if: always()
+        run: |
+          d=~/.cache/fempy/jax
+          if [ -d "$d" ] && [ "$(du -sm "$d" | cut -f1)" -gt 1500 ]; then
+            rm -rf "$d"/*
+          fi
+
+  full:
+    # all extras: PARDISO (MKL), AMG (pyamg), gmsh; examples; vtk (the
+    # checks of written VTU files) and pandas (Study's tables)
+    # by hand only while the repository is private (billed minutes)
+    if: >-
+      ${{ (!github.event.repository.private ||
+      github.event_name == 'workflow_dispatch') &&
+      (github.event_name != 'workflow_dispatch' ||
+      inputs.jobs == 'all' || contains(inputs.jobs, 'full')) }}
+    runs-on: ubuntu-latest
+    env:
+      HEAVY: >-
+        fempy/tests/test_analysis.py fempy/tests/test_scan.py
+        fempy/tests/test_constraints.py fempy/tests/test_application_stepless.py
+        fempy/tests/test_homogenization.py fempy/tests/test_apparent_batch.py
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: System libraries for the gmsh wheel
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglu1-mesa libxcursor1 libxft2 \
+            libxinerama1 libxrender1
+      - run: pip install -e ".[test,amg,pardiso,examples]" vtk pandas
+      - name: CPU of the runner (JAX's cache keys include it)
+        id: cpu
+        run: echo "id=$(grep -m2 -E '^(model name|flags)' /proc/cpuinfo | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+      - name: JAX compilation cache (per CPU, between runs; reset above 1.5 GB)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/fempy/jax
+          key: jax-${{ runner.os }}-full-${{ steps.cpu.outputs.id }}-${{ hashFiles('fempy/**/*.py') }}
+          restore-keys: jax-${{ runner.os }}-full-${{ steps.cpu.outputs.id }}-
+      # the modules raising a worker's peak memory most (measured: 1-3.5
+      # GB each) run with two workers, the rest with all; each pytest run
+      # starts fresh workers
+      - name: Tests, the heavy modules (two workers)
+        run: |
+          (while sleep 60; do
+             free -m | awk '/^Mem:/ {print "memory: used " $3 " MB, free " $7 " MB"}'
+           done) &
+          python -m pytest -q -n 2 -rs $HEAVY
+      - name: Tests, the rest
+        if: success() || failure()
+        run: |
+          (while sleep 60; do
+             free -m | awk '/^Mem:/ {print "memory: used " $3 " MB, free " $7 " MB"}'
+           done) &
+          python -m pytest -q -n auto -rs $(printf -- '--ignore=%s ' $HEAVY)
+      # the examples in the docstrings (the API reference shows them;
+      # the documentation's build does not run them)
+      - name: Docstring examples (doctests)
+        if: success() || failure()
+        run: python -m pytest -q --doctest-modules fempy --ignore=fempy/tests
+      - name: Reset an oversized compilation cache
+        if: always()
+        run: |
+          d=~/.cache/fempy/jax
+          if [ -d "$d" ] && [ "$(du -sm "$d" | cut -f1)" -gt 1500 ]; then
+            rm -rf "$d"/*
+          fi
+      # the examples run in docs.yml (the gallery stops at an error in
+      # any of them); here the verification scripts, shortened
+      - name: Verification scripts (smoke run)
+        env:
+          JAX_PLATFORMS: cpu
+          MPLBACKEND: Agg
+        run: |
+          python verification/sve_size.py 4
+          python verification/footing_clay.py 0 1000 1 0.001
+
+  platforms:
+    # macOS (Apple silicon) and Windows: the tests and the docstring
+    # examples with the extras that install there (PARDISO: MKL has no
+    # wheels for Apple silicon; vtk not needed: its checks skip)
+    # by hand only while the repository is private (billed minutes:
+    # Windows x2, macOS x10 of Linux)
+    if: >-
+      ${{ (!github.event.repository.private ||
+      github.event_name == 'workflow_dispatch') &&
+      (github.event_name != 'workflow_dispatch' ||
+      inputs.jobs == 'all' || contains(inputs.jobs, 'platforms')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            extras: "test,amg,examples"
+          - os: windows-latest
+            extras: "test,amg,pardiso,examples"
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      HEAVY: >-
+        fempy/tests/test_analysis.py fempy/tests/test_scan.py
+        fempy/tests/test_constraints.py fempy/tests/test_application_stepless.py
+        fempy/tests/test_homogenization.py fempy/tests/test_apparent_batch.py
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[${{ matrix.extras }}]" pandas
+      - name: JAX compilation cache (per runner image, between runs)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/fempy/jax
+          key: jax-${{ matrix.os }}-${{ runner.arch }}-${{ hashFiles('fempy/**/*.py') }}
+          restore-keys: jax-${{ matrix.os }}-${{ runner.arch }}-
+      - name: Tests, the heavy modules (two workers)
+        run: python -m pytest -q -n 2 -rs $HEAVY
+      - name: Tests, the rest
+        if: success() || failure()
+        run: python -m pytest -q -n auto -rs $(printf -- '--ignore=%s ' $HEAVY)
+      - name: Docstring examples (doctests)
+        if: success() || failure()
+        run: python -m pytest -q --doctest-modules fempy --ignore=fempy/tests

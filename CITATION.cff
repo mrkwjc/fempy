@@ -1,0 +1,34 @@
+# The version, date-released and doi are added at each release.
+cff-version: 1.2.0
+message: "If fempy helps your research, please cite it as below."
+title: "fempy: finite element method in Python, built on JAX"
+type: software
+version: 0.5.0
+date-released: "2026-12-21"
+authors:
+  - family-names: Wojciechowski
+    given-names: Marek
+    affiliation: Lodz University of Technology
+    orcid: "https://orcid.org/0000-0003-3766-2801"
+repository-code: "https://github.com/mrkwjc/fempy"
+url: "https://fempy.org"
+abstract: >-
+  fempy is a finite element framework in which a whole analysis is
+  treated as a differentiable function of its parameters. It is built
+  for tasks that need many runs together with their derivatives, such
+  as calibration, sensitivity studies and design. Material laws are plain
+  functions whose consistent tangents are obtained by automatic
+  differentiation; derivatives of whole time histories, through
+  plasticity, damage, coupled fields and dynamics, are exact in forward
+  and reverse mode; an application layer turns a model into a function
+  of named parameters, with sampling studies, least-squares calibration
+  and identifiability measures; runs and Jacobians of many parameter
+  points are evaluated in batches on the CPU or on GPUs.
+keywords:
+  - finite element method
+  - JAX
+  - automatic differentiation
+  - differentiable simulation
+  - computational mechanics
+  - GPU
+license: Apache-2.0

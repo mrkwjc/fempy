@@ -1,0 +1,34 @@
+/* fempy's documentation: small adjustments of the Furo theme */
+
+/* the wordmark in the sidebar: its full width, a little air below */
+.sidebar-logo {
+  max-width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+/* the version switcher under the wordmark (_templates/sidebar/versions.html) */
+.sidebar-versions {
+  padding: 0 var(--sidebar-item-spacing-horizontal);
+  margin-bottom: 0.75rem;
+}
+.sidebar-versions select {
+  width: 100%;
+  padding: 0.25rem 0.5rem;
+  font-size: var(--sidebar-item-font-size);
+  color: var(--color-foreground-primary);
+  background: var(--color-background-primary);
+  border: 1px solid var(--color-background-border);
+  border-radius: 0.25rem;
+}
+.sidebar-versions-note {
+  margin: 0.25rem 0 0;
+  font-size: var(--font-size--small--2);
+  color: var(--color-foreground-secondary);
+}
+
+/* links to a section: the page jumps to it at once, not smoothly, so
+   that the equations typeset meanwhile do not stop the scroll short
+   (_static/anchor.js scrolls again when they are done) */
+html {
+  scroll-behavior: auto;
+}

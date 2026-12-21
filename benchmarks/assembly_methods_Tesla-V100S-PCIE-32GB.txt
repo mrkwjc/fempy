@@ -1,0 +1,17 @@
+# 2026-11-17T13:05:44+01:00  commit 5852815 (einsum)  numactl node 0
+device: gpu Tesla V100S-PCIE-32GB, jax 0.11.2
+    mesh     ndof                       element              point  speedup
+    10^3     3993 residual        0.4 ms ( 0.3s)      0.5 ms ( 0.2s)    0.95x
+    10^3     3993 tangent         0.5 ms ( 0.4s)      0.3 ms ( 0.3s)    1.80x
+    20^3    27783 residual        1.0 ms ( 0.3s)      0.9 ms ( 0.3s)    1.05x
+    20^3    27783 tangent         3.2 ms ( 0.4s)      1.3 ms ( 0.3s)    2.41x
+    30^3    89373 residual        2.4 ms ( 0.3s)      2.4 ms ( 0.3s)    0.99x
+    30^3    89373 tangent         9.2 ms ( 0.5s)      3.4 ms ( 0.4s)    2.76x
+    40^3   206763 residual        4.1 ms ( 0.3s)      4.2 ms ( 0.3s)    0.98x
+    40^3   206763 tangent        19.5 ms ( 0.7s)      7.2 ms ( 0.5s)    2.72x
+    50^3   397953 residual        7.4 ms ( 0.3s)      7.9 ms ( 0.3s)    0.94x
+    50^3   397953 tangent        37.7 ms ( 1.2s)     14.1 ms ( 0.8s)    2.67x
+    60^3   680943 residual       12.0 ms ( 0.4s)     12.8 ms ( 0.4s)    0.93x
+    60^3   680943 tangent        64.0 ms ( 1.9s)     23.8 ms ( 1.1s)    2.69x
+    70^3  1073733 residual       19.0 ms ( 0.5s)     20.3 ms ( 0.5s)    0.94x
+    70^3  1073733 tangent       101.7 ms ( 2.9s)     37.7 ms ( 1.7s)    2.70x

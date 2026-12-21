@@ -1,0 +1,8 @@
+# 2026-11-17  commit 8c2adbb+_nodemul (--loads 8)  laptop: CPU 14 threads, RTX A2000 8GB Laptop GPU; pypardiso 0.4.7, pyamg 5.4.1, jax 0.11.2
+JAX device: gpu NVIDIA RTX A2000 8GB Laptop GPU
+8 load cases, seconds: one by one / at once (speedup)
+    mesh  free dofs               pardiso                 scipy                   amg                    cg                cg-amg
+    10^3       3630     0.15 /  0.04 (4.1x)     1.20 /  0.15 (8.0x)     0.56 /  0.21 (2.7x)     0.11 /  0.04 (2.8x)     0.08 /  0.04 (1.8x)
+    20^3      26460     1.53 /  0.36 (4.2x)    43.47 /  5.72 (7.6x)     4.41 /  2.31 (1.9x)     0.47 /  0.24 (2.0x)     0.35 /  0.33 (1.1x)
+    30^3      86490     9.99 /  1.83 (5.4x)   901.49 /113.69 (7.9x)    17.20 /  9.24 (1.9x)     2.12 /  1.10 (1.9x)     1.19 /  1.18 (1.0x)
+    40^3     201720    54.22 /  8.49 (6.4x)                     -    37.91 / 19.70 (1.9x)     6.66 /  3.35 (2.0x)     2.76 /  2.74 (1.0x)

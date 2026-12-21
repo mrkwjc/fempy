@@ -1,0 +1,11 @@
+# 2026-11-15T20:12:31+01:00  commit 93fed2a (gauss-point-ad)  laptop CPU, 14 threads
+device: cpu cpu, jax 0.11.2
+    mesh     ndof                       element              point  speedup
+    10^3     3993 residual        1.8 ms ( 0.1s)      1.3 ms ( 0.2s)    1.41x
+    10^3     3993 tangent        12.9 ms ( 0.2s)      7.0 ms ( 0.2s)    1.84x
+    20^3    27783 residual       12.4 ms ( 0.1s)     10.9 ms ( 0.2s)    1.14x
+    20^3    27783 tangent        70.2 ms ( 0.3s)     39.0 ms ( 0.2s)    1.80x
+    30^3    89373 residual       36.0 ms ( 0.2s)     32.4 ms ( 0.2s)    1.11x
+    30^3    89373 tangent       226.3 ms ( 0.5s)    117.8 ms ( 0.3s)    1.92x
+    40^3   206763 residual       76.5 ms ( 0.2s)     65.7 ms ( 0.2s)    1.16x
+    40^3   206763 tangent       529.1 ms ( 0.9s)    270.5 ms ( 0.5s)    1.96x

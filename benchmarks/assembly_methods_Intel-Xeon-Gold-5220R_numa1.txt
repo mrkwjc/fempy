@@ -1,0 +1,17 @@
+# 2026-11-17T13:05:44+01:00  commit 5852815 (einsum)  numactl node 1 (24 cores / 48 threads)
+device: cpu cpu, jax 0.11.2
+    mesh     ndof                       element              point  speedup
+    10^3     3993 residual        2.3 ms ( 0.2s)      2.0 ms ( 0.2s)    1.13x
+    10^3     3993 tangent        14.0 ms ( 0.2s)      4.0 ms ( 0.2s)    3.51x
+    20^3    27783 residual       10.2 ms ( 0.2s)     10.8 ms ( 0.3s)    0.95x
+    20^3    27783 tangent        92.3 ms ( 0.4s)     39.6 ms ( 0.3s)    2.33x
+    30^3    89373 residual       43.9 ms ( 0.3s)     33.8 ms ( 0.3s)    1.30x
+    30^3    89373 tangent       307.0 ms ( 0.7s)    128.0 ms ( 0.5s)    2.40x
+    40^3   206763 residual      110.3 ms ( 0.4s)     85.8 ms ( 0.3s)    1.29x
+    40^3   206763 tangent       724.1 ms ( 1.3s)    293.3 ms ( 0.7s)    2.47x
+    50^3   397953 residual      199.0 ms ( 0.5s)    149.8 ms ( 0.4s)    1.33x
+    50^3   397953 tangent      1361.4 ms ( 2.3s)    510.9 ms ( 1.1s)    2.66x
+    60^3   680943 residual      325.5 ms ( 0.6s)    234.1 ms ( 0.6s)    1.39x
+    60^3   680943 tangent      2290.0 ms ( 3.9s)    821.7 ms ( 1.7s)    2.79x
+    70^3  1073733 residual      496.5 ms ( 0.8s)    343.0 ms ( 0.7s)    1.45x
+    70^3  1073733 tangent      3619.1 ms ( 5.9s)   1324.8 ms ( 2.6s)    2.73x

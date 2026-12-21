@@ -1,0 +1,83 @@
+name: publish
+
+# Publishes fempy to PyPI when a GitHub release is published (trusted
+# publishing: PyPI accepts uploads from this workflow in the environment
+# "pypi", no token needed). The release tag must be v<version>, the
+# version of pyproject.toml, e.g. v0.5.0. The sdist and the wheel are
+# built once, the wheel installed and its tests run, then the same files
+# uploaded. By hand (gh workflow run publish --ref <branch>): build and
+# tests only, nothing uploaded.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # as in tests.yml: the memory of long-lived xdist workers kept flat
+  MALLOC_ARENA_MAX: "2"
+  FEMPY_TEST_CLEAR: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The tag matches the version of pyproject.toml
+        if: github.event_name == 'release'
+        run: |
+          python - <<'EOF'
+          import os, sys, tomllib
+          v = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          tag = os.environ["GITHUB_REF_NAME"]
+          if tag != f"v{v}":
+              sys.exit(f"release tag {tag} does not match version {v}")
+          print(f"version {v}")
+          EOF
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  test:
+    # the built wheel installed with the test extra, its tests run as a
+    # user would (pytest --pyargs, outside the source tree)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - run: python -m pip install "$(ls dist/*.whl)[test]"
+      - name: Tests of the installed fempy
+        run: |
+          mkdir -p "$RUNNER_TEMP/run" && cd "$RUNNER_TEMP/run"
+          python -m pytest -q -n auto -rs --pyargs fempy.tests
+
+  pypi:
+    if: github.event_name == 'release'
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/fempy/
+    permissions:
+      id-token: write           # trusted publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
