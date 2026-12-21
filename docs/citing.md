@@ -17,13 +17,17 @@ In the BibTeX format, fempy is cited as follows.
   author = {Wojciechowski, Marek},
   title = {fempy: finite element method in {Python}, built on {JAX}},
   url = {https://github.com/mrkwjc/fempy},
+  doi = {10.5281/zenodo.25490518},
   license = {Apache-2.0}
 }
 ```
 
-The version that was used should be added in the field `version`, so
-that the results can be reproduced. The version of an installed fempy is
-given by `fempy.__version__`.
+The DOI above stands for all the versions of fempy and resolves to the
+latest one. The version that was used should be added in the field
+`version`, so that the results can be reproduced; each version has also
+its own DOI, given on
+[Zenodo](https://doi.org/10.5281/zenodo.25490518). The version of an
+installed fempy is given by `fempy.__version__`.
 
 ## Acknowledgements
 

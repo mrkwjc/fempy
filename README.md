@@ -1,14 +1,16 @@
 <h1 align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/_static/logo/fempy-wordmark-dark.svg">
-  <img alt="fempy" src="docs/_static/logo/fempy-wordmark-light.svg" width="340">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mrkwjc/fempy/main/docs/_static/logo/fempy-wordmark-dark.svg">
+  <img alt="fempy" src="https://raw.githubusercontent.com/mrkwjc/fempy/main/docs/_static/logo/fempy-wordmark-light.svg" width="340">
 </picture>
 </h1>
 
 <p align="center">
   <a href="https://github.com/mrkwjc/fempy/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/mrkwjc/fempy/actions/workflows/tests.yml/badge.svg?branch=main"></a>
-  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+  <a href="https://github.com/mrkwjc/fempy/blob/main/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
   <img alt="Python 3.12 | 3.13 | 3.14" src="https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue">
+  <a href="https://pypi.org/project/fempy/"><img alt="PyPI" src="https://img.shields.io/pypi/v/fempy"></a>
+  <a href="https://doi.org/10.5281/zenodo.25490518"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25490518.svg"></a>
 </p>
 
 **Finite element method in Python, built on [JAX](https://github.com/jax-ml/jax).**
@@ -38,7 +40,7 @@ features of fempy are as follows.
 **Status:** fempy is at the alpha stage. Its features are covered by
 about 1500 tests and checked against analytical solutions. However, the
 API may still change before version 1.0. The planned work is listed in
-[ROADMAP.md](ROADMAP.md).
+[ROADMAP.md](https://github.com/mrkwjc/fempy/blob/main/ROADMAP.md).
 
 ## Example
 
@@ -73,7 +75,7 @@ print(jax.grad(tip_deflection)(0.25))       # d deflection / d yield stress
 The [examples](https://fempy.org/stable/examples/index.html) explain
 single problems step by step: beams, plasticity, footings and slopes,
 dynamics, transient flow and heat, homogenization, calibration of a
-pavement model. Their sources are in [examples](examples).
+pavement model. Their sources are in [examples](https://github.com/mrkwjc/fempy/tree/main/examples).
 
 ## Features
 
@@ -141,22 +143,22 @@ by default.
 The documentation is at [fempy.org](https://fempy.org): installation,
 getting started, the user guide, the examples, the theory, the API
 reference, the changelog and the roadmap. Its source is in
-[docs](docs); building it is described in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[docs](https://github.com/mrkwjc/fempy/tree/main/docs); building it is described in
+[CONTRIBUTING.md](https://github.com/mrkwjc/fempy/blob/main/CONTRIBUTING.md).
 
 ## Contributing
 
 Bug reports, questions and pull requests are welcome: see
-[CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, the tests
+[CONTRIBUTING.md](https://github.com/mrkwjc/fempy/blob/main/CONTRIBUTING.md) for the development setup, the tests
 and the conventions. Everyone taking part is expected to follow the
-[code of conduct](CODE_OF_CONDUCT.md). Changes between versions are
-listed in [CHANGELOG.md](CHANGELOG.md).
+[code of conduct](https://github.com/mrkwjc/fempy/blob/main/CODE_OF_CONDUCT.md). Changes between versions are
+listed in [CHANGELOG.md](https://github.com/mrkwjc/fempy/blob/main/CHANGELOG.md).
 
 ## Citing
 
 If fempy helps your research, please cite it: GitHub's "Cite this
 repository" button gives the reference from
-[CITATION.cff](CITATION.cff). The reference in the BibTeX format is
+[CITATION.cff](https://github.com/mrkwjc/fempy/blob/main/CITATION.cff). The reference in the BibTeX format is
 also given on the page
 [Citing fempy](https://fempy.org/stable/citing.html).
 
@@ -180,4 +182,4 @@ development is on the
 ## License
 
 Copyright 2026 Marek Wojciechowski. fempy is distributed under the
-Apache License, Version 2.0. See [LICENSE](LICENSE).
+Apache License, Version 2.0. See [LICENSE](https://github.com/mrkwjc/fempy/blob/main/LICENSE).
