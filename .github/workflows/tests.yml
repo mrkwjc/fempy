@@ -188,7 +188,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-latest
             extras: "test,amg,examples"
           - os: windows-latest
             extras: "test,amg,pardiso,examples"
