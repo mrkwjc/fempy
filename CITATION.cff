@@ -3,16 +3,12 @@ cff-version: 1.2.0
 message: "If fempy helps your research, please cite it as below."
 title: "fempy: finite element method in Python, built on JAX"
 type: software
-version: 0.5.0
-date-released: "2026-12-21"
-doi: 10.5281/zenodo.25490519
+version: 0.5.1
+date-released: "2026-12-23"
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25490518
     description: "All versions (the concept DOI, resolves to the latest)"
-  - type: doi
-    value: 10.5281/zenodo.25490519
-    description: "Version 0.5.0"
 authors:
   - family-names: Wojciechowski
     given-names: Marek

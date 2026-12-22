@@ -7,6 +7,40 @@ version 1.0, a minor version may change the API.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-23
+
+### Fixed
+
+- Storage laws turn newton's line search on by default only without
+  Lagrange constraints, which it does not take (also those of the
+  `Minimal` and `Generalized` conditions and the monolithic blocks of
+  coupled fields): a model with both raised `ValueError`.
+- `Analysis.advance`: `dt_min` bounds the planned step length, so the
+  last remainder up to `t_end` may be shorter; it failed before.
+- Fields recorded in compiled runs no longer hold a copy of their
+  domain for each step. Recording a field took about 0.45 s in a run of
+  120 steps of the FWD example and kept a copy of the mesh per step;
+  now its cost is not measurable.
+- The README on PyPI: its logo and links are absolute, so they are
+  shown there.
+- Documentation: statements of the theory pages, the guide, the
+  docstrings and the examples that the code contradicted.
+- The error of `BiotStorage` for a missing modulus names `fixed_stress`
+  instead of `beta`.
+
+### Changed
+
+- The theory pages list their symbols and the notation page the common
+  ones; symbols with two meanings on one page are renamed, and the
+  docstrings follow the pages.
+- One form of names and terms, British spelling and hyphenated
+  compounds in the docs and docstrings; the errors of the ties
+  (prescribed values), of the centre of a disk or a cylinder and of a
+  plane-stress body are reworded accordingly.
+- The examples and the verification scripts index fields directly and
+  record their steps by a `Monitor`.
+- The citing page gives the concept DOI of all versions.
+
 ## [0.5.0] - 2026-12-21
 
 fempy is rewritten from scratch on JAX. It shares no code with the 0.3
