@@ -14,12 +14,14 @@ c` satisfies:
     p = k \left( 1 - \frac{c^2}{b^2} + 2 \ln\frac{c}{a} \right), \qquad
     p_{lim} = 2 k \ln\frac{b}{a}.
 
-In what follows, the radius of the plastic zone is compared with this
-solution during the loading. After the unloading, the bore keeps a
-compressive residual hoop stress, which is the principle of the
-*autofrettage* of gun barrels and pressure vessels. Finally, the
-derivative of the displacement of the bore at the highest load with
-respect to the yield stress is taken through the whole load path.
+The cylinder below has :math:`\nu = 0.3`, for which this solution is a
+close approximation, since the axial stress is then not exactly the mean of
+the other two principal stresses. In what follows, the radius of the
+plastic zone is compared with this solution during the loading. After the
+unloading, the bore keeps a compressive residual hoop stress, which is the
+principle of the *autofrettage* of gun barrels and pressure vessels.
+Finally, the derivative of the displacement of the bore at the highest load
+with respect to the yield stress is taken through all the loading steps.
 """
 
 import time

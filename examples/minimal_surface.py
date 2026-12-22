@@ -33,7 +33,8 @@ radius 1, lies at :math:`z = -\ln 2`, below the inner ring. Another
 :math:`h` would give another catenoid, :math:`r = a \cosh((z - z_0) / a)`,
 with :math:`a` and :math:`z_0` fitted to the rings. In what follows, the
 film is solved on one mesh and compared with the exact solution. Then the
-convergence of the error is examined on finer meshes.
+convergence of the error is examined on a sequence of meshes, from a
+coarser to finer ones.
 """
 
 import jax.numpy as jnp
@@ -128,8 +129,9 @@ print(f"area: FE {A:.10f}, exact {area:.10f}")
 # Convergence
 # -----------
 # The :math:`L_2` error of :math:`u` and the error of the area are
-# computed on finer meshes. Their rates are the base-2 logarithms of the
-# ratios of the errors on successive meshes.
+# computed on meshes of 2, 4, 8 and 16 cells across the annulus. Their
+# rates are the base-2 logarithms of the ratios of the errors on
+# successive meshes.
 
 print(f"{'cells':>6} {'nnode':>7} {'L2 error':>10} {'rate':>5} "
       f"{'area error':>11} {'rate':>5}")

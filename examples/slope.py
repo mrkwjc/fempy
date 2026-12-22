@@ -132,7 +132,7 @@ print(f"{col.reason}: the factor of safety F = {F:.4f} (eta_W < {col.eta:g} "
 
 fig = an.monitor.plot(x="t", y="delta")
 ax = fig.axes[0]
-ax.set(xlabel="F", ylabel=r"$E \delta / \gamma H^2$")
+ax.set(xlabel="F", ylabel=r"$E \delta / (\gamma H^2)$")
 plt.show()
 
 # %%

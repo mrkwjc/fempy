@@ -183,8 +183,8 @@ print("the largest difference from Theis at t >= 1e-4 day: " + ", ".join(
 # %%
 # The cone of depression
 # ----------------------
-# The heads along the aquifer are shown at five times, including those of
-# the earlier jobs, since the checkpoint holds the recorded results. The
+# The drawdowns along the aquifer are shown at five times, including those
+# of the earlier jobs, since the checkpoint holds the recorded results. The
 # cone spreads by a decade of :math:`r` in two decades of time, because
 # :math:`u` then stays the same.
 

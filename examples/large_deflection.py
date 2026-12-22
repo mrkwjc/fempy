@@ -2,10 +2,11 @@ r"""
 Large deflection of a cantilever
 ================================
 
-Let us consider the beam of the cantilever example, now in plane strain
-and loaded at its end by a vertical force :math:`P`. The force is a dead
-load, i.e. its direction does not follow the rotating end, and it is large
-enough to bend the beam through about 70 degrees. Since the displacements
+Let us consider a beam like that of the cantilever example, but twice as
+slender, :math:`L = 10` and :math:`H = 0.5`, now in plane strain and loaded
+at its end by a vertical force :math:`P`. The force is a dead load, i.e.
+its direction does not follow the rotating end, and it is large enough to
+bend the beam through about 70 degrees. Since the displacements
 are no longer small, the strain energy is written with the deformation
 gradient :math:`\mathbf{F} = \mathbf{I} + \nabla \mathbf{u}`. The material
 is compressible Neo-Hookean, with the energy in plane strain given by:
