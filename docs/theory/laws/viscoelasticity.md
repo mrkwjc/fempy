@@ -37,9 +37,9 @@ $\boldsymbol{\sigma}_0$ applied to a Kelvin element in the same way. The
 responses of the two elements are then given by:
 
 $$
-\boldsymbol{\sigma} = e^{-t / \tau} \, \mathbb{C} :
+\boldsymbol{\sigma} = \mathrm{e}^{-t / \tau} \, \mathbb{C} :
 \boldsymbol{\varepsilon}_0, \qquad
-\boldsymbol{\varepsilon} = \left( 1 - e^{-t / \tau} \right)
+\boldsymbol{\varepsilon} = \left( 1 - \mathrm{e}^{-t / \tau} \right)
 \mathbb{C}^{-1} : \boldsymbol{\sigma}_0.
 $$ (ve-elements)
 
@@ -77,7 +77,7 @@ $$
 \boldsymbol{\sigma}(t) = \int_0^t \mathbb{G}(t - s) :
 \dot{\boldsymbol{\varepsilon}}(s) \, ds, \qquad
 \mathbb{G}(t) = \mathbb{C}_\infty + \sum_i \mathbb{C}_i \,
-e^{-t / \tau_i}.
+\mathrm{e}^{-t / \tau_i}.
 $$ (ve-relaxation)
 
 The relaxation tensor $\mathbb{G}$ has the form of a *Prony series*. It
@@ -89,8 +89,8 @@ particular, they may be anisotropic, or they may be built by
 describe different volumetric and deviatoric relaxations, as in Taylor
 et al.{footcite:p}`taylor1970`. For isotropic stiffnesses with a common
 Poisson's ratio, the uniaxial relaxation modulus is the Prony series of
-the moduli, $E(t) = E_\infty + \sum_i E_i \, e^{-t / \tau_i}$. Such
-series are fitted, for example, to the relaxation tests of asphalt.
+the moduli, $E(t) = E_\infty + \sum_i E_i \, \mathrm{e}^{-t / \tau_i}$.
+Such series are fitted, for example, to the relaxation tests of asphalt.
 
 The integral {eq}`ve-relaxation` requires the whole history of the
 strain. However, the stresses of the branches turn it into a recursion
@@ -101,8 +101,9 @@ time within a step, i.e. $\dot{\boldsymbol{\varepsilon}} =
 solved exactly by:
 
 $$
-\mathbf{h}_i = e^{-\Delta t / \tau_i} \, \mathbf{h}_{i,n}
-+ \frac{\tau_i}{\Delta t} \left( 1 - e^{-\Delta t / \tau_i} \right)
+\mathbf{h}_i = \mathrm{e}^{-\Delta t / \tau_i} \, \mathbf{h}_{i,n}
++ \frac{\tau_i}{\Delta t}
+\left( 1 - \mathrm{e}^{-\Delta t / \tau_i} \right)
 \mathbb{C}_i : \Delta\boldsymbol{\varepsilon}.
 $$ (ve-exponential)
 
@@ -110,13 +111,13 @@ This is called the *exponential rule*. It is the recursion of Taylor et
 al.{footcite:p}`taylor1970` at a constant temperature, where their
 factor is exact. Thus the rule is exact for any length of the steps,
 provided that the strain is piecewise linear in time. Moreover, it is
-stable for any $\Delta t$, since $e^{-\Delta t / \tau_i} < 1$. The
-tangent of a step is given by:
+stable for any $\Delta t$, since $\mathrm{e}^{-\Delta t / \tau_i} < 1$.
+The tangent of a step is given by:
 
 $$
 \frac{\partial \boldsymbol{\sigma}}{\partial \boldsymbol{\varepsilon}}
 = \mathbb{C}_\infty + \sum_i \frac{\tau_i}{\Delta t}
-\left( 1 - e^{-\Delta t / \tau_i} \right) \mathbb{C}_i,
+\left( 1 - \mathrm{e}^{-\Delta t / \tau_i} \right) \mathbb{C}_i,
 $$ (ve-tangent)
 
 and it depends only on the length of the step. For steps much shorter
@@ -159,7 +160,7 @@ compliance{footcite:p}`findley1976`:
 
 $$
 J(t) = \frac{1}{E_M} + \frac{t}{\eta_M} + \frac{1}{E_K}
-\left( 1 - e^{-E_K t / \eta_K} \right),
+\left( 1 - \mathrm{e}^{-E_K t / \eta_K} \right),
 $$ (ve-creep)
 
 where $E_M$ and $E_K$ are the moduli of the springs, and $\eta_M$ and
@@ -238,10 +239,10 @@ which is integrated exactly by the exponential rule
 t / \tau$, but they differ for long steps. For example, a strain applied
 over a step as long as $\tau$ gives the stress $\tfrac{1}{2} \,
 \mathbb{C} : \boldsymbol{\varepsilon}$ by Eq. {eq}`ve-maxwell-step`, and
-the exact stress $(1 - e^{-1}) \, \mathbb{C} : \boldsymbol{\varepsilon}
-\approx 0.632 \, \mathbb{C} : \boldsymbol{\varepsilon}$ by Eq.
-{eq}`ve-exponential`. The symbols correspond to the arguments and the
-state of the two laws as follows:
+the exact stress $(1 - \mathrm{e}^{-1}) \, \mathbb{C} :
+\boldsymbol{\varepsilon} \approx 0.632 \, \mathbb{C} :
+\boldsymbol{\varepsilon}$ by Eq. {eq}`ve-exponential`. The symbols
+correspond to the arguments and the state of the two laws as follows:
 
 | symbol | fempy | |
 |---|---|---|
@@ -292,18 +293,18 @@ Let us consider an elastic material with $\mathbb{D} = \tau \,
 Kelvin element {eq}`ve-elements`. BDF of the first order approximates
 this creep by $\boldsymbol{\varepsilon}_n = (1 - (1 + \Delta t /
 \tau)^{-n}) \, \mathbb{C}^{-1} : \boldsymbol{\sigma}_0$ after $n$ equal
-steps. In dynamics, $\mathbb{D} = \beta \, \mathbb{C}$ gives the damping
-matrix $\beta \mathbf{K}$, where $\mathbf{K}$ is the global stiffness
-matrix. This is the stiffness-proportional Rayleigh damping with the
-coefficient $\beta$. A mode with the angular frequency $\omega$ is then
-damped with the ratio:
+steps. In dynamics, $\mathbb{D} = \beta_R \, \mathbb{C}$ gives the
+damping matrix $\beta_R \mathbf{K}$, where $\mathbf{K}$ is the global
+stiffness matrix. This is the stiffness-proportional Rayleigh damping
+with the coefficient $\beta_R$. A mode with the angular frequency
+$\omega$ is then damped with the ratio:
 
 $$
-\zeta = \frac{\beta \, \omega}{2}.
+\zeta = \frac{\beta_R \, \omega}{2}.
 $$ (ve-rayleigh)
 
 Thus a damping ratio $\zeta$ at the frequency $f$ is obtained with
-$\beta = \zeta / (\pi f)$, while the higher modes are damped more
+$\beta_R = \zeta / (\pi f)$, while the higher modes are damped more
 strongly. The symbols correspond to the arguments of the law as follows:
 
 | symbol | fempy | |
@@ -387,7 +388,7 @@ symbols](../notation.md#common-symbols), are as follows:
 | $\boldsymbol{\sigma}_m$ | stress of the material of a Kelvin-Voigt law | `material` of {class}`~fempy.materials.KelvinVoigt` |
 | $\mathbf{v}$ | test function | |
 | $\dot{\mathbf{u}}$ | velocity | `v` of {class}`~fempy.analysis.Analysis` |
-| $\beta$ | coefficient of the stiffness-proportional Rayleigh damping | `rayleigh=(alpha, beta)` of {class}`~fempy.model.Model` |
+| $\beta_R$ | coefficient of the stiffness-proportional Rayleigh damping | `rayleigh=(alpha, beta)` of {class}`~fempy.model.Model` |
 | $\mathbf{K}$ | global stiffness matrix | {meth}`Model.system <fempy.model.Model.system>` |
 | $\omega$ | angular frequency of a mode | |
 | $\zeta$ | damping ratio of a mode, Eq. {eq}`ve-rayleigh` | |
@@ -423,8 +424,8 @@ following problems are considered:
   stress is compared with the recursion of BDF of the first order.
   Moreover, the orders of convergence of BDF of the first and the second
   order are checked against the exact creep.
-- The dashpot $\mathbb{D} = \beta \, \mathbb{C}$ is compared with the
-  Rayleigh damping $\beta \mathbf{K}$ in dynamics.
+- The dashpot $\mathbb{D} = \beta_R \, \mathbb{C}$ is compared with the
+  Rayleigh damping $\beta_R \mathbf{K}$ in dynamics.
 - The results `"viscous_stress"` and `"strain_rate"` are checked,
   including their zero values in the element groups without a dashpot,
   and so are the nested wrappers.

@@ -110,12 +110,12 @@ solid as a function of the strain and of the state. With the effects,
 the stress at a Gauss point is given by:
 
 $$
-\boldsymbol{\sigma} = \hat{\boldsymbol{\sigma}}\Big(\boldsymbol{\varepsilon} - \sum_k \boldsymbol{\varepsilon}^*_k\Big) - b \sum_l w_l \, p_l \, \mathbf{I},
+\boldsymbol{\sigma} = \hat{\boldsymbol{\sigma}}\Big(\boldsymbol{\varepsilon} - \sum_k \boldsymbol{\varepsilon}^*_k\Big) - b \sum_l \chi_l \, p_l \, \mathbf{I},
 $$ (cp-stress)
 
 where $\boldsymbol{\varepsilon}^*_k$ are the *eigenstrains*, i.e. the
 strains of the free material. The last term is the stress of the pore
-pressures $p_l$, with their weights $w_l$ and Biot's coefficient $b$.
+pressures $p_l$, with their weights $\chi_l$ and Biot's coefficient $b$.
 Thus the law receives the strain without the eigenstrains, and a body
 free to deform is not stressed by them. The pressures are positive in
 compression, as described in [Notation and
@@ -170,7 +170,7 @@ The stress of the pore pressures is added by
 gives the effective stress $\boldsymbol{\sigma}'$, and Eq.
 {eq}`cp-stress` gives the total stress, which is the result "stress". A
 yield condition is thus checked for the effective stress. A single
-pressure has the weight $w = 1$. Several pressures describe the pores
+pressure has the weight $\chi = 1$. Several pressures describe the pores
 filled with more than one phase. For example, the weight $\chi(S_e)$ of
 the effective saturation gives the effective stress of Bishop for an
 unsaturated soil{footcite:p}`bishop1963`. Similarly, the pressures of
@@ -184,8 +184,8 @@ stress is the effective one.
 
 The effects on a diffusion add terms to the content $m$ of Eq.
 {eq}`df-balance`. Let $m_0$ denote the content of the physics itself. It
-is either $C \phi$, with the capacity $C$, or the content of a storage
-law. With the effects, the content is given by:
+is either $C \phi$, with the capacity $C$ and the potential $\phi$, or
+the content of a storage law. With the effects, the content is given by:
 
 $$
 m = m_0(\phi) + \sum_k m_k,
@@ -221,14 +221,14 @@ of the mixture and the balance of the pore fluid, given by:
 $$
 \nabla \cdot (\boldsymbol{\sigma}' - b \, p \, \mathbf{I}) + \rho \, \mathbf{g} = \mathbf{0},
 \qquad
-\frac{\partial}{\partial t} \left( b \operatorname{tr} \boldsymbol{\varepsilon} + S \, p \right) + \nabla \cdot \mathbf{q} = s,
+\frac{\partial}{\partial t} \left( b \operatorname{tr} \boldsymbol{\varepsilon} + S \, p \right) + \nabla \cdot \mathbf{q} = f,
 $$ (cp-biot)
 
-where $\rho \, \mathbf{g}$ is the weight per unit volume and
-$\mathbf{q}$ is the flux of Darcy's law {eq}`df-darcy`. The storage
-coefficient $S$, i.e. the inverse of Biot's modulus, is due to the
-compressibility of the fluid and of the grains. In fempy, $S$ is the
-`storage` of the material, i.e. the capacity of
+where $\rho \, \mathbf{g}$ is the weight per unit volume, $\mathbf{q}$
+is the flux of Darcy's law {eq}`df-darcy` and $f$ is the source per unit
+volume. The storage coefficient $S$, i.e. the inverse of Biot's modulus,
+is due to the compressibility of the fluid and of the grains. In fempy,
+$S$ is the `storage` of the material, i.e. the capacity of
 {class}`~fempy.model.Flow`. The pressure is either the excess pressure,
 which is zero at the start, or the total one. In the first case, the
 hydrostatic pressure balances the buoyancy, and $\rho \, \mathbf{g}$ is
@@ -238,25 +238,27 @@ the weight of the water enters Darcy's law.
 In one dimension, the equations reduce to Terzaghi's
 theory{footcite:p}`terzaghi1943`. Let us consider a column of the height
 $H$, which is held laterally and drained at its top. At $t = 0$, it is
-loaded at the top by the pressure $q$. At the first instant, the fluid
+loaded at the top by the pressure $P$. At the first instant, the fluid
 has no time to flow, and the response is *undrained*. Next, the excess
 pressure dissipates according to the equation $\partial p / \partial t =
-c_v \, \partial^2 p / \partial z^2$. The initial pressure and the
-*coefficient of consolidation* are given by:
+c_v \, \partial^2 p / \partial z^2$, where $z$ is the coordinate along
+the column. The initial pressure and the *coefficient of consolidation*
+are given by:
 
 $$
-p_0 = \frac{b \, q}{b^2 + S \, M_{oed}},
+p_0 = \frac{b \, P}{b^2 + S \, M_{oed}},
 \qquad
 c_v = \frac{k}{S + b^2 / M_{oed}},
 $$ (cp-terzaghi)
 
 where $M_{oed} = \lambda + 2 \mu$ is the modulus of the compression in
-one direction and $k = K / \mu$ is the conductivity of Darcy's law. The
-settlement grows from the undrained value $(q - b \, p_0) \, H /
-M_{oed}$ to the final value $q \, H / M_{oed}$. For incompressible
-constituents, i.e. $S = 0$ and $b = 1$, the pressure $p_0 = q$ carries
-the whole load at first, and $c_v = k \, M_{oed}$. Half of the
-consolidation then takes place at the time $t = 0.197 \, H^2 / c_v$.
+one direction and $k$ is the conductivity of Darcy's law, i.e. the
+permeability divided by the viscosity of the fluid. The settlement grows
+from the undrained value $(P - b \, p_0) \, H / M_{oed}$ to the final
+value $P \, H / M_{oed}$. For incompressible constituents, i.e. $S = 0$
+and $b = 1$, the pressure $p_0 = P$ carries the whole load at first, and
+$c_v = k \, M_{oed}$. Half of the consolidation then takes place at the
+time $t = 0.197 \, H^2 / c_v$.
 
 In the undrained limit, i.e. for a fluid of low compressibility with a
 low permeability or with short steps, the pressure acts as a Lagrange
@@ -275,7 +277,7 @@ The symbols of the effects correspond to fempy as follows:
 | $\boldsymbol{\alpha}$, $T_0$ | `alpha`, `T0`; `ThermalExpansion(u, T, T0)` | the coefficient of the thermal expansion (a number or a $3 \times 3$ tensor) and the temperature without the thermal strain |
 | $\boldsymbol{\beta}$, $w_0$ | `beta`, `w0`; `HygroExpansion(u, w, w0)` | the coefficient of the hygral expansion and the moisture without the hygral strain |
 | $\boldsymbol{\sigma}_0$, $\mathbb{C}$ | `sigma0`, `C`; `InitialStress(sigma0, u, C)` | the initial stress and the elastic stiffness (by default that of the solid law) |
-| $b$, $p_l$, $w_l$ | `biot`; `EffectiveStress(u, p, biot)` | Biot's coefficient, the pressures and their weights (`p` a name, or a dict `{pressure: weight}`) |
+| $b$, $p_l$, $\chi_l$ | `biot`; `EffectiveStress(u, p, biot)` | Biot's coefficient, the pressures and their weights (`p` a name, or a dict `{pressure: weight}`) |
 | $b \operatorname{tr} \boldsymbol{\varepsilon}$ | `BiotStorage(p, u, biot, fixed_stress)` | the volume of the pores opened by the strain |
 | $m_k$ | `Content(on, value)` | a term of the content, an {class}`~fempy.materials.of` |
 | $S$ | `storage` | the storage coefficient, the capacity of {class}`~fempy.model.Flow` |
@@ -327,16 +329,16 @@ in these cases.
 ### Relaxation
 
 The sweeps are accelerated by the relaxation of Aitken, given by
-`relax="aitken"`. Let $\mathbf{x}^k$ collect the values of all the
+`relax="aitken"`. Let $\mathbf{y}^k$ collect the values of all the
 fields of the cycle, each scaled by its largest absolute value, and let
-$\tilde{\mathbf{x}}^{k+1}$ denote the result of the sweep. The relaxed
-values are $\mathbf{x}^{k+1} = \mathbf{x}^k + \omega_k \, \mathbf{d}_k$,
-where $\mathbf{d}_k = \tilde{\mathbf{x}}^{k+1} - \mathbf{x}^k$. The
+$\tilde{\mathbf{y}}^{k+1}$ denote the result of the sweep. The relaxed
+values are $\mathbf{y}^{k+1} = \mathbf{y}^k + \omega_k \, \mathbf{h}_k$,
+where $\mathbf{h}_k = \tilde{\mathbf{y}}^{k+1} - \mathbf{y}^k$. The
 factor $\omega_k$ is found from the last two changes as
 follows{footcite:p}`irons1969,kuttler2008`:
 
 $$
-\omega_k = -\omega_{k-1} \, \frac{\mathbf{d}_{k-1} \cdot (\mathbf{d}_k - \mathbf{d}_{k-1})}{\| \mathbf{d}_k - \mathbf{d}_{k-1} \|^2},
+\omega_k = -\omega_{k-1} \, \frac{\mathbf{h}_{k-1} \cdot (\mathbf{h}_k - \mathbf{h}_{k-1})}{\| \mathbf{h}_k - \mathbf{h}_{k-1} \|^2},
 $$ (cp-aitken)
 
 with $\omega_0 = 1$. In fempy, the factor is limited to the range $[-2,
@@ -355,7 +357,7 @@ sweeps converge only for a weak coupling{footcite:p}`kim2011`. The
 the content of the flow:
 
 $$
-m_{fs} = \beta \, (p - p^k),
+m_{fs} = L \, (p - p^k),
 $$ (cp-fixed-stress)
 
 where $p^k$ is the pressure of the previous iteration. The term vanishes
@@ -363,10 +365,10 @@ at convergence, so that the solution is not changed. Its parameter is
 given by default by:
 
 $$
-\beta = \frac{b^2}{K_d}, \qquad K_d = \lambda + \frac{2 \mu}{n},
+L = \frac{b^2}{K_d}, \qquad K_d = \lambda + \frac{2 \mu}{d},
 $$ (cp-beta)
 
-where $K_d$ is the drained bulk modulus and $n$ is the dimension of the
+where $K_d$ is the drained bulk modulus and $d$ is the dimension of the
 domain. The reasoning for this value is as follows. Let the mean total
 stress $K_d \operatorname{tr} \boldsymbol{\varepsilon} - b \, p$ be held
 fixed while the pressure changes by $\Delta p$. The volumetric strain
@@ -375,18 +377,18 @@ then changes by $b \, \Delta p / K_d$, and the term $b \operatorname{tr}
 Thus the term $m_{fs}$ anticipates the volume change of the pores, which
 the solution of the displacement then gives. The split is given by
 `BiotStorage(fixed_stress=True)`, and the modulus is the entry `K` of
-the material or that of its elastic law. The parameter $\beta$ may also
-be given directly. In the sweeps, the pressure is solved first.
+the material or that of its elastic law. The parameter $L$ may also be
+given directly. In the sweeps, the pressure is solved first.
 
-Mikelić and Wheeler proved that the iterations converge for $\beta \ge
-b^2 / (2 K_d)${footcite:p}`mikelic2013`, and Both et al. confirmed it
-for heterogeneous media{footcite:p}`both2017`. The best parameter lies
+Mikelić and Wheeler proved that the iterations converge for $L \ge b^2 /
+(2 K_d)${footcite:p}`mikelic2013`, and Both et al. confirmed it for
+heterogeneous media{footcite:p}`both2017`. The best parameter lies
 between $b^2 / (2 K_d)$ and $b^2 / K_d$, and it depends also on the
 permeability, the storage and the length of the
 step{footcite:p}`storvik2019`. For a column compressed in one direction,
-$n = 1$ should be taken, which gives $\beta = b^2 / (\lambda + 2 \mu)$.
-In the column of the example of {class}`~fempy.coupling.Coupled`, this
-value needs about three times fewer sweeps than that of $n = 2$. A
+$d = 1$ should be taken, which gives $L = b^2 / (\lambda + 2 \mu)$. In
+the column of the example of {class}`~fempy.coupling.Coupled`, this
+value needs about three times fewer sweeps than that of $d = 2$. A
 yielding solid is softer, and the iterations become slow. A larger
 parameter or the relaxation then helps. The monolithic scheme does not
 need the split, and it ignores it.
@@ -419,15 +421,17 @@ consolidation{footcite:p}`lewis1998`:
 $$
 \begin{bmatrix}
 \mathbf{K} & -\mathbf{Q} \\
-\mathbf{Q}^T / \Delta t & \mathbf{H} + \mathbf{S} / \Delta t
+\mathbf{Q}^T / \Delta t & \mathbf{D} + \mathbf{S} / \Delta t
 \end{bmatrix},
 \qquad
-Q_{ai,b} = \int_\Omega b \, \frac{\partial N_a}{\partial x_i} \, N_b \, dV,
+Q_{ai,c} = \int_\Omega b \, \frac{\partial N_a}{\partial x_i} \, N_c \, dV,
 $$ (cp-biot-block)
 
-where $\mathbf{K}$ is the tangent of the solid, $\mathbf{H}$ is the
+where $\mathbf{K}$ is the tangent of the solid, $\mathbf{D}$ is the
 matrix of the flux of Darcy's law, and $\mathbf{S}$ is the capacity
-matrix {eq}`df-capacity` of the storage coefficient.
+matrix {eq}`df-capacity` of the storage coefficient. Here $N_a$ is the
+shape function of the node $a$ of the displacement, and $N_c$ that of
+the node $c$ of the pressure.
 
 The tangent of the block is exact. Newton's method thus converges
 quadratically, also for a strong coupling. For example, the bar with
@@ -461,6 +465,63 @@ liquid and the deformation of the skeleton. The monolithic scheme is
 therefore preferred for a strong coupling, for softening and for
 derivatives. The staggered scheme suits a weak coupling and the fields
 which need different integrators.
+
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $\mathbf{u}_i$, $\mathbf{u}_i^k$ | nodal values of the $i$-th field, and those of the iteration $k$ | `fields` of {class}`~fempy.coupling.Coupled` |
+| $N$ | number of the fields | |
+| $T$ | temperature | field `T` of {class}`~fempy.model.Heat` |
+| $p$ | pore pressure, positive in compression | field `p` of {class}`~fempy.model.Flow` |
+| $\mathbf{r}_i$ | residual of a step of the $i$-th physics, Eq. {eq}`cp-system` | {func}`~fempy.assembly.residual` |
+| $k$ | conductivity, e.g. of the heat, or of Darcy's law as the permeability divided by the viscosity | `k` of {class}`~fempy.materials.Fourier`, `K` and `mu` of {class}`~fempy.materials.Darcy` |
+| $c$ | concentration | field `c` of {class}`~fempy.model.Diffusion` |
+| $\hat{\boldsymbol{\sigma}}$ | stress given by the law of a solid | |
+| $\boldsymbol{\varepsilon}^*_k$ | eigenstrains | effects of {mod}`fempy.coupling` |
+| $p_l$, $\chi_l$ | pore pressures and their weights, Eq. {eq}`cp-stress`, e.g. Bishop's weight $\chi(S_e)$ | `p` of {class}`~fempy.coupling.EffectiveStress` |
+| $\boldsymbol{\varepsilon}^*_T$, $\boldsymbol{\varepsilon}^*_w$ | thermal and hygral strains, Eq. {eq}`cp-expansion` | {class}`~fempy.coupling.ThermalExpansion`, {class}`~fempy.coupling.HygroExpansion` |
+| $\boldsymbol{\alpha}$, $\alpha$ | coefficient of the thermal expansion, a tensor or a number | entry `alpha` of the material |
+| $\boldsymbol{\beta}$ | coefficient of the hygral expansion | entry `beta` of the material |
+| $w$ | moisture | `w` of {class}`~fempy.coupling.HygroExpansion` |
+| $T_0$, $w_0$ | temperature and moisture without the strain | entries `T0`, `w0` of the material |
+| $\boldsymbol{\sigma}_0$ | initial stress | `sigma0` of {class}`~fempy.coupling.InitialStress` |
+| $\boldsymbol{\varepsilon}_p$ | plastic strain | state `"plastic_strain"` of {class}`~fempy.materials.Plastic` |
+| $S_e$ | effective saturation | state `"saturation"` of {class}`~fempy.materials.VanGenuchten` |
+| $m$ | content, i.e. the stored quantity per unit volume | result `"content"` |
+| $m_0$ | content of a diffusion without the effects | |
+| $C$ | capacity per unit volume | entries `rho` and `c`, `storage` or `capacity` of the material |
+| $\phi$ | potential of a diffusion | `phi` of {class}`~fempy.materials.Diffusive` |
+| $m_k$ | terms of the content added by the effects, Eq. {eq}`cp-content` | {class}`~fempy.coupling.Content`, {class}`~fempy.coupling.BiotStorage` |
+| $\rho$, $\mathbf{g}$ | density, gravitational acceleration | entry `rho` of the material, `g` of {class}`~fempy.model.Gravity` |
+| $\mathbf{q}$ | flux of Darcy's law | result `"flux"` |
+| $f$ | source per unit volume | `f` of {class}`~fempy.model.Load` |
+| $S$ | storage coefficient, the inverse of Biot's modulus | entry `storage` of the material |
+| $H$ | height of a column | |
+| $P$ | pressure on the top of a column | |
+| $z$ | coordinate along a column | |
+| $c_v$ | coefficient of consolidation, Eq. {eq}`cp-terzaghi` | |
+| $p_0$ | undrained pressure at the start, Eq. {eq}`cp-terzaghi` | |
+| $M_{oed}$ | oedometric modulus, $\lambda + 2 \mu$ | |
+| $n$ | number of the fields of a cycle | |
+| $\text{tol}$ | tolerance of the sweeps, Eq. {eq}`cp-change` | `tol` of {class}`~fempy.coupling.Coupled` |
+| $\lVert \cdot \rVert_\infty$ | largest absolute value of the nodal values | |
+| $\mathbf{y}^k$, $\tilde{\mathbf{y}}^{k+1}$ | scaled values of the fields of a cycle, and the result of a sweep | |
+| $\mathbf{h}_k$ | change of the scaled values in a sweep | |
+| $\omega_k$ | factor of the relaxation of Aitken, Eq. {eq}`cp-aitken` | `relax="aitken"` of {class}`~fempy.coupling.Coupled` |
+| $m_{fs}$ | term of the fixed-stress split, Eq. {eq}`cp-fixed-stress` | `fixed_stress` of {class}`~fempy.coupling.BiotStorage` |
+| $L$ | parameter of the fixed-stress split, Eq. {eq}`cp-beta` | `fixed_stress` of {class}`~fempy.coupling.BiotStorage` |
+| $K_d$ | drained bulk modulus in $d$ dimensions | entry `K` of the material, {func}`~fempy.materials.bulk_modulus` |
+| $d$ | dimension of the domain | `d` of {func}`~fempy.materials.bulk_modulus` |
+| $\mathbf{R}$, $\mathbf{K}_{ij}$ | stacked residuals and blocks of the tangent of a cycle, Eq. {eq}`cp-block` | |
+| $\mathbf{K}$ | tangent of the solid | {func}`~fempy.assembly.tangent` |
+| $\mathbf{Q}$ | coupling matrix of the pressure and the displacement, Eq. {eq}`cp-biot-block` | |
+| $N_a$, $N_c$ | shape functions of the nodes $a$ of the displacement and $c$ of the pressure | |
+| $\mathbf{D}$ | matrix of the flux of Darcy's law | |
+| $\mathbf{S}$ | capacity matrix of the storage coefficient, Eq. {eq}`df-capacity` | |
 
 ## Verification
 

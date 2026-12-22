@@ -408,7 +408,7 @@ symbols](../notation.md#common-symbols), are as follows:
 | $e$ | error of a step, Eq. {eq}`rg-error` | `errors` of {class}`~fempy.analysis.Collapse` |
 | $\boldsymbol{\varepsilon}_0$ | strain at the start of {meth}`~fempy.analysis.Analysis.advance` | |
 | $\bar{e}$ | target error of a step | `err` of {class}`~fempy.analysis.Collapse` |
-| $p$ | traction on a bar | |
+| $\bar{t}$ | traction on a bar | |
 | $\sigma_y$ | yield stress of the surface of von Mises | `sy` of {class}`~fempy.materials.Mises` |
 | $\psi$ | dilatancy angle | `phi` of the potential `g` |
 
@@ -455,15 +455,16 @@ following problems are considered:
   plastic, the stress of the state lies on the yield surface. Moreover,
   the runs of the linear models are compared with the same runs solved
   by Newton's iterations.
-- The collapse of a plane strain bar under the traction $p$ and strength
-  reduction is compared with the exact factor $2 \sigma_y / (\sqrt{3}
-  p)$ of the collapse, which it matches within 1 %. Here $\sigma_y$ is
-  the yield stress of the surface of von Mises. The collapse load of a
-  strip footing with an associated flow is compared with the plateau of
-  Newton's method, also within 1 %. The factor of safety of a slope is
-  compared with that of Newton's method and with the value 1.4 of
-  Griffiths and Lane. For the dilatancy angle $\psi = 0$, where Newton's
-  method fails, both structures are shown to collapse a little earlier.
+- The collapse of a plane strain bar under the traction $\bar{t}$ and
+  strength reduction is compared with the exact factor $2 \sigma_y /
+  (\sqrt{3} \bar{t})$ of the collapse, which it matches within 1 %. Here
+  $\sigma_y$ is the yield stress of the surface of von Mises. The
+  collapse load of a strip footing with an associated flow is compared
+  with the plateau of Newton's method, also within 1 %. The factor of
+  safety of a slope is compared with that of Newton's method and with
+  the value 1.4 of Griffiths and Lane. For the dilatancy angle $\psi =
+  0$, where Newton's method fails, both structures are shown to collapse
+  a little earlier.
 - The warnings of {meth}`~fempy.analysis.Analysis.advance` without a
   step rule and of {class}`~fempy.analysis.Collapse` for the laws it
   does not measure are checked, together with the error for a

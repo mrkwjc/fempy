@@ -49,8 +49,8 @@ values. In Newton's method, it vanishes in all the iterations but the
 first one of a step, Eq. {eq}`ns-lift`. The rows of $\mathbf{K}$ without
 entries, i.e. those of the nodes which no element uses, are treated as
 prescribed, with zero values. Several right-hand sides may be given at
-once, as the columns of a matrix $\mathbf{B}$, and they are then solved
-together, as described below.
+once, as the columns of a matrix, and they are then solved together, as
+described below.
 
 The matrix is assembled by blocks of $k \times k$ entries, one for each
 pair of nodes which share an element, where $k$ is the number of the
@@ -84,31 +84,32 @@ The Lagrange multipliers and the macroscopic unknowns of the constraints
 add rows and columns to the system. Its matrix is then bordered:
 
 $$
-\begin{bmatrix} \tilde{\mathbf{K}} & \mathbf{P} \\ \mathbf{Q} & \mathbf{S}_0 \end{bmatrix}
+\begin{bmatrix} \tilde{\mathbf{K}} & \mathbf{K}_{uw} \\ \mathbf{K}_{wu} & \mathbf{K}_{ww} \end{bmatrix}
 \begin{bmatrix} \Delta\tilde{\mathbf{u}} \\ \mathbf{w} \end{bmatrix}
 =
-\begin{bmatrix} \tilde{\mathbf{b}} \\ \mathbf{h} \end{bmatrix},
+\begin{bmatrix} \tilde{\mathbf{b}} \\ \mathbf{b}_w \end{bmatrix},
 $$ (ls-border)
 
-where $\mathbf{w}$ collects the extra unknowns, and
-$\tilde{\mathbf{b}} = \mathbf{T}^T \mathbf{b}$. The blocks $\mathbf{P}$,
-$\mathbf{Q}$ and $\mathbf{S}_0$ are dense, with as many columns or rows
-as there are extra unknowns. The direct solvers factorize the bordered
-matrix as a whole. Its structure is built once and kept, so that its
-ordering is computed once, and the matrix is symmetric whenever
-$\mathbf{K}$ is and $\mathbf{Q} = \mathbf{P}^T$. The iterative solvers,
-on the other hand, solve it by the Schur complement:
+where $\mathbf{w}$ collects the extra unknowns, $\mathbf{b}_w$ is the
+right-hand side of their rows, and $\tilde{\mathbf{b}} = \mathbf{T}^T
+\mathbf{b}$. The blocks $\mathbf{K}_{uw}$, $\mathbf{K}_{wu}$ and
+$\mathbf{K}_{ww}$ are dense, with as many columns or rows as there are
+extra unknowns. The direct solvers factorize the bordered matrix as a
+whole. Its structure is built once and kept, so that its ordering is
+computed once, and the matrix is symmetric whenever $\mathbf{K}$ is and
+$\mathbf{K}_{wu} = \mathbf{K}_{uw}^T$. The iterative solvers, on the
+other hand, solve it by the Schur complement:
 
 $$
 \begin{aligned}
-\tilde{\mathbf{K}} \, [\mathbf{y}_0, \, \mathbf{Y}] &= [\tilde{\mathbf{b}}, \, \mathbf{P}], \\
-(\mathbf{S}_0 - \mathbf{Q} \, \mathbf{Y}) \, \mathbf{w} &= \mathbf{h} - \mathbf{Q} \, \mathbf{y}_0,
+\tilde{\mathbf{K}} \, [\mathbf{y}_0, \, \mathbf{Y}] &= [\tilde{\mathbf{b}}, \, \mathbf{K}_{uw}], \\
+(\mathbf{K}_{ww} - \mathbf{K}_{wu} \, \mathbf{Y}) \, \mathbf{w} &= \mathbf{b}_w - \mathbf{K}_{wu} \, \mathbf{y}_0,
 \qquad
 \Delta\tilde{\mathbf{u}} = \mathbf{y}_0 - \mathbf{Y} \, \mathbf{w},
 \end{aligned}
 $$ (ls-schur)
 
-where the columns of $\mathbf{P}$ are solved together with the
+where the columns of $\mathbf{K}_{uw}$ are solved together with the
 right-hand side. In exact arithmetic, the Schur complement needs a
 nonsingular $\tilde{\mathbf{K}}$, whereas the bordered matrix as a whole
 does not. Under the minimal kinematic boundary conditions of a cell, for
@@ -141,14 +142,15 @@ coupled system may be of very different units, the matrix is compared
 with its transpose after the scaling described below:
 
 $$
-\max_{ij} |\hat{K}_{ij} - \hat{K}_{ji}| \le 10^{-12} \max_{ij} |\hat{K}_{ij}|.
+\max_{ij} |\hat{K}_{ij} - \hat{K}_{ji}| \le 10^{-12} \max_{ij} |\hat{K}_{ij}|,
 $$ (ls-symmetry)
 
-A test relative to the largest entry of the unscaled matrix would miss
-an unsymmetric coupling in the rows of small units, e.g. of entries of
-the order of $10^{-3}$ next to those of $10^{10}$. Only the upper
-triangle would then be factorized, and the solution would be wrong by
-two orders of magnitude.
+where $\hat{\mathbf{K}}$ is the scaled matrix of Eq. {eq}`ls-scaling`. A
+test relative to the largest entry of the unscaled matrix would miss an
+unsymmetric coupling in the rows of small units, e.g. of entries of the
+order of $10^{-3}$ next to those of $10^{10}$. Only the upper triangle
+would then be factorized, and the solution would be wrong by two orders
+of magnitude.
 
 ### Scaling
 
@@ -160,15 +162,16 @@ $$
 \hat{\mathbf{K}} &= \mathbf{S} \, \mathbf{K} \, \mathbf{S},
 \qquad
 S_{ii} = |K_{ii}|^{-1/2}, \\
-\hat{\mathbf{K}} \, \mathbf{y} &= \mathbf{S} \, \mathbf{b},
+\hat{\mathbf{K}} \, \hat{\mathbf{v}} &= \mathbf{S} \, \mathbf{b},
 \qquad
-\mathbf{x} = \mathbf{S} \, \mathbf{y},
+\mathbf{v} = \mathbf{S} \, \hat{\mathbf{v}},
 \end{aligned}
 $$ (ls-scaling)
 
-where $\mathbf{S}$ is diagonal. A row without a diagonal entry, e.g.
-that of a Lagrange multiplier, is scaled by its largest entry instead.
-The scaling keeps the symmetry, and it makes the factorization
+where $\mathbf{S}$ is diagonal, and $\mathbf{v}$ is the solution of
+$\mathbf{K} \, \mathbf{v} = \mathbf{b}$. A row without a diagonal entry,
+e.g. that of a Lagrange multiplier, is scaled by its largest entry
+instead. The scaling keeps the symmetry, and it makes the factorization
 independent of the units. This matters for PARDISO in its symmetric
 indefinite mode, which perturbs the small pivots instead of exchanging
 them, since the perturbation acts on the absolute sizes of the pivots.
@@ -238,8 +241,8 @@ kept factorization takes from 4% to 6% of a factorization with PARDISO,
 and about 2% with cuDSS.
 
 A matrix may also be equal to the factorized one up to the rounding,
-e.g. when the time step $t_{n+1} - t_n$ differs from the last one by an
-ulp. Such a matrix is recognized by the entries of its scaled form:
+e.g. when the time step $\Delta t$ differs from the last one by an ulp.
+Such a matrix is recognized by the entries of its scaled form:
 
 $$
 |\hat{K}_{ij} - \hat{K}^F_{ij}| \le 10^{-12},
@@ -251,9 +254,9 @@ by the iterative refinement{footcite:p}`higham2002` with the kept
 factorization $\mathbf{F}$:
 
 $$
-\mathbf{x}^0 = \mathbf{F}^{-1} \mathbf{b},
+\mathbf{v}^0 = \mathbf{F}^{-1} \mathbf{b},
 \qquad
-\mathbf{x}^{j+1} = \mathbf{x}^j + \mathbf{F}^{-1} \big( \mathbf{b} - \mathbf{K} \, \mathbf{x}^j \big).
+\mathbf{v}^{j+1} = \mathbf{v}^j + \mathbf{F}^{-1} \big( \mathbf{b} - \mathbf{K} \, \mathbf{v}^j \big).
 $$ (ls-refine)
 
 The refinement stops when the residual is at the level of the rounding,
@@ -285,19 +288,19 @@ pass as solved. The residual of each direct solve is therefore checked,
 and the matrix is taken as singular if:
 
 $$
-\rho = \max_j \frac{\lVert \mathbf{S} \, (\mathbf{K} \, \mathbf{x}_j - \mathbf{b}_j) \rVert}{\lVert \mathbf{S} \, \mathbf{b}_j \rVert} > 10^{-4},
+\eta = \max_j \frac{\lVert \mathbf{S} \, (\mathbf{K} \, \mathbf{v}_j - \mathbf{b}_j) \rVert}{\lVert \mathbf{S} \, \mathbf{b}_j \rVert} > 10^{-4},
 $$ (ls-singular)
 
 where $j$ runs over the nonzero right-hand sides. In a valid system,
-$\rho$ is the rounding. Over the tests and the examples of fempy, it was
+$\eta$ is the rounding. Over the tests and the examples of fempy, it was
 at most $5 \cdot 10^{-8}$, e.g. for the Taylor–Hood elements and for a
 footing in the undrained limit, while it was between 0.1 and 3.5 for the
 bodies without supports. As an example, let us consider a bar in heat
 conduction without a prescribed temperature. A heat flux into one of its
-ends gives $\rho = 0.99$ with PARDISO and $\rho = 0.76$ with SuperLU,
+ends gives $\eta = 0.99$ with PARDISO and $\eta = 0.76$ with SuperLU,
 with temperatures of the order of $10^{11}$ and $10^{13}$, respectively.
 The same flux into one end and out of the other one, which is balanced,
-gives $\rho \approx 2 \cdot 10^{-15}$, i.e. a solution, one of many.
+gives $\eta \approx 2 \cdot 10^{-15}$, i.e. a solution, one of many.
 
 A singular matrix has the following consequences.
 {func}`~fempy.solvers.solve` issues a `RuntimeWarning`. In Newton's
@@ -329,7 +332,7 @@ freedom are not removed. Instead, their rows and columns are replaced by
 those of the identity:
 
 $$
-\mathbf{A} \, \mathbf{x} = \mathbf{I}_f \, \mathbf{T}^T \mathbf{K} \, \mathbf{T} \, \mathbf{I}_f \, \mathbf{x} + (\mathbf{I} - \mathbf{I}_f) \, \mathbf{x},
+\mathbf{A} \, \mathbf{v} = \mathbf{I}_f \, \mathbf{T}^T \mathbf{K} \, \mathbf{T} \, \mathbf{I}_f \, \mathbf{v} + (\mathbf{I} - \mathbf{I}_f) \, \mathbf{v},
 $$ (ls-operator)
 
 where $\mathbf{I}_f$ is the diagonal matrix with ones at the free
@@ -340,7 +343,7 @@ BiCGSTAB{footcite:p}`vandervorst1992` with the preconditioner on the
 right. Each right-hand side is iterated until:
 
 $$
-\lVert \mathbf{b} - \mathbf{A} \, \mathbf{x} \rVert \le \text{tol} \, \lVert \mathbf{b} \rVert,
+\lVert \mathbf{b} - \mathbf{A} \, \mathbf{v} \rVert \le \text{tol} \, \lVert \mathbf{b} \rVert,
 $$ (ls-krylov)
 
 where `tol` is $10^{-10}$ by default, or the tolerance of the inexact
@@ -369,7 +372,7 @@ multigrid preconditioner, described below, avoids both.
 
 The iterations update the residual by a recursion. This recursive
 residual drifts from the true one, $\mathbf{b} - \mathbf{A} \,
-\mathbf{x}$, when the preconditioner is not applied in exactly the same
+\mathbf{v}$, when the preconditioner is not applied in exactly the same
 way each time. This is the case for the multigrid cycle in single
 precision, which XLA compiles differently in its two uses within an
 iteration of BiCGSTAB. After the iterations, the true residual is
@@ -395,15 +398,16 @@ near-nullspace of the operator, i.e. its modes of zero energy without
 supports, which the coarse levels must represent. By default, these are
 a constant for each component and, for a vector field with as many
 components as the space has dimensions, i.e. for the displacements, the
-infinitesimal rigid rotations about the centroid $\bar{\mathbf{x}}$ of
-the nodes:
+infinitesimal rigid rotations about the centroid $\mathbf{x}_0$ of the
+nodes:
 
 $$
-\mathbf{B} = \big[ \mathbf{e}_1, \dots, \mathbf{e}_k, \; \boldsymbol{\omega}_1 \times (\mathbf{x} - \bar{\mathbf{x}}), \dots \big],
+\mathbf{Z} = \big[ \mathbf{e}_1, \dots, \mathbf{e}_k, \; \mathbf{e}_m \times (\mathbf{x} - \mathbf{x}_0), \dots \big],
 $$ (ls-modes)
 
-evaluated at the nodes, where $\boldsymbol{\omega}_m$ are the unit
-vectors of the axes of the rotations, one in 2D and three in 3D. A
+evaluated at the nodes, where $\mathbf{e}_i$ are the unit base vectors.
+The rotations are about $\mathbf{e}_m$, i.e. about $\mathbf{e}_3$ in 2D
+and about $\mathbf{e}_1$, $\mathbf{e}_2$ and $\mathbf{e}_3$ in 3D. A
 right-hand side given without its domain has the constants only. Missing
 modes cost iterations, whereas wrong extra ones cost only the time of
 the setup.
@@ -415,25 +419,27 @@ restricted to each aggregate $J$ are orthonormalized, which gives the
 tentative prolongator $\mathbf{P}_0$ and the modes of the coarse level:
 
 $$
-\mathbf{B}_J = \mathbf{Q}_J \, \mathbf{R}_J,
+\mathbf{Z}_J = \mathbf{Q}_J \, \mathbf{U}_J,
 \qquad
 \mathbf{P}_0 \big|_J = \mathbf{Q}_J,
 \qquad
-\mathbf{B}_c \big|_J = \mathbf{R}_J,
+\mathbf{Z}_c \big|_J = \mathbf{U}_J,
 $$ (ls-tentative)
 
-where $\mathbf{B}_J$ holds the rows of $\mathbf{B}$ at the aggregate,
-factorized by QR. Each aggregate thus becomes a coarse node with as many
-degrees of freedom as there are modes. Then the tentative prolongator is
-smoothed by one step of the damped Jacobi iteration:
+where $\mathbf{Z}_J$ holds the rows of $\mathbf{Z}$ at the aggregate,
+factorized by QR into the orthonormal columns $\mathbf{Q}_J$ and the
+upper triangular $\mathbf{U}_J$. Each aggregate thus becomes a coarse
+node with as many degrees of freedom as there are modes. Then the
+tentative prolongator is smoothed by one step of the damped Jacobi
+iteration:
 
 $$
-\mathbf{P} = \left( \mathbf{I} - \frac{\omega}{\rho(\mathbf{D}^{-1} \mathbf{A})} \, \mathbf{D}^{-1} \mathbf{A} \right) \mathbf{P}_0,
+\mathbf{P} = \left( \mathbf{I} - \frac{\omega}{\rho(\mathbf{D}_A^{-1} \mathbf{A})} \, \mathbf{D}_A^{-1} \mathbf{A} \right) \mathbf{P}_0,
 \qquad
 \omega = \frac{4}{3},
 $$ (ls-prolongator)
 
-where $\mathbf{D}$ is the diagonal of $\mathbf{A}$, and the spectral
+where $\mathbf{D}_A$ is the diagonal of $\mathbf{A}$, and the spectral
 radius $\rho$ is estimated by the power iteration. Finally, the operator
 of the coarse level is given by the Galerkin product:
 
@@ -456,12 +462,12 @@ block Jacobi preconditioner of Eq. {eq}`ls-jacobi`. Its three steps
 multiply the error by:
 
 $$
-\begin{aligned}
-\mathbf{e} &\leftarrow \frac{C_3\big( (\theta \, \mathbf{I} - \mathbf{D}_b^{-1} \mathbf{A}) / \delta \big)}{C_3(\theta / \delta)} \, \mathbf{e}, \\
-\theta &= \frac{\lambda_{max} + \lambda_{min}}{2},
+\begin{gathered}
+\frac{C_3\big( (\theta \, \mathbf{I} - \mathbf{D}_b^{-1} \mathbf{A}) / \delta \big)}{C_3(\theta / \delta)}, \\
+\theta = \frac{\lambda_{max} + \lambda_{min}}{2},
 \qquad
 \delta = \frac{\lambda_{max} - \lambda_{min}}{2},
-\end{aligned}
+\end{gathered}
 $$ (ls-chebyshev)
 
 where $C_3$ is the Chebyshev polynomial of degree 3, and
@@ -539,37 +545,37 @@ one.
 
 ## Derivatives of the solution
 
-The solution $\mathbf{x} = \mathbf{K}^{-1} \mathbf{b}$ of
+The solution $\mathbf{v} = \mathbf{K}^{-1} \mathbf{b}$ of
 {func}`~fempy.solvers.solve` is differentiable with respect to
 $\mathbf{K}$, $\mathbf{b}$ and the prescribed values, in the forward and
 the reverse mode of JAX, with any solver. Its tangent and its adjoint
-follow from the differentiation of $\mathbf{K} \, \mathbf{x} =
+follow from the differentiation of $\mathbf{K} \, \mathbf{v} =
 \mathbf{b}${footcite:p}`giles2008`:
 
 $$
 \begin{aligned}
-\mathrm{d}\mathbf{x} &= \mathbf{K}^{-1} \big( \mathrm{d}\mathbf{b} - \mathrm{d}\mathbf{K} \, \mathbf{x} \big), \\
-\mathbf{K}^T \boldsymbol{\lambda} &= \bar{\mathbf{x}},
+\mathrm{d}\mathbf{v} &= \mathbf{K}^{-1} \big( \mathrm{d}\mathbf{b} - \mathrm{d}\mathbf{K} \, \mathbf{v} \big), \\
+\mathbf{K}^T \boldsymbol{\psi} &= \mathbf{v}^*,
 \qquad
-\bar{\mathbf{b}} = \boldsymbol{\lambda},
+\mathbf{b}^* = \boldsymbol{\psi},
 \qquad
-\bar{\mathbf{K}} = -\boldsymbol{\lambda} \, \mathbf{x}^T,
+\mathbf{K}^* = -\boldsymbol{\psi} \, \mathbf{v}^T,
 \end{aligned}
 $$ (ls-derivatives)
 
-where the bar denotes the derivative of a scalar function with respect
-to the quantity. $\bar{\mathbf{K}}$ is taken on the pattern of
-$\mathbf{K}$ only, i.e. on its blocks, and both solves are restricted to
-the free degrees of freedom of Eq. {eq}`ls-system`. A tangent or an
-adjoint is thus one more solve, with $\mathbf{K}$ or $\mathbf{K}^T$, by
-the same solver, and all the directions of the forward mode are solved
-together. The direct solvers reuse the factorization of the solution.
-PARDISO and SuperLU do so by their transposed solves, while cuDSS, which
-has none, factorizes the transpose of an unsymmetric matrix apart, once
-per factorization. AMG reuses its hierarchy and CG its preconditioner,
-except for the transpose of an unsymmetric matrix, for which AMG sets up
-a new hierarchy and CG uses block Jacobi. The solvers on the host then
-run as callbacks of JAX.
+where the star denotes the derivative of a scalar function with respect
+to the quantity, and $\boldsymbol{\psi}$ is the adjoint solution.
+$\mathbf{K}^*$ is taken on the pattern of $\mathbf{K}$ only, i.e. on its
+blocks, and both solves are restricted to the free degrees of freedom of
+Eq. {eq}`ls-system`. A tangent or an adjoint is thus one more solve,
+with $\mathbf{K}$ or $\mathbf{K}^T$, by the same solver, and all the
+directions of the forward mode are solved together. The direct solvers
+reuse the factorization of the solution. PARDISO and SuperLU do so by
+their transposed solves, while cuDSS, which has none, factorizes the
+transpose of an unsymmetric matrix apart, once per factorization. AMG
+reuses its hierarchy and CG its preconditioner, except for the transpose
+of an unsymmetric matrix, for which AMG sets up a new hierarchy and CG
+uses block Jacobi. The solvers on the host then run as callbacks of JAX.
 
 The derivatives through Newton's method need solves with the tangent at
 the solution, while the kept factorization is that of the last iterate,
@@ -612,6 +618,63 @@ solvers remain the default for the others, e.g. the saddle points of
 mixed formulations and constraints. In a nonlinear analysis, moreover,
 the kept factorizations and hierarchies change these proportions, as
 described above.
+
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $\mathbf{K}$ | matrix of the system, e.g. the tangent | `K` of {func}`~fempy.solvers.solve` |
+| $\Delta\mathbf{u}$ | change of the nodal unknowns in an iteration | `du` returned by {func}`~fempy.solvers.solve` |
+| $\mathbf{b}$ | right-hand side | `-r` of {func}`~fempy.solvers.solve` |
+| $\mathbf{r}$ | residual | `r` of {func}`~fempy.solvers.solve` |
+| $f$, $p$ | free and prescribed degrees of freedom, as subscripts | `fixed` of {func}`~fempy.solvers.solve` for $p$ |
+| $\Delta\bar{\mathbf{u}}_p$ | given change of the prescribed values | `du_fixed` of {func}`~fempy.solvers.solve` |
+| $k$ | number of the components of the field, i.e. the size of the blocks | {attr}`Matrix.k <fempy.assembly.Matrix.k>` |
+| $a$ | node, as an index | |
+| $\mathbf{T}$ | matrix of the ties | {class}`~fempy.constraints.Tie` |
+| $\Delta\tilde{\mathbf{u}}$ | change of the independent degrees of freedom | |
+| $\tilde{\mathbf{K}}$ | matrix reduced by the ties, Eq. {eq}`ls-tied` | |
+| $\mathbf{K}_{uw}$, $\mathbf{K}_{wu}$, $\mathbf{K}_{ww}$ | blocks of the bordered matrix, Eq. {eq}`ls-border` | |
+| $\mathbf{w}$ | extra unknowns, i.e. the Lagrange multipliers and the macroscopic unknowns | {class}`~fempy.constraints.Lagrange`, {class}`~fempy.constraints.Macro` |
+| $\tilde{\mathbf{b}}$, $\mathbf{b}_w$ | right-hand sides of the reduced rows and of the extra rows | |
+| $\mathbf{y}_0$, $\mathbf{Y}$ | solutions for the right-hand side and for the columns of $\mathbf{K}_{uw}$, Eq. {eq}`ls-schur` | |
+| $\mathbf{L}$, $\mathbf{D}$ | factors of the symmetric indefinite factorization | |
+| $\hat{\mathbf{K}}$ | scaled matrix, Eq. {eq}`ls-scaling` | |
+| $\mathbf{S}$ | diagonal scaling | |
+| $\mathbf{v}$, $\hat{\mathbf{v}}$ | solution and scaled solution | the result of {func}`~fempy.solvers.solve` |
+| $\hat{\mathbf{K}}^F$ | factorized matrix, scaled, Eq. {eq}`ls-close` | |
+| $\mathbf{F}$ | kept factorization | |
+| $\eta$ | relative residual of a direct solve, Eq. {eq}`ls-singular` | |
+| $\mathbf{A}$ | matrix of an iterative solver or of a level of the multigrid | |
+| $\mathbf{I}_f$ | diagonal matrix with ones at the free degrees of freedom | |
+| $\text{tol}$ | tolerance of an iterative solver | `tol` of {class}`~fempy.solvers.CG` and {class}`~fempy.solvers.AMG` |
+| $\mathbf{D}_b$ | block Jacobi diagonal, Eq. {eq}`ls-jacobi` | `precond="jacobi"` of {class}`~fempy.solvers.CG` |
+| $\mathbf{A}_{aa}$ | diagonal block of the node $a$ | |
+| $N$ | number of the nodes | |
+| $h$ | size of the elements | |
+| $\mathbf{x}_0$ | centroid of the nodes | |
+| $\mathbf{Z}$ | near-nullspace modes, Eq. {eq}`ls-modes` | `nullspace` of {class}`~fempy.solvers.AMG` and {class}`~fempy.solvers.CG` |
+| $\mathbf{e}_i$ | unit base vectors | |
+| $J$ | aggregate of nodes | |
+| $\mathbf{P}_0$ | tentative prolongator | |
+| $\mathbf{Z}_J$, $\mathbf{Q}_J$, $\mathbf{U}_J$ | modes at an aggregate and their QR factors, Eq. {eq}`ls-tentative` | |
+| $\mathbf{Z}_c$ | modes of the coarse level | |
+| $\mathbf{P}$ | prolongator, Eq. {eq}`ls-prolongator` | |
+| $\omega$ | weight of the Jacobi smoothing of the prolongator | `omega` of the option `smooth` of {class}`~fempy.solvers.CG` and {class}`~fempy.solvers.AMG` |
+| $\rho$ | spectral radius | |
+| $\mathbf{D}_A$ | diagonal of $\mathbf{A}$ | |
+| $\mathbf{A}_c$ | operator of the coarse level, Eq. {eq}`ls-galerkin` | |
+| $\mathbf{R}$ | restriction | |
+| $C_3$ | Chebyshev polynomial of degree 3 | |
+| $\theta$, $\delta$ | midpoint and half-width of the interval of the smoothed eigenvalues, Eq. {eq}`ls-chebyshev` | |
+| $\lambda_{max}$, $\lambda_{min}$ | bounds of the smoothed eigenvalues of $\mathbf{D}_b^{-1} \mathbf{A}$ | |
+| $\mathrm{d}(\cdot)$ | tangent, i.e. the derivative along a direction | {func}`jax.jvp` |
+| $(\cdot)^*$ | adjoint, i.e. the derivative of a scalar function with respect to a quantity | {func}`jax.vjp` |
+| $\boldsymbol{\psi}$ | adjoint solution, Eq. {eq}`ls-derivatives` | |
+| $n$ | number of the degrees of freedom | |
 
 ## Verification
 

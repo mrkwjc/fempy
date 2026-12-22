@@ -90,7 +90,7 @@ balances. For this purpose, the terms of the residual of Eq.
 *force scale*:
 
 $$
-a_{ai} = \sum_g dv_g \sum_\alpha |\varphi_{a\alpha}| \, |S_{i\alpha}| + |f_{ext,ai}|,
+a_{bi} = \sum_g dv_g \sum_\alpha |\varphi_{b\alpha}| \, |S_{i\alpha}| + |f_{ext,bi}|,
 \qquad
 \bar{\mathbf{a}}^k = \max\big(\bar{\mathbf{a}}^{k-1}, \, \mathbf{a}(\mathbf{u}^k)\big),
 $$ (ns-scale)
@@ -124,17 +124,17 @@ steady state without a flow. The residual is then bounded by the
 round-off of $\mathbf{K} \, \mathbf{u}$, and the test also accepts:
 
 $$
-\lVert \mathbf{r}_f \rVert \le \lVert \mathbf{e}_f \rVert,
+\lVert \mathbf{r}_f \rVert \le \lVert \boldsymbol{\tau}_f \rVert,
 \qquad
-e_i = \min\big(100 \, \epsilon \, (|\mathbf{K}| \, |\mathbf{u}|)_i, \; e_i^0\big),
+\tau_i = \min\big(100 \, \epsilon \, (|\mathbf{K}| \, |\mathbf{u}|)_i, \; \tau_i^0\big),
 $$ (ns-floor)
 
 where $\epsilon$ is the machine epsilon, $|\mathbf{K}|$ and
-$|\mathbf{u}|$ hold the absolute values of the entries, and $e_i^0$ is
-the value of the first term at the first iterate which is tested. The
-cap $e_i^0$ matters at a limit load. There the tangent becomes singular,
-and the iterates may grow to $|\mathbf{u}| \sim 10^{12}$. A floor which
-grew with them would accept them as a solution.
+$|\mathbf{u}|$ hold the absolute values of the entries, and $\tau_i^0$
+is the value of the first term at the first iterate which is tested. The
+cap $\tau_i^0$ matters at a limit load. There the tangent becomes
+singular, and the iterates may grow to $|\mathbf{u}| \sim 10^{12}$. A
+floor which grew with them would accept them as a solution.
 
 The norm of Eq. {eq}`ns-test` is dominated by the largest forces. Where
 the forces in a part of the domain are much smaller than elsewhere, that
@@ -143,13 +143,13 @@ part may still be far from its solution when the test is met. The option
 freedom:
 
 $$
-|r_i| \le \max\big(\text{tol} \, \bar{a}_i, \; e_i\big),
+|r_i| \le \max\big(\text{tol} \, \bar{a}_i, \; \tau_i\big),
 $$ (ns-local)
 
-where the floor $e_i$ is capped by $\max(e_i^0, \, \text{tol} \, \max_j
-\bar{a}_j)$ instead of $e_i^0$. The latter cap is needed for a start at
-rest, which has no round-off, while the forces of some degrees of
-freedom vanish at the solution, e.g. those of the free horizontal
+where the floor $\tau_i$ is capped by $\max(\tau_i^0, \, \text{tol} \,
+\max_j \bar{a}_j)$ instead of $\tau_i^0$. The latter cap is needed for a
+start at rest, which has no round-off, while the forces of some degrees
+of freedom vanish at the solution, e.g. those of the free horizontal
 displacements of a block in a uniaxial compression. The monolithic
 blocks of coupled fields, whose rows are of different units, always use
 the local test (see [Coupled fields](coupling.md#monolithic-scheme)).
@@ -170,7 +170,8 @@ $\mathbf{g} = \mathbf{0}$ must also satisfy $\lVert \mathbf{g} \rVert
 Far from the solution, the full step $\Delta\mathbf{u}$ may overshoot.
 Two safeguards then shorten it. First, a step to a state whose residual
 is not finite is halved, i.e. $\alpha_k = 1/2, 1/4, \dots$, up to 10
-times. Such states arise, e.g., from $\log J$ of an inverted element, or
+times. Such states arise, e.g., from $\log J$ of an inverted element,
+where the ratio $J$ of the deformed and initial volumes is negative, or
 from a local return of a law which fails. If the residual is still not
 finite, the iterations end with a
 {class}`~fempy.solvers.ConvergenceError`, and an analysis cuts its step,
@@ -205,7 +206,7 @@ of $|\boldsymbol{\varepsilon}|$ at zero strain, the largest step with a
 finite residual, normally the full one, is taken, and the iterations go
 on from it. With the local test of Eq. {eq}`ns-local`, each entry of the
 residual is divided by its tolerance $\max(\text{tol} \, \bar{a}_i,
-e_i)$ before the norm is taken, so that the rows of different units
+\tau_i)$ before the norm is taken, so that the rows of different units
 count alike. The line search is not available with Lagrange multipliers,
 and asking for both raises an error.
 
@@ -296,14 +297,16 @@ A level above the truth gives silently wrong answers, i.e. a single step
 of Newton's method or a stale stiffness matrix. A level below it,
 however, only costs time. The function {func}`fempy.linearity.check`
 therefore tests the declared level of a law at random points. For an
-affine law, it checks that $\mathbf{f}(a \, \mathbf{x} + (1 - a) \,
-\mathbf{y}) = a \, \mathbf{f}(\mathbf{x}) + (1 - a) \,
-\mathbf{f}(\mathbf{y})$, with $a = 0.3$ and $a = 2$, and for a constant
-one, also that the tangent is the same at all the points and states. The
-option `fastest` of an analysis caps the way, e.g. `fastest="nonlinear"`
-gives the reference of the iterations. Moreover, {meth}`Analysis.summary
-<fempy.analysis.Analysis.summary>` shows the way chosen, together with
-the reason against the next faster one.
+affine law, it checks that its stress or flux $\mathbf{h}$ satisfies
+$\mathbf{h}(s \, \mathbf{x} + (1 - s) \, \mathbf{y}) = s \,
+\mathbf{h}(\mathbf{x}) + (1 - s) \, \mathbf{h}(\mathbf{y})$ at two
+inputs $\mathbf{x}$ and $\mathbf{y}$, with $s = 0.3$ and $s = 2$. For a
+constant law, it also checks that the tangent is the same at all the
+points and states. The option `fastest` of an analysis caps the way,
+e.g. `fastest="nonlinear"` gives the reference of the iterations.
+Moreover, {meth}`Analysis.summary <fempy.analysis.Analysis.summary>`
+shows the way chosen, together with the reason against the next faster
+one.
 
 ## Steps of an analysis
 
@@ -384,17 +387,18 @@ mechanism from the stress and the strain alone. After each step, it
 measures the elastic share of the change of the deformation:
 
 $$
-\eta_W = \frac{\lVert \Delta\boldsymbol{\sigma} \rVert_{\mathbb{C}^{-1}}}{\lVert \Delta\boldsymbol{\varepsilon} \rVert_{\mathbb{C}}},
+\eta_W = \frac{\lVert \Delta_W\boldsymbol{\sigma} \rVert_{\mathbb{C}^{-1}}}{\lVert \Delta_W\boldsymbol{\varepsilon} \rVert_{\mathbb{C}}},
 \qquad
-\Delta(\cdot) = (\cdot) - (\cdot)_m,
+\Delta_W(\cdot) = (\cdot) - (\cdot)_W,
 $$ (ns-eta)
 
 where the norms are the energy norms over the domain, given by Eq.
 {eq}`eq-energy-norm`, and $\mathbb{C}$ is a reference stiffness. The
-changes are those since the latest earlier step $m$ which satisfies:
+changes $\Delta_W$ are those over a window, i.e. since the latest
+earlier step whose strain $\boldsymbol{\varepsilon}_W$ satisfies:
 
 $$
-\lVert \boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_m \rVert_{\mathbb{C}} \ge w \, \lVert \boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_0 \rVert_{\mathbb{C}},
+\lVert \boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_W \rVert_{\mathbb{C}} \ge w \, \lVert \boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_0 \rVert_{\mathbb{C}},
 $$ (ns-window)
 
 or since the start, if no step does. Here $\boldsymbol{\varepsilon}_0$
@@ -404,29 +408,32 @@ taken over a fixed fraction of the deformation, rather than over a
 single step, whose length varies. Moreover, each stage of an analysis,
 e.g. after its weight is applied, is measured from where it starts.
 
-In an elastic response, $\Delta\boldsymbol{\sigma} = \mathbb{C} :
-\Delta\boldsymbol{\varepsilon}$ at every point, so that $\eta_W = 1$. In
-a plastic flow, $\Delta\boldsymbol{\sigma} = \mathbb{C} :
-(\Delta\boldsymbol{\varepsilon} - \Delta\boldsymbol{\varepsilon}_p)$,
-and $\eta_W$ decreases. At a mechanism, the stresses stop changing,
-while the deformation goes on, and $\eta_W$ falls to 0. The stop fires
-when $\eta_W$ has stayed below the threshold $\bar{\eta}$ (`eta`), 0.05
-by default, while the strain grew by one more window, i.e. when $\lVert
-\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_b
-\rVert_{\mathbb{C}} \ge w \, \lVert \boldsymbol{\varepsilon} -
-\boldsymbol{\varepsilon}_0 \rVert_{\mathbb{C}}$, with
-$\boldsymbol{\varepsilon}_b$ the strain at the first step below
-$\bar{\eta}$. The delay is needed since a non-associated flow hovers
-near the threshold before the collapse. For a proportional strain
-$\boldsymbol{\varepsilon} = \lambda \, \boldsymbol{\varepsilon}^*$, the
-stop thus fires at $\lambda = \lambda_b / (1 - w)$. The stop also fires
-at a strain or a stress which is not finite. For example, a perfectly
-plastic bar in plane strain, pulled to eight times its yield strain in
-steps of equal lengths, gives $\eta_W = 1$ in the elastic steps, $0.57$
-in the step in which it yields and $0.13$ in the next one. Then $\eta_W$
-decreases slowly, as the stress perpendicular to the plane approaches
-its limit, half of the axial stress. It falls below $0.05$ at $t = 0.4$,
-and the stop fires at $t = 0.5 = 0.4 / 0.8$.
+In an elastic response, $\Delta_W\boldsymbol{\sigma} = \mathbb{C} :
+\Delta_W\boldsymbol{\varepsilon}$ at every point, so that $\eta_W = 1$.
+In a plastic flow, $\Delta_W\boldsymbol{\sigma} = \mathbb{C} :
+(\Delta_W\boldsymbol{\varepsilon} -
+\Delta_W\boldsymbol{\varepsilon}_p)$, where $\boldsymbol{\varepsilon}_p$
+is the plastic strain, and $\eta_W$ decreases. At a mechanism, the
+stresses stop changing, while the deformation goes on, and $\eta_W$
+falls to 0. The stop fires when $\eta_W$ has stayed below the threshold
+$\bar{\eta}$ (`eta`), 0.05 by default, while the strain grew by one more
+window, i.e. when $\lVert \boldsymbol{\varepsilon} -
+\boldsymbol{\varepsilon}_b \rVert_{\mathbb{C}} \ge w \, \lVert
+\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_0
+\rVert_{\mathbb{C}}$, with $\boldsymbol{\varepsilon}_b$ the strain at
+the first step below $\bar{\eta}$. The delay is needed since a
+non-associated flow hovers near the threshold before the collapse. For a
+proportional strain $\boldsymbol{\varepsilon} = \lambda \,
+\boldsymbol{\varepsilon}^*$, with $\lambda = \lambda_b$ at
+$\boldsymbol{\varepsilon}_b$, the stop thus fires at $\lambda =
+\lambda_b / (1 - w)$. The stop also fires at a strain or a stress which
+is not finite. For example, a perfectly plastic bar in plane strain,
+pulled to eight times its yield strain in steps of equal lengths, gives
+$\eta_W = 1$ in the elastic steps, $0.57$ in the step in which it yields
+and $0.13$ in the next one. Then $\eta_W$ decreases slowly, as the
+stress perpendicular to the plane approaches its limit, half of the
+axial stress. It falls below $0.05$ at $t = 0.4$, and the stop fires at
+$t = 0.5 = 0.4 / 0.8$.
 
 The reference stiffness is, by default, the derivative of the stress of
 a law with respect to the strain at zero strain and zero state, with the
@@ -461,17 +468,18 @@ lengths of the steps of {meth}`~fempy.analysis.Analysis.advance`,
 through its method {meth}`~fempy.analysis.Collapse.next_dt`:
 
 $$
-\Delta t_{n+1} = \Delta t_n \, \max\left(s, \; \min\left(g, \; \frac{\delta}{|\Delta \log \eta_W|}, \; \frac{\rho}{r}, \; \sqrt{\frac{\bar{e}}{e}}\right)\right),
+\Delta t_{n+1} = \Delta t_n \, \max\left(0.5, \; \min\left(1.2, \; \frac{\delta}{|\Delta \log \eta_W|}, \; \frac{\bar{\rho}}{\rho}, \; \sqrt{\frac{\bar{e}}{e}}\right)\right),
 $$ (ns-implex-rule)
 
 where $\Delta \log \eta_W$ is the change of $\log \eta_W$ in the last
-step, $r$ is the largest stress released at a point by the change of the
-internal variables in the step, relative to the stress at the point, and
-$e$ is the error of IMPL-EX of Eq. {eq}`rg-error`. The bounds are $s =
-0.5$, $g = 1.2$, $\delta = 0.03$ (`dlog_eta`), $\rho = 3$ (`release`)
-and $\bar{e} = 10^{-3}$ (`err`). The three limits resolve the global
-failure process, the localization bands and the error of the
-extrapolation, respectively, as described in [Regularizations in
+step, $\rho$ is the largest stress released at a point by the change of
+the internal variables in the step, relative to the stress at the point,
+and $e$ is the error of IMPL-EX of Eq. {eq}`rg-error`. The bounds are
+0.5 (`shrink`), 1.2 (`grow`), $\delta = 0.03$ (`dlog_eta`),
+$\bar{\rho} = 3$ (`release`) and $\bar{e} = 10^{-3}$ (`err`). The three
+limits resolve the global failure process, the localization bands and
+the error of the extrapolation, respectively, as described in
+[Regularizations in
 time](../laws/regularization.md#error-and-length-of-the-steps). An error
 which did not fall when the step was shortened is not that of the step,
 but the drift of the earlier steps. The step is then held, not shortened
@@ -480,6 +488,64 @@ returns None, and the steps follow Eq. {eq}`ns-advance`.
 {class}`~fempy.analysis.Collapse` applies to a solid
 {class}`~fempy.analysis.Analysis` with laws, and not to a
 {class}`~fempy.coupling.CoupledAnalysis`.
+
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $\mathbf{r}$, $r_i$ | residual of the system of a step | `r` returned by the `system` of {func}`~fempy.solvers.newton` |
+| $\mathbf{u}$ | vector of the nodal unknowns | `u` of {func}`~fempy.solvers.newton` |
+| $\mathbf{K}$ | tangent, or the matrix of a step | `K` returned by the `system` of {func}`~fempy.solvers.newton` |
+| $\mathbf{f}_{int}$, $\mathbf{f}_{ext}$ | internal and external forces | |
+| $f$, $p$ | free and prescribed degrees of freedom, as subscripts | `fixed` of {func}`~fempy.solvers.newton` |
+| $k$ | counter of the iterations | |
+| $\Delta\mathbf{u}$ | Newton's step, Eq. {eq}`ns-newton` | |
+| $\alpha_k$, $\alpha$ | fraction of Newton's step | |
+| $\bar{\mathbf{u}}_p$ | new prescribed values | {class}`~fempy.constraints.Dirichlet` |
+| $\mathbf{a}$, $a_{bi}$ | force scale, Eq. {eq}`ns-scale` | `a` returned by the `system` of {func}`~fempy.solvers.newton` |
+| $dv_g$ | volume represented by the integration point $g$ | {attr}`Domain.dv <fempy.domain.Domain.dv>` |
+| $\varphi_{b\alpha}$ | shape function of the node $b$ and its gradient, Eq. {eq}`wf-residual` | |
+| $S_{i\alpha}$ | derivative of the integrand with respect to the test function, Eq. {eq}`wf-residual` | |
+| $\bar{\mathbf{a}}$ | largest force scale over the iterations | |
+| $\text{tol}$ | tolerance of the test of convergence | `tol` of {func}`~fempy.solvers.newton` and of {class}`~fempy.analysis.Analysis` |
+| $\boldsymbol{\tau}$, $\tau_i$ | round-off floor of the residual, Eq. {eq}`ns-floor` | |
+| $\epsilon$ | machine epsilon | |
+| $\tau_i^0$ | cap of the floor, its first term at the first iterate tested | |
+| $\mathbf{g}$ | residual of the Lagrange constraints | `g` of {class}`~fempy.constraints.Lagrange` |
+| $J$ | ratio of the deformed and initial volumes | |
+| $c$ | fraction of the predicted decrease, Eq. {eq}`ns-armijo` | |
+| $u$, $v$ | scalar unknown and test function of the example of the line search | |
+| $\eta_k$ | relative tolerance of an inexact solve, Eq. {eq}`ns-forcing` | `inexact` of {func}`~fempy.solvers.newton` |
+| $\gamma$ | factor of Eq. {eq}`ns-forcing` | |
+| $\mathbf{r}_0$ | residual at $\mathbf{u} = \mathbf{0}$ in the way "constant" | |
+| $\mathbf{h}$ | stress or flux of a law as a function of its inputs | {func}`fempy.linearity.check` |
+| $s$ | weight of the test of affinity | |
+| $\Delta t_0$ | length of the first step of an adaptive stepping | `dt` of {meth}`~fempy.analysis.Analysis.advance` |
+| $g$ | growth factor of the steps, Eq. {eq}`ns-advance` | `grow` of {meth}`~fempy.analysis.Analysis.advance` |
+| $\Delta t_{max}$ | longest step | `dt_max` of {meth}`~fempy.analysis.Analysis.advance` |
+| $k_{easy}$ | largest number of iterations of an easy step | `easy` of {meth}`~fempy.analysis.Analysis.advance` |
+| $\Delta t_n^{last}$ | length of the last converged part of a cut step | `last_dt` of {class}`~fempy.analysis.Analysis` |
+| $\eta_W$ | elastic share of the change of the deformation, Eq. {eq}`ns-eta` | `etas` of {class}`~fempy.analysis.Collapse` |
+| $\Delta_W(\cdot)$, $(\cdot)_W$ | change over the window and value at its start | |
+| $\mathbb{C}$ | reference stiffness | `C` of {class}`~fempy.analysis.Collapse` |
+| $w$ | window, as a fraction of the deformation since the start | `window` of {class}`~fempy.analysis.Collapse` |
+| $\boldsymbol{\varepsilon}_0$ | strain at the start of {meth}`~fempy.analysis.Analysis.advance` | |
+| $\boldsymbol{\varepsilon}_p$ | plastic strain | state `"plastic_strain"` of {class}`~fempy.materials.Plastic` |
+| $\bar{\eta}$ | threshold of $\eta_W$ | `eta` of {class}`~fempy.analysis.Collapse` |
+| $\boldsymbol{\varepsilon}_b$ | strain at the first step below $\bar{\eta}$ | its time: `first` of {class}`~fempy.analysis.Collapse` |
+| $\lambda$, $\boldsymbol{\varepsilon}^*$ | factor and direction of a proportional strain | |
+| $\lambda_b$ | factor of the strain $\boldsymbol{\varepsilon}_b$ | |
+| $\delta$ | largest change of $\log \eta_W$ in a step | `dlog_eta` of {class}`~fempy.analysis.Collapse` |
+| $\rho$ | largest relative stress released in a step | {meth}`~fempy.analysis.Collapse.released` |
+| $\bar{\rho}$ | largest $\rho$ allowed | `release` of {class}`~fempy.analysis.Collapse` |
+| $e$ | error of IMPL-EX, Eq. {eq}`rg-error` | `errors` of {class}`~fempy.analysis.Collapse` |
+| $\bar{e}$ | target error of IMPL-EX | `err` of {class}`~fempy.analysis.Collapse` |
+| $\sigma_y$ | yield stress | `sy` of {class}`~fempy.materials.Mises` |
+| $\bar{t}$ | traction on a bar | |
+| $F_c$ | factor of the strength reduction at the collapse | |
 
 ## Verification
 
@@ -523,9 +589,11 @@ following properties are checked:
   result of the fixed steps in fewer steps. The stop, the failure with
   `on_failure="stop"`, `dt_min` and `max_steps` end the stepping as
   described.
-- Under a strength reduction of a bar in plane strain, the iterations
-  fail beyond the exact collapse $F_c = 2 \sigma_y / (\sqrt{3} \, p)$,
-  and the analysis stops within $10^{-4}$ below it. With IMPL-EX and
+- Under a strength reduction of a bar in plane strain, with the yield
+  stress $\sigma_y$ and the traction $\bar{t}$, the iterations fail
+  beyond the exact factor of the reduction at the collapse, $F_c = 2
+  \sigma_y / (\sqrt{3} \, \bar{t})$, and the analysis stops within
+  $10^{-4}$ below it. With IMPL-EX and
   {class}`~fempy.analysis.Collapse`, the stop is within 1% of $F_c$, and
   each step is between 0.5 and 1.2 times the last one, unless it is
   limited by `dt_max`.

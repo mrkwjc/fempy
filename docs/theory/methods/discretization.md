@@ -35,10 +35,11 @@ $$
 \boldsymbol{\sigma} \, \mathbf{n} = \bar{\mathbf{t}} \quad \text{on } \Gamma_t.
 $$ (wf-equilibrium)
 
-The equation of motion is multiplied by a test function $\mathbf{v}$,
-which vanishes on $\Gamma_u$, and integrated over the domain.
-Integration by parts and the symmetry of the stress then give the
-*principle of virtual work*:
+where $\bar{\mathbf{u}}$ is the prescribed displacement, and the dots
+denote the derivatives with respect to time. The equation of motion is
+multiplied by a test function $\mathbf{v}$, which vanishes on
+$\Gamma_u$, and integrated over the domain. Integration by parts and the
+symmetry of the stress then give the *principle of virtual work*:
 
 $$
 \int_\Omega \rho \, \ddot{\mathbf{u}} \cdot \mathbf{v} \, dV
@@ -107,17 +108,17 @@ not symmetric.
 
 A mesh may represent only a part of the body, e.g. the mid-plane of a
 plate, the axis of a bar or the section of an axisymmetric body. The
-volume of the body is then related to the mesh by the *measure* $m$ of
-the domain, as follows:
+volume of the body is then related to the mesh by the *measure* $\chi$
+of the domain, as follows:
 
 $$
-dV = m \, d\Omega,
+dV = \chi \, d\Omega,
 $$ (wf-measure)
 
 where $d\Omega$ is the element of length, area or volume of the mesh
 itself. The measure is the thickness of a plate, the cross-section of a
-bar or the circumference $2 \pi r$ of an axisymmetric body, and $m = 1$
-otherwise. It is set by {meth}`Domain.with_measure
+bar or the circumference $2 \pi r$ of an axisymmetric body at the radius
+$r$, and $\chi = 1$ otherwise. It is set by {meth}`Domain.with_measure
 <fempy.domain.Domain.with_measure>`. The thickness and the cross-section
 are given as a constant, as values at the nodes or as values per
 element. Every integral over the domain and over its parts includes the
@@ -132,7 +133,7 @@ work thus takes the form:
 
 $$
 \int_\Omega \boldsymbol{\sigma} : \boldsymbol{\varepsilon}(\mathbf{v}) \, dV
-= \int_\Omega \left( \sum_{\alpha, \beta \in \{r, z\}} \sigma_{\alpha\beta} \, \frac{\partial v_\alpha}{\partial x_\beta}
+= \int_\Omega \left( \sum_{i, j \in \{r, z\}} \sigma_{ij} \, \frac{\partial v_i}{\partial x_j}
 + \sigma_{\theta\theta} \, \frac{v_r}{r} \right) 2 \pi r \, d\Omega,
 $$ (wf-axisymmetric)
 
@@ -213,18 +214,20 @@ function, it can be written as $\mathcal{W} = S_{i\alpha} \,
 \zeta_{i\alpha}$, where $S_{i\alpha} = \partial \mathcal{W} / \partial
 \zeta_{i\alpha}$ depends on $\mathbf{z}$ and $\mathbf{x}$ only. Let
 $\boldsymbol{\varphi}_a = [N_a, \nabla N_a]$ denote the shape function
-of the node $a$ together with its gradient. The test function
-$\mathbf{v} = N_a \mathbf{e}_i$, for which $\zeta_{j\alpha} =
-\delta_{ij} \, \varphi_{a\alpha}$, then gives the *residual*:
+of the node $a$ together with its gradient, and $\mathbf{e}_i$ the unit
+vector of the component $i$. The test function $\mathbf{v} = N_a
+\mathbf{e}_i$, for which $\zeta_{j\alpha} = \delta_{ij} \,
+\varphi_{a\alpha}$, then gives the *residual*:
 
 $$
 r_{ai}(\mathbf{u}) = \sum_g dv_g \, \varphi_{a\alpha}(\boldsymbol{\xi}_g) \, S_{i\alpha}(\mathbf{z}_g, \mathbf{x}_g),
 $$ (wf-residual)
 
-where the sum runs over the Gauss points of all the elements that
+where the sum runs over the Gauss points $g$ of all the elements that
 contain the node $a$, and $dv_g$ are the weights of the integration
-described in [](#quadrature). Its derivative with respect to the degrees
-of freedom is the *tangent*, given by:
+described in [](#quadrature). The subscript $g$ marks the values at the
+point $g$. The derivative of the residual with respect to the degrees of
+freedom is the *tangent*, given by:
 
 $$
 K_{aibj} = \frac{\partial r_{ai}}{\partial u_{bj}} = \sum_g dv_g \, \varphi_{a\alpha} \, H_{i\alpha j\beta} \, \varphi_{b\beta},
@@ -247,9 +250,9 @@ fast, at the cost of larger temporary arrays. The method is chosen by
 with respect to the parameters of the integrand and the coordinates of
 the nodes.
 
-For a solid, $S_{i\beta} = \sigma_{i\beta}$ for $\beta = 1, \dots, d$,
-and $H_{i\beta j\delta} = \partial \sigma_{i\beta} / \partial (\partial
-u_j / \partial x_\delta)$ is the tangent of the law. The column
+For a solid, $S_{i\alpha} = \sigma_{i\alpha}$ for $\alpha = 1, \dots,
+d$, and $H_{i\alpha j\beta} = \partial \sigma_{i\alpha} / \partial
+(\partial u_j / \partial x_\beta)$ is the tangent of the law. The column
 $\alpha = 0$ vanishes, except for $S_{r0} = \sigma_{\theta\theta} / r$
 in axisymmetry, as follows from Eq. {eq}`wf-axisymmetric`. Thus the
 consistent tangent of a law, e.g. that of Eq. {eq}`pl-tangent`, enters
@@ -271,11 +274,11 @@ where $\mathbf{u}$ denotes now the vector of the degrees of freedom. The
 damping matrix is the sum of the following contributions:
 
 $$
-\mathbf{C} = \alpha \, \mathbf{M} + \beta \, \mathbf{K}_0 + \mathbf{C}_{KV} + \mathbf{C}_\Gamma.
+\mathbf{C} = \alpha_R \, \mathbf{M} + \beta_R \, \mathbf{K}_0 + \mathbf{C}_{KV} + \mathbf{C}_\Gamma.
 $$ (wf-damping)
 
 The first two terms are the Rayleigh damping with the coefficients
-$\alpha$ and $\beta$, where $\mathbf{K}_0$ is the tangent at
+$\alpha_R$ and $\beta_R$, where $\mathbf{K}_0$ is the tangent at
 $\mathbf{u} = \mathbf{0}$ in the initial state. This damping has no
 counterpart in Eq. {eq}`wf-virtual-work`, and it is added to the
 discretized equations only. The matrix $\mathbf{C}_{KV}$ follows from
@@ -312,24 +315,25 @@ The symbols of this section correspond to fempy as follows:
 
 | symbol | fempy | |
 |---|---|---|
-| $\mathbf{b}$, $\bar{\mathbf{t}}$ | `Load(d, b)`, `Load(where, t)` | a body force on the model's domain `d`, a traction on a boundary |
+| $\mathbf{b}$, $\bar{\mathbf{t}}$ | `Load(d, b)`, `Load(where, t_bar)` | a body force on the model's domain `d`, a traction on a boundary |
 | $\rho \mathbf{g}$ | `Gravity(g)` | the weight, with the density `rho` of the materials |
-| $\alpha$, $\beta$ | `Model(..., rayleigh=(alpha, beta))` | the coefficients of the Rayleigh damping |
+| $\alpha_R$, $\beta_R$ | `Model(..., rayleigh=(alpha, beta))` | the coefficients of the Rayleigh damping |
 | $c_n$, $c_t$ | `Dashpot(where, normal, tangential)` | the dashpots on a boundary |
 | $\mathcal{W}$, $\psi$ | `weak(f)`, `energy(psi)` | the kernels of an integrand and of an energy density |
-| $m$ | `d.with_measure(thickness=t)`, `area=A`, `axisymmetric=True` | the measure of the domain |
+| $\chi$ | `d.with_measure(thickness=...)`, `area=...`, `axisymmetric=True` | the measure of the domain |
 | $N_a$, $\partial N_a / \partial \boldsymbol{\xi}$ | `d.etype(xi)`, `d.etype.d(xi)` | the shape functions of the elements of `d` |
 | $\mathbf{z}$ | `u`, `gu` of the integrand | the value and the gradient of the unknown at a point |
-| $\mathbf{f}_{int} - \mathbf{f}_{ext}$, $\mathbf{K}$, $\mathbf{M}$ | `model.residual(u, state, t)`, `model.system(u, state, f)`, `model.mass()` | the vectors and the matrices of a model |
+| $\mathbf{f}_{int} - \mathbf{f}_{ext}$, $\mathbf{K}$, $\mathbf{M}$ | `model.residual(u, state, t)`, `model.system(u, state, f_ext)`, `model.mass()` | the vectors and the matrices of a model |
 
 ## Elements
 
 The lines, the quadrilaterals and the hexahedra are defined on the
-reference domain $[-1, 1]^d$. The triangles and the tetrahedra are
-defined on the simplex spanned by the origin and the unit vectors. The
-nodes are numbered as in gmsh, i.e. the corners first, then the nodes on
-the edges, on the faces and inside. The available elements are listed
-below by their shape and their *order* $p$:
+reference domain $[-1, 1]^{d_e}$, where $d_e$ is the dimension of the
+element. The triangles and the tetrahedra are defined on the simplex
+spanned by the origin and the unit vectors. The nodes are numbered as in
+gmsh, i.e. the corners first, then the nodes on the edges, on the faces
+and inside. The available elements are listed below by their shape and
+their *order* $p$:
 
 | shape | $p = 1$ | $p = 2$ | $p = 3$ |
 |---|---|---|---|
@@ -343,13 +347,13 @@ On the reference element, the shape functions of the order $p$ reproduce
 exactly all the polynomials of the degree $p$. The quadrilaterals and
 the hexahedra of the Lagrange family, i.e. quad4, quad9, hexa8 and
 hexa27, reproduce in addition all the products of such polynomials in
-the separate coordinates, e.g. $\xi^2 \eta^2$ in quad9. The
-*serendipity* elements quad8 and hexa20 have no nodes inside, and they
-reproduce only some of these products. Moreover, since the elements are
-isoparametric, every element reproduces exactly a linear function of the
-global coordinates, also when it is distorted. The shape of the
-elements, their nodes, their faces and their quadrature are listed in
-{mod}`fempy.elements`.
+the separate coordinates, e.g. $\xi^2 \eta^2$ in quad9 with the local
+coordinates $\boldsymbol{\xi} = (\xi, \eta)$. The *serendipity* elements
+quad8 and hexa20 have no nodes inside, and they reproduce only some of
+these products. Moreover, since the elements are isoparametric, every
+element reproduces exactly a linear function of the global coordinates,
+also when it is distorted. The shape of the elements, their nodes, their
+faces and their quadrature are listed in {mod}`fempy.elements`.
 
 The order of the elements determines the rate of convergence. Let $h$
 denote the size of the elements. For a smooth solution, the error of the
@@ -381,12 +385,12 @@ The integrals over each element are transformed to the reference element
 and replaced by weighted sums over the *Gauss points*
 $\boldsymbol{\xi}_g$ with the weights $w_g$. As in fempy, the points of
 all the rules are called Gauss points here. The integral of a function
-$q$ over the domain is thus given by:
+$f$ over the domain is thus given by:
 
 $$
-\int_\Omega q \, dV \approx \sum_g q(\mathbf{x}_g) \, dv_g,
+\int_\Omega f \, dV \approx \sum_g f(\mathbf{x}_g) \, dv_g,
 \qquad
-dv_g = w_g \, \det \mathbf{J}(\boldsymbol{\xi}_g) \, m(\boldsymbol{\xi}_g),
+dv_g = w_g \, \det \mathbf{J}(\boldsymbol{\xi}_g) \, \chi(\boldsymbol{\xi}_g),
 $$ (wf-quadrature)
 
 where $dv_g$ is the volume represented by the point $g$
@@ -435,8 +439,8 @@ displacements with no strain at any Gauss point. The stiffness of an
 element is a sum of the contributions of its $n_g$ points. Each of these
 contributions has a rank of at most $n_\varepsilon$, the number of the
 independent strain components, i.e. 3 in a plane and 6 in space. Thus
-the number of the modes of zero energy, other than the $n_r$ rigid body
-motions, satisfies the following condition:
+the number $n_0$ of the modes of zero energy, other than the $n_r$ rigid
+body motions, satisfies the following condition:
 
 $$
 n_0 \ge n_e k - n_r - n_g \, n_\varepsilon,
@@ -472,17 +476,17 @@ capacity, the loads given at the nodes, the springs and the convection.
 On elements of the order $p$, such products are of the degree $2p$. The
 default rules integrate them exactly on quadrilaterals and hexahedra.
 However, they do not integrate them exactly on lines, triangles and
-tetrahedra, nor on the faces of quad4, quad8 and quad9. For example, one
-point of tria3 gives the mass $\rho A / 9$ at all the entries of the
-element matrix, and the mass matrix of a mesh may then be singular. The
-exact matrix is given by:
+tetrahedra, nor on the faces of quad4, quad8 and quad9. For example, let
+$A$ denote the area of a triangle of tria3. One point then gives the
+mass $\rho A / 9$ at all the entries of the element matrix, and the mass
+matrix of a mesh may be singular. The exact matrix is given by:
 
 $$
 M_{ab} = \frac{\rho A}{12} \left( 1 + \delta_{ab} \right),
 $$ (wf-mass-tria3)
 
-where $A$ is the area of the triangle. A model therefore integrates
-these terms on a rule of their own. The degree of this rule is given by:
+A model therefore integrates these terms on a rule of their own. The
+degree $q$ of this rule is given by:
 
 $$
 q = 2p + \begin{cases}
@@ -492,16 +496,92 @@ p & \text{for a measure given at the nodes}, \\
 \end{cases}
 $$ (wf-mass-degree)
 
-where the additional terms account for the radius in $m = 2 \pi r$ and
-for the interpolated thickness or cross-section, respectively. The rule
-is used where the default rule of the elements is of a lower degree. It
-applies to the mass and the body forces of the density, the capacity,
-the values of the loads, the dashpots, the springs, the convection, the
-reactions and the radiation. The stiffness and the laws of the
-materials, with their state, stay at the Gauss points of the elements. A
-term whose coefficient is given at these Gauss points, e.g. a state
-entry of another physics, also stays on their rule. Apart from the
-loads, a warning is then issued.
+where the additional terms account for the radius in $\chi = 2 \pi r$
+and for the interpolated thickness or cross-section, respectively. The
+rule is used where the default rule of the elements is of a lower
+degree. It applies to the mass and the body forces of the density, the
+capacity, the values of the loads, the dashpots, the springs, the
+convection, the reactions and the radiation. The stiffness and the laws
+of the materials, with their state, stay at the Gauss points of the
+elements. A term whose coefficient is given at these Gauss points, e.g.
+a state entry of another physics, also stays on their rule. Apart from
+the loads, a warning is then issued.
+
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $\partial\Omega$ | boundary of the domain | {attr}`Domain.boundary <fempy.domain.Domain.boundary>` |
+| $\mathbf{b}$ | body force per unit volume | `f` of {class}`~fempy.model.Load` on a domain |
+| $\rho$ | density | `rho` of {class}`~fempy.materials.Material` |
+| $\Gamma_u$, $\Gamma_t$ | parts of the boundary with a prescribed displacement and with a prescribed traction | `nodes` of {class}`~fempy.constraints.Dirichlet`, `where` of {class}`~fempy.model.Load` |
+| $\bar{\mathbf{t}}$ | prescribed traction | `f` of {class}`~fempy.model.Load` on a boundary |
+| $\dot{\mathbf{u}}$, $\ddot{\mathbf{u}}$ | velocity and acceleration | `v`, `a` of {class}`~fempy.analysis.Analysis` |
+| $\bar{\mathbf{u}}$ | prescribed displacement | `value` of {class}`~fempy.constraints.Dirichlet` |
+| $\mathbf{v}$ | test function | `v`, `gv` of the integrand of {func}`~fempy.assembly.weak` |
+| $dV$, $dA$ | elements of the volume and of the area of the body | |
+| $\boldsymbol{\varepsilon}(\mathbf{v})$ | strain of the test function | |
+| $\mathbb{D}$ | viscosity of a Kelvin-Voigt dashpot | `D` of {class}`~fempy.materials.KelvinVoigt` |
+| $\dot{\boldsymbol{\varepsilon}}$ | strain rate | result `"strain_rate"` of an analysis |
+| $\mathbf{f}$ | value of a load, e.g. a body force, a traction or a source | `f` of {class}`~fempy.model.Load` |
+| $\mathbf{F}$ | value of a load conjugate to the gradient | `F` of {class}`~fempy.model.Load` |
+| $\boldsymbol{\sigma}_0$ | initial stress | `sigma0` of {class}`~fempy.coupling.InitialStress` |
+| $\mathbf{g}$ | acceleration of gravity | `g` of {class}`~fempy.model.Gravity` |
+| $\mathbf{a}$ | acceleration of a frame | `a` of {class}`~fempy.model.Acceleration` |
+| $\mathcal{W}$ | integrand of a weak form, Eq. {eq}`wf-general` | `f` of {func}`~fempy.assembly.weak` |
+| $\psi$ | energy density | `psi` of {func}`~fempy.assembly.energy` |
+| $\chi$ | measure of the domain, Eq. {eq}`wf-measure` | {attr}`Domain.measure <fempy.domain.Domain.measure>`, {meth}`Domain.with_measure <fempy.domain.Domain.with_measure>` |
+| $d\Omega$ | element of the length, area or volume of the mesh | |
+| $r$, $z$ | radial and axial coordinates of an axisymmetric body | |
+| $\varepsilon_{\theta\theta}$, $\sigma_{\theta\theta}$ | hoop strain and hoop stress | |
+| $u_r$, $v_r$ | radial components of the displacement and of the test function | |
+| $i$, $j$ | indices of the components | |
+| $a$, $b$ | indices of the nodes | |
+| $\mathbf{u}_a$, $u_{ai}$ | values of the unknown at the node $a$, and of its component $i$ | |
+| $n_e$ | number of the nodes of an element | `nnode` of {class}`~fempy.elements.Element` |
+| $N_a$ | shape function of the node $a$ | {class}`~fempy.elements.Element` called at a point, {meth}`Element.d <fempy.elements.Element.d>` |
+| $\boldsymbol{\xi}$ | local coordinates of the reference element | |
+| $\mathbf{J}$ | Jacobian of the mapping of the reference element, Eq. {eq}`wf-jacobian` | {meth}`~fempy.elements.Element.jac` |
+| $\nabla N_a$ | gradient of the shape function of the node $a$ | {meth}`~fempy.elements.Element.gnk` |
+| $d\boldsymbol{\xi}$ | element of the length, area or volume of the reference element | |
+| $k$ | number of the components of the unknown | |
+| $\mathbf{z}$ | value and gradient of the unknown at a point, $[\mathbf{u}, \nabla \mathbf{u}]$ | `u`, `gu` of the integrand of {func}`~fempy.assembly.weak` |
+| $d$ | dimension of the space | `ndime` of {class}`~fempy.domain.Domain` |
+| $\alpha$, $\beta$ | indices of the columns of $\mathbf{z}$, 0 for the value and $1, \dots, d$ for the derivatives | |
+| $\boldsymbol{\zeta}$ | value and gradient of the test function, $[\mathbf{v}, \nabla \mathbf{v}]$ | `v`, `gv` of the integrand of {func}`~fempy.assembly.weak` |
+| $\mathbf{S}$ | derivative of the integrand with respect to $\boldsymbol{\zeta}$ | |
+| $\boldsymbol{\varphi}_a$ | shape function of the node $a$ with its gradient, $[N_a, \nabla N_a]$ | |
+| $\mathbf{e}_i$ | unit vector of the component $i$ | |
+| $\delta_{ij}$ | Kronecker delta, the components of $\mathbf{I}$ | {func}`T.eye <fempy.tensor.eye>` |
+| $r_{ai}$ | residual of the component $i$ at the node $a$, Eq. {eq}`wf-residual` | {func}`~fempy.assembly.residual` |
+| $g$ | index of a Gauss point, and as a subscript the value at it | |
+| $dv_g$ | weight of the integration at a Gauss point, Eq. {eq}`wf-quadrature` | {attr}`Domain.dv <fempy.domain.Domain.dv>` |
+| $\boldsymbol{\xi}_g$ | local coordinates of a Gauss point | `gcoors` of {class}`~fempy.elements.Element` |
+| $K_{aibj}$, $\mathbf{K}$ | tangent, Eq. {eq}`wf-tangent` | {func}`~fempy.assembly.tangent`, {meth}`Model.system <fempy.model.Model.system>` |
+| $\mathbf{H}$ | derivative of $\mathbf{S}$ with respect to $\mathbf{z}$ | |
+| $\mathbf{C}$ | damping matrix, Eq. {eq}`wf-damping` | {meth}`Model.damping <fempy.model.Model.damping>` |
+| $\mathbf{M}$, $M_{aibj}$, $M_{ab}$ | mass matrix, Eq. {eq}`wf-semidiscrete` | {meth}`Model.mass <fempy.model.Model.mass>` |
+| $\mathbf{f}_{int}$, $\mathbf{f}_{ext}$ | internal and external forces | {meth}`Model.residual <fempy.model.Model.residual>`, `f` of {meth}`Model.system <fempy.model.Model.system>` |
+| $\alpha_R$, $\beta_R$ | coefficients of the Rayleigh damping | `rayleigh=(alpha, beta)` of {class}`~fempy.model.Model` |
+| $\mathbf{K}_0$ | tangent at $\mathbf{u} = \mathbf{0}$ in the initial state | |
+| $\mathbf{C}_{KV}$ | damping matrix of the Kelvin-Voigt dashpots | |
+| $\mathbf{C}_\Gamma$ | damping matrix of the dashpots on the boundary | `dampers` of {class}`~fempy.model.Model` |
+| $c_n$, $c_t$ | normal and tangential coefficients of the dashpots per unit area | `normal`, `tangential` of {class}`~fempy.model.Dashpot` |
+| $d_e$ | dimension of the element | `ndime` of {class}`~fempy.elements.Element`, `nedim` of {class}`~fempy.domain.Domain` |
+| $p$ | order of the elements | `order` of {class}`~fempy.elements.Element` |
+| $\xi$, $\eta$ | components of $\boldsymbol{\xi}$ | |
+| $h$ | size of the elements | |
+| $w_g$ | weight of a Gauss point on the reference element | `gweights` of {class}`~fempy.elements.Element` |
+| $n$ | number of the Gauss points in each direction | |
+| $n_g$ | number of the Gauss points of an element | `ngauss` of {class}`~fempy.elements.Element` |
+| $n_\varepsilon$ | number of the independent strain components | |
+| $n_r$ | number of the rigid body motions | |
+| $n_0$ | number of the modes of zero energy, Eq. {eq}`wf-zero-modes` | |
+| $A$ | area of a triangle | |
+| $q$ | degree of the rule of the terms without derivatives, Eq. {eq}`wf-mass-degree` | |
 
 ## Verification
 

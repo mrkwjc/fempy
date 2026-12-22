@@ -450,10 +450,10 @@ The laws are verified by the tests in `fempy/tests/test_diffusion.py`,
 - A convection with a time-varying ambient value and a reaction are
   solved with the matrix assembled once, and by Newton's iterations at
   each step. The derivative is compared with finite differences.
-- The decay of a sine mode in a slab of unit length, $e^{-\pi^2 k t /
-  \rho c_p} \sin \pi x$, is used to check the orders of BDF of the first
-  and the second order. The step matrix is kept over steps of equal
-  lengths.
+- The decay of a sine mode in a slab of unit length, $\mathrm{e}^{-\pi^2
+  k t / \rho c_p} \sin \pi x$, is used to check the orders of BDF of the
+  first and the second order. The step matrix is kept over steps of
+  equal lengths.
 - The capacity matrices of the three physics are checked. A linear
   storage law, $m = C \phi$, is compared with the same capacity, and a
   storage law is shown to replace the capacity of its element group

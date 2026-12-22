@@ -51,11 +51,12 @@ The integrator is given to the analysis as an object or by its name,
 e.g. `Analysis(model, integrator="bdf2")`. By default, it is chosen at
 the first step: BDF of the first order for a model with damping or with
 a storage law, and Static otherwise. Thus a heat conduction with the
-capacity $\rho \, c$ is transient by default, while the same model
-integrated by Static gives the steady state. The dynamic integrators
-need the density of the materials, and they are never chosen by default.
-On the other hand, the storage laws are accepted by Static and BDF only,
-since their problems are of the first order. In a coupled analysis, each
+capacity $\rho \, c_p$, where $\rho$ is the density and $c_p$ is the
+specific heat, is transient by default, while the same model integrated
+by Static gives the steady state. The dynamic integrators need the
+density of the materials, and they are never chosen by default. On the
+other hand, the storage laws are accepted by Static and BDF only, since
+their problems are of the first order. In a coupled analysis, each
 physics of the staggered scheme has its own integrator, while the fields
 of a monolithic block share one, as described in [Coupled
 fields](coupling.md#monolithic-scheme).
@@ -70,16 +71,17 @@ steps. These expressions are affine in $\mathbf{u}_{n+1}$. Equation
 step, then becomes a system of equations for $\mathbf{u}_{n+1}$:
 
 $$
-\mathbf{R}(\mathbf{u}_{n+1}) = \mathbf{0},
+\mathbf{r}(\mathbf{u}_{n+1}) = \mathbf{0},
 \qquad
-\mathbf{K}_{step} = \frac{\partial \mathbf{R}}{\partial \mathbf{u}_{n+1}},
+\mathbf{K}_{step} = \frac{\partial \mathbf{r}}{\partial \mathbf{u}_{n+1}},
 $$ (ti-step)
 
-which is solved by Newton's method with the *step matrix*
-$\mathbf{K}_{step}$. The step matrix is the tangent $\mathbf{K}$ of Eq.
-{eq}`wf-tangent` plus the matrices $\mathbf{M}$ and $\mathbf{C}$ and the
-derivative of the content, multiplied by the coefficients of the
-integrator, which are given below for each of them. The internal forces
+where $\mathbf{r}$ is the residual of the step. The system is solved by
+Newton's method with the *step matrix* $\mathbf{K}_{step}$. The step
+matrix is the tangent $\mathbf{K}$ of Eq. {eq}`wf-tangent` plus the
+matrices $\mathbf{M}$ and $\mathbf{C}$ and the derivative of the
+content, multiplied by the coefficients of the integrator, which are
+given below for each of them. The internal forces
 $\mathbf{f}_{int}(\mathbf{u}_{n+1})$ are evaluated from the state at
 $t_n$, which the laws update over the step.
 
@@ -112,7 +114,7 @@ whole history, including the values kept from step to step.
 A static step solves the equilibrium at $t_{n+1}$:
 
 $$
-\mathbf{R}(\mathbf{u}_{n+1}) = \mathbf{f}_{int}(\mathbf{u}_{n+1}) - \mathbf{f}_{ext}(t_{n+1}),
+\mathbf{r}(\mathbf{u}_{n+1}) = \mathbf{f}_{int}(\mathbf{u}_{n+1}) - \mathbf{f}_{ext}(t_{n+1}),
 \qquad
 \mathbf{K}_{step} = \mathbf{K}.
 $$ (ti-static)
@@ -172,7 +174,7 @@ Eq. {eq}`ti-bdf`, the step solves:
 
 $$
 \begin{aligned}
-\mathbf{R}(\mathbf{u}_{n+1}) &= \mathbf{C} \, \dot{\mathbf{u}}_{n+1} + \dot{\mathbf{m}}_{n+1} + \mathbf{f}_{int}(\mathbf{u}_{n+1}) - \mathbf{f}_{ext}(t_{n+1}), \\
+\mathbf{r}(\mathbf{u}_{n+1}) &= \mathbf{C} \, \dot{\mathbf{u}}_{n+1} + \dot{\mathbf{m}}_{n+1} + \mathbf{f}_{int}(\mathbf{u}_{n+1}) - \mathbf{f}_{ext}(t_{n+1}), \\
 \mathbf{K}_{step} &= \mathbf{K} + \frac{\delta_0}{\Delta t} \left( \mathbf{C} + \frac{\partial \mathbf{m}}{\partial \mathbf{u}} \right),
 \end{aligned}
 $$ (ti-bdf-step)
@@ -245,7 +247,7 @@ t^2)$ and $\gamma / (\beta \, \Delta t)$. The step solves Eq.
 
 $$
 \begin{aligned}
-\mathbf{R}(\mathbf{u}_{n+1}) &= \mathbf{M} \, \ddot{\mathbf{u}}_{n+1} + \mathbf{C} \, \dot{\mathbf{u}}_{n+1} + \mathbf{f}_{int}(\mathbf{u}_{n+1}) - \mathbf{f}_{ext}(t_{n+1}), \\
+\mathbf{r}(\mathbf{u}_{n+1}) &= \mathbf{M} \, \ddot{\mathbf{u}}_{n+1} + \mathbf{C} \, \dot{\mathbf{u}}_{n+1} + \mathbf{f}_{int}(\mathbf{u}_{n+1}) - \mathbf{f}_{ext}(t_{n+1}), \\
 \mathbf{K}_{step} &= \mathbf{K} + \frac{\gamma}{\beta \, \Delta t} \, \mathbf{C} + \frac{1}{\beta \, \Delta t^2} \, \mathbf{M}.
 \end{aligned}
 $$ (ti-newmark-step)
@@ -261,14 +263,14 @@ method is of the second order. In linear problems, it is stable for any
 length of the step, and it has no numerical
 damping{footcite:p}`hughes2000`. In particular, it conserves the energy
 of an undamped linear system. Its only error is the elongation of the
-periods. With $\Omega = \omega \, \Delta t$ for a mode of the angular
-frequency $\omega$, the relative elongation is about $\Omega^2 / 12$. It
-is exactly 3.2% for 10 steps per period and 0.8% for 20. On the other
-hand, the highest modes of a mesh are poorly resolved, and they are not
-damped either. A numerical damping is obtained for $\gamma > 1/2$, e.g.
-with $\beta = (\gamma + 1/2)^2 / 4$. However, the damping ratio of the
-low modes is then about $(\gamma - 1/2) \, \Omega / 2$, and the method
-is only of the first order. This drawback is removed by the
+periods. For a mode of the angular frequency $\omega$, the relative
+elongation is about $(\omega \, \Delta t)^2 / 12$. It is exactly 3.2%
+for 10 steps per period and 0.8% for 20. On the other hand, the highest
+modes of a mesh are poorly resolved, and they are not damped either. A
+numerical damping is obtained for $\gamma > 1/2$, e.g. with $\beta =
+(\gamma + 1/2)^2 / 4$. However, the damping ratio of the low modes is
+then about $(\gamma - 1/2) \, \omega \, \Delta t / 2$, and the method is
+only of the first order. This drawback is removed by the
 generalized-alpha method described below.
 
 The first dynamic step needs the acceleration at the start. It is
@@ -297,7 +299,7 @@ ends of the step. The step thus solves:
 
 $$
 \begin{aligned}
-\mathbf{R}(\mathbf{u}_{n+1}) = {} & (1 - \alpha_m) \, \mathbf{M} \, \ddot{\mathbf{u}}_{n+1} + \alpha_m \, \mathbf{M} \, \ddot{\mathbf{u}}_n
+\mathbf{r}(\mathbf{u}_{n+1}) = {} & (1 - \alpha_m) \, \mathbf{M} \, \ddot{\mathbf{u}}_{n+1} + \alpha_m \, \mathbf{M} \, \ddot{\mathbf{u}}_n
 + (1 - \alpha_f) \left[ \mathbf{C} \, \dot{\mathbf{u}}_{n+1} + \mathbf{f}_{int}(\mathbf{u}_{n+1}) \right] \\
 & + \alpha_f \left[ \mathbf{C} \, \dot{\mathbf{u}}_n + \mathbf{f}_{int,n} \right]
 - (1 - \alpha_f) \, \mathbf{f}_{ext}(t_{n+1}) - \alpha_f \, \mathbf{f}_{ext}(t_n),
@@ -336,16 +338,16 @@ $$ (ti-alpha-params)
 
 With these parameters, the method is of the second order and, in linear
 problems, stable for any length of the step. The amplification of a mode
-tends to $\rho_\infty$ as $\Omega \to \infty$. In this way, the highest
-modes, which the mesh resolves poorly, are damped, while the damping of
-the low modes is minimized for a given
+tends to $\rho_\infty$ as $\omega \, \Delta t \to \infty$. In this way,
+the highest modes, which the mesh resolves poorly, are damped, while the
+damping of the low modes is minimized for a given
 $\rho_\infty${footcite:p}`chung1993`. The parameters and the properties
 of the method for several values of $\rho_\infty$ are given below. The
 damping ratio $\bar{\zeta}$ and the elongation of the period are those
-of a mode with 10 steps per period, and $\rho(10)$ is the spectral
-radius at $\Omega = 10$:
+of a mode with 10 steps per period, and $\rho_{10}$ is the spectral
+radius at $\omega \, \Delta t = 10$:
 
-| $\rho_\infty$ | $\alpha_m$ | $\alpha_f$ | $\gamma$ | $\beta$ | $\bar{\zeta}$ | period | $\rho(10)$ |
+| $\rho_\infty$ | $\alpha_m$ | $\alpha_f$ | $\gamma$ | $\beta$ | $\bar{\zeta}$ | period | $\rho_{10}$ |
 |---|---|---|---|---|---|---|---|
 | 1 | 1/2 | 1/2 | 1/2 | 1/4 | 0 | +3.2% | 1 |
 | 0.8 | 1/3 | 4/9 | 11/18 | 25/81 | $1.6 \cdot 10^{-4}$ | +3.4% | 0.930 |
@@ -357,17 +359,17 @@ For $\rho_\infty = 1$, Eq. {eq}`ti-alpha` is the mean of Eq.
 equilibrium by Eq. {eq}`ti-initial`, the method then gives the results
 of the average acceleration method. For $\rho_\infty = 1/2$, $\alpha_m =
 0$, and the method is that of Hilber, Hughes and
-Taylor{footcite:p}`hilber1977` with their parameter $\alpha = -1/3$. For
-$\rho_\infty = 0$, the spectral radius tends to zero, and a mode of
-infinite frequency vanishes after three steps. Its displacement is zero
-after the first step. After a displacement from its equilibrium,
-however, it returns at minus half its initial value in the second step.
-For instance, the tip of a stiff bar under a sudden load reaches 1.0,
-1.5 and 1.0 times its static displacement in the first three steps. The
-default value, $\rho_\infty = 0.8$, damps the high modes noticeably,
-while a mode with 10 steps per period is damped by $\bar{\zeta} = 1.6
-\cdot 10^{-4}$ only. The symbols of the two dynamic methods correspond
-to fempy as follows:
+Taylor{footcite:p}`hilber1977` with their parameter equal to
+$-\alpha_f = -1/3$. For $\rho_\infty = 0$, the spectral radius tends to
+zero, and a mode of infinite frequency vanishes after three steps. Its
+displacement is zero after the first step. After a displacement from its
+equilibrium, however, it returns at minus half its initial value in the
+second step. For instance, the tip of a stiff bar under a sudden load
+reaches 1.0, 1.5 and 1.0 times its static displacement in the first
+three steps. The default value, $\rho_\infty = 0.8$, damps the high
+modes noticeably, while a mode with 10 steps per period is damped by
+$\bar{\zeta} = 1.6 \cdot 10^{-4}$ only. The symbols of the two dynamic
+methods correspond to fempy as follows:
 
 | symbol | fempy | |
 |---|---|---|
@@ -384,25 +386,27 @@ Kelvin-Voigt dashpots of the materials and the dashpots on the boundary,
 as given by Eq. {eq}`wf-damping`. It acts in the dynamic steps, as well
 as in the BDF steps, where it gives creep. The numerical damping of the
 generalized-alpha method is not a part of the model. It depends on the
-length of the step, and it acts only on the modes with $\Omega \gtrsim
-1$, i.e. on those which the steps resolve poorly. A physical damping of
-the model is therefore given by the damping matrix.
+length of the step, and it acts only on the modes with $\omega \, \Delta
+t \gtrsim 1$, i.e. on those which the steps resolve poorly. A physical
+damping of the model is therefore given by the damping matrix.
 
-The coefficients $\alpha$ and $\beta$ of the Rayleigh damping (which are
-not related to the parameters of the methods above) are usually chosen
-by the damping ratios of the modes. Let $\boldsymbol{\phi}_i$ denote the
-modes of the free vibration, $\mathbf{K}_0 \, \boldsymbol{\phi}_i =
-\omega_i^2 \, \mathbf{M} \, \boldsymbol{\phi}_i$, normalized by
-$\boldsymbol{\phi}_i^T \mathbf{M} \, \boldsymbol{\phi}_i = 1$. They are
-orthogonal with respect to both $\mathbf{M}$ and $\mathbf{K}_0$, and
-thus also with respect to the Rayleigh damping matrix. Each mode then
-vibrates as a system of one degree of freedom, with
-$\boldsymbol{\phi}_i^T \mathbf{C} \, \boldsymbol{\phi}_i = \alpha +
-\beta \, \omega_i^2 = 2 \, \zeta_i \, \omega_i$. The damping ratio of
-the mode is therefore given by{footcite:p}`hughes2000`:
+The Rayleigh damping is given by the matrix $\alpha_R \, \mathbf{M} +
+\beta_R \, \mathbf{K}_0$, where $\mathbf{K}_0$ is the tangent at
+$\mathbf{u} = \mathbf{0}$ in the initial state. Its coefficients
+$\alpha_R$ and $\beta_R$ are usually chosen by the damping ratios of the
+modes. Let $\boldsymbol{\phi}_i$ denote the modes of the free vibration,
+$\mathbf{K}_0 \, \boldsymbol{\phi}_i = \omega_i^2 \, \mathbf{M} \,
+\boldsymbol{\phi}_i$, normalized by $\boldsymbol{\phi}_i^T \mathbf{M} \,
+\boldsymbol{\phi}_i = 1$. They are orthogonal with respect to both
+$\mathbf{M}$ and $\mathbf{K}_0$, and thus also with respect to the
+Rayleigh damping matrix. Each mode then vibrates as a system of one
+degree of freedom, with $\boldsymbol{\phi}_i^T \mathbf{C} \,
+\boldsymbol{\phi}_i = \alpha_R + \beta_R \, \omega_i^2 = 2 \, \zeta_i \,
+\omega_i$. The damping ratio of the mode is therefore given
+by{footcite:p}`hughes2000`:
 
 $$
-\zeta(\omega) = \frac{\alpha}{2 \, \omega} + \frac{\beta \, \omega}{2}.
+\zeta(\omega) = \frac{\alpha_R}{2 \, \omega} + \frac{\beta_R \, \omega}{2}.
 $$ (ti-rayleigh)
 
 The term of the mass damps the low frequencies. It also resists a motion
@@ -412,8 +416,8 @@ $\omega$. A ratio $\zeta$ given at two frequencies, $\omega_1 <
 \omega_2$, is obtained with the following coefficients:
 
 $$
-\alpha = \frac{2 \, \zeta \, \omega_1 \, \omega_2}{\omega_1 + \omega_2}, \qquad
-\beta = \frac{2 \, \zeta}{\omega_1 + \omega_2}.
+\alpha_R = \frac{2 \, \zeta \, \omega_1 \, \omega_2}{\omega_1 + \omega_2}, \qquad
+\beta_R = \frac{2 \, \zeta}{\omega_1 + \omega_2}.
 $$ (ti-rayleigh-fit)
 
 Between these frequencies, the ratio is lower than $\zeta$, with the
@@ -421,17 +425,16 @@ minimum $2 \, \zeta \sqrt{\omega_1 \omega_2} / (\omega_1 + \omega_2)$ at
 $\omega = \sqrt{\omega_1 \omega_2}$. Outside of them, it is higher. For
 example, $\zeta = 5\%$ at $\omega_1 = 2$ and $\omega_2 = 20$ gives the
 minimum of 2.9% at $\omega = 6.3$, and 9.3% at $\omega = 1$ and at
-$\omega = 40$. The matrix $\mathbf{K}_0$ is the tangent at $\mathbf{u} =
-\mathbf{0}$ in the initial state, e.g. the elastic stiffness of a
-plastic solid. The damping matrix is thus constant, and it does not
-follow the tangent when the material yields or softens.
+$\omega = 40$. The matrix $\mathbf{K}_0$ of a plastic solid, for
+instance, is its elastic stiffness. The damping matrix is thus constant,
+and it does not follow the tangent when the material yields or softens.
 
 The Kelvin-Voigt dashpots give a damping of the stiffness type for each
 material separately. For an elastic material with the viscosity
-$\mathbb{D} = \beta \, \mathbb{C}$, the dashpot gives the matrix $\beta
-\, \mathbf{K}$, i.e. the stiffness term of the Rayleigh damping, with
-the ratios of Eq. {eq}`ve-rayleigh`. Thus the parts of a model may be
-damped differently, e.g. the soil and a structure on it.
+$\mathbb{D} = \beta_R \, \mathbb{C}$, the dashpot gives the matrix
+$\beta_R \, \mathbf{K}$, i.e. the stiffness term of the Rayleigh
+damping, with the ratios of Eq. {eq}`ve-rayleigh`. Thus the parts of a
+model may be damped differently, e.g. the soil and a structure on it.
 
 Finally, the dashpots on the boundary truncate an unbounded medium, e.g.
 the ground under a dynamic load. A wave which reaches the boundary of
@@ -447,24 +450,66 @@ $$ (ti-absorbing)
 
 where $v_p$ and $v_s$ are the velocities of the pressure and the shear
 waves, and $\lambda$ and $\mu$ are the Lamé constants of the medium. Let
-us consider a pressure wave which leaves the domain along the normal,
-$u_n = g(x_n - v_p \, t)$. Its stress is $\sigma_{nn} = (\lambda + 2
-\mu) \, g'$ and its velocity is $\dot{u}_n = -v_p \, g'$. Hence
-$\sigma_{nn} = -\rho \, v_p \, \dot{u}_n$, which is the traction of the
-normal dashpot. The same holds for a shear wave with $c_t$. Therefore
-the plane waves at the normal incidence pass through the boundary
-without reflection. The waves at an oblique incidence and the surface
-waves are partly reflected. The coefficients of
-{func}`~fempy.model.absorbing` are differentiable with respect to the
+us consider a pressure wave of the profile $g$ which leaves the domain
+along the normal, $\mathbf{u} = g(\mathbf{x} \cdot \mathbf{n} - v_p \,
+t) \, \mathbf{n}$. Its traction is $\boldsymbol{\sigma} \, \mathbf{n} =
+(\lambda + 2 \mu) \, g' \, \mathbf{n}$ and its velocity is
+$\dot{\mathbf{u}} = -v_p \, g' \, \mathbf{n}$. Hence
+$\boldsymbol{\sigma} \, \mathbf{n} = -\rho \, v_p \, \dot{\mathbf{u}}$,
+which is the traction of the normal dashpot. The same holds for a shear
+wave with $c_t$. Therefore the plane waves at the normal incidence pass
+through the boundary without reflection. The waves at an oblique
+incidence and the surface waves are partly reflected. The coefficients
+of {func}`~fempy.model.absorbing` are differentiable with respect to the
 moduli and the density. The symbols of this section correspond to fempy
 as follows:
 
 | symbol | fempy | |
 |---|---|---|
-| $\alpha$, $\beta$ | `Model(..., rayleigh=(alpha, beta))` | the coefficients of the Rayleigh damping |
+| $\alpha_R$, $\beta_R$ | `Model(..., rayleigh=(alpha, beta))` | the coefficients of the Rayleigh damping |
 | $\mathbb{D}$ | `KelvinVoigt(material, D)` | the viscosity of a Kelvin-Voigt dashpot |
 | $c_n$, $c_t$ | `Dashpot(where, normal, tangential)` | the dashpots on a boundary |
 | Eq. {eq}`ti-absorbing` | `absorbing(where, E, nu, rho)` | the absorbing boundary |
+
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $\mathbf{u}$ | vector of the degrees of freedom | `u` of {class}`~fempy.analysis.Analysis` |
+| $\mathbf{M}$ | mass matrix | {meth}`Model.mass <fempy.model.Model.mass>` |
+| $\dot{\mathbf{u}}$, $\ddot{\mathbf{u}}$ | velocity and acceleration | `v`, `a` of {class}`~fempy.analysis.Analysis` |
+| $\mathbf{C}$ | damping matrix, Eq. {eq}`wf-damping` | {meth}`Model.damping <fempy.model.Model.damping>` |
+| $\mathbf{m}$, $m_a$ | vector of the nodal contents of the storage laws, and its entry at the node $a$ | {func}`~fempy.materials.storage` |
+| $\mathbf{f}_{int}$, $\mathbf{f}_{ext}$ | internal and external forces | {func}`~fempy.materials.residual`, {meth}`Model.external <fempy.model.Model.external>` |
+| $m$ | content per unit volume | `content` of {class}`~fempy.materials.Diffusive` |
+| $N_a$ | shape function of the node $a$ | |
+| $\rho$, $c_p$ | density, specific heat | `rho`, `c` of {class}`~fempy.materials.Material` |
+| $\mathbf{r}$ | residual of a step, Eq. {eq}`ti-step` | |
+| $\mathbf{K}_{step}$ | step matrix, Eq. {eq}`ti-step` | |
+| $\mathbf{K}$ | tangent, Eq. {eq}`wf-tangent` | {meth}`Model.system <fempy.model.Model.system>` |
+| $\delta_0$, $\delta_1$, $\delta_2$ | coefficients of the backward differentiation formulas, Eq. {eq}`ti-bdf` | |
+| $\Delta t'$ | length of the previous step | |
+| $q$ | ratio of the lengths of the last two steps, Eq. {eq}`ti-bdf2` | |
+| $\beta$, $\gamma$ | parameters of Newmark's method, Eq. {eq}`ti-newmark` | `beta`, `gamma` of {class}`~fempy.analysis.Newmark` |
+| $\omega$ | angular frequency of a mode | |
+| $\alpha_m$, $\alpha_f$ | weights of the generalized-alpha method, Eq. {eq}`ti-alpha` | `am`, `af` of {class}`~fempy.analysis.GeneralizedAlpha` |
+| $\rho_\infty$ | spectral radius at infinite frequency | `rho_inf` of {class}`~fempy.analysis.GeneralizedAlpha` |
+| $\bar{\zeta}$ | numerical damping ratio of a mode | |
+| $\rho_{10}$ | spectral radius at $\omega \, \Delta t = 10$ | |
+| $\alpha_R$, $\beta_R$ | coefficients of the Rayleigh damping | `rayleigh=(alpha, beta)` of {class}`~fempy.model.Model` |
+| $\mathbf{K}_0$ | tangent at $\mathbf{u} = \mathbf{0}$ in the initial state | |
+| $\boldsymbol{\phi}_i$, $\omega_i$ | mode of the free vibration and its angular frequency | |
+| $\zeta_i$, $\zeta$ | damping ratio of a mode, Eq. {eq}`ti-rayleigh` | |
+| $\omega_1$, $\omega_2$ | frequencies at which a damping ratio is given, Eq. {eq}`ti-rayleigh-fit` | |
+| $\mathbb{D}$ | viscosity of a Kelvin-Voigt dashpot | `D` of {class}`~fempy.materials.KelvinVoigt` |
+| $c_n$, $c_t$ | coefficients of the normal and the tangential dashpots on a boundary | `normal`, `tangential` of {class}`~fempy.model.Dashpot` |
+| $v_p$, $v_s$ | velocities of the pressure and the shear waves | |
+| $g$ | profile of a plane wave | |
+| $\tau$ | retardation time of a Kelvin-Voigt solid | |
+| $L$ | length of a bar | |
 
 ## Verification
 
@@ -473,37 +518,40 @@ The integrators are verified by the tests in
 `fempy/tests/test_physics.py` and `fempy/tests/test_restart.py`. The
 following problems are considered:
 
-- The creep of a Kelvin-Voigt solid under a constant stress,
-  $\varepsilon = (1 - e^{-t / \tau}) \, \sigma / E$, is integrated by
-  BDF in 10 to 80 steps. When the step is halved, the error at $t = 1$
-  falls by the factor 2 for the first order and by 4.2 and 4.05 for the
-  second, after 5.1 at the coarsest steps, where the first step of the
-  first order still counts. In steps of varying lengths, as after cuts,
-  the second order is about five times more accurate than the first, and
-  it stays of the second order. The strain of the backward Euler method
-  after $n$ equal steps, $(1 - (1 + \Delta t / \tau)^{-n}) \, \sigma /
-  E$, is obtained within $10^{-10}$.
+- The creep of a Kelvin-Voigt solid with the retardation time $\tau$
+  under a constant stress, $\varepsilon = (1 - \mathrm{e}^{-t / \tau})
+  \, \sigma / E$, is integrated by BDF in 10 to 80 steps. When the step
+  is halved, the error at $t = 1$ falls by the factor 2 for the first
+  order and by 4.2 and 4.05 for the second, after 5.1 at the coarsest
+  steps, where the first step of the first order still counts. In steps
+  of varying lengths, as after cuts, the second order is about five
+  times more accurate than the first, and it stays of the second order.
+  The strain of the backward Euler method after $n$ equal steps, $(1 -
+  (1 + \Delta t / \tau)^{-n}) \, \sigma / E$, is obtained within
+  $10^{-10}$.
 - The default integrator of a damped model is BDF of the first order,
   and that of a capacity or a storage law as well. Static gives the
   elastic strain of the Kelvin-Voigt solid at once and the steady state
   of a freezing soil. The dynamic integrators refuse a model without the
   density.
-- A bar fixed at one end and loaded suddenly at the other is integrated
-  by Newmark's method. The free end reaches twice the static
-  displacement at $t = 2 L / c$, when the wave has run there and back,
-  and its mean over the period $4 L / c$ is the static displacement.
+- A bar of the length $L$ with $\nu = 0$, fixed at one end and loaded
+  suddenly at the other, is integrated by Newmark's method. The free end
+  reaches twice the static displacement at $t = 2 L / v_p$, when the
+  wave has run there and back, and its mean over the period $4 L / v_p$
+  is the static displacement.
 - The average acceleration method conserves the energy of the bar, i.e.
   the kinetic and the strain energy less the work of the load, to
   $10^{-10}$ of the kinetic energy. The generalized-alpha method with
   $\rho_\infty = 0.5$ loses energy at every step, and it never gains
   any.
 - A bar released from its static deflection vibrates with the Rayleigh
-  damping $\mathbf{C} = \alpha \, \mathbf{M}$. Its energy decays as
-  $e^{-\alpha t}$, within 3%, since each mode has $\zeta \, \omega =
-  \alpha / 2$ by Eq. {eq}`ti-rayleigh`. The initial acceleration is
-  obtained from the internal forces by Eq. {eq}`ti-initial`.
-- A Kelvin-Voigt dashpot $\mathbb{D} = \beta \, \mathbb{C}$ gives the
-  same dynamic response as the Rayleigh damping $\beta \, \mathbf{K}$,
+  damping $\mathbf{C} = \alpha_R \, \mathbf{M}$. Its energy decays as
+  $\mathrm{e}^{-\alpha_R t}$, within 3%, since each mode has $\zeta \,
+  \omega = \alpha_R / 2$ by Eq. {eq}`ti-rayleigh`. The initial
+  acceleration is obtained from the internal forces by Eq.
+  {eq}`ti-initial`.
+- A Kelvin-Voigt dashpot $\mathbb{D} = \beta_R \, \mathbb{C}$ gives the
+  same dynamic response as the Rayleigh damping $\beta_R \, \mathbf{K}$,
   within $10^{-10}$.
 - A pulse runs along a bar into an absorbing end. Less than 0.5% of its
   energy remains in the bar, which is due to the dispersion of the mesh,
