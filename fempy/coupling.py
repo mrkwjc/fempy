@@ -410,19 +410,19 @@ class BiotStorage:
     ``storage`` of the material, that is, the inverse of Biot's modulus.
 
     **The fixed-stress split.** The staggered scheme solves the pressure and
-    the displacement in turn, until neither of them changes. Without a
-    further measure, this fails for a stiff fluid, because each solution
-    overshoots. The split adds the term :math:`\beta (p - p_{prev})` to the
-    content, where :math:`p_{prev}` is the pressure of the previous
-    iteration. The term vanishes at convergence, so the solution is not
-    changed. With ``fixed_stress=True``, the parameter is
+    the displacement in turn, until neither of them changes. Without a further
+    measure, this fails for a stiff fluid, because each solution overshoots.
+    The split adds the term :math:`L (p - p^k)` to the content, where
+    :math:`p^k` is the pressure of the previous iteration. The term vanishes at
+    convergence, so the solution is not changed. With ``fixed_stress=True``,
+    the parameter is
 
     .. math::
 
-        \beta = \frac{b^2}{K_d}, \qquad K_d = \lambda + \frac{2 \mu}{n},
+        L = \frac{b^2}{K_d}, \qquad K_d = \lambda + \frac{2 \mu}{d},
 
     where :math:`b` is the Biot coefficient, :math:`K_d` is the drained bulk
-    modulus and :math:`n` is the dimension of the domain. The modulus is the
+    modulus and :math:`d` is the dimension of the domain. The modulus is the
     entry ``K`` of the material or that of its elastic law. The material of
     the flow must thus have one of them. It does if one material is given to
     both physics.
@@ -480,7 +480,7 @@ class BiotStorage:
                 raise ValueError(
                     f"BiotStorage(fixed_stress=True): no drained bulk "
                     f"modulus (the material{grp}: K=..., or an Elastic "
-                    "solid law; or give beta)")
+                    "solid law; or give fixed_stress as a number)")
             K = _M.bulk_modulus(C, ndime)
         return b * b / K
 
@@ -517,7 +517,7 @@ class EffectiveStress:
 
     Notes
     -----
-    In general, the pressure is a weighted sum, :math:`\sum_k w_k p_k`. Such
+    In general, the pressure is a weighted sum, :math:`\sum_k \chi_k p_k`. Such
     a sum describes pores with more than one phase. It is given as a dict
     ``{field: weight}``, or as a list of pairs ``(pressure, weight)``. A
     pressure is the name of a field or an :class:`~fempy.materials.of`. A

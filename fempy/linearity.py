@@ -96,8 +96,8 @@ def check(law, samples=3, seed=0, scale=2e-3):
     pairs of strains and of states or, for a diffusion law, of gradients,
     values and states. The properties are the following:
 
-    - "affine": the stress at a fixed state is affine, ``f(a x + (1 - a) y) = a
-      f(x) + (1 - a) f(y)``. For a law with internal variables, this is the
+    - "affine": the stress at a fixed state is affine, ``h(s x + (1 - s) y) = s
+      h(x) + (1 - s) h(y)``. For a law with internal variables, this is the
       stress of ``stress_at``, and for a diffusion law, the flux.
     - "constant": the property of "affine" holds, the law has no internal
       variables (:attr:`Solid.internal <fempy.materials.Solid.internal>` is

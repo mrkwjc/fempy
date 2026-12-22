@@ -1733,12 +1733,12 @@ class Application:
         .. math::
 
             \sum_i \left( \frac{y_i - d_i}{\sigma_i} \right)^2 +
-            \left| \mathbf{L} (\mathbf{z} - \mathbf{m}) \right|^2,
+            \left| \mathbf{L} (\mathbf{z} - \mathbf{z}_{prior}) \right|^2,
 
         where :math:`y` is the output, :math:`d` the data and
-        :math:`\mathbf{m}` the mean of the prior. The fit is then the most
-        probable value of the posterior. The mean and the matrix refer to the
-        unit coordinates of the :math:`k` free parameters:
+        :math:`\mathbf{z}_{prior}` the mean of the prior. The fit is then the
+        most probable value of the posterior. The mean and the matrix refer to
+        the unit coordinates of the :math:`k` free parameters:
 
         - ``cov`` is the covariance, ``(k, k)``, or the variances, ``(k,)``.
           Its inverse is :math:`\mathbf{L}^T \mathbf{L}`.

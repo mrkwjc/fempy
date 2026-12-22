@@ -1,5 +1,5 @@
 """
-MacroEnergy: an energy E(u, H) coupled to the macro gradient of a cell,
+MacroEnergy: an energy U(u, H) coupled to the macro gradient of a cell,
 in newton's residual, tangent and bordered system (D10 step 1). The
 cell: a plane strain laminate on the unit square, the minimal kinematic
 average (Lagrange) or periodic ties, with springs holding the boundary

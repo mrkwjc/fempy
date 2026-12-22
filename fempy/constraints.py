@@ -137,7 +137,7 @@ class Rotation:
 
     As the ``transform`` of a :class:`Tie`, the rotation maps the master
     points onto their slaves, :math:`\mathbf{x}' = \mathbf{Q} (\mathbf{x} -
-    \mathbf{c}) + \mathbf{c}`. It also rotates the components of a vector
+    \mathbf{x}_0) + \mathbf{x}_0`. It also rotates the components of a vector
     unknown, as needed for cyclic symmetry.
 
     Parameters
@@ -149,7 +149,7 @@ class Rotation:
         Direction of the axis in three dimensions, of any length. It is not
         used in two dimensions.
     center : array_like, default 0.0
-        Centre ``c``, a point of the axis.
+        Centre :math:`\mathbf{x}_0`, a point of the axis.
 
     See Also
     --------
@@ -911,20 +911,21 @@ class Tie:
     Periodic : Ties by a translation.
     Affine : Nodes that follow a linear field.
 
-    Notes
-    -----
-    The ties of a system are resolved together when the solve starts. A node
-    may be tied more than once, as the corner of a periodic cell is. The
-    nodes linked to each other form a class with one free node, which the
-    others follow. A fixed component of any node of a class gives an equation
-    for the free node, and the components that it determines are fixed in the
-    whole class. A closed loop of ties determines the components on which it
-    acts. For example, an antiperiodic corner is zero, and so are the
-    components of a vector normal to the axis of a rotation, at a node on the
-    axis. Loops and fixed values that contradict each other are errors.
+    Notes ----- The ties of a system are resolved together when the solve
+    starts. A node may be tied more than once, as the corner of a periodic cell
+    is. The nodes linked to each other form a class, with one node as its
+    representative, which the others follow. A fixed component of any node of a
+    class gives an equation for the representative, and the components that it
+    determines are fixed in the whole class. A closed loop of ties determines
+    the components on which it acts. For example, an antiperiodic corner is
+    zero, and so are the components of a vector normal to the axis of a
+    rotation, at a node on the axis. Loops and fixed values that contradict
+    each other are errors.
 
     The start of the solve is projected onto the ties. The solved system is
-    ``T^T K T``, with ``u = T u_r + c`` in terms of the free nodes ``u_r``.
+    :math:`\mathbf{T}^T \mathbf{K} \mathbf{T}`, with :math:`\mathbf{u} =
+    \mathbf{T} \tilde{\mathbf{u}} + \mathbf{c}` in terms of the values
+    :math:`\tilde{\mathbf{u}}` of the representatives.
     It is symmetric if ``K`` is, so that every solver accepts it.
 
     Where the ties close a loop, only the sum of the forces at a node is
@@ -1457,7 +1458,7 @@ class Lagrange:
         .. math::
 
             \mathbf{g}(\mathbf{u}) = \int \boldsymbol{\varphi}(\mathbf{u},
-            \nabla \mathbf{u}, \mathbf{x}) \, dV - \mathbf{g}_0
+            \nabla \mathbf{u}, \mathbf{x}) \, dV - \bar{\mathbf{g}}
 
         The second derivatives enter the tangent. Therefore, the convergence
         is quadratic also for a nonlinear function.
@@ -1472,7 +1473,7 @@ class Lagrange:
         *params : optional
             Parameters of ``phi``, such as fields.
         value : float or array_like, default 0.0
-            Value ``g_0`` of the integral.
+            Value :math:`\bar{\mathbf{g}}` of the integral.
         macro, macro_map : optional
             Macroscopic gradient and its map, as in :class:`Lagrange`.
 
@@ -1611,7 +1612,7 @@ class MacroEnergy:
 
     .. math::
 
-        E(\mathbf{u}, \mathbf{H}) = \int \psi(\mathbf{u}, \nabla
+        U(\mathbf{u}, \mathbf{H}) = \int \psi(\mathbf{u}, \nabla
         \mathbf{u}, \mathbf{x}, \mathbf{H}) \, dV
 
     is added to the energy of the system. An example is the energy of springs
@@ -1655,7 +1656,7 @@ class MacroEnergy:
     -----
     The derivatives of the energy by the unknown enter the residual and the
     tangent. Its derivative by ``H`` enters the reactions on the gradient, so
-    that the flux of the Macro includes ``(1 / V) dE/dH``. The mixed
+    that the flux of the Macro includes ``(1 / V) dU/dH``. The mixed
     derivatives couple the two. Therefore, the gradient may be given, unknown
     or mixed.
 
@@ -1972,9 +1973,10 @@ class Generalized:
         \mathbf{w} = \mathbf{u} - \mathbf{H} (\mathbf{x} - \mathbf{x}_c).
 
     The springs stand for the material outside of the cell. Their stiffness
-    :math:`\mathbf{D} = \mathbf{Q}(\mathbf{n}) / \ell` follows from the
-    stiffness tensor of that material, by the acoustic tensor :math:`Q_{ik} =
-    C_{ijkl} n_j n_l`, and from a length :math:`\ell`. The conditions tend to
+    :math:`\mathbf{D} = \mathbf{n} \cdot \mathbb{C} \cdot \mathbf{n} / \ell`
+    follows from the stiffness tensor of that material, by its acoustic
+    tensor, :math:`D_{ik} = C_{ijkl} n_j n_l / \ell`, and from a length
+    :math:`\ell`. The conditions tend to
     those of :class:`Affine` for :math:`\ell \to 0`, and to those of
     :class:`Minimal` for :math:`\ell \to \infty`. The apparent stiffness lies
     between the two. The mesh does not need to be periodic. The springs fix

@@ -1610,8 +1610,8 @@ class CG:
     precision. pyamg only aggregates the nodes, and numba, if installed, speeds
     this part up on the host. The cycle runs on the device with Chebyshev
     smoothing. The device setup takes the options ``max_coarse``,
-    ``max_levels`` and ``smooth=("jacobi", {"omega": w})``. Other options use
-    pyamg's own setup, on the host.
+    ``max_levels`` and ``smooth=("jacobi", {"omega": omega})``. Other options
+    use pyamg's own setup, on the host.
 
     The hierarchy is kept while the sparsity pattern, the free degrees of
     freedom and the ties stay the same. Only its finest level follows the
@@ -3466,7 +3466,7 @@ class _HostLinear:
     apply() is a jax.custom_jvp: dX = S(K) (dB - dK X), its solve by
     tangent(), a lax.custom_linear_solve in the reduced space (product
     _operator, the solves called back), so reverse mode is its
-    transpose (Lambda = S(K^T) Xbar, Bbar = Lambda, Kbar = -Lambda X^T)
+    transpose (psi = S(K^T) X*, B* = psi, K* = -psi X^T, the adjoints *)
     and forward mode (jax.jacfwd) solves all the directions at once. The
     tangent solve reuses the forward one: PARDISO its factorization (of
     the same matrix; a transposed solve for the adjoint of a
