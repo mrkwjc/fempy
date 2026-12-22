@@ -26,32 +26,34 @@ Let $\phi$ denote the potential. It is the temperature $T$ of
 {class}`~fempy.model.Flow` or the concentration $c$ of
 {class}`~fempy.model.Diffusion`. The content $m$ per unit volume, e.g.
 the enthalpy, the water content or the amount of the species, changes
-due to the flux $\mathbf{q}$ and the source $s$ per unit volume. This is
+due to the flux $\mathbf{q}$ and the source $f$ per unit volume. This is
 expressed by the balance equation:
 
 $$
-\dot{m} + \nabla \cdot \mathbf{q} = s \quad \text{in } \Omega.
+\dot{m} + \nabla \cdot \mathbf{q} = f \quad \text{in } \Omega.
 $$ (df-balance)
 
 The flux is given by the law as a function of the gradient and of the
 potential, i.e. $\mathbf{q}(\nabla\phi, \phi)$. For example,
-$\mathbf{q} = -\mathbf{k} \, \nabla\phi$ in the linear laws described
-below. The content is either linear in the potential, with the rate
-$\dot{m} = C \dot{\phi}$ given by the capacity $C$ per unit volume (e.g.
-the heat capacity $\rho c$), or it is given by a storage law (see
-[](#capacity-and-storage)). Without either of them, the balance equation
-describes the steady state, $\nabla \cdot \mathbf{q} = s$.
+$\mathbf{q} = -\mathbf{k} \, \nabla\phi$, with the conductivity
+$\mathbf{k}$, in the linear laws described below. The content is either
+linear in the potential, with the rate $\dot{m} = C \dot{\phi}$ given by
+the capacity $C$ per unit volume (e.g. the heat capacity $\rho c_p$, the
+product of the density and the specific heat), or it is given by a
+storage law (see [](#capacity-and-storage)). Without either of them, the
+balance equation describes the steady state, $\nabla \cdot \mathbf{q} =
+f$.
 
 On the boundary $\partial\Omega$, with the outward normal $\mathbf{n}$,
-either the potential is prescribed or the outflow $q_n = \mathbf{q}
-\cdot \mathbf{n}$ is given by one of the following conditions:
+either the potential is prescribed or the outflow $\mathbf{q} \cdot
+\mathbf{n}$ is given by one of the following conditions:
 
 $$
 \phi = \bar{\phi}, \qquad
-q_n = -\bar{q}, \qquad
-q_n = h \, (\phi - \phi_\infty), \qquad
-q_n = \epsilon \, \sigma_{SB} \left[ (\phi + T_0)^4
-- (\phi_{sky} + T_0)^4 \right].
+\mathbf{q} \cdot \mathbf{n} = -\bar{q}, \qquad
+\mathbf{q} \cdot \mathbf{n} = h \, (\phi - \phi_\infty), \qquad
+\mathbf{q} \cdot \mathbf{n} = \epsilon \, \sigma_{SB} \left[
+(\phi + T_0)^4 - (\phi_{sky} + T_0)^4 \right].
 $$ (df-boundary)
 
 These are, in turn, a prescribed value (a
@@ -79,7 +81,7 @@ $$
 + \int_{\Gamma_h} h \, \phi \, v \, dA
 + \int_{\Gamma_r} \epsilon \, \sigma_{SB} \, (\phi + T_0)^4 \, v \, dA
 \\
-&\qquad = \int_\Omega s \, v \, dV
+&\qquad = \int_\Omega f \, v \, dV
 + \int_{\Gamma_q} \bar{q} \, v \, dA
 + \int_{\Gamma_h} h \, \phi_\infty \, v \, dA
 + \int_{\Gamma_r} \epsilon \, \sigma_{SB} \, (\phi_{sky} + T_0)^4
@@ -101,18 +103,18 @@ differentiation, and a model with radiation is solved by Newton's
 iterations. In addition, the source may depend on the potential itself.
 The term $\int_\Omega \kappa \, (\phi - \phi_r) \, v \, dV$ of
 {class}`~fempy.model.Reaction`, added to the left-hand side, is a sink
-proportional to the excess of $\phi$ over the value $\phi_r$, and it
-drives the field towards this value. Like the convection term, it is
-linear. It gives, for example, the equation of the nonlocal equivalent
-strain in gradient damage (see [Damage and
+with the coefficient $\kappa$, proportional to the excess of $\phi$ over
+the value $\phi_r$, and it drives the field towards this value. Like the
+convection term, it is linear. It gives, for example, the equation of
+the nonlocal equivalent strain in gradient damage (see [Damage and
 fatigue](damage.md#gradient-damage)).
 
 The flux and the gradient are 3-vectors, also on a two-dimensional
-domain, where $\partial\phi / \partial z = 0$. In axisymmetry they are
-ordered as $(r, z, \theta)$, with $\partial\phi / \partial\theta = 0$,
-and the integrals are taken over the full circle. The three physics take
-their laws and their capacities from the materials of their element
-groups, as follows:
+domain, where $\partial\phi / \partial z = 0$. In axisymmetry they
+consist of the radial, the axial and the hoop components, in this order.
+The potential does not vary along the hoop direction, and the integrals
+are taken over the full circle. The three physics take their laws and
+their capacities from the materials of their element groups, as follows:
 
 | physics | potential | law | capacity $C$ |
 |---|---|---|---|
@@ -126,7 +128,7 @@ follows:
 | symbol | fempy | |
 |---|---|---|
 | $\mathbf{q}$, $\nabla\phi$, $m$ | results `"flux"`, `"gradient"`, `"content"` | at the Gauss points |
-| $s$ | `Load(d, s)` | the source per volume, on the model's domain `d` |
+| $f$ | `Load(d, f)` | the source per volume, on the model's domain `d` |
 | $\bar{q}$ | `Load(where, q)` | the flux into the body per area, on a boundary |
 | $h$, $\phi_\infty$ | `Convection(where, h, T_inf)` | the film coefficient and the ambient value |
 | $\epsilon$, $\phi_{sky}$, $T_0$, $\sigma_{SB}$ | `Radiation(where, emissivity, T_sky, offset, sigma)` | the radiation of a surface |
@@ -170,18 +172,18 @@ grows with the depth. With $\mu = 1$, the tensor $\mathbf{K}$ is the
 conductivity of the pressure, $\mathbf{K} / \mu$. In the units of the
 pressure head, the weight is the unit vector along the gravity, e.g.
 $(0, -1)$ with $y$ pointing up, and $\mathbf{K}$ is the hydraulic
-conductivity. Equation {eq}`df-darcy` then becomes $\mathbf{q} =
--\mathbf{K} \, \nabla (p + y)$, where $p + y$ is the hydraulic head.
+conductivity. Equation {eq}`df-darcy` then gives the flux $-\mathbf{K}
+\, \nabla (p + y)$, where $p + y$ is the hydraulic head.
 
 The flux of the three laws is linear in the gradient and independent of
 the potential, and the laws have no state. Therefore they are of the
 linearity "constant" (see {mod}`fempy.linearity`), as is the elastic
 law. A steady model with these laws is solved by a single linear solve.
 The same holds for a step of a transient model with a constant capacity.
-Its matrix, e.g. $\mathbf{K} + \mathbf{C} / \Delta t$ in the backward
-Euler method, is assembled and factorized once, as long as the length of
-the step stays the same. This property is preserved by the convection
-and the reaction, but not by the radiation.
+Its matrix, e.g. the tangent plus the capacity matrix divided by $\Delta
+t$ in the backward Euler method, is assembled and factorized once, as
+long as the length of the step stays the same. This property is
+preserved by the convection and the reaction, but not by the radiation.
 
 A conductivity that depends on the potential itself, e.g. $k(T)$, on the
 fields of other physics or on the position is given by an
@@ -208,17 +210,17 @@ term $\int_\Omega C \, \dot{\phi} \, v \, dV$ then gives, with the shape
 functions $N_a$ of the nodes, the capacity matrix:
 
 $$
-C_{ab} = \int_\Omega C \, N_a \, N_b \, dV,
+M_{ab} = \int_\Omega C \, N_a \, N_b \, dV,
 $$ (df-capacity)
 
 which is the coefficient of the rates of the nodal values
 ({meth}`~fempy.model.Model.damping`). The capacity is a parameter of the
-material, or a product of two parameters, e.g. $\rho \, c$ for the heat.
-It may vary in space or depend on the fields of other physics, but not
-on its own potential. A model whose capacity depends on its own field is
-treated as an error. The reasoning for this restriction is as follows. A
-capacity that varies with the potential is the derivative of the
-content, $C = dm / d\phi$. Its rate discretized in time, e.g. $C \,
+material, or a product of two parameters, e.g. $\rho \, c_p$ for the
+heat. It may vary in space or depend on the fields of other physics, but
+not on its own potential. A model whose capacity depends on its own
+field is treated as an error. The reasoning for this restriction is as
+follows. A capacity that varies with the potential is the derivative of
+the content, $C = dm / d\phi$. Its rate discretized in time, e.g. $C \,
 (\phi - \phi_n) / \Delta t$, is not equal to the change of the content
 $(m - m_n) / \Delta t$ unless $C$ is constant over the step. The balance
 would then be violated, and the more so where the capacity changes
@@ -236,10 +238,10 @@ following equation:
 
 $$
 \frac{1}{\Delta t} \int_\Omega (m - m_n) \, N_a \, dV
-- \int_\Omega \mathbf{q} \cdot \nabla N_a \, dV = f_a
+- \int_\Omega \mathbf{q} \cdot \nabla N_a \, dV = F_a
 $$ (df-content-step)
 
-at each node $a$, where $f_a$ denotes the other terms of Eq.
+at each node $a$, where $F_a$ denotes the other terms of Eq.
 {eq}`df-weak`, i.e. the sources and the boundary terms. Since the shape
 functions sum to one, $\sum_a \nabla N_a = \mathbf{0}$. Thus the term of
 the flux vanishes when the equations are summed over all the nodes. For
@@ -247,7 +249,7 @@ a body whose boundary has only prescribed fluxes, this sum gives:
 
 $$
 \int_\Omega m \, dV - \int_\Omega m_n \, dV
-= \Delta t \left( \int_\Omega s \, dV
+= \Delta t \left( \int_\Omega f \, dV
 + \int_{\partial\Omega} \bar{q} \, dA \right).
 $$ (df-conservation)
 
@@ -267,7 +269,7 @@ The tangent of the content term is the capacity of the step, $\partial m
 flux of a storage law uses the state that the content returns at the new
 potential, e.g. the permeability at the new saturation. Thus the flux
 and the content are consistent within the step. The content of a storage
-law replaces the capacity of its material, e.g. $\rho \, c$, in the
+law replaces the capacity of its material, e.g. $\rho \, c_p$, in the
 element groups of the law, while the other groups keep their capacities.
 A storage law is always solved by Newton's iterations, whatever its
 flux. The line search is turned on by default, since the content may
@@ -297,20 +299,20 @@ retention curve of van Genuchten{footcite:p}`vangenuchten1980`:
 
 $$
 \theta = \theta_r + (\theta_s - \theta_r) \, S_e + S \, p, \qquad
-S_e = \left[ 1 + (\alpha s)^n \right]^{-m}, \qquad
-m = 1 - \frac{1}{n},
+S_e = \left[ 1 + (\alpha s)^n \right]^{1/n - 1},
 $$ (df-retention)
 
-where $S_e$ is the effective saturation and $S$ is the specific storage,
-due to the compressibility of the water and the skeleton. The effective
-saturation falls from one at $s = 0$ to zero at large suctions, so that
-the content falls from the saturated value $\theta_s$ to the residual
-value $\theta_r$. The relative permeability is that of
+where $\alpha$ and $n > 1$ are the parameters of the curve, $S_e$ is the
+effective saturation and $S$ is the specific storage, due to the
+compressibility of the water and the skeleton. The effective saturation
+falls from one at $s = 0$ to zero at large suctions, so that the content
+falls from the saturated value $\theta_s$ to the residual value
+$\theta_r$. The relative permeability is that of
 Mualem{footcite:p}`mualem1976`, in the closed form of van Genuchten:
 
 $$
-k_r = \sqrt{S_e} \left[ 1 - \left( 1 - S_e^{1/m} \right)^m
-\right]^2.
+k_r = \sqrt{S_e} \left[ 1 - \left( 1 - S_e^{n / (n - 1)}
+\right)^{1 - 1/n} \right]^2.
 $$ (df-mualem)
 
 Where $p \ge 0$, the medium is saturated, $S_e = 1$ and $k_r = 1$. The
@@ -325,8 +327,8 @@ The law is a storage law, with the content $\theta$. Its capacity of the
 step is the specific moisture capacity:
 
 $$
-\frac{d\theta}{dp} = (\theta_s - \theta_r) \, \alpha \, m \, n \,
-(\alpha s)^{n - 1} \left[ 1 + (\alpha s)^n \right]^{-m - 1} + S
+\frac{d\theta}{dp} = (\theta_s - \theta_r) \, \alpha \, (n - 1) \,
+(\alpha s)^{n - 1} \left[ 1 + (\alpha s)^n \right]^{1/n - 2} + S
 \quad (p < 0).
 $$ (df-moisture-capacity)
 
@@ -370,6 +372,51 @@ fatigue](damage.md#gradient-damage)). Finally, these couplings and the
 schemes of their solution are described in [Coupled
 fields](../methods/coupling.md).
 
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $\phi$ | potential | `phi` of {class}`~fempy.materials.Diffusive` |
+| $T$ | temperature | field `T` of {class}`~fempy.model.Heat` |
+| $p$ | pore pressure, positive in compression | field `p` of {class}`~fempy.model.Flow` |
+| $c$ | concentration | field `c` of {class}`~fempy.model.Diffusion` |
+| $m$ | content, i.e. the stored quantity per unit volume | result `"content"`, `content` of {class}`~fempy.materials.Diffusive` |
+| $\mathbf{q}$ | flux | result `"flux"` |
+| $f$ | source per unit volume | `f` of {class}`~fempy.model.Load` |
+| $\mathbf{k}$, $k$ | conductivity, a tensor or a number | `k` of {class}`~fempy.materials.Fourier` |
+| $C$ | capacity per unit volume | `rho` and `c`, `storage` or `capacity` of {class}`~fempy.materials.Material` |
+| $\rho$, $c_p$ | density, specific heat | `rho`, `c` of {class}`~fempy.materials.Material` |
+| $\bar{\phi}$ | prescribed value of the potential | `value` of {class}`~fempy.constraints.Dirichlet` |
+| $\bar{q}$ | prescribed flux into the body | `f` of {class}`~fempy.model.Load` on a boundary |
+| $h$, $\phi_\infty$ | film coefficient, ambient value | `h`, `T_inf` of {class}`~fempy.model.Convection` |
+| $\epsilon$, $\sigma_{SB}$ | emissivity, Stefan-Boltzmann constant | `emissivity`, `sigma` of {class}`~fempy.model.Radiation` |
+| $T_0$ | absolute temperature of the zero of the scale of $\phi$ | `offset` of {class}`~fempy.model.Radiation` |
+| $\phi_{sky}$ | temperature of the surroundings | `T_sky` of {class}`~fempy.model.Radiation` |
+| $\Gamma_q$, $\Gamma_h$, $\Gamma_r$ | parts of the boundary with a prescribed flux, convection and radiation | `where` of {class}`~fempy.model.Load`, {class}`~fempy.model.Convection`, {class}`~fempy.model.Radiation` |
+| $v$ | test function | |
+| $\kappa$, $\phi_r$ | coefficient and value of a reaction | `coef`, `value` of {class}`~fempy.model.Reaction` |
+| $\mathbf{D}$ | diffusivity | `D` of {class}`~fempy.materials.Fick` |
+| $k_1$, $k_2$, $k_3$ | conductivities in the material axes | |
+| $\mathbf{Q}$ | rotation, with the material axes as its columns | {func}`~fempy.materials.rotation` |
+| $\mathbf{K}$ | permeability | `K` of {class}`~fempy.materials.Darcy`, {class}`~fempy.materials.VanGenuchten` |
+| $\mu$ | viscosity of the fluid | `mu` of {class}`~fempy.materials.Darcy` |
+| $\rho_f \mathbf{g}$ | weight of the fluid per unit volume | `weight` of {class}`~fempy.materials.Darcy` |
+| $N_a$ | shape function of the node $a$ | |
+| $M_{ab}$ | capacity matrix, Eq. {eq}`df-capacity` | {meth}`~fempy.model.Model.damping` |
+| $F_a$ | sources and boundary terms at the node $a$ | |
+| $\theta$ | water content per unit volume | result `"content"` of {class}`~fempy.materials.VanGenuchten` |
+| $k_r$ | relative permeability, Eq. {eq}`df-mualem` | |
+| $s$ | suction, $\max(-p, 0)$ | |
+| $\theta_r$, $\theta_s$ | residual and saturated water contents | `theta_r`, `theta_s` of {class}`~fempy.materials.VanGenuchten` |
+| $S_e$ | effective saturation | state `"saturation"`, {meth}`~fempy.materials.VanGenuchten.saturation` |
+| $S$ | specific storage | `storage` of {class}`~fempy.materials.VanGenuchten` |
+| $\alpha$, $n$ | parameters of the retention curve | `alpha`, `n` of {class}`~fempy.materials.VanGenuchten` |
+| $r$, $r_1$, $r_2$ | radius, inner and outer radii of a hollow cylinder | |
+| $k_0$, $\beta$ | constants of a conductivity linear in the temperature | |
+
 ## Verification
 
 The laws are verified by the tests in `fempy/tests/test_diffusion.py`,
@@ -383,14 +430,16 @@ The laws are verified by the tests in `fempy/tests/test_diffusion.py`,
 - A linear temperature on the boundary of a square is the solution for
   any constant conductivity, also rotated, with $3 \times 3$ or $2
   \times 2$ components.
-- The radial conduction through a hollow cylinder, $\ln(b / r) / \ln(b /
-  a)$, and its heat flow are checked, together with a solid cylinder
-  with a uniform source. Both problems are axisymmetric.
+- A hollow cylinder with the temperatures of one and zero at its radii
+  $r_1 < r_2$ is considered. Its temperature $\ln(r_2 / r) / \ln(r_2 /
+  r_1)$ at the radius $r$ and its heat flow are checked, together with a
+  solid cylinder with a uniform source. Both problems are axisymmetric.
 - The hydrostatic pressure of Darcy's law under gravity is obtained
   without a flow. Moreover, the matrices of the three laws with one
   coefficient are shown to be the same.
-- The nonlinear conductivity $k_0 (1 + \beta T)$, given as a law and as
-  an {class}`~fempy.materials.of` of the own temperature, is compared
+- The nonlinear conductivity $k_0 (1 + \beta T)$, with the constants
+  $k_0$ and $\beta$, is given as a law and as an
+  {class}`~fempy.materials.of` of the own temperature. It is compared
   with the solution obtained by the Kirchhoff transform. A conductivity
   graded in space is compared with its closed form.
 - The temperature at an end under a prescribed flux, and its derivative
@@ -402,7 +451,7 @@ The laws are verified by the tests in `fempy/tests/test_diffusion.py`,
   solved with the matrix assembled once, and by Newton's iterations at
   each step. The derivative is compared with finite differences.
 - The decay of a sine mode in a slab of unit length, $e^{-\pi^2 k t /
-  \rho c} \sin \pi x$, is used to check the orders of BDF of the first
+  \rho c_p} \sin \pi x$, is used to check the orders of BDF of the first
   and the second order. The step matrix is kept over steps of equal
   lengths.
 - The capacity matrices of the three physics are checked. A linear

@@ -16,8 +16,9 @@ that stresses are positive in tension.
 
 ## Constitutive equations
 
-The strain is split additively into an elastic and a plastic part, and
-the stress depends on the elastic part only:
+The strain is split additively into an elastic and a plastic part
+$\boldsymbol{\varepsilon}_p$, and the stress depends on the elastic part
+only:
 
 $$
 \boldsymbol{\sigma} = \mathbb{C} : (\boldsymbol{\varepsilon}
@@ -31,15 +32,17 @@ F = f(\boldsymbol{\sigma} - \boldsymbol{\beta})
 - (\sigma_y + H \kappa) \le 0,
 $$ (pl-yield)
 
-where $f$ is the *equivalent stress* of the yield surface, $\sigma_y$ is
-its *strength* (the yield stress, or the cohesion), $H$ is the modulus
-of linear isotropic hardening and $\boldsymbol{\beta}$ is the backstress
-of kinematic hardening. The equivalent stress is a single measure of the
-stress state, expressed in the units of stress, which is compared with
-the strength. It scales with the stress, i.e. a stress multiplied by $c
-\ge 0$ has the equivalent stress $f(c \boldsymbol{\sigma}) = c
-f(\boldsymbol{\sigma})$. For example, the equivalent stress of von Mises
-is equal to $|\sigma|$ in uniaxial stress.
+where $F$ is the *yield function*, $f$ is the *equivalent stress* of the
+yield surface, $\boldsymbol{\beta}$ is the backstress of kinematic
+hardening, $\sigma_y$ is the *strength* of the surface (the yield
+stress, or the cohesion), $H$ is the modulus of linear isotropic
+hardening and $\kappa$ is the hardening variable. The equivalent stress
+is a single measure of the stress state, expressed in the units of
+stress, which is compared with the strength. It scales with the stress,
+i.e. a stress multiplied by $\eta \ge 0$ has the equivalent stress
+$f(\eta \boldsymbol{\sigma}) = \eta f(\boldsymbol{\sigma})$. For
+example, the equivalent stress of von Mises is equal to $|\sigma|$ in
+uniaxial stress.
 
 The plastic strain flows along the gradient of the potential $g$, and
 the hardening variables evolve with it as follows:
@@ -53,10 +56,12 @@ $$
 \dot{\boldsymbol{\varepsilon}}_p.
 $$ (pl-flow)
 
-These equations are complemented by the loading conditions
-$\dot{\lambda} \ge 0$, $F \le 0$ and $\dot{\lambda} F = 0$. When no
-potential is given, $g = f$ and the flow is called *associated*. The
-backstress follows the linear rule of Prager{footcite:p}`prager1956`.
+Here $\dot{\lambda}$ is the rate of the *plastic multiplier*. These
+equations are complemented by the loading conditions $\dot{\lambda} \ge
+0$, $F \le 0$ and $\dot{\lambda} F = 0$. When no potential is given,
+$g = f$ and the flow is called *associated*. The backstress follows the
+linear rule of Prager{footcite:p}`prager1956`, with the modulus $H_k$ of
+kinematic hardening.
 
 Thus the hardening variable $\kappa$ accumulates the plastic multiplier.
 Let us consider the meaning of this variable. Since the equivalent
@@ -108,34 +113,32 @@ stress is $\hat{\boldsymbol{\sigma}} = \mathbf{Q}^T \boldsymbol{\sigma}
 \mathbf{Q}$, and the equivalent stress is given by:
 
 $$
-f^2 = F (\hat\sigma_{22} - \hat\sigma_{33})^2
-+ G (\hat\sigma_{33} - \hat\sigma_{11})^2
-+ H (\hat\sigma_{11} - \hat\sigma_{22})^2
-+ 2 L \hat\sigma_{23}^2 + 2 M \hat\sigma_{13}^2
-+ 2 N \hat\sigma_{12}^2.
+f^2 = h_1 (\hat\sigma_{22} - \hat\sigma_{33})^2
++ h_2 (\hat\sigma_{33} - \hat\sigma_{11})^2
++ h_3 (\hat\sigma_{11} - \hat\sigma_{22})^2
++ 2 h_4 \hat\sigma_{23}^2 + 2 h_5 \hat\sigma_{13}^2
++ 2 h_6 \hat\sigma_{12}^2.
 $$ (pl-hill)
 
-The coefficients follow from the yield stresses of the components,
-relative to the uniaxial yield stress. These ratios are denoted by
-$R_{11}, R_{22}, R_{33}$ in tension and by $R_{23}, R_{13}, R_{12}$ in
-shear, where the latter are relative to $\sigma_y / \sqrt{3}$. The
-coefficients are then given by:
+The coefficients $h_1, \ldots, h_6$ follow from the yield stresses of
+the components, relative to the uniaxial yield stress. These ratios are
+denoted by $R_{11}, R_{22}, R_{33}$ in tension and by $R_{23}, R_{13},
+R_{12}$ in shear, where the latter are relative to $\sigma_y /
+\sqrt{3}$. The coefficients are then given by:
 
 $$
 \begin{aligned}
-F &= \tfrac{1}{2} \left(R_{22}^{-2} + R_{33}^{-2} - R_{11}^{-2}\right),
-& L &= \tfrac{3}{2} R_{23}^{-2}, \\
-G &= \tfrac{1}{2} \left(R_{33}^{-2} + R_{11}^{-2} - R_{22}^{-2}\right),
-& M &= \tfrac{3}{2} R_{13}^{-2}, \\
-H &= \tfrac{1}{2} \left(R_{11}^{-2} + R_{22}^{-2} - R_{33}^{-2}\right),
-& N &= \tfrac{3}{2} R_{12}^{-2}.
+h_1 &= \tfrac{1}{2} \left(R_{22}^{-2} + R_{33}^{-2} - R_{11}^{-2}\right),
+& h_4 &= \tfrac{3}{2} R_{23}^{-2}, \\
+h_2 &= \tfrac{1}{2} \left(R_{33}^{-2} + R_{11}^{-2} - R_{22}^{-2}\right),
+& h_5 &= \tfrac{3}{2} R_{13}^{-2}, \\
+h_3 &= \tfrac{1}{2} \left(R_{11}^{-2} + R_{22}^{-2} - R_{33}^{-2}\right),
+& h_6 &= \tfrac{3}{2} R_{12}^{-2}.
 \end{aligned}
 $$
 
 When all the ratios are equal to one, the surface of von Mises is
-obtained. It should be noted that $F$, $G$ and $H$ denote here Hill's
-coefficients, and not the yield function, the shear modulus and the
-hardening modulus used in the other sections.
+obtained.
 
 ### Cones
 
@@ -149,8 +152,8 @@ $$ (pl-cone)
 
 where $f_d$ is a deviatoric function and $a > 0$ is the pressure
 coefficient. The function $f_d$ scales with the deviator in the same way
-as $f$ scales with the stress, i.e. $f_d(c \, \mathbf{s}) = c
-f_d(\mathbf{s})$ for $c \ge 0$. The apex of the cone lies on the
+as $f$ scales with the stress, i.e. $f_d(\eta \, \mathbf{s}) = \eta
+f_d(\mathbf{s})$ for $\eta \ge 0$. The apex of the cone lies on the
 hydrostatic axis, at the mean stress:
 
 $$
@@ -162,7 +165,7 @@ return mapping needs the *dual norm* of the deviatoric function, which
 describes the normal cone of the surface at its apex. It is defined as:
 
 $$
-f_d^*(\mathbf{m}) = \max \left\{ \mathbf{m} : \mathbf{s} \, : \,
+f_d^*(\mathbf{m}) = \max \left\{ \mathbf{m} : \mathbf{s} \mid
 f_d(\mathbf{s}) \le 1 \right\}.
 $$ (pl-dual)
 
@@ -204,10 +207,11 @@ as follows:
   isotropic stiffness and for a potential of Mohr and Coulomb, or for no
   potential.
 - With `"smooth"`, the pyramid is smoothed at its edges, so that the
-  surface is $C^2$ continuous{footcite:p}`abbo2011`. For $|\theta| \le
-  \theta_t$, the function $D(\theta)$ is that of Eq. {eq}`pl-mc-lode`,
-  so that the surface coincides with the pyramid. Beyond $\theta_t$, the
-  function is replaced by:
+  surface is $C^2$ continuous{footcite:p}`abbo2011`. The smoothing
+  starts at the Lode angle $\theta_t$, given by the argument `theta_t`.
+  For $|\theta| \le \theta_t$, the function $D(\theta)$ is that of Eq.
+  {eq}`pl-mc-lode`, so that the surface coincides with the pyramid.
+  Beyond $\theta_t$, the function is replaced by:
 
   $$
   D(\theta) = A + B \sin 3\theta + C \sin^2 3\theta,
@@ -330,8 +334,9 @@ an analysis cuts its load step.
 
 The stress at $t_{n+1}$ depends on the strain through the solution
 $\mathbf{x}$ of $\mathbf{r}(\mathbf{x}, \boldsymbol{\varepsilon}) =
-\mathbf{0}$. By the implicit function theorem, its derivative is given
-by:
+\mathbf{0}$, where $\mathbf{r} = (\mathbf{r}_1, r_2)$ is the residual of
+Eq. {eq}`pl-residual`. By the implicit function theorem, the derivative
+of $\mathbf{x}$ is given by:
 
 $$
 \frac{d\mathbf{x}}{d\boldsymbol{\varepsilon}} =
@@ -371,28 +376,29 @@ $$
 $$ (pl-effective)
 
 This means that the return acts with the moduli $\bar{K} = K +
-\tfrac{2}{9} H_k$ and $\bar{G} = G + \tfrac{1}{3} H_k$. The flow
-direction of the potential, $\partial g / \partial \boldsymbol{\sigma} =
-\tfrac{3}{2} \mathbf{s} / (q k_g) + a_g \mathbf{I}$, keeps the direction
-of the deviator, and thus also its Lode angle. At the same time, $q$ and
-$p$ decrease linearly with $\Delta\lambda$. Therefore the yield
-condition is linear in $\Delta\lambda$, which gives:
+\tfrac{2}{9} H_k$ and $\bar{G} = G + \tfrac{1}{3} H_k$. The parameters
+$k$ and $a$ of the surface are denoted by the subscript $f$, and those
+of the potential by the subscript $g$. The flow direction of the
+potential, $\partial g / \partial \boldsymbol{\sigma} = \tfrac{3}{2}
+\mathbf{s} / (q k_g) + a_g \mathbf{I}$, keeps the direction of the
+deviator, and thus also its Lode angle. At the same time, $q$ and $p$
+decrease linearly with $\Delta\lambda$. Therefore the yield condition is
+linear in $\Delta\lambda$, which gives:
 
 $$
 \Delta\lambda = \frac{f(\boldsymbol{\xi}^{tr}) - \sigma_y - H \kappa_n}
 {3 \bar{G} / (k_f k_g) + 9 a_f a_g \bar{K} + H},
 $$ (pl-radial)
 
-where $k$ and $a$ are the parameters of the surface (subscript $f$) and
-of the potential (subscript $g$). For von Mises, $k = 1$ and $a = 0$,
-which gives the classical formula $\Delta\lambda = (q^{tr} - \sigma_y -
-H \kappa_n) / (3 G + H + H_k)$. The radial return is used where the
-stiffness is known to be isotropic when the law is constructed, i.e.
-when it is made by {func}`~fempy.materials.isotropic`, also if it is
-traced by JAX, e.g. under a derivative with respect to Young's modulus,
-or when it is a concrete isotropic array or field. Any other stiffness
-traced by JAX uses the local iterations instead. These iterations start
-from Eq. {eq}`pl-radial` and converge immediately.
+For von Mises, $k = 1$ and $a = 0$, which gives the classical formula
+$\Delta\lambda = (q^{tr} - \sigma_y - H \kappa_n) / (3 G + H + H_k)$.
+The radial return is used where the stiffness is known to be isotropic
+when the law is constructed, i.e. when it is made by
+{func}`~fempy.materials.isotropic`, also if it is traced by JAX, e.g.
+under a derivative with respect to Young's modulus, or when it is a
+concrete isotropic array or field. Any other stiffness traced by JAX
+uses the local iterations instead. These iterations start from Eq.
+{eq}`pl-radial` and converge immediately.
 
 ### Return to the apex
 
@@ -410,12 +416,13 @@ g_d^*(\operatorname{dev} \Delta\boldsymbol{\varepsilon}_p) \le
 \Delta\lambda.
 $$ (pl-apex-flow)
 
-These equations are linear in $(\Delta\boldsymbol{\varepsilon}_p,
-\Delta\lambda)$, and they are solved in one step for any stiffness. For
-an isotropic stiffness, the whole deviator is returned, i.e.
-$\operatorname{dev} \Delta\boldsymbol{\varepsilon}_p =
-\operatorname{dev} \boldsymbol{\xi}^{tr} / (2 \bar{G})$, and the
-multiplier is given by:
+Here $g_d^*$ is the dual norm of Eq. {eq}`pl-dual` of the deviatoric
+function $g_d$ of the potential. These equations are linear in
+$(\Delta\boldsymbol{\varepsilon}_p, \Delta\lambda)$, and they are solved
+in one step for any stiffness. For an isotropic stiffness, the whole
+deviator is returned, i.e. $\operatorname{dev}
+\Delta\boldsymbol{\varepsilon}_p = \operatorname{dev}
+\boldsymbol{\xi}^{tr} / (2 \bar{G})$, and the multiplier is given by:
 
 $$
 \Delta\lambda = \frac{p^{tr} - (\sigma_y + H \kappa_n) / (3 a_f)}
@@ -439,11 +446,13 @@ For the exact pyramid {eq}`pl-mc` and an isotropic stiffness, the stress
 remains coaxial with the trial stress. Therefore the return is made in
 the principal values $\xi^{tr}_1 \ge \xi^{tr}_2 \ge \xi^{tr}_3$ of
 $\boldsymbol{\xi}^{tr}$, following de Souza Neto, Perić and
-Owen{footcite:p}`desouzaneto2008`. The elasticity in the principal
-values is described by $\mathbf{D} = (\bar{K} - \tfrac{2}{3} \bar{G}) \,
-\mathbf{1} \mathbf{1}^T + 2 \bar{G} \, \mathbf{I}$. The planes of the
-pyramid are $\mathbf{n}_i \cdot \boldsymbol{\xi} \le c + H\kappa$,
-where:
+Owen{footcite:p}`desouzaneto2008`. In this section, $\boldsymbol{\xi}$
+and $\boldsymbol{\xi}^{tr}$ denote the vectors of the principal values.
+The elasticity in the principal values is described by the matrix
+$\mathbf{P} = (\bar{K} - \tfrac{2}{3} \bar{G}) \, \mathbf{1}
+\mathbf{1}^T + 2 \bar{G} \, \mathbf{I}$, where $\mathbf{1} = (1, 1, 1)$.
+The planes of the pyramid are $\mathbf{n}_i \cdot \boldsymbol{\xi} \le
+c + H\kappa$, where:
 
 $$
 \begin{aligned}
@@ -464,9 +473,9 @@ solutions is linear in the multipliers:
 
 - For the main plane, $\Delta\lambda = (\mathbf{n}_1 \cdot
   \boldsymbol{\xi}^{tr} - c - H \kappa_n) / (\mathbf{n}_1 \cdot
-  \mathbf{D} \mathbf{m}_1 + H)$ and $\boldsymbol{\xi} =
-  \boldsymbol{\xi}^{tr} - \Delta\lambda \, \mathbf{D} \mathbf{m}_1$.
-- For an edge, formed by the planes $1$ and $k$, the two multipliers are
+  \mathbf{P} \mathbf{m}_1 + H)$ and $\boldsymbol{\xi} =
+  \boldsymbol{\xi}^{tr} - \Delta\lambda \, \mathbf{P} \mathbf{m}_1$.
+- For an edge, formed by the planes $1$ and $j$, the two multipliers are
   found from the $2 \times 2$ system of both yield conditions. In this
   case $\kappa$ grows by the sum of the multipliers.
 - For the apex, $\boldsymbol{\xi} = p_a \mathbf{1}$ with $p_a = (c + H
@@ -497,6 +506,55 @@ integration{footcite:p}`oliver2008`. The steps of the latter are linear,
 and therefore they converge also near the collapse of a structure. The
 collapse itself is detected by {class}`~fempy.analysis.Collapse`.
 
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $\boldsymbol{\varepsilon}_p$ | plastic strain | state `"plastic_strain"` of {class}`~fempy.materials.Plastic` |
+| $F$ | yield function, Eq. {eq}`pl-yield` | |
+| $f$ | equivalent stress of a yield surface | method `equivalent` of the yield surface `f` of {class}`~fempy.materials.Plastic` |
+| $\boldsymbol{\beta}$ | backstress of kinematic hardening | state `"backstress"` of {class}`~fempy.materials.Plastic` |
+| $\sigma_y$ | strength of a yield surface, i.e. the yield stress or the cohesion | `f.strength` |
+| $H$ | modulus of isotropic hardening | `H` of {class}`~fempy.materials.Plastic` |
+| $\kappa$ | hardening variable | state `"kappa"` of {class}`~fempy.materials.Plastic` |
+| $\eta$ | scaling factor of a stress | |
+| $\sigma$, $\varepsilon_p$ | stress and plastic strain in uniaxial stress | |
+| $g$ | plastic potential | `g` of {class}`~fempy.materials.Plastic` |
+| $\lambda$ | plastic multiplier, with the rate $\dot{\lambda}$ and the increment $\Delta\lambda$ | |
+| $H_k$ | modulus of kinematic hardening | `Hk` of {class}`~fempy.materials.Plastic` |
+| $\mathbf{Q}$ | rotation, with the material axes as its columns | `Q` of {class}`~fempy.materials.Hill48` |
+| $\hat{\boldsymbol{\sigma}}$ | stress in the material axes | |
+| $h_1, \ldots, h_6$ | coefficients of the surface of Hill, Eq. {eq}`pl-hill` | attributes `F`, `G`, `H`, `L`, `M`, `N` of {class}`~fempy.materials.Hill48` |
+| $R_{ij}$ | yield stresses of the components relative to the uniaxial yield stress | `R11`, `R22`, `R33`, `R23`, `R13`, `R12` of {class}`~fempy.materials.Hill48` |
+| $f_d$ | deviatoric function of a cone, Eq. {eq}`pl-cone` | `deviatoric` of the cones ({class}`~fempy.materials.Cone`) |
+| $a$ | pressure coefficient of a cone | `pressure` of the cones |
+| $p_a$ | mean stress at the apex of a cone, Eq. {eq}`pl-apex` | |
+| $f_d^*$ | dual norm of $f_d$, Eq. {eq}`pl-dual` | `dual` of the cones |
+| $\varphi$ | friction angle | `phi` of {class}`~fempy.materials.DruckerPrager` and {class}`~fempy.materials.MohrCoulomb` |
+| $\psi$ | dilatancy angle | `phi` of the potential `g` |
+| $c$ | cohesion | `c` of {class}`~fempy.materials.DruckerPrager` and {class}`~fempy.materials.MohrCoulomb` |
+| $D(\theta)$ | function of the Lode angle in the surface of Mohr and Coulomb, Eqs. {eq}`pl-mc-lode` and {eq}`pl-abbo` | |
+| $\theta_t$ | Lode angle at which the smoothing starts | `theta_t` of {class}`~fempy.materials.MohrCoulomb` |
+| $A$, $B$, $C$ | coefficients of the smoothed $D(\theta)$, Eq. {eq}`pl-abbo` | |
+| $\theta_0$ | Lode angle of the fit of Drucker and Prager | `fit` of {class}`~fempy.materials.DruckerPrager`, its method `theta0` |
+| $\alpha$, $k$ | parameters of the cone of Drucker and Prager, Eq. {eq}`pl-dp` | `alpha` of {class}`~fempy.materials.DruckerPrager`, its method `cone` |
+| $\boldsymbol{\xi}$ | stress relative to the backstress, $\boldsymbol{\sigma} - \boldsymbol{\beta}$, or the vector of its principal values | |
+| $\mathbf{x}$ | unknowns of the return mapping, $(\boldsymbol{\varepsilon}_p, \Delta\lambda)$ | |
+| $\mathbf{r}_1$, $r_2$, $\mathbf{r}$ | residuals of the return mapping, Eq. {eq}`pl-residual` | |
+| $\bar{\mathbb{C}}$ | stiffness of the return with kinematic hardening, Eq. {eq}`pl-effective` | |
+| $\bar{K}$, $\bar{G}$ | bulk and shear moduli of $\bar{\mathbb{C}}$ | |
+| $k_f$, $a_f$, $k_g$, $a_g$ | parameters $k$ and $a$ of the surface and of the potential | |
+| $g_d$, $g_d^*$ | deviatoric function of a cone potential and its dual norm | `deviatoric` and `dual` of the potential `g` |
+| $\xi_i$, $\xi^{tr}_i$ | principal values of $\boldsymbol{\xi}$ and $\boldsymbol{\xi}^{tr}$ | |
+| $\mathbf{P}$ | elasticity matrix in the principal values | |
+| $\mathbf{1}$ | vector of ones | |
+| $\mathbf{n}_i$ | normals of the planes of the pyramid in the principal values, Eq. {eq}`pl-mc-planes` | |
+| $\mathbf{m}_i$ | flow directions of the potential in the principal values | |
+| $N_c$ | bearing capacity factor | |
+
 ## Verification
 
 The law is verified by the tests in `fempy/tests/test_materials.py`. In
@@ -510,7 +568,7 @@ published solutions are considered:
   solution.
 - {doc}`/examples/footing` computes the bearing capacity of a strip
   footing (Mohr-Coulomb), which is compared with Prandtl's solution $c
-  N_c$.
+  N_c$. Here $N_c$ is the bearing capacity factor.
 - {doc}`/examples/slope` computes the factor of safety of a slope by
   strength reduction (Drucker-Prager, IMPL-EX), which is compared with
   the results of Griffiths and Lane.

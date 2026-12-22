@@ -269,6 +269,32 @@ stress $\boldsymbol{\sigma}_0$ as the eigenstrain $-\mathbb{C}^{-1} :
 as a subclass of {class}`~fempy.materials.Solid`. The example given
 there is a shear modulus that decreases with the strain.
 
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $W$ | strain energy density | |
+| $d$ | dimension of a stiffness | `d` of {func}`~fempy.materials.bulk_modulus` |
+| $K_d$ | bulk modulus in $d$ dimensions, Eq. {eq}`el-bulk-modulus` | {func}`~fempy.materials.bulk_modulus` |
+| $E_i$, $G_{ij}$, $\nu_{ij}$ | Young's moduli, shear moduli and Poisson's ratios in the material axes | `E1`, `G12`, `nu12`, ... of {func}`~fempy.materials.orthotropic` |
+| $\mathbf{C}_v$ | Voigt matrix of a stiffness | {func}`~fempy.materials.voigt`, {func}`~fempy.materials.from_voigt` |
+| $\mathbf{S}$ | compliance matrix, $\mathbf{C}_v^{-1}$ | |
+| $\mathbf{Q}$ | rotation, with the material axes as its columns | `Q` of {func}`~fempy.materials.rotate` |
+| $C'_{ijkl}$ | stiffness in the axes of the body | {func}`~fempy.materials.rotate` |
+| $a$ | angle of a rotation | `angle` of {func}`~fempy.materials.rotation` |
+| $\mathbf{n}$ | unit vector of the axis of a rotation | `axis` of {func}`~fempy.materials.rotation` |
+| $[\mathbf{n}]_\times$ | skew matrix of the cross product with $\mathbf{n}$ | |
+| $\mathbf{e}$ | out-of-plane strains in plane stress | field `"out_of_plane_strain"` |
+| $p$, $o$ | in-plane and out-of-plane Voigt components, as subscripts | |
+| $\bar{\mathbf{C}}$ | condensed stiffness of plane stress | |
+| $\lambda^*$ | Lamé constant of plane stress | |
+| $N$, $A$ | axial force and area of a section | `force` of {class}`~fempy.model.OutOfPlane` |
+| $\boldsymbol{\varepsilon}^*$ | eigenstrain | effects of {mod}`fempy.coupling` |
+| $\boldsymbol{\sigma}_0$ | initial stress | `sigma0` of {class}`~fempy.coupling.InitialStress` |
+
 ## Verification
 
 The law and the stiffness tensors are verified by the following tests:

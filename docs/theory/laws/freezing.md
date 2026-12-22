@@ -47,8 +47,8 @@ pores freezes at a larger undercooling{footcite:p}`coussy2005`. In
 smooth form:
 
 $$
-S_f(T) = 3 s^2 - 2 s^3, \qquad
-s = \min\left[ \max\left( \frac{T_f - T}{\Delta T}, 0 \right), 1
+S_f(T) = 3 \xi^2 - 2 \xi^3, \qquad
+\xi = \min\left[ \max\left( \frac{T_f - T}{\Delta T}, 0 \right), 1
 \right].
 $$ (fz-curve)
 
@@ -105,9 +105,9 @@ MJ/m³/K, which is approximately 25 times the heat capacity of concrete.
 For this reason, {class}`~fempy.freezing.Freezing` is formulated as a
 storage law, with the enthalpy {eq}`fz-enthalpy` as its content. The
 reasoning for this choice is as follows. If the transient term were
-written as $C \, \dot{T}$ with the apparent heat capacity, the capacity
-at a single temperature would be used for the whole step. When the
-temperature at a point crosses a part of the freezing range within a
+written as $(dH / dT) \, \dot{T}$ with the apparent heat capacity, the
+capacity at a single temperature would be used for the whole step. When
+the temperature at a point crosses a part of the freezing range within a
 step, some latent heat would then be lost or gained. In the content
 form, the change of the enthalpy in a step is computed exactly, as the
 difference of its values (see [Capacity and
@@ -126,14 +126,16 @@ The ice saturation is the state variable of the law. Other physics can
 read it under the name "T.ice", e.g. in an {class}`~fempy.materials.of`
 of a solid that becomes stiffer when frozen. At the start of an
 analysis, the ice saturation is equal to zero, unless it is given to the
-analysis, e.g. `Analysis(heat, u=T0, state={"ice": S0})`. The content at
-the start is then $H(T_0, S_0)$, with the latent heat of the initial
-ice. Without undercooling (see below), the ice saturation follows the
-temperature alone, so that a body below the melting point starts with
-the ice of its temperature. With undercooling, the given ice saturation
-is kept between the freezing and the melting curves, e.g. in a body that
-froze earlier and is now warmed, while a value outside them is moved
-onto the nearer curve at the start, without exchanging heat.
+analysis, e.g. `Analysis(heat, u=T_init, state={"ice": S_init})`. The
+content at the start is then $H(T_{init}, S_{init})$, where $T_{init}$
+and $S_{init}$ are the initial temperature and ice saturation. Thus it
+includes the latent heat of the initial ice. Without undercooling (see
+below), the ice saturation follows the temperature alone, so that a body
+below the melting point starts with the ice of its temperature. With
+undercooling, the given ice saturation is kept between the freezing and
+the melting curves, e.g. in a body that froze earlier and is now warmed,
+while a value outside them is moved onto the nearer curve at the start,
+without exchanging heat.
 
 Freezing curves are often measured as the frozen fraction $f$ of the
 pore water by mass. Such a curve can be converted to the ice saturation
@@ -151,7 +153,7 @@ the state of the law as follows:
 | symbol | fempy | |
 |---|---|---|
 | $\mathbf{k}$, $\mathbf{k}_f$ | `k`, `k_f` | the conductivities of the unfrozen and the frozen material, numbers or tensors (`k_f` by default `k`) |
-| $C$, $C_f$ | `C`, `C_f` | the heat capacities per volume, $\rho \, c$ (`C_f` by default `C`) |
+| $C$, $C_f$ | `C`, `C_f` | the heat capacities per volume, $\rho \, c_p$, with the density $\rho$ and the specific heat $c_p$ (`C_f` by default `C`) |
 | $L$ | `L` | the latent heat per volume of pores full of ice, `L_ICE * RHO_ICE * phi` |
 | $T_f$, $\Delta T$ | `Tf`, `dT` | the melting point (by default 0) and the freezing range (by default 1) |
 | $\Delta T_s$ | `supercool` | the undercooling of nucleation (by default 0), see below |
@@ -432,6 +434,57 @@ of the solution are described in [Coupled
 fields](../methods/coupling.md). Finally, the stresses caused by ice can
 drive the damage and fatigue described in [Damage and
 fatigue](damage.md) during cycles of freezing and thawing.
+
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $S$ | ice saturation, the fraction of the pore volume filled with ice | state `"ice"` of {class}`~fempy.freezing.Freezing`, read as `"T.ice"` |
+| $T$ | temperature | the field `T` of {class}`~fempy.model.Heat` |
+| $T_f$ | melting point | `Tf` of {class}`~fempy.freezing.Freezing` |
+| $\Delta T$ | freezing range | `dT` of {class}`~fempy.freezing.Freezing` |
+| $S_f$ | equilibrium freezing curve, Eq. {eq}`fz-curve` | |
+| $\xi$ | normalized undercooling in the freezing range | |
+| $H$ | enthalpy per unit volume, Eq. {eq}`fz-enthalpy` | result `"content"` |
+| $C(S)$, $\mathbf{k}(S)$ | heat capacity and conductivity of a partly frozen material, Eq. {eq}`fz-mixing` | |
+| $C$, $C_f$ | heat capacities per unit volume of the unfrozen and the frozen material | `C`, `C_f` of {class}`~fempy.freezing.Freezing` |
+| $L$ | latent heat per unit volume of pores full of ice | `L` of {class}`~fempy.freezing.Freezing` |
+| $\rho_i$ | density of ice | `rho_ice` of {class}`~fempy.freezing.FreezingStorage`, {data}`~fempy.freezing.RHO_ICE` |
+| $L_i$ | latent heat of fusion of ice per unit mass | {data}`~fempy.freezing.L_ICE` |
+| $\phi$ | porosity | `porosity` of {class}`~fempy.freezing.FreezingStorage` |
+| $\mathbf{k}$, $\mathbf{k}_f$ | conductivities of the unfrozen and the frozen material | `k`, `k_f` of {class}`~fempy.freezing.Freezing` |
+| $\mathbf{q}$ | heat flux | result `"flux"` |
+| $T_{init}$, $S_{init}$ | initial temperature and ice saturation | `u` and `state` of {class}`~fempy.analysis.Analysis` |
+| $f$ | frozen fraction of the pore water by mass | |
+| $\rho_w$ | density of water at atmospheric pressure, Eq. {eq}`fz-kell` | `rho_water` of {class}`~fempy.freezing.FreezingStorage`, {func}`~fempy.freezing.water_density` |
+| $\rho$, $c_p$ | density and specific heat of the material | `rho`, `c` of {class}`~fempy.materials.Material` |
+| $\Delta T_s$ | undercooling of nucleation | `supercool` of {class}`~fempy.freezing.Freezing` |
+| $S_n$ | ice saturation at the end of the previous step | `S_old` of {meth}`Freezing.ice <fempy.freezing.Freezing.ice>` |
+| $p_C$ | pressure of ice, Eq. {eq}`fz-ice-pressure` | {func}`~fempy.freezing.ice_pressure` |
+| $p$ | pressure of the liquid | the field `p` of {class}`~fempy.model.Flow` |
+| $\Delta s$ | entropy of fusion per unit volume of ice | `ds` of {func}`~fempy.freezing.ice_pressure`, {data}`~fempy.freezing.DS_ICE` |
+| $T_m$ | melting point on the absolute scale | {data}`~fempy.freezing.T_MELT` |
+| $\rho_{L0}$ | reference density of the liquid | |
+| $m$ | water content, Eq. {eq}`fz-content-linear` | {class}`~fempy.freezing.FreezingStorage` |
+| $\phi_L$, $\phi_C$ | partial porosities of the liquid and the ice, Eq. {eq}`fz-porosities` | |
+| $\rho_L$, $\rho_C$ | densities of the liquid and the ice, Eq. {eq}`fz-densities` | |
+| $S_L$, $S_C$ | saturations of the liquid and the ice, $1 - S$ and $S$ | |
+| $p^*$ | equivalent pore pressure | `p` of {class}`~fempy.coupling.EffectiveStress` |
+| $N$ | Biot modulus of the solid matrix | |
+| $a_\phi$ | volumetric thermal expansion of the pores | |
+| $T_0$ | temperature without thermal strain | `T0` of {class}`~fempy.freezing.FreezingStorage` and {class}`~fempy.coupling.ThermalExpansion` |
+| $K_s$ | bulk modulus of the solid grains | `K_s` of {class}`~fempy.freezing.FreezingStorage` |
+| $\alpha$ | linear thermal expansion of the skeleton | `alpha` of {class}`~fempy.freezing.FreezingStorage` |
+| $K_w$, $K_i$ | bulk moduli of water and ice | `K_water`, `K_ice` of {class}`~fempy.freezing.FreezingStorage` |
+| $\beta_i$ | volumetric thermal expansion of ice | `beta_ice` of {class}`~fempy.freezing.FreezingStorage` |
+| $r$ | ratio of the densities of ice and of the liquid | |
+| $w$ | relative change of the density of water with the temperature | |
+| $1 / M$ | storage coefficient of unfrozen pores | `storage` of {class}`~fempy.materials.Material` |
+| $a_k$ | Kell's coefficients, Eq. {eq}`fz-kell` | |
+| $\beta_w$ | volumetric thermal expansion of water | {func}`~fempy.freezing.water_expansion` |
 
 ## Verification
 
