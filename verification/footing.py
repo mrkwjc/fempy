@@ -86,7 +86,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from fempy import (Analysis, Collapse, Dirichlet, Gravity, Material,
-                   compilation_cache, shapes)
+                   Monitor, compilation_cache, shapes)
 from fempy import materials as M
 from fempy.elements import element
 
@@ -179,7 +179,7 @@ def analysis(phi):
 
 def pressure(an):
     """The mean pressure under the footing (the reactions / b)."""
-    return -an.reaction.data[foot, 1].sum() / b
+    return -an.reaction[foot, 1].sum() / b
 
 
 qu = float(c * N_c(phi))
@@ -188,32 +188,27 @@ weight = f", gamma B / c = {GAMMA:g}" if gamma else ""
 print(f"strip footing ({base}, {model}, {dil}{weight}), phi = "
       f"{np.degrees(phi):g} deg, {method}: {d.nelem} quad8, Prandtl q_u = "
       f"c N_c = {qu:.4f}")
-print(f"{'settlement':>11} {'q / q_u':>9} {'slope':>9} "
-      + ("eta_W" if implex else "newton").rjust(7))
-history = [(0.0, 0.0)]
-slopes = [1.0]                          # load-settlement slope / elastic
+# the load at each step, t the settlement (one row in ten for IMPL-EX:
+# many small steps)
+monitor = Monitor({"q": pressure}, disp=10 if implex else True,
+                  initial=True)
 
 
-def monitor(an):
-    """The load and the load-settlement slope (of the elastic one)."""
-    history.append((float(an.t), float(pressure(an))))
-    (t0, q0), (t1, q1) = history[-2:]
-    slopes.append((q1 - q0) / (t1 - t0) / (history[1][1] / history[1][0]))
-    if implex:
-        if len(history) % 10 == 2:      # (one in ten: many small steps)
-            print(f"{t1:11.4f} {q1 / qu:9.4f} {slopes[-1]:9.2e} "
-                  f"{col.etas[-1][1]:7.4f}")
-    else:
-        print(f"{t1:11.4f} {q1 / qu:9.4f} {slopes[-1]:9.2e} "
-              f"{an.iterations:7d}")
+def slope(rows):
+    """The load-settlement slope of the last step, of the elastic one
+    (that of the first step)."""
+    if len(rows) < 2:
+        return 1.0
+    r0, r1, e = rows[-2], rows[-1], rows[1]
+    return float((r1["q"] - r0["q"]) / (r1["t"] - r0["t"])
+                 / (e["q"] / e["t"]))
 
 
 def plateau(an):
     """The limit reached: the slope below 1e-2 of the elastic one (the
     load then within ~0.2 % of its plateau; further flow only piles up
     plastic strain at the footing's edge)."""
-    monitor(an)
-    return slopes[-1] < 1e-2
+    return slope(monitor.rows) < 1e-2
 
 
 t0 = time.perf_counter()
@@ -222,14 +217,15 @@ if implex:
     # small steps at first (IMPL-EX lags by about a step), then the rule
     col = Collapse()                    # (the stop and the steps)
     an.advance(1.0, 0.2 * qu / E, dt_max=0.05 * b, stop=col,
-               callback=monitor, on_failure="stop", max_steps=5000,
-               record=())
+               on_failure="stop", max_steps=5000, record=(),
+               monitor=monitor)
 else:
     an.advance(1.0, 0.2 * qu / E, stop=plateau, on_failure="stop",
-               max_steps=5000, record=())
-q_lim = history[-1][1]
-q_max = max(q for _, q in history)
-steps = f"{len(history) - 1} steps, {time.perf_counter() - t0:.1f} s"
+               max_steps=5000, record=(), monitor=monitor)
+h = monitor.history
+q_lim, q_max = float(h["q"][-1]), float(h["q"].max())
+last = slope(monitor.rows)
+steps = f"{len(h['t']) - 1} steps, {time.perf_counter() - t0:.1f} s"
 if implex:
     if col.reason != "collapse":
         how = (f"no collapse: {col.reason}" if col.fired else
@@ -240,21 +236,21 @@ if implex:
         print(f"{how} (eta_W {col.etas[-1][1]:.4f}): q {q_lim / qu:.4f} "
               f"q_u, the peak {q_max / qu:.4f} q_u, {steps}")
         sys.exit(1)
-    first = dict(history)[col.first]
+    first = h["q"][h["t"] == col.first][0]
     print(f"collapse at settlement {float(an.t):.4f} (eta_W < {col.eta:g} "
           f"from {col.first:.4f}, q {first / qu:.4f} q_u there): q "
           f"{q_lim / qu:.4f} q_u, the peak {q_max / qu:.4f} q_u = "
           f"{q_max:.4f}, {steps}")
 else:
-    if an.failed is not None and slopes[-1] > 5e-2:   # (not on the plateau)
+    if an.failed is not None and last > 5e-2:   # (not on the plateau)
         print(f"no convergence at settlement {an.failed:.4f} before the "
-              f"limit (slope {slopes[-1]:.2e}): q >= {q_lim / qu:.4f} q_u "
+              f"limit (slope {last:.2e}): q >= {q_lim / qu:.4f} q_u "
               f"only, {steps}")
         sys.exit(1)
     if an.ended != "stop" and an.failed is None:
         print(f"the {'step cap' if an.ended == 'max_steps' else 'end'} at "
               f"settlement {float(an.t):.4f} before the plateau (slope "
-              f"{slopes[-1]:.2e}): q >= {q_lim / qu:.4f} q_u only, {steps}")
+              f"{last:.2e}): q >= {q_lim / qu:.4f} q_u only, {steps}")
         sys.exit(1)
     how = "the plateau" if an.failed is None else "collapse (no equilibrium)"
     print(f"limit load ({how}) {q_lim:.4f} = {q_lim / qu:.4f} q_u, {steps}")
