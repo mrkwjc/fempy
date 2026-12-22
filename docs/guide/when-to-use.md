@@ -27,14 +27,15 @@ processes on the CPU, or run in batches on one or more GPUs, as
 described in [Batched runs and GPU workers](batches.md).
 
 Moreover, fempy suits the development of new models. A material law is
-written as a plain function of the strain and its internal variables,
-and its consistent tangent is obtained by automatic differentiation. The
-same holds for yield surfaces and for weak forms given by an energy
-density. Such laws and forms are differentiated, compiled and batched in
-the same way as the built-in ones, as described in [Extending
-fempy](extending.md). Fields that act on each other, e.g. a temperature
-or a pore pressure and a displacement, are solved in turn or as one
-system, as described in [Coupled fields](coupled.md).
+written as a class with a single method, which gives the stress of the
+strain and of its internal variables, and its consistent tangent is
+obtained by automatic differentiation. The same holds for yield surfaces
+and for weak forms given by an energy density. Such laws and forms are
+differentiated, compiled and batched in the same way as the built-in
+ones, as described in [Extending fempy](extending.md). Fields that act
+on each other, e.g. a temperature or a pore pressure and a displacement,
+are solved in turn or as one system, as described in [Coupled
+fields](coupled.md).
 
 ## The size of the models
 
@@ -75,7 +76,8 @@ planned, as listed in the [roadmap](../roadmap.md).
 - Contact, cohesive interfaces and cracks as discontinuities need terms
   on both sides of a face, which are not available so far. Cracking is
   modelled by damage in the volume, regularized as described on the
-  theory page [Regularization](../theory/laws/regularization.md).
+  theory page [Regularizations in
+  time](../theory/laws/regularization.md).
 - The elements are those of solids and fields, i.e. lines, triangles,
   quadrilaterals, tetrahedra and hexahedra with nodal values. Beams,
   plates and shells are thus modelled as two- or three-dimensional

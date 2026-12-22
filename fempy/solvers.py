@@ -41,7 +41,8 @@ name        object               device  method
 A function ``f(A, b) -> x``, with ``A`` a SciPy CSR matrix of the free degrees
 of freedom, is a solver too.
 
-The direct solvers are the most robust, and PARDISO is the default. cuDSS
+The direct solvers are the most robust. PARDISO is the default if pypardiso is
+installed, and SuperLU otherwise. cuDSS
 factorizes and solves large 3D problems several times faster than PARDISO on a
 multicore CPU. Its gain is largest when it solves with a kept factorization.
 The iterative solvers need memory and time about linear in the size of the
@@ -95,7 +96,7 @@ assembly of ``K`` and ``r``. The derivatives of :func:`newton` are described in
 its Notes.
 
 The direct solvers keep their last factorization. The same matrix again, or a
-matrix equal to it up to rounding, is solved without a new factorization.
+matrix equal to it up to round-off, is solved without a new factorization.
 PARDISO also keeps its symbolic analysis while the sparsity pattern does not
 change. This analysis is the fill-reducing ordering and the structure of the
 factors, a large part of the first solve. :func:`newton` keeps one solver over
@@ -214,7 +215,7 @@ def _is_symmetric(A, rtol=1e-12):
 
 
 def _close(a, b, rtol=1e-12):
-    """Arrays of the same shape equal up to rtol entry by entry (rounding,
+    """Arrays of the same shape equal up to rtol entry by entry (round-off,
     e.g. a time step off by an ulp; a global relative test would miss a
     changed block of small entries)."""
     if a.shape != b.shape:
@@ -254,7 +255,7 @@ def _fixed(a):
 def _refined(apply, At, B, tol, maxiter, w=None):
     """(X, ok): iterative refinement X += apply(B - At X) from X =
     apply(B) (apply: a kept factorization of a nearby matrix) until a step
-    no longer halves the residual or it is at rounding level; ok: the
+    no longer halves the residual or it is at round-off level; ok: the
     residual below tol |B|; norms of the rows weighted by w (the
     equilibration: rows of mixed units count alike)."""
     def norm(R):
@@ -497,7 +498,7 @@ def _plan_for(A):
 def _close_eq(F, M, sc, rtol=1e-12, rows=None):
     """The values of M (CSR) equal to F (those of the factorized matrix,
     the same structure) up to rtol of the equilibrated matrix (sc: its
-    scaling, _equilibrated; unit diagonal): rounding of sums that cancel
+    scaling, _equilibrated; unit diagonal): round-off of sums that cancel
     (a GPU's assembly is not bitwise reproducible) is close, a changed
     block of small entries (other units) is not. Only decides to try
     refinement with the kept factorization, which checks its residual.
@@ -602,7 +603,8 @@ class Pardiso:
 
     The solver is given to :func:`solve`, :func:`newton` or an analysis as
     their ``solver``. In this way, its options are set and its factorization is
-    kept over the calls. It needs pypardiso (``pip install fempy[pardiso]``).
+    kept over the calls. It needs pypardiso
+    (``pip install "fempy[pardiso]"``).
 
     Parameters
     ----------
@@ -644,7 +646,7 @@ class Pardiso:
     Notes
     -----
     The solver keeps its last factorization. The same matrix again is solved
-    with it. A matrix equal to it up to rounding, such as that of a time step
+    with it. A matrix equal to it up to round-off, such as that of a time step
     that differs by an ulp, is solved by refinement with it. The symbolic
     analysis is kept while the matrix type and the sparsity pattern stay the
     same. This analysis is the fill-reducing ordering and the structure of the
@@ -749,7 +751,7 @@ class Pardiso:
         elif self._factor is not None and _close_eq(
                 self._factor, M, getattr(self, "_eq", (None, None))[1],
                 rows=self._layout[0]):
-            # the same up to rounding (e.g. a time step dt = t1 - t0 off
+            # the same up to round-off (e.g. a time step dt = t1 - t0 off
             # by an ulp): the kept factorization, refined with A
             X, ok = self._refine(A.T.tocsr() if transpose else A, b,
                                  transpose, 1e-10, 10)
@@ -844,7 +846,7 @@ class Pardiso:
         the kept factorization of a nearby matrix of the same size (e.g.
         the last Newton step's tangent for the tangent at the solution):
         x += M^-1 (b - A x) until a step no longer halves the residual
-        (rounding level) with the residual below tol |b|; a new
+        (round-off level) with the residual below tol |b|; a new
         factorization if there is none or the refinement stalls above it
         or needs more than maxiter steps (a farther matrix, e.g. that of
         the previous parameters of a run differentiated again: ~10 steps
@@ -991,7 +993,7 @@ class AMG:
     preconditions CG for symmetric matrices and GMRES for others. The solver is
     given to :func:`solve`, :func:`newton` or an analysis as their ``solver``,
     to set its options. The name ``solver="amg"`` stands for ``AMG()``. The
-    solver needs pyamg (``pip install fempy[amg]``).
+    solver needs pyamg (``pip install "fempy[amg]"``).
 
     Parameters
     ----------
@@ -1549,7 +1551,7 @@ class CG:
         - "jacobi": block Jacobi, that is, the inverses of the diagonal blocks
           of the nodes.
         - "amg": a V-cycle of algebraic multigrid. It needs pyamg (``pip
-          install fempy[amg]``).
+          install "fempy[amg]"``).
     nullspace : "auto" or array_like, default "auto"
         Near-nullspace modes of the multigrid, as of :class:`AMG`.
     rebuild : float, default 2.0
@@ -1609,8 +1611,8 @@ class CG:
     precision. pyamg only aggregates the nodes, and numba, if installed, speeds
     this part up on the host. The cycle runs on the device with Chebyshev
     smoothing. The device setup takes the options ``max_coarse``,
-    ``max_levels`` and ``smooth=("jacobi", {"omega": w})``. Other options use
-    pyamg's own setup, on the host.
+    ``max_levels`` and ``smooth=("jacobi", {"omega": omega})``. Other options
+    use pyamg's own setup, on the host.
 
     The hierarchy is kept while the sparsity pattern, the free degrees of
     freedom and the ties stay the same. Only its finest level follows the
@@ -1820,7 +1822,7 @@ class SuperLU:
       columns are solved with one factorization.
     - ``f(A, b, transpose=True)`` is the solution of ``A^T x = b``.
 
-    The solver uses :func:`scipy.sparse.linalg.splu`, single threaded. It is
+    The solver uses :func:`scipy.sparse.linalg.splu`, single-threaded. It is
     the default when pypardiso is not installed.
 
     Attributes
@@ -1835,7 +1837,7 @@ class SuperLU:
     Notes
     -----
     The solver keeps its last factorization. The same matrix again is solved
-    with it. A matrix equal to it up to rounding, such as that of a time step
+    with it. A matrix equal to it up to round-off, such as that of a time step
     that differs by an ulp, is solved by refinement with it. :meth:`free` drops
     the factorization. The matrices are scaled to a unit diagonal before the
     factorization.
@@ -1992,8 +1994,8 @@ class CuDSS:
     The matrix and the right-hand sides go from the host to the GPU, and the
     solution comes back. This takes a small part of the time of a
     factorization. The solver needs nvmath-python 1.1 or newer with cuDSS 1.x
-    (``pip install fempy[cudss-cu12]`` or ``[cudss-cu13]``, after the CUDA of
-    JAX).
+    (``pip install "fempy[cudss-cu12]"`` or ``"fempy[cudss-cu13]"``, after the
+    CUDA of JAX).
 
     Parameters
     ----------
@@ -2043,7 +2045,7 @@ class CuDSS:
     analysis are done on the CPU, multithreaded. They are kept while the matrix
     type and the sparsity pattern stay the same, and the factorization is kept
     while the matrix does. The same matrix again is solved with it, and a
-    matrix equal to it up to rounding by refinement with it. The analysis is a
+    matrix equal to it up to round-off by refinement with it. The analysis is a
     large part of a first solve.
 
     With ``keep`` above 1, several structures are kept at once. Alternating
@@ -3266,8 +3268,9 @@ def free_shared():
     The following solvers and factorizations are emptied:
 
     - The solvers that the derivatives through :func:`solve` and :func:`newton`
-      keep per name ("pardiso", "amg"). There is one of each, with the
-      factorization or the hierarchy of the last solve, which the next tangent
+      keep per name, such as "auto", "pardiso", "scipy" and "amg". There is
+      one of each, with the factorization or the hierarchy of the last solve,
+      which the next tangent
       solve reuses.
     - The shared "cudss" solver, kept across all the calls. Its analyses,
       factorizations and batches are in the memory of the GPU.
@@ -3464,7 +3467,7 @@ class _HostLinear:
     apply() is a jax.custom_jvp: dX = S(K) (dB - dK X), its solve by
     tangent(), a lax.custom_linear_solve in the reduced space (product
     _operator, the solves called back), so reverse mode is its
-    transpose (Lambda = S(K^T) Xbar, Bbar = Lambda, Kbar = -Lambda X^T)
+    transpose (psi = S(K^T) X*, B* = psi, K* = -psi X^T, the adjoints *)
     and forward mode (jax.jacfwd) solves all the directions at once. The
     tangent solve reuses the forward one: PARDISO its factorization (of
     the same matrix; a transposed solve for the adjoint of a
@@ -3948,7 +3951,8 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     tol : float, default 1e-10
         Tolerance of the convergence test (see Notes).
     maxiter : int, default 20
-        Largest number of iterations.
+        Largest number of iterations. The first solve, which brings in new
+        prescribed values, is not counted.
     jit : bool, default True
         Whether ``system`` is compiled by :func:`jax.jit`. Without it,
         ``system`` is called as it is, for example when JAX cannot trace it.
@@ -3977,7 +3981,9 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     linesearch : bool, default False
         Whether a step that does not reduce the norm of the residual is halved.
         The reduction required is 1e-4 of the fraction of the step (the Armijo
-        condition). The step is halved up to 10 times, after which it is taken.
+        condition). The step is halved up to 10 times. If no fraction
+        satisfies the condition, the largest step with a finite residual,
+        normally the full one, is taken.
         This prevents the cycling of Newton's method on sharp nonlinearities,
         such as a phase change or retention curves. It is not for Lagrange
         constraints.
@@ -4041,9 +4047,12 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     freedom. It then converges when ``|r| <= tol |a|`` instead, with ``a`` the
     largest over the iterations. This test is independent of the units and of
     the size of the step, and an :class:`~fempy.analysis.Analysis` solves its
-    steps by it. A residual or a force scale that is not finite never passes
-    the test. A step to a state whose residual is not finite, such as one with
-    ``log J`` of an inverted element, is halved, up to 10 times.
+    steps by it. Where all the terms vanish, the residual is also accepted at
+    the round-off of ``K u``, that is, at ``100 eps |K| |u|`` per degree of
+    freedom, capped by its value at the first iterate tested. A residual or a
+    force scale that is not finite never passes the test. A step to a state
+    whose residual is not finite, such as one with ``log J`` of an inverted
+    element, is halved, up to 10 times.
 
     The constraints are the following:
 
@@ -4079,7 +4088,8 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     :func:`jax.jit`) with respect to the following:
 
     - The ``args``, among them the given components of the ``z`` of a Global.
-    - The values of ``u`` at the fixed degrees of freedom, not with ties.
+    - The values of ``u`` at the fixed degrees of freedom, also on tied
+      nodes.
     - The controlled values of the Macro constraints, that is, their ``grad``
       or ``flux`` set to traced values.
 
@@ -4090,7 +4100,7 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     ``K`` on the free degrees of freedom. ``K`` may be singular by modes that
     the constraints fix, such as the rigid motions of a cell under
     :class:`~fempy.constraints.Minimal` conditions. The direct solvers then
-    give the derivatives to the rounding, and the iterative ones to about 8
+    give the derivatives to round-off, and the iterative ones to about 8
     digits.
 
     Traced values captured by ``system`` count as ``args``. Examples are
@@ -4099,8 +4109,10 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     of a MacroEnergy count as ``args`` too. The derivatives with respect to the
     coordinates leave out the geometry of the ties, that is, their pairing and
     the macro offsets ``H (x_s - x_m)``. They also leave out the default volume
-    of the cell of a Macro. This is right while the boundary of the cell does
-    not move. With a nonlinear Lagrange constraint, the term ``lam . d2g/du2``
+    of the cell of a Macro, and the operators of the average, of the rigid
+    motions and of the springs of :class:`~fempy.constraints.Minimal` and
+    :class:`~fempy.constraints.Generalized`. This is right while the boundary
+    of the cell does not move. With a nonlinear Lagrange constraint, the term ``lam . d2g/du2``
     is in the derivatives only if its ``hessian`` is given (see
     :meth:`Lagrange.integral <fempy.constraints.Lagrange.integral>`).
 
@@ -4117,7 +4129,7 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     --------
     A bar in plane stress, perfectly plastic, is pulled beyond its yield
     stress, to a strain of 0.002. Its reaction is the yield stress times the
-    cross section, ``250 * 0.1 = 25``:
+    cross-section, ``250 * 0.1 = 25``:
 
     >>> import jax
     >>> from fempy import Dirichlet, Mechanics, shapes
@@ -4139,7 +4151,7 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     (25.0, 5)
 
     The derivative of the reaction with respect to the yield stress is the
-    cross section, 0.1:
+    cross-section, 0.1:
 
     >>> def reaction(sy):
     ...     m, state, pull, constraints = bar(sy)

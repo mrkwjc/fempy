@@ -390,7 +390,8 @@ def self_consistent(cells, reduce=None, tol=1e-10, maxiter=20,
         Cells, models with their conditions. Among them is one
         :class:`~fempy.constraints.Generalized` made of ``C`` and ``ell``, such
         as ``Generalized(d.boundary, H, C=model, ell=ell)``. Its own springs
-        only start the iteration.
+        start the iteration only if the moduli of the cells are not known
+        (see Notes).
     reduce : callable, optional
         Function ``reduce(C)``, in :mod:`jax.numpy`, which gives the tensor
         ``C_s`` of the stack ``(n, ...)`` of the apparent tensors of the cells.
@@ -440,9 +441,11 @@ def self_consistent(cells, reduce=None, tol=1e-10, maxiter=20,
 
     Notes
     -----
-    The iteration starts from the Voigt mean of the moduli of the cells, which
-    for homogeneous cells is their tensor itself. Otherwise, it starts from
-    their apparent tensor with their own springs.
+    The iteration starts from the Voigt mean of the moduli of the cells, also
+    of heterogeneous ones. For homogeneous cells, this is their tensor itself.
+    If the moduli of the cells are not known, for example for laws without
+    them, the iteration starts from their apparent tensor with their own
+    springs.
 
     The result is differentiable, in the forward and the reverse mode, by the
     implicit function theorem at the fixed point. It is differentiable with

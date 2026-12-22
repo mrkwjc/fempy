@@ -96,7 +96,7 @@ print(round(float(value), 4), {k: round(float(v), 4) for k, v in d.items()})
 A higher conductivity lets more heat through the wall, which warms its
 cooled face, while a higher film coefficient cools it.
 {meth}`Application.fit_batch <fempy.application.Application.fit_batch>`
-fits the parameters to many sets of data at once. The fits run side by
+fits the parameters to many data sets at once. The fits run side by
 side, and the differentiated runs of each round are computed as one
 batch. When one fit ends, the next one takes its place. Let us fit three
 walls, each measured with a noise of 0.1 °C:
@@ -108,7 +108,7 @@ problems = []
 for p in truths:
     T = app.run(**p).outputs["T"]
     problems.append({"data": T + 0.1 * rng.standard_normal(T.shape)})
-fits = app.fit_batch("T", problems, ["k", "h"], sigma=0.1, at=None)
+fits = app.fit_batch("T", problems, ["k", "h"], sigma=0.1)
 for fit in fits:
     print({k: round(float(v), 2) for k, v in fit.x.items()})
 ```
@@ -120,12 +120,12 @@ for fit in fits:
 ```
 
 Each problem gives its own data and, optionally, its own `sigma`,
-starting point `x0`, bounds and prior. The common arguments are those of
-{meth}`Application.fit <fempy.application.Application.fit>`. A fit that
-fails, e.g. by a run that does not converge, is returned as its
-exception, and the other fits go on. Finally, a
-{class}`~fempy.application.Study` runs its points in batches by
-`run(batch=...)`:
+starting point `x0`, parameters `params`, bounds and prior. The common
+arguments are those of {meth}`Application.fit
+<fempy.application.Application.fit>`. A fit that fails, e.g. by a run
+that does not converge, is returned as its exception, and the other fits
+go on. Finally, a {class}`~fempy.application.Study` runs its points in
+batches by `run(batch=...)`:
 
 ```python
 st = Study(app, "studies/wall", free=["k", "h"])
@@ -150,7 +150,7 @@ On the CPU the batches above gain little, since the work of each point
 remains, and the points are better divided among workers (see below).
 Their use is on a GPU, where a single run of a small model leaves most
 of the device idle. A process runs on the GPU when JAX finds one, i.e.
-with the CUDA version of jaxlib installed and `JAX_PLATFORMS` not set to
+with the CUDA build of JAX installed and `JAX_PLATFORMS` not set to
 "cpu". The linear systems of a batch are then best solved by cuDSS, by
 one batched factorization for all the points:
 
@@ -159,8 +159,8 @@ app = Wall(solver="cudss")
 results = app.run_batch(points)
 ```
 
-cuDSS needs nvmath-python (`pip install fempy[cudss-cu12]` or
-`fempy[cudss-cu13]`, by the version of CUDA). With PARDISO, the
+cuDSS needs nvmath-python (`pip install "fempy[cudss-cu12]"` or
+`"fempy[cudss-cu13]"`, by the version of CUDA). With PARDISO, the
 factorizations of a batch run on the threads of the CPU instead. The
 costs per point of the Jacobians of the falling weight deflectometer
 test, in batches of up to sixteen points on a V100S GPU, are given on
@@ -200,11 +200,12 @@ if __name__ == "__main__":
 ```
 
 By default there are as many workers as there are physical cores that
-the process may use, e.g. under `numactl` or `taskset`, and each worker
-is pinned to its own core. With `threads=n` each worker has `n` cores,
-e.g. for the multithreaded PARDISO of a large model. A `timeout` stops a
-worker whose run takes too long. Its point gets the status "error", and
-a new worker goes on. A worker that dies is replaced as well. Since each
+the process may use, e.g. under `numactl` or `taskset`. On Linux, each
+worker is pinned to its own core, while on other systems only its number
+of threads is set. With `threads=n` each worker has `n` cores, e.g. for
+the multithreaded PARDISO of a large model. A `timeout` stops a worker
+whose run takes too long. Its point gets the status "error", and a new
+worker goes on. A worker that dies is replaced as well. Since each
 result is stored as soon as its run ends, a stopped study goes on from
 its directory, as described in [Applications and
 studies](applications.md#studies).
@@ -219,7 +220,7 @@ it evenly. The main process runs no points itself. It is started with
 ```{code-block} python
 if __name__ == "__main__":
     app = Wall(solver="cudss")
-    st = Study(app, "studies/wall", free=["k", "h"])
+    st = Study(app, "studies/wall-gpu", free=["k", "h"])
     st.sample(10000)
     with st.workers(gpus=[0, 0, 1, 1, 2, 2, 3, 3]):
         st.run(batch=64)
@@ -229,6 +230,8 @@ if __name__ == "__main__":
 JAX_PLATFORMS=cpu python study.py
 ```
 
+The study has a directory of its own, since the option `solver` makes it
+another study (see [Applications and studies](applications.md#studies)).
 The list `gpus` gives the GPU of each worker. With two workers per GPU,
 as above, one worker prepares its batch on the CPU while the other
 computes on the GPU. A number, e.g. `gpus=4`, starts one worker on each
@@ -240,8 +243,8 @@ their compiled programs between the calls:
 
 ```{code-block} python
 with app.workers(gpus=4):
-    fits = app.fit_batch("T", problems, ["k", "h"], sigma=0.1, at=None)
-    more = app.fit_batch("T", others, ["k", "h"], sigma=0.1, at=None)
+    fits = app.fit_batch("T", problems, ["k", "h"], sigma=0.1)
+    more = app.fit_batch("T", others, ["k", "h"], sigma=0.1)
 ```
 
 ## Which way to choose

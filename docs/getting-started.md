@@ -52,9 +52,9 @@ E, nu = 200e3, 0.3
 law = M.Elastic(M.isotropic(E, nu))
 ```
 
-The law is three-dimensional. The plane stress condition, $\sigma_{zz} =
-0$, is given to the analysis below. The analysis then condenses the law
-accordingly at every point.
+The law is three-dimensional. The plane-stress condition, $\sigma_{zz} =
+\sigma_{yz} = \sigma_{xz} = 0$, is given to the analysis below. The
+analysis then condenses the law accordingly at every point.
 
 ## The supports and the load
 

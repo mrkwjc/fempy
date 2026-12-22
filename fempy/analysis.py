@@ -56,11 +56,13 @@ class Static:
     """
     Static steps, with equilibrium at each time.
 
-    A step solves ``r(u) = f(t)``, so that the internal forces balance
-    the external ones. Inertia and damping are ignored. The velocity
-    ``v`` is set to the change of ``u`` over the step divided by the
-    length of the step. It is used by the results that need it, such as
-    the strain rate. The acceleration ``a`` is left unchanged.
+    A step solves ``f_int(u) = f_ext(t)``, so that the internal forces balance
+    the external ones. Inertia and damping are ignored in the equilibrium. The
+    velocity ``v`` is set to the change of ``u`` over the step divided by the
+    length of the step. It is used by the results that need it, such as the
+    strain rate and the viscous stress of
+    :class:`~fempy.materials.KelvinVoigt`, which the result "stress" then
+    includes. The acceleration ``a`` is left unchanged.
 
     See Also
     --------
@@ -85,8 +87,8 @@ class BDF:
     """
     Backward differentiation formulas for first-order problems.
 
-    A step solves ``C du/dt + dm(u)/dt + r(u) = f(t)``. Here ``C`` is the
-    damping matrix of the model. It includes the heat capacity, the
+    A step solves ``C du/dt + dm(u)/dt + f_int(u) = f_ext(t)``. Here ``C``
+    is the damping matrix of the model. It includes the heat capacity, the
     dashpots of Kelvin-Voigt materials and of the boundary, and Rayleigh
     damping. The term ``m`` is the content of the storage laws, such as
     the enthalpy of a freezing soil or the water content of an
@@ -186,12 +188,11 @@ class Newmark:
     """
     Newmark's method for dynamics.
 
-    A step solves ``M d2u/dt2 + C du/dt + r(u) = f(t)``. Here ``M`` is
-    the mass matrix, given by the density of the materials, and ``C`` is
-    the damping matrix. The default parameters give the average
-    acceleration method. This method is of second order and has no
-    numerical damping. In linear problems, it is stable for any step
-    length.
+    A step solves ``M d2u/dt2 + C du/dt + f_int(u) = f_ext(t)``. Here ``M`` is
+    the mass matrix, given by the density of the materials, and ``C`` is the
+    damping matrix. The default parameters give the average acceleration
+    method. This method is of second order and has no numerical damping. In
+    linear problems, it is stable for any step length.
 
     Parameters
     ----------
@@ -206,7 +207,7 @@ class Newmark:
 
     Notes
     -----
-    The first step solves ``M a = f - r - C v`` for the initial
+    The first step solves ``M a = f_ext - f_int - C v`` for the initial
     acceleration. The acceleration is zero at the fixed and prescribed
     degrees of freedom. Storage laws are not accepted, because their
     problems are of first order (see :class:`BDF`).
@@ -363,6 +364,16 @@ def _integrator(ig):
     raise TypeError("Analysis: integrator = Static(), BDF(order), "
                     "Newmark(...), GeneralizedAlpha(rho_inf), True or a "
                     f"name ({', '.join(names)})")
+
+
+def _default_linesearch(storing, constraints):
+    """Whether newton's line search is on by default: for storage laws
+    (sharp capacities), but not with Lagrange constraints, which it does
+    not take (newton raises)."""
+    if not storing:
+        return False
+    from fempy.constraints import Lagrange, _expand
+    return not any(isinstance(c, Lagrange) for c in _expand(constraints))
 
 
 def _flat(a):
@@ -576,7 +587,7 @@ def _residual_of(base):
 
 @functools.cache
 def _forces_of(base):
-    """The internal and damping forces r(u) + C v, compiled."""
+    """The internal and damping forces f_int(u) + C v, compiled."""
     def forces(u, inner, f, C, v):
         r = base(u, *inner, f * 0.0)[0].data
         return r if C is None else r + (C @ _flat(v)).reshape(u.shape)
@@ -616,7 +627,7 @@ _STEP_MATRIX = [None]           # (combine, matrices, coefs, the matrix)
 def _step_matrix(combine, mats, coefs):
     """The step matrix combine(*mats, *coefs) of a constant stiffness,
     kept for the same matrices (objects: K, M, C) and coefficients (up to
-    rounding, as Analysis._stiffness's dt: a time step off by an ulp): a
+    round-off, as Analysis._stiffness's dt: a time step off by an ulp): a
     run of equal steps gives the solver one matrix (its reduced CSR and
     factorization kept: solvers._solve_host); not kept while traced."""
     from fempy.solvers import _close
@@ -862,8 +873,10 @@ class _Stepping:
         dt : float
             Length of the first step.
         dt_min : float, optional
-            Shortest step length. A step cut below this length is treated
-            as not converged.
+            Shortest step length. If the length of the next step falls
+            below it, after cuts or by ``rule``, that step is treated as
+            not converged (see ``on_failure``). The last step, to
+            ``t_end``, may be shorter.
         dt_max : float, optional
             Longest step length. Default is the whole interval up to
             ``t_end``.
@@ -985,10 +998,12 @@ class _Stepping:
                 break
             t = min(float(self.t) + dt, t_end)
             try:
-                if dt_min is not None and t - float(self.t) < dt_min:
+                if dt_min is not None and dt < dt_min:
+                    # (the planned length: the remainder to t_end may
+                    # be shorter)
                     raise ConvergenceError(
-                        f"Analysis: step {t - float(self.t):g} below "
-                        f"dt_min = {dt_min:g}")
+                        f"Analysis: step {dt:g} below dt_min = "
+                        f"{dt_min:g}")
                 self.step(t)
                 steps += 1
             except ConvergenceError:
@@ -1099,7 +1114,8 @@ class Analysis(_Stepping):
         This prevents Newton's method from cycling on sharp
         nonlinearities, such as plasticity near a limit load or a phase
         change. By default, it is on for models with storage laws and
-        off otherwise.
+        off otherwise. It is never on by default with Lagrange
+        constraints, which it does not take.
     fastest : {"constant", "linear", "nonlinear"}, default "constant"
         Fastest allowed way of solving a step (see Notes). If
         "nonlinear", every step is solved by Newton iterations. This is
@@ -1128,8 +1144,9 @@ class Analysis(_Stepping):
     last_dt : float
         Length of the last converged part of the last step.
     iterations : int
-        Number of Newton iterations (linear solves) in the last step. It
-        is one for a linear step.
+        Number of Newton iterations (linear solves) in the last step, the
+        largest over its parts if it was cut. It is one for a linear
+        step.
     ended : str
         Reason why the last :meth:`run` or :meth:`advance` ended (see
         :meth:`advance`).
@@ -1400,7 +1417,8 @@ class Analysis(_Stepping):
         if getattr(sv, "precond", None) is not None:
             name += f"({sv.precond})"
         extra = [what for what, on in (
-            ("line search", o.get("linesearch", storing)),
+            ("line search", o.get("linesearch", _default_linesearch(
+                storing, self.model.constraints))),
             ("local convergence", o["local"])) if on]
         lines.append(f"newton: {name}, tol {o['tol']:g}, maxiter "
                      f"{o['maxiter']}" + "".join(", " + e for e in extra))
@@ -1461,7 +1479,7 @@ class Analysis(_Stepping):
         """(K, r0) of the step's system base(u, *inner, f) of a constant
         stiffness (the tier "constant") of the step's model mm, r = K u +
         r0 - f: K the tangent, assembled once per model and dt (equal up
-        to rounding: a time step off by an ulp; the model rebound to other
+        to round-off: a time step off by an ulp; the model rebound to other
         inputs, by Coupled, is the same: _same_but_inputs), r0 = r(0) at
         the step's state and inputs (once too where it depends on
         neither: no material state and coupling inputs, or plane stress
@@ -1579,7 +1597,7 @@ class Analysis(_Stepping):
             idx = _out_of_plane_leaves((mm, self._states))
             G = Global(*_out_of_plane_fns(tdef, idx), oop.free)
             kw["constraints"] = tuple(model.constraints) + (G,)
-        if S is not None:               # (storage laws: sharp capacities)
+        if _default_linesearch(S is not None, kw["constraints"]):
             kw.setdefault("linesearch", True)
         if self._least:                 # (a CoupledAnalysis's sweeps)
             kw["least"] = self._least
@@ -2049,9 +2067,9 @@ class Analysis(_Stepping):
               :class:`~fempy.model.Heat` model or "u" of a
               :class:`~fempy.model.Mechanics` model. Its results are
               accepted by their names prefixed with the field's name,
-              for example "T.grad" (the gradient), "u.strain",
-              "u.stress" or "u.kappa". Any result of :meth:`field` may
-              be used in this way.
+              for example "T.grad" (the gradient, which :meth:`field`
+              gives as "gradient"), "u.strain", "u.stress" or "u.kappa".
+              Any result of :meth:`field` may be used in this way.
             - The fields of other physics that the model reads, as they
               are given to it (see :class:`~fempy.coupling.Coupled`).
         where : str or Domain, optional
@@ -2162,14 +2180,14 @@ class Analysis(_Stepping):
         See Also
         --------
         save : Save the exact state of the analysis, to resume from it.
-        preview : Show the results in gmsh's window.
+        preview : Show the results in the window of gmsh.
         """
         import fempy.io
         fempy.io.write(path, self.domain, *self._shown(), binary=binary)
 
     def preview(self):
         """
-        Show the results in gmsh's window.
+        Show the results in the window of gmsh.
 
         The recorded results that are fields are shown at all the
         recorded times. If nothing was recorded, the current solution
@@ -2281,7 +2299,7 @@ class Analysis(_Stepping):
         Parameters
         ----------
         path : str
-            Path of a file written by :meth:`save`.
+            Path of a file saved by :meth:`save`.
 
         Returns
         -------
@@ -2648,18 +2666,18 @@ class Collapse:
 
     .. math::
 
-        \eta_W^2 = \frac{\int \Delta\sigma : C^{-1} : \Delta\sigma \, dV}
-                        {\int \Delta\varepsilon : C : \Delta\varepsilon
-                         \, dV}.
+        \eta_W^2 = \frac{\int \Delta_W\sigma : \mathbb{C}^{-1} :
+                         \Delta_W\sigma \, dV}
+                        {\int \Delta_W\varepsilon : \mathbb{C} :
+                         \Delta_W\varepsilon \, dV}.
 
-    Here the changes are taken since the latest earlier step ``m`` for
-    which :math:`\|\varepsilon - \varepsilon_m\|_C \ge w \,
-    \|\varepsilon - \varepsilon_0\|_C`. Thus, the window ``w`` is a
-    fraction of the deformation since the start of
-    :meth:`~Analysis.advance`. An elastic response gives
-    :math:`\eta_W = 1`. When a mechanism forms, the stresses stop
-    changing while the deformation goes on, and :math:`\eta_W` falls
-    to 0.
+    Here the changes :math:`\Delta_W` are taken since the latest earlier step
+    whose strain :math:`\varepsilon_W` satisfies :math:`\|\varepsilon -
+    \varepsilon_W\|_{\mathbb{C}} \ge w \, \|\varepsilon -
+    \varepsilon_0\|_{\mathbb{C}}`. Thus, the window ``w`` is a fraction of the
+    deformation since the start of :meth:`~Analysis.advance`. An elastic
+    response gives :math:`\eta_W = 1`. When a mechanism forms, the stresses
+    stop changing while the deformation goes on, and :math:`\eta_W` falls to 0.
 
     The stop fires when :math:`\eta_W` has stayed below ``eta`` while
     the strain grew by one more window. This delay is needed because,
@@ -2752,41 +2770,39 @@ class Collapse:
     .. math::
 
         \max\left(s, \min\left(g, \frac{\delta}{|\Delta \log \eta_W|},
-        \frac{\rho}{r}, \sqrt{\frac{\bar e}{e}}\right)\right),
+        \frac{\bar\rho}{\rho}, \sqrt{\frac{\bar e}{e}}\right)\right),
 
     where :math:`s` is ``shrink``, :math:`g` is ``grow``,
-    :math:`\delta` is ``dlog_eta``, :math:`\rho` is ``release`` and
+    :math:`\delta` is ``dlog_eta``, :math:`\bar\rho` is ``release`` and
     :math:`\bar e` is ``err``. The three limits control the following:
 
     - The global failure process. The change of :math:`\eta_W` in a
       step is bounded. This limit is the binding one under strength
       reduction.
-    - The bands. Here :math:`r` is the largest stress released in the
-      step by the change of the internal variables,
-      :math:`\|\sigma(\varepsilon, q) - \sigma(\varepsilon, q -
-      \Delta q)\|_{C^{-1}}`, relative to the stress of the state at the
-      point. It scales with the element size, and so does the step. For
-      von Mises flow in :class:`~fempy.materials.Plastic`, it is
-      :math:`3 G \Delta\varepsilon_p / \sigma_y`, which is about the
-      plastic strain increment measured in yield strains. In frictional
-      laws, it is smaller under a pressure. In
-      :class:`~fempy.materials.Damage`, it is :math:`\Delta d / (1 -
-      d)`.
+    - The bands. Here :math:`\rho` is the largest stress released in the step
+      by the change of the internal variables,
+      :math:`\|\sigma(\varepsilon, q) - \sigma(\varepsilon, q - \Delta
+      q)\|_{\mathbb{C}^{-1}}`, relative to the stress of the state at the
+      point. It scales with the element size, and so does the step. For von
+      Mises flow in :class:`~fempy.materials.Plastic`, it is :math:`3 G
+      \Delta\varepsilon_p / \sigma_y`, which is about the plastic strain
+      increment measured in yield strains. In frictional laws, it is smaller
+      under a pressure. In :class:`~fempy.materials.Damage`, it is
+      :math:`\Delta d / (1 - d)`.
     - The error of IMPL-EX [1]_, given by :math:`e = \|\sigma -
-      \sigma_s\|_{C^{-1}} / \|\varepsilon - \varepsilon_0\|_C`. The
-      numerator is the gap between the equilibrium stress and the stress
-      of the state. This gap is the error of the extrapolation, of the
-      order of :math:`\Delta t^2`. The denominator is the deformation
-      since the start. Both are measured in the energy norm over the
-      domain, so that no single point, such as one at a singular edge,
-      stalls the steps. This limit binds where the inelastic flow
-      accelerates. Too long steps there would make the response too
-      stiff and the collapse late. Sometimes the gap does not fall when
-      the step is shortened. In that case, it is not the error of the
-      step itself, but the drift of the earlier steps, which the returns
-      work off at any step length. This happens, for example, when a
-      whole body yields at once. The step is then held, and it is not
-      shortened again.
+      \sigma_s\|_{\mathbb{C}^{-1}} / \|\varepsilon -
+      \varepsilon_0\|_{\mathbb{C}}`. The numerator is the gap between the
+      equilibrium stress and the stress of the state. This gap is the error of
+      the extrapolation, of the order of :math:`\Delta t^2`. The denominator is
+      the deformation since the start. Both are measured in the energy norm
+      over the domain, so that no single point, such as one at a singular edge,
+      stalls the steps. This limit binds where the inelastic flow accelerates.
+      Too long steps there would make the response too stiff and the collapse
+      late. Sometimes the gap does not fall when the step is shortened. In that
+      case, it is not the error of the step itself, but the drift of the
+      earlier steps, which the returns work off at any step length. This
+      happens, for example, when a whole body yields at once. The step is then
+      held, and it is not shortened again.
 
     With associated flow and the default ``err``, the collapse load is
     within about 0.8 % of that of Newton's method on any mesh, as found

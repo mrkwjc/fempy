@@ -210,7 +210,7 @@ def test_cylinder(etype):
         shapes.cylinder(etype="tetr4")
     with pytest.raises(ValueError, match="core"):
         shapes.disk(core=0.8)
-    with pytest.raises(ValueError, match="center of a disk must be 2"):
+    with pytest.raises(ValueError, match="centre of a disk must be 2"):
         shapes.disk(center=(0, 0, 0))
-    with pytest.raises(ValueError, match="center of a cylinder must be 3"):
+    with pytest.raises(ValueError, match="centre of a cylinder must be 3"):
         shapes.cylinder(center=(0, 0))

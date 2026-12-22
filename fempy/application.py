@@ -390,8 +390,9 @@ class Result:
     """
     Result of a run of an application.
 
-    Results are made by :meth:`Application.run`, :meth:`Study.run` and
-    :meth:`Study.load`.
+    Results are made by :meth:`Application.run`,
+    :meth:`Application.run_batch`, :meth:`Application.jacobian_batch`,
+    :meth:`Study.run` and :meth:`Study.load`.
 
     Attributes
     ----------
@@ -401,8 +402,9 @@ class Result:
         - "ok": all the steps are done.
         - "failed": the failure criterion was met
           (:meth:`Application.failed`), or a step did not converge, also
-          when cut, such as at a limit load. This is a result too, and the
-          outputs hold the steps before it.
+          when cut, such as at a limit load. This is a result too. The
+          outputs hold the steps before the failure, and also the step in
+          which the criterion was met.
         - "error": another exception, such as a mistake in the application.
     outputs : dict
         Outputs by name, as arrays. An output per step has all the steps
@@ -1731,12 +1733,12 @@ class Application:
         .. math::
 
             \sum_i \left( \frac{y_i - d_i}{\sigma_i} \right)^2 +
-            \left| \mathbf{L} (\mathbf{z} - \mathbf{m}) \right|^2,
+            \left| \mathbf{L} (\mathbf{z} - \mathbf{z}_{prior}) \right|^2,
 
         where :math:`y` is the output, :math:`d` the data and
-        :math:`\mathbf{m}` the mean of the prior. The fit is then the most
-        probable value of the posterior. The mean and the matrix refer to the
-        unit coordinates of the :math:`k` free parameters:
+        :math:`\mathbf{z}_{prior}` the mean of the prior. The fit is then the
+        most probable value of the posterior. The mean and the matrix refer to
+        the unit coordinates of the :math:`k` free parameters:
 
         - ``cov`` is the covariance, ``(k, k)``, or the variances, ``(k,)``.
           Its inverse is :math:`\mathbf{L}^T \mathbf{L}`.
@@ -1985,7 +1987,7 @@ class Application:
     def fit_batch(self, output, problems, free, batch=16, pad=True,
                   gpus=None, **common):
         """
-        Fit the parameters to many sets of data at once, for a GPU.
+        Fit the parameters to many data sets at once, for a GPU.
 
         The fits run side by side, and their differentiated runs are computed
         together, as by :meth:`jacobian_batch`. The results are those of
@@ -2044,9 +2046,10 @@ class Application:
         The workers make the application again from its class and its
         options. Therefore, the class must be defined in a module that they
         can import. The problems and the arguments are sent to the workers,
-        so they must be picklable. This process computes nothing itself. It
-        is started with ``JAX_PLATFORMS=cpu`` to leave the memory of the GPUs
-        to the workers, which share it and the cores evenly.
+        so they must be picklable. With ``gpus``, this process computes
+        nothing itself. It is then started with ``JAX_PLATFORMS=cpu`` to leave
+        the memory of the GPUs to the workers, which share it and the cores
+        evenly.
 
         The points are put into the batches in the order of the problems.
         Therefore, the same call gives the same batches each time.
@@ -2641,7 +2644,7 @@ class Study:
     >>> J.shape, bool(np.allclose(J[:, 1], Y / X[:, 1]))
     ((16, 2), True)
 
-    Sobol indices are computed by SciPy, which calls the study for the
+    Sobol' indices are computed by SciPy, which calls the study for the
     points it needs. Most of the variance is that of the load:
 
     >>> from scipy.stats import sobol_indices, uniform
@@ -2719,7 +2722,7 @@ class Study:
         plan : {"sobol", "lhs", "grid"}, default "sobol"
             Sampling plan. It is one of:
 
-            - "sobol": a scrambled Sobol sequence, which fills the space
+            - "sobol": a scrambled Sobol' sequence, which fills the space
               evenly, best with a power of two points. A larger ``n`` extends
               the same points.
             - "lhs": a Latin hypercube, with the points of each parameter
@@ -3076,7 +3079,7 @@ class Study:
         Notes
         -----
         Inside a block of :meth:`workers`, its workers are used, and only
-        ``timeout`` may be given here.
+        ``timeout`` and ``batch`` may be given here.
         """
         _check_batch(batch, "Study.run")
         todo = self.pending(retry_errors)

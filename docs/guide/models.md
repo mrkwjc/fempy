@@ -70,7 +70,8 @@ The class of a model sets the physics of its field:
 
 The materials are given by element groups, in a dict that covers all the
 elements once. Let us take the plate of [Domains, elements and
-fields](domains.md), half of steel and half of aluminium:
+fields](domains.md) on a finer mesh, half of steel and half of
+aluminium:
 
 ```python
 from fempy import Dirichlet, Mechanics, shapes
@@ -112,8 +113,9 @@ components are chosen by `comps`, and the values may be a function of
 the coordinates of the nodes. The other constraints of
 {mod}`fempy.constraints` tie the nodes of two groups
 ({class}`~fempy.constraints.Tie`, {class}`~fempy.constraints.Periodic`,
-{class}`~fempy.constraints.Rotation`), enforce equations by Lagrange
-multipliers ({class}`~fempy.constraints.Lagrange`), or drive a cell of
+also rotated by a {class}`~fempy.constraints.Rotation`), enforce
+equations by Lagrange multipliers
+({class}`~fempy.constraints.Lagrange`), or drive a cell of
 homogenization by its macroscopic gradient
 ({class}`~fempy.constraints.Macro`). Their equations are given on the
 theory page [Constraints](../theory/methods/constraints.md).
@@ -136,11 +138,11 @@ The traction on the top side grows from 0 to 2 by the time 1. The
 pressure of 5 acts against the outer normal of the right side, and
 {class}`~fempy.model.Gravity` is the weight of the density of each
 group, here in millimetres per square second. The boundary terms of the
-scalar fields are {class}`~fempy.model.Convection`,
-{class}`~fempy.model.Radiation` and {class}`~fempy.model.Reaction`, and
-those of solids are elastic supports, {class}`~fempy.model.Springs`, and
-dashpots, {class}`~fempy.model.Dashpot` and
-{func}`~fempy.model.absorbing`.
+scalar fields are {class}`~fempy.model.Convection` and, for heat,
+{class}`~fempy.model.Radiation`. A sink in the volume is given by
+{class}`~fempy.model.Reaction`. The boundary terms of solids are elastic
+supports, {class}`~fempy.model.Springs`, and dashpots,
+{class}`~fempy.model.Dashpot` and {func}`~fempy.model.absorbing`.
 
 ## One solve
 
@@ -169,8 +171,11 @@ nField(vshape=(2,), Domain(quad8, nelem=32, ndime=2))
 
 The results at the Gauss points follow from the solution and the state
 of the materials by {meth}`Model.field <fempy.model.Model.field>`, e.g.
-`m.field("stress", u, m.initial_state())`. Laws with internal variables,
-loads that change in time and any problem with rates need an analysis.
+`m.field("stress", u, m.initial_state())`. A model keeps no state, so
+that a later solve of laws with internal variables needs the state given
+by {meth}`Model.update <fempy.model.Model.update>`. An analysis does
+this by itself, and it is the usual way for such laws, for loads that
+change in time and for any problem with rates.
 
 ## Analyses in load steps
 

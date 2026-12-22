@@ -167,8 +167,8 @@ def load(make):
     for s in np.arange(1, round(s_end / ds) + 1) * ds:
         a.step(s / v)
         r = a.field("u.reaction" if cp else "reaction")
-        out.append((s, -float(np.asarray(r.data)[foot, 1].sum()) / b))
-    pf = float(np.asarray(a.field("p").data)[foot].max()) if cp else 0.0
+        out.append((s, -float(r[foot, 1].sum()) / b))
+    pf = float(a.field("p")[foot].max()) if cp else 0.0
     return np.array(out), pf
 
 

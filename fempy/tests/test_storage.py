@@ -234,3 +234,27 @@ def test_newton_line_search():
     u = newton(m.system, u0, args=(m.initial_state(), 0.0),
                linesearch=True)
     np.testing.assert_allclose(u.data, 0.0, atol=1e-12)
+
+
+def test_line_search_default_with_lagrange():
+    """Storage laws turn the line search on by default, except with a
+    Lagrange constraint, which newton's line search does not take: a
+    model with both is solved (was: ValueError from newton); the summary
+    says so; an explicit linesearch=True still raises."""
+    from fempy.constraints import Lagrange
+    d = strip(8)
+    left = d.boundary["left"]
+    mean = Lagrange(lambda T: T.integrate() / 0.02 - 0.5)
+    m = Heat(d, Linear(1.0, 3.0), constraints=[Dirichlet(left, 0.0), mean])
+    a = Analysis(m, u=nField(d, 0.0), integrator=BDF(1))
+    a.run([0.01, 0.02])
+    np.testing.assert_allclose(float(a.u.integrate()) / 0.02, 0.5,
+                               rtol=1e-10)
+    assert "line search" not in a.summary()
+    b = Analysis(Heat(d, Linear(1.0, 3.0),
+                      constraints=[Dirichlet(left, 0.0)]),
+                 u=nField(d, 0.0), integrator=BDF(1))
+    assert "line search" in b.summary()
+    c = Analysis(m, u=nField(d, 0.0), integrator=BDF(1), linesearch=True)
+    with pytest.raises(ValueError, match="linesearch"):
+        c.step(0.01)

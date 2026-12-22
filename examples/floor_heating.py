@@ -114,7 +114,8 @@ print(f"{len(a.times)} steps to t = {a.t / 3600:g} h")
 # * A ``.msh`` file is the mesh of gmsh with its views of the fields.
 #
 # The function :func:`fempy.io.write` writes any fields to one VTK file,
-# here those of the last step under their own names. The groups of the
+# here the temperature and the flux of the last step, under the names
+# ``T`` and ``q``. The groups of the
 # domain are written to these files too, as 0/1 masks (``group:top``,
 # ...). The fields at the Gauss points, such as the flux, are written as
 # their means over the elements.
@@ -144,10 +145,10 @@ listing(folder)
 # Reading them back
 # -----------------
 # Gmsh also reads the fields of its files. With ``fields=True``, the
-# function :func:`fempy.io.read` gives them on the domain read, as the
-# steps of each field, together with their times. The temperatures at the
-# nodes come back as they were, while the flux comes back as its means
-# over the elements.
+# function :func:`fempy.io.read` gives them on the domain read, as the steps
+# of each field, and with ``times=True`` also their times. The temperatures
+# at the nodes come back as they were, while the flux comes back as its
+# means over the elements.
 
 d2, fields, times = fempy.io.read(os.path.join(folder, "floor.msh"),
                                   fields=True, times=True)

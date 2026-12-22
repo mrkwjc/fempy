@@ -1,4 +1,4 @@
-"""
+r"""
 Assembly of vectors and sparse matrices from kernels.
 
 The vectors and the matrices of the finite element method are assembled here
@@ -31,10 +31,12 @@ the test function, and ``x`` are the coordinates of the point. The parameters
 - A :class:`~fempy.fields.gField` is passed as its value at the point.
 - Anything else, such as a number, is passed as it is.
 
-The integrals take the measure of the domain, ``dV = m dA``. The measure is a
-thickness, ``2 pi r`` of an axisymmetric domain or the area of a bar (see
-:meth:`Domain.with_measure <fempy.domain.Domain.with_measure>`). The integrands
-are thus written per unit volume.
+The integrals take the measure :math:`\chi` of the domain, :math:`dV = \chi \,
+d\Omega`, where :math:`d\Omega` is the element of the mesh. The measure is a
+thickness, ``2 pi r`` of an axisymmetric domain or the area of the
+cross-section of a bar (see :meth:`Domain.with_measure
+<fempy.domain.Domain.with_measure>`). The integrands are thus written per unit
+volume.
 
 A kernel may also be any function of one element, ``kernel(etype, xe, ue,
 *pe)``. It returns the residual of the element ``(nenod, *vshape)`` from the
@@ -51,12 +53,12 @@ as a parameter, ``d.measure``. Its tangent is the derivative of the whole
 element by forward-mode differentiation.
 
 The unknown is an nField of any value shape, with ``k`` values per node. The
-degrees of freedom are numbered node by node, ``n * k + i``, over the nodes of
-the root domain. Assembling on a subdomain, on faces or on the boundary thus
-gives vectors and matrices in the same numbering, which add to those of the
-domain. Examples are the terms of convection or of springs on a boundary. The
-residual is that of the kernel alone, for an energy the internal forces. The
-loads are assembled by :func:`load` and subtracted.
+degrees of freedom are numbered node by node, ``a * k + i`` for the node ``a``,
+over the nodes of the root domain. Assembling on a subdomain, on faces or on
+the boundary thus gives vectors and matrices in the same numbering, which add
+to those of the domain. Examples are the terms of convection or of springs on a
+boundary. The residual is that of the kernel alone, for an energy the internal
+forces. The loads are assembled by :func:`load` and subtracted.
 
 The tangent of an integrand is computed at the Gauss points. The derivatives of
 the integrand with respect to the value and the gradient of the unknown are
@@ -396,7 +398,7 @@ def weak(f, method=None):
     Return a kernel of a weak form.
 
     The residual of the kernel is the integral of the weak form with each shape
-    function ``N_i`` as the test function, ``r_i = int f(N_i, grad N_i, u, gu,
+    function ``N_a`` as the test function, ``r_a = int f(N_a, grad N_a, u, gu,
     x) dV``. Its tangent is the derivative of the residual with respect to the
     values of the unknown at the nodes.
 
@@ -816,10 +818,10 @@ def average_stress(r, volume=None):
     loads, then give exactly the integral of the flux conjugate to the
     gradient:
 
-    ``sum_n r_n x_n = int dpsi/d(grad u) dV``
+    ``sum_a r_a x_a = int dpsi/d(grad u) dV``
 
-    This holds for any ``u``, since ``r_n = int dpsi/d(grad u) grad N_n dV``
-    and ``sum_n N_n x_n = x``. Divided by the volume, the integral is the
+    This holds for any ``u``, since ``r_a = int dpsi/d(grad u) grad N_a dV``
+    and ``sum_a N_a x_a = x``. Divided by the volume, the integral is the
     average stress of an elastic body (the first Piola-Kirchhoff stress with
     reference coordinates). For heat conduction, it is minus the average flux.
 
@@ -1311,7 +1313,7 @@ def tangent(d, kernel, u, *params, batch_size=None):
     Examples
     --------
     The matrix of the Laplacian on a square of four elements is assembled. It
-    is symmetric, and a constant is in its null space. The row of the middle
+    is symmetric, and a constant is in its nullspace. The row of the middle
     node couples it with all the others:
 
     >>> import jax.numpy as jnp
@@ -1413,9 +1415,10 @@ def load(d, f=None, F=None, batch_size=None):
     - ``f`` is a value per unit volume, such as a body force or a source, or
       per unit area on a boundary, such as a traction or a flux.
     - ``F``, its counterpart, is multiplied by the gradients of the test
-      functions. It is, for example, an initial, thermal or residual stress.
+      functions. For example, ``F = -sigma0`` for an initial or residual
+      stress ``sigma0``, which adds to the stress of the law.
 
-    The vector is ``int (f N_i + F : grad N_i) dV`` over the domain.
+    The vector is ``int (f N_a + F : grad N_a) dV`` over the domain.
 
     Parameters
     ----------
@@ -1461,7 +1464,8 @@ def load(d, f=None, F=None, batch_size=None):
     - ``load(b, [0.0, -1.0])``: a traction.
     - ``load(b, -p * b.normal)``: a normal pressure ``p``.
     - ``load(b, s @ b.normal)``: the traction of a stress tensor ``s``.
-    - ``load(d, F=sigma0)``: an initial stress.
+    - ``load(d, F=-sigma0)``: an initial stress ``sigma0`` (see also
+      :class:`~fempy.coupling.InitialStress`).
 
     Examples
     --------

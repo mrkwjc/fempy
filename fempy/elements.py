@@ -35,10 +35,11 @@ the boundary, such as those of :attr:`Domain.boundary
 elements of domains of points.
 
 The lines, the quadrilaterals and the hexahedra are defined on :math:`[-1,
-1]^d`. The triangles and the tetrahedra are defined on the simplex of the
-corners 0 and the unit vectors. The nodes are in the order of gmsh: the corners
-first, then the nodes on the edges, on the faces and inside. Their local
-coordinates are ``ncoors`` of :class:`Element`.
+1]^{d_e}`, where :math:`d_e` is the dimension of the element. The triangles and
+the tetrahedra are defined on the simplex of the corners 0 and the unit
+vectors. The nodes are in the order of gmsh: the corners first, then the nodes
+on the edges, on the faces and inside. Their local coordinates are ``ncoors``
+of :class:`Element`.
 
 The degree of a quadrature is that of the polynomials it integrates exactly:
 
@@ -49,8 +50,8 @@ The degree of a quadrature is that of the polynomials it integrates exactly:
   by symmetric rules up to the degree 5 and by collapsed Gauss rules above it.
 
 The defaults integrate the stiffness of straight elements exactly, that is, the
-products of the gradients :math:`\nabla N_i \cdot \nabla N_j`. The reduced
-versions use fewer points. They are cheaper and avoid the locking of nearly
+products of the gradients :math:`\nabla N_a \cdot \nabla N_b`. The reduced
+versions use fewer points. They are cheaper and reduce the locking of nearly
 incompressible materials and of bending. Their modes of zero energy differ:
 
 - A single element of quad8r or hexa20r has modes of zero energy, but a mesh of
@@ -63,13 +64,14 @@ Lines, triangles and tetrahedra have no reduced versions. With straight sides,
 their stiffness is a polynomial, which the default rules integrate exactly. A
 lower rule leaves modes of zero energy, such as one point in tria6 or tetr10.
 
-The terms without derivatives, such as the mass :math:`\int \rho N_i N_j \,
+The terms without derivatives, such as the mass :math:`\int \rho N_a N_b \,
 dV`, need the degree :math:`2p` for the elements of the order :math:`p`
 (``order`` of :class:`Element`). This is two more than the stiffness needs. The
 default rules give it in quadrilaterals and hexahedra. They do not give it in
 lines, triangles and tetrahedra, nor on the faces of quad4 and of quad8 and
 quad9. A model therefore integrates these terms on a rule of their own, of the
-degree :math:`2p` (see :meth:`Domain.with_quadrature
+degree :math:`2p`, one more for an axisymmetric body and :math:`p` more for a
+measure given at the nodes (see :meth:`Domain.with_quadrature
 <fempy.domain.Domain.with_quadrature>`). These terms are the mass and the body
 forces of the density, the capacity, the values of the loads, dashpots,
 springs, convection, reactions and radiation. The stiffness, the materials and
@@ -707,8 +709,8 @@ def element(name, degree=None, bdegree=None, reduced=False):
     >>> element("quad8").ngauss, element("quad8r").ngauss
     (9, 4)
 
-    The mass of the reference triangle of tria3, the integrals of :math:`N_i
-    N_j` (times 24), is exact at the degree 2, and not at the default 1:
+    The mass of the reference triangle of tria3, the integrals of :math:`N_a
+    N_b` (times 24), is exact at the degree 2, and not at the default 1:
 
     >>> import numpy as np
     >>> def mass(e):

@@ -5,18 +5,19 @@ the two kinds apart. The first kind is for *viewing*, in other programs
 such as ParaView, VisIt, PyVista or gmsh. Such files are written by
 `write` and read by `read`, and their contents are converted to the
 formats of those programs, so that they do not come back exactly. The
-second kind is for fempy itself. Such files are written by `save` and
-read by `load`, and they keep the domain and the fields exactly, so that
-the work can go on from them. In what follows, the results of an
+second kind is for fempy itself. Such files are saved by `save` and
+loaded by `load`, and they keep the domain and the fields exactly, so
+that the work can go on from them. In what follows, the results of an
 analysis are written for viewing first, and their formats are described.
 Then single fields are written, and the results are saved exactly and
 loaded back. Finally, the meshes of other programs are read.
 
 ## Results of an analysis
 
-Let us consider the bar of [Derivatives](derivatives.md), stretched in
-four steps, with its displacements, its von Mises stress and its
-equivalent plastic strain recorded after each step:
+Let us consider the bar of [Derivatives](derivatives.md), here of
+quadratic elements, stretched in four steps, with its displacements, its
+von Mises stress and its equivalent plastic strain recorded after each
+step:
 
 ```python
 import os
@@ -57,8 +58,8 @@ extension of the file:
   ParaView opens the ".pvd" file and steps through the times;
 - ".xdmf": a series in the XDMF format, with the data in an HDF5 file of
   the same name, in which the mesh and what does not change are stored
-  once. It needs h5py (`pip install fempy[xdmf]`) and suits long series
-  of large meshes;
+  once. It needs h5py (`pip install "fempy[xdmf]"`), it does not take
+  cubic elements, and it suits long series of large meshes;
 - ".msh": a file of gmsh, which opens in its window. It needs gmsh.
 
 The formats have no values at the Gauss points. A gField, e.g. the
@@ -66,9 +67,9 @@ stress or the plastic strain, is therefore written as its means over the
 elements, and an nField as values at the nodes. Vectors are padded to
 three components, so that the displacements of a plane problem warp the
 mesh, by the filter *Warp By Vector* of ParaView. Tensors are written as
-nine components, row by row. Each group of the domain is written as
-well, as a mask of 0 and 1 named "group:" and the name of the group, so
-that a part of the mesh can be picked out by a threshold.
+nine components, row by row. Except in ".msh", each group of the domain
+is written as well, as a mask of 0 and 1 named "group:" and the name of
+the group, so that a part of the mesh can be picked out by a threshold.
 
 ## Single fields
 

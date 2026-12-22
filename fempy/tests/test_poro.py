@@ -62,7 +62,7 @@ def test_terzaghi():
 
 def test_drained_split_fails_fixed_stress_converges():
     """Incompressible constituents: the plain staggered (drained) split
-    does not contract; the fixed-stress split (beta of the material)
+    does not contract; the fixed-stress split (its parameter from the material)
     does."""
     d, mech, flow, _ = column()
     plain = Analysis(Coupled({"p": flow, "u": mech}, effects=[

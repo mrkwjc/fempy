@@ -441,10 +441,11 @@ class Domain(Pytree):
         r"""
         Return the domain with another measure.
 
-        The measure ``m`` relates the volume of the body to the mesh,
-        :math:`dV = m\, dA`. At most one of the arguments is given, and it
-        replaces the measure that the domain has. Without any, ``m = 1``, and
-        the integrals are per unit of thickness, or of area.
+        The measure :math:`\chi` relates the volume of the body to the mesh,
+        :math:`dV = \chi \, d\Omega`, where :math:`d\Omega` is the element of
+        the mesh. At most one of the arguments is given, and it replaces the
+        measure that the domain has. Without any, :math:`\chi = 1`, and the
+        integrals are per unit of thickness, or of area.
 
         Parameters
         ----------
@@ -464,7 +465,7 @@ class Domain(Pytree):
         axisymmetric : bool, default False
             Whether the body is axisymmetric. The coordinates are ``(r, z)``,
             with ``r = x >= 0`` and the axis at ``x = 0``. The measure is then
-            :math:`m = 2 \pi r`, the full circle.
+            :math:`\chi = 2 \pi r`, the full circle.
 
         Returns
         -------

@@ -16,7 +16,8 @@ level, of the same element size).
 
 Strength reduction: the law of the time t (fempy.of), c / F and
 arctan(tan(phi) / F) with F = max(1, t); psi stays (psi = 0: no
-dilatancy at any F; associated: psi = phi / F). The weight first:
+dilatancy at any F; associated: the potential of the reduced phi,
+tan(psi) = tan(phi) / F). The weight first:
 Material(rho=2, solid=law) with Gravity(10, amplitude=min(t, 1)), in
 10 steps to t = 1 (F = 1); then t (= F) grows from 1 in adaptive steps,
 first dF = 0.0025: IMPL-EX (one linear solve a step, robust also for psi
@@ -24,10 +25,11 @@ first dF = 0.0025: IMPL-EX (one linear solve a step, robust also for psi
 the plastic bands and IMPL-EX's own error resolved: associated flow
 within ~0.8 % of newton's collapse on any mesh) and stops (eta_W, the
 elastic share of the deformation change, below 0.05 over a window: a
-mechanism). The factor of safety: F at the stop. Printed along: eta_W
-and the crest displacement E delta / (gamma H^2) (the total, the weight
-included). Non-associated flow (psi = 0) collapses earlier (no length
-scale: the bands, and so F a little, depend on the mesh and the steps).
+mechanism). The factor of safety: F at the stop. Printed along (by a
+Monitor): the crest displacement E delta / (gamma H^2) (the total, the
+weight included). Non-associated flow (psi = 0) collapses earlier (no
+length scale: the bands, and so F a little, depend on the mesh and the
+steps).
 
 Run from the repository root (or after 'pip install -e .'):
     python verification/slope.py [level] [psi] [D]
@@ -42,8 +44,8 @@ import time
 import jax.numpy as jnp
 import numpy as np
 
-from fempy import (Analysis, Collapse, Dirichlet, Gravity, Material, of,
-                   compilation_cache, shapes)
+from fempy import (Analysis, Collapse, Dirichlet, Gravity, Material,
+                   Monitor, of, compilation_cache, shapes)
 from fempy import materials as M
 from fempy.elements import element
 
@@ -106,8 +108,7 @@ an = Analysis(d, Material(rho=rho, solid=of("t", law, c, phi)),
 
 def delta(an):
     """The crest displacement, E delta / (gamma H^2)."""
-    return float(np.hypot(*np.asarray(an.u.data[crest]))) * E / (
-        gamma * H ** 2)
+    return float(np.hypot(*np.asarray(an.u[crest]))) * E / (gamma * H ** 2)
 
 
 dil = "associated" if psi is None else f"psi = {np.degrees(psi):g} deg"
@@ -116,21 +117,12 @@ print(f"slope 2:1, H = {H:g}, c / (gamma H) = {c / (gamma * H):g}, phi = "
 t0 = time.perf_counter()
 an.run(np.linspace(0.1, 1.0, 10), record=())
 print(f"the weight: E delta / (gamma H^2) = {delta(an):.4f} at the crest")
-print(f"{'F':>7} {'eta_W':>7} {'E delta / (gamma H^2)':>22}")
-history = []
-
-
-def monitor(an):
-    history.append((float(an.t), delta(an)))
-    if len(history) % 20 == 1:          # (one in twenty: many small steps)
-        print(f"{history[-1][0]:7.4f} {col.etas[-1][1]:7.4f} "
-              f"{history[-1][1]:22.4f}")
-
-
+# t is the reduction factor F (one row in twenty: many small steps)
+monitor = Monitor({"delta": delta}, disp=20)
 col = Collapse()                        # (the stop and the steps)
-an.advance(F_max, dF0, stop=col, callback=monitor, on_failure="stop",
-           max_steps=3000, record=())
-steps = f"{len(history)} steps, {time.perf_counter() - t0:.1f} s"
+an.advance(F_max, dF0, stop=col, on_failure="stop", max_steps=3000,
+           record=(), monitor=monitor)
+steps = f"{len(monitor.rows)} steps, {time.perf_counter() - t0:.1f} s"
 if col.reason != "collapse":
     why = col.reason or (f"no convergence at {an.failed:.4f}"
                          if an.failed is not None else an.ended)
@@ -138,4 +130,4 @@ if col.reason != "collapse":
     sys.exit(1)
 print(f"collapse: the factor of safety F = {float(an.t):.4f} (eta_W < "
       f"{col.eta:g} from F = {col.first:.4f}), E delta / (gamma H^2) = "
-      f"{history[-1][1]:.4f} at the crest, {steps}")
+      f"{monitor.rows[-1]['delta']:.4f} at the crest, {steps}")

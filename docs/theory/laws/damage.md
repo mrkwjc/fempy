@@ -27,7 +27,7 @@ measure of the strain (see [](#equivalent-strains)). More precisely, it
 depends on the history of the equivalent strain:
 
 $$
-\kappa = \max_{\tau \le t} e(\tau),
+\kappa = \max_{\xi \le t} e(\xi),
 $$ (dm-history)
 
 i.e. on the largest equivalent strain reached so far. In a step, this
@@ -121,7 +121,7 @@ al.{footcite:p}`peerlings1996`
 
 $$
 d_s = 1 - \frac{\kappa_0}{\kappa} \left( 1 - \alpha
-+ \alpha \, e^{-\beta (\kappa - \kappa_0)} \right).
++ \alpha \, \mathrm{e}^{-\beta (\kappa - \kappa_0)} \right).
 $$ (dm-softening)
 
 Below the strength, $d_s = 0$. In uniaxial tension, on the envelope
@@ -129,7 +129,7 @@ where $e = \kappa$, the stress is thus given by:
 
 $$
 \sigma = E \kappa_0 \left( 1 - \alpha + \alpha \,
-e^{-\beta (\kappa - \kappa_0)} \right).
+\mathrm{e}^{-\beta (\kappa - \kappa_0)} \right).
 $$ (dm-envelope)
 
 The stress falls from the tensile strength $f_t = E \kappa_0$ to the
@@ -159,7 +159,7 @@ the law {class}`Fick(ℓ²) <fempy.materials.Fick>` and a
 {class}`~fempy.model.Reaction` with the coefficient equal to one. This
 reaction drives $e$ towards $\tilde{e}$, which is read from the strain
 of the solid by an {class}`~fempy.materials.of`. The weak form of the
-problem is:
+problem, with a test function $v$, is:
 
 $$
 \int_\Omega \left( \ell^2 \nabla e \cdot \nabla v
@@ -200,10 +200,10 @@ are described by the tensor:
 
 $$
 \mathbf{M} = \sum_i \frac{\langle \varepsilon_i \rangle}
-{\varepsilon_{max}} \, \mathbf{n}_i \otimes \mathbf{n}_i,
+{\varepsilon_{max}} \, \mathbf{m}_i \otimes \mathbf{m}_i,
 $$ (dm-directions)
 
-where $\varepsilon_i$ are the principal strains, $\mathbf{n}_i$ are
+where $\varepsilon_i$ are the principal strains, $\mathbf{m}_i$ are
 their directions and $\varepsilon_{max}$ is the largest of them. Thus
 the equivalent strain $e$ acts in full along the most stretched
 direction, and in proportion to their strains along the other tensile
@@ -218,17 +218,18 @@ $$ (dm-aniso-history)
 
 If the principal directions do not rotate, $\mathbf{K}$ and $\mathbf{M}$
 are coaxial, and Eq. {eq}`dm-aniso-history` keeps the largest strain of
-each direction separately, i.e. $K_i = \max(K_i, e M_i)$. Otherwise the
-new history bounds both the old one and $e \mathbf{M}$ from above, in
-the sense that the differences are positive semidefinite. In either
-case, a direction stretched for the first time starts from the undamaged
-material. The damage of the softening, $\mathbf{D}_s$, is the tensor of
-the same principal directions as $\mathbf{K}$, with the principal values
-$d_s(K_i)$ of Eq. {eq}`dm-softening`. The fatigue damage $\mathbf{F}$ is
-also a tensor. Its increments, given by the fatigue law (see
-[](#fatigue)), are added along the current tension, i.e. $\mathbf{F}
-\leftarrow \mathbf{F} + \Delta d_f \, \mathbf{M}$. The two are combined
-as in Eq. {eq}`dm-combined`:
+each direction separately, i.e. $K_i = \max(K_i, e M_i)$, where $K_i$
+and $M_i$ are the principal values of $\mathbf{K}$ and $\mathbf{M}$.
+Otherwise the new history bounds both the old one and $e \mathbf{M}$
+from above, in the sense that the differences are positive semidefinite.
+In either case, a direction stretched for the first time starts from the
+undamaged material. The damage of the softening, $\mathbf{D}_s$, is the
+tensor of the same principal directions as $\mathbf{K}$, with the
+principal values $d_s(K_i)$ of Eq. {eq}`dm-softening`. The fatigue
+damage $\mathbf{F}$ is also a tensor. Its increments, given by the
+fatigue law (see [](#fatigue)), are added along the current tension,
+i.e. $\mathbf{F} \leftarrow \mathbf{F} + \Delta d_f \, \mathbf{M}$. The
+two are combined as in Eq. {eq}`dm-combined`:
 
 $$
 \mathbf{D} = \mathbf{I} - (\mathbf{I} - \mathbf{D}_s)^{1/2}
@@ -280,38 +281,38 @@ law is defined by a function $G(S, R)$, and each step of a reloading
 adds the following increment:
 
 $$
-\Delta d_f = G \big|_{x = \min(e, \kappa_n)}
-- G \big|_{x = \max(e_n, e_{rev})},
+\Delta d_f = G \big|_{\eta = \min(e, \kappa_n)}
+- G \big|_{\eta = \max(e_n, e_{rev})},
 $$ (dm-fatigue-step)
 
-where $G$ is evaluated at $S$ and $R$ of Eq. {eq}`dm-ratios`, with $x$
-in place of $e$. At a constant damage, the increments of a reloading
-form a telescoping sum. Thus a reloading from $e_{rev}$ to $e_{max}$
-adds $G(S_{max}, R) - G(S_{rev}, 1)$. In the anisotropic law, the
-increment is added to the tensor of the fatigue damage along the current
-tension, $\mathbf{F} \leftarrow \mathbf{F} + \Delta d_f \, \mathbf{M}$,
-and enters the damage by Eq. {eq}`dm-aniso-combined`.
+where $G$ is evaluated at $S$ and $R$ of Eq. {eq}`dm-ratios`, with
+$\eta$ in place of $e$. At a constant damage, the increments of a
+reloading form a telescoping sum. Thus a reloading from $e_{rev}$ to
+$e_{max}$ adds $G(S_{max}, R) - G(S_{rev}, 1)$. In the anisotropic law,
+the increment is added to the tensor of the fatigue damage along the
+current tension, $\mathbf{F} \leftarrow \mathbf{F} + \Delta d_f \,
+\mathbf{M}$, and enters the damage by Eq. {eq}`dm-aniso-combined`.
 
 The semi-logarithmic S-N line of concrete
 ({class}`~fempy.materials.SemiLog`), after Aas-Jakobsen and after
 Tepfers and Kutti{footcite:p}`tepfers1979`, is given by:
 
 $$
-S = 1 - \beta \, (1 - R) \log_{10} N.
+S = 1 - \beta_f \, (1 - R) \log_{10} N.
 $$ (dm-sn)
 
 It gives the life of $N$ cycles between the stresses $R \sigma_{max}$
-and $\sigma_{max} = S f_t$. The slope of the line is $\beta = 0.064$
+and $\sigma_{max} = S f_t$. The slope of the line is $\beta_f = 0.064$
 after Aas-Jakobsen, for compression, and $0.0685$ after Tepfers and
 Kutti, which also holds in tension{footcite:p}`tepfers1979b`. In fempy,
 the line is interpreted as a linear decline of the residual strength.
 This means that each cycle adds $(1 - S) / N$ to the damage, so that
 under a constant amplitude the strength $(1 - d) f_t$ falls to the
-stress $\sigma_{max}$ after $N$ cycles. This behavior follows from the
+stress $\sigma_{max}$ after $N$ cycles. This behaviour follows from the
 function:
 
 $$
-G = (1 - S) \, 10^{-(1 - S) / (\beta (1 - R))},
+G = (1 - S) \, 10^{-(1 - S) / (\beta_f (1 - R))},
 $$ (dm-semilog)
 
 which vanishes at $R = 1$, so that a cycle adds $G(S_{max}, R) = (1 - S)
@@ -320,13 +321,15 @@ since the damage reduces the stiffness and the strength together. Under
 a constant amplitude this happens after $N$ cycles, as in the linear
 rule of Palmgren and Miner{footcite:p}`miner1945`. However, under
 variable amplitudes the sum $\sum n_i / N_i$ at failure depends on the
-order of the loadings. The function $G$ grows with $S$ up to $S = 1 -
-\beta (1 - R) / \ln 10$, which corresponds to $N = e \approx 2.7$
-cycles, i.e. to a static loading. The ratio $S$ is capped at this value,
-so that the increments remain non-negative. Under load control the life
-is equal to $N$, since the S-N lines are obtained from load-controlled
-tests. Under strain control, on the other hand, the life is longer,
-since the damage lowers $\sigma / f_t$.
+order of the loadings. Here $n_i$ is the number of cycles of the $i$-th
+amplitude, and $N_i$ is the life under this amplitude. The function $G$
+grows with $S$ up to $S = 1 - \beta_f (1 - R) / \ln 10$, which
+corresponds to $N = \mathrm{e} \approx 2.7$ cycles, i.e. to a static
+loading. The ratio $S$ is capped at this value, so that the increments
+remain non-negative. Under load control the life is equal to $N$, since
+the S-N lines are obtained from load-controlled tests. Under strain
+control, on the other hand, the life is longer, since the damage lowers
+$\sigma / f_t$.
 
 The power law ({class}`~fempy.materials.Power`) is given by:
 
@@ -335,8 +338,9 @@ $$
 G = \frac{c \, S^{m + 1}}{m + 1},
 $$ (dm-power)
 
-so that a cycle from $S_{min}$ to $S_{max}$ adds $c \, (S_{max}^{m+1} -
-S_{min}^{m+1}) / (m + 1)$.
+where $c$ is the rate of the damage at the strength, i.e. at $S = 1$,
+and $m$ is an exponent. Thus a cycle from $S_{min}$ to $S_{max}$ adds $c
+\, (S_{max}^{m+1} - S_{min}^{m+1}) / (m + 1)$.
 
 Two simplifications of the fatigue laws should be noted. First, $R \ge
 0$, so that a compressive minimum of the cycle is counted as $R = 0$,
@@ -358,6 +362,50 @@ solvable, where the tangent of the softening is no longer positive
 definite. However, neither of them introduces a length scale. Therefore
 the mesh dependence is removed only by the gradient formulation.
 
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $d$ | damage | state `"damage"` of {class}`~fempy.materials.Damage` |
+| $e$ | equivalent strain | `e` of {class}`~fempy.materials.Damage` |
+| $\kappa$ | history of the equivalent strain, Eq. {eq}`dm-history` | state `"kappa"` |
+| $d_s$ | damage of the softening, Eq. {eq}`dm-softening` | {meth}`~fempy.materials.Damage.softening` |
+| $d_f$ | damage of the fatigue | state `"fatigue"` |
+| $d_{max}$ | largest damage | `dmax` |
+| $v_c$ | crack volume, Eq. {eq}`dm-crack` | state `"crack"` |
+| $\kappa_0$ | equivalent strain at the strength | `kappa0` |
+| $\alpha$, $\beta$ | share of the strength lost and rate of the softening | `alpha`, `beta` of {class}`~fempy.materials.Damage` |
+| $k$ | ratio of the compressive to the tensile strength | `k` of {class}`~fempy.materials.Damage` and {func}`~fempy.materials.equivalent_strain` |
+| $\nu$ | Poisson's ratio in the equivalent strain, Eq. {eq}`dm-devree` | `nu` of {class}`~fempy.materials.Damage` and {func}`~fempy.materials.equivalent_strain` |
+| $e_n$, $e_{rev}$ | equivalent strain at the last step and at the last reversal | state `"e_old"`, `"e_rev"` |
+| $I_1$, $J_2$ | trace of the strain and second invariant of its deviator | |
+| $\varepsilon_i$, $\varepsilon_{max}$ | principal strains and the largest of them | |
+| $\sigma$ | uniaxial stress | |
+| $f_t$ | tensile strength, $E \kappa_0$ | |
+| $\ell$ | internal length | `D` of {class}`~fempy.materials.Fick`, equal to $\ell^2$ |
+| $\tilde{e}$ | local equivalent strain, Eqs. {eq}`dm-devree` and {eq}`dm-mazars` | {func}`~fempy.materials.equivalent_strain`, {func}`~fempy.materials.tensile_strain` |
+| $v$ | test function | |
+| $\mathbf{D}$ | damage tensor | state `"damage"` of {class}`~fempy.materials.AnisotropicDamage` |
+| $\boldsymbol{\Phi}$ | $(\mathbf{I} - \mathbf{D})^{1/4}$, Eq. {eq}`dm-aniso` | |
+| $W$ | strain energy at a fixed damage | |
+| $\tilde{\boldsymbol{\varepsilon}}$ | effective strain | |
+| $\mathbf{M}$, $M_i$ | tensor of the tensile directions, Eq. {eq}`dm-directions`, and its principal values | |
+| $\mathbf{m}_i$ | principal directions of the strain | |
+| $\mathbf{K}$, $K_i$ | history tensor, Eq. {eq}`dm-aniso-history`, and its principal values | state `"kappa"` of {class}`~fempy.materials.AnisotropicDamage` |
+| $\mathbf{D}_s$ | damage tensor of the softening | |
+| $\mathbf{F}$ | fatigue damage tensor | state `"fatigue"` of {class}`~fempy.materials.AnisotropicDamage` |
+| $S$, $R$ | ratio of the stress to the strength and ratio of the reloading, Eq. {eq}`dm-ratios` | `S`, `R` of {meth}`SemiLog.life <fempy.materials.SemiLog.life>` |
+| $G$ | function of a fatigue law | `G` of {class}`~fempy.materials.Fatigue` |
+| $\beta_f$ | slope of the S-N line, Eq. {eq}`dm-sn` | `beta` of {class}`~fempy.materials.SemiLog` |
+| $N$ | life, i.e. the number of cycles to failure | {meth}`SemiLog.life <fempy.materials.SemiLog.life>` |
+| $n_i$, $N_i$ | number of cycles of the $i$-th amplitude and life under it | |
+| $c$, $m$ | rate at the strength and exponent of the power law | `c`, `m` of {class}`~fempy.materials.Power` |
+| $\tau$ | relaxation time of the delayed damage | `tau` of {class}`~fempy.materials.Delayed` |
+| $\omega$ | wavenumber of a source of Eq. {eq}`dm-gradient` | |
+
 ## Verification
 
 The laws are verified by the tests in `fempy/tests/test_damage.py` and
@@ -367,8 +415,8 @@ considered:
 - The equivalent strains are checked in uniaxial tension and
   compression, together with their finite derivatives at zero strain.
 - The gradient equation {eq}`dm-gradient` is compared with the
-  closed-form solution $e = \cos(k x) / (1 + \ell^2 k^2)$ for the source
-  $\cos(k x)$.
+  closed-form solution $e = \cos(\omega x) / (1 + \ell^2 \omega^2)$ for
+  the source $\cos(\omega x)$ with the wavenumber $\omega$.
 - The softening {eq}`dm-envelope` is checked in uniaxial strain.
 - A bar with a weak element is pulled beyond the peak. With the local
   law the strain localizes in one element and the force depends on the
@@ -377,7 +425,7 @@ considered:
   {eq}`dm-fatigue-step`, and the life under load control with Eq.
   {eq}`dm-sn`. Moreover, the counting only on reloading below the
   envelope, the power law and the anisotropic law are checked. The
-  derivative of the fatigue damage with respect to $\beta$ is compared
+  derivative of the fatigue damage with respect to $\beta_f$ is compared
   with finite differences.
 - For the anisotropic law, the isotropic limit is checked first, i.e. an
   isotropic history gives the isotropic law. Then a uniaxial tension is

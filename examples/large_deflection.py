@@ -2,19 +2,21 @@ r"""
 Large deflection of a cantilever
 ================================
 
-Let us consider the beam of the cantilever example, now in plane strain
-and loaded at its end by a vertical force :math:`P`. The force is a dead
-load, i.e. its direction does not follow the rotating end, and it is large
-enough to bend the beam through about 70 degrees. Since the displacements
-are no longer small, the strain energy is written with the deformation
-gradient :math:`\mathbf{F} = \mathbf{I} + \nabla \mathbf{u}`. The material
-is compressible Neo-Hookean, with the energy in plane strain given by:
+Let us consider a beam like that of the :ref:`cantilever example
+<sphx_glr_examples_cantilever.py>`, but twice as slender, :math:`L = 10`
+and :math:`H = 0.5`, now in plane strain and loaded at its end by a
+vertical force :math:`P`. The force is a dead load, i.e. its direction
+does not follow the rotating end, and it is large enough to bend the beam
+through about 70 degrees. Since the displacements are no longer small, the
+strain energy is written with the deformation gradient :math:`\mathbf{F} =
+\mathbf{I} + \nabla \mathbf{u}`. The material is compressible neo-Hookean,
+with the energy in plane strain given by:
 
 .. math::
 
     \psi = \frac{\mu}{2} (I_1 - 3) - \mu \ln J + \frac{\lambda}{2}
     (\ln J)^2, \qquad I_1 = \operatorname{tr}(\mathbf{F}^T \mathbf{F})
-    + 1, \quad J = \det \mathbf{F},
+    + 1, \quad J = \det \mathbf{F}.
 
 For small strains it reduces to linear elasticity with the Lamé constants
 :math:`\lambda` and :math:`\mu`. In what follows, the energy is written
@@ -47,11 +49,10 @@ from fempy import (dofs, energy, load, nField, newton, residual, shapes,
 # %%
 # The strain energy
 # -----------------
-# The energy is written for one point in plain ``jax.numpy``. Its
-# arguments ``u`` and ``gu`` are the displacement and its gradient at the
-# point, and ``x`` are the coordinates of the point. The function
-# :func:`~fempy.assembly.energy` turns it into a kernel, whose residual and
-# tangent are the first and the second derivative of the energy.
+# The energy is written in plain ``jax.numpy``. Its arguments ``u`` and
+# ``gu`` are the displacement and its gradient at a point, and ``x`` are
+# the coordinates of the point. The function
+# :func:`~fempy.assembly.energy` turns it into a kernel.
 
 L, H = 10.0, 0.5
 E, nu = 1.0, 0.3
@@ -141,7 +142,7 @@ for alpha, x, sol in history[1::3]:
             H / 2 - L * np.cumsum(np.sin(th) * ds), "r--", lw=1)
     ax.annotate(f"{alpha:g}", x[tip].mean(0), xytext=(6, -10),
                 textcoords="offset points", va="top")
-ax.plot([], [], "b-", label="FE, Neo-Hooke")
+ax.plot([], [], "b-", label="FE, neo-Hookean")
 ax.plot([], [], "r--", label="elastica (centreline)")
 ax.set_aspect("equal")
 ax.grid(True, color="0.85", lw=0.5)

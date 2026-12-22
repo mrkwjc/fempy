@@ -61,7 +61,7 @@ Prandtl{footcite:p}`prandtl1921` as follows:
 $$
 \begin{aligned}
 q_u &= c N_c, \qquad N_c = (N_q - 1) \cot\varphi, \\
-N_q &= e^{\pi \tan\varphi} \tan^2\left(\frac{\pi}{4} + \frac{\varphi}{2}\right),
+N_q &= \mathrm{e}^{\pi \tan\varphi} \tan^2\left(\frac{\pi}{4} + \frac{\varphi}{2}\right),
 \end{aligned}
 $$ (vf-prandtl)
 
@@ -70,22 +70,24 @@ footing, under which a rigid wedge of the soil moves with the footing,
 and for a smooth one, which slips freely on the soil.
 
 Half of the footing is modelled, by symmetry. The mesh is graded towards
-the edge of the footing, with $4 \cdot 2^n$ elements under the half of
-the footing at the level $n$, and the domain extends to 1.5 times the
-size of Prandtl's mechanism. The elements are quadrilaterals of 8 nodes
-with reduced integration. The full integration locks, since the plastic
-flow ties the volumetric strain to the shear strain by the dilatancy,
-which is a constraint similar to the incompressibility. The soil has
-$c = 1$, $E = 1000 \, c$ and $\nu = 0.3$, and the following models of
-the soil are compared (see
+the edge of the footing, with 3, 7 and 15 elements under the half of the
+footing at levels 0, 1 and 2. The modelled half of the domain is
+$\max(12 b, 1.5 x_m)$ wide and 0.85 times as deep, where $x_m$ is the
+distance from the centre of the footing to the point at which Prandtl's
+mechanism reaches the surface. The elements are quadrilaterals of 8
+nodes with reduced integration. The full integration locks, since the
+plastic flow ties the volumetric strain to the shear strain by the
+dilatancy, which is a constraint similar to the incompressibility. The
+soil has $c = 1$, $E = 1000 \, c$ and $\nu = 0.3$, and the following
+models of the soil are compared (see
 [Plasticity](laws/plasticity.md#yield-surfaces)):
 
-- `dp`, the surface of Drucker and Prager fitted to that of Mohr and
-  Coulomb in plane strain, with the potential of Drucker and Prager;
-- `mc`, the surface of Mohr and Coulomb with its own potential,
-  integrated by the closed-form return in the principal stresses;
-- `mcs`, the surface of Mohr and Coulomb rounded at its edges, with the
-  potential of Drucker and Prager of the same fit.
+- `dp`, the Drucker-Prager surface fitted to the Mohr-Coulomb one in
+  plane strain, with the Drucker-Prager potential;
+- `mc`, the Mohr-Coulomb surface with its own potential, integrated by
+  the closed-form return in the principal stresses;
+- `mcs`, the Mohr-Coulomb surface rounded at its edges, with the
+  Drucker-Prager potential of the same fit.
 
 The limit load is reached in two ways. In the first, Newton's method is
 used with adaptive steps of the settlement and a line search. The run
@@ -114,7 +116,7 @@ of Eq. {eq}`vf-prandtl`:
 
 The meshes have 270, 1248 and 5412 elements at $\varphi = 0°$ and $20°$,
 and 285, 1353 and 5865 at $\varphi = 30°$. At every angle, the error
-decreases 2.6–3.1 times from one level to the next, and it is 0.6–0.7 %
+decreases 2.5–3.3 times from one level to the next, and it is 0.6–0.7 %
 at level 2. The model `mcs` takes 141 steps at level 1, against 15 of
 the model `mc`, and therefore it is given only at levels 0 and 1. Its
 flow is not associated in the deviatoric plane, and its steps stay short
@@ -141,10 +143,11 @@ python verification/footing.py 30 1 mc rough implex
 
 Once the limit load is reached, its derivative with respect to $\varphi$
 is computed by forward-mode automatic differentiation through the whole
-run, and it is compared with Prandtl's $c \, dN_c / d\varphi$. The
-latter equals $\pi^2 / 2 + 2 \pi + 2 = 13.218$ at $\varphi = 0$, 53.817
-at $\varphi = 20°$ and 137.504 at $\varphi = 30°$, per radian. The
-ratios of the computed derivatives to these values are as follows:
+run, and it is compared with Prandtl's $c \, \mathrm{d}N_c /
+\mathrm{d}\varphi$. The latter equals $\pi^2 / 2 + 2 \pi + 2 = 13.218$
+at $\varphi = 0$, 53.817 at $\varphi = 20°$ and 137.504 at $\varphi =
+30°$, per radian. The ratios of the computed derivatives to these values
+are as follows:
 
 | $\varphi$ | Model | Level 0 | Level 1 | Level 2 |
 |---|---|---|---|---|
@@ -217,10 +220,10 @@ The slope of Griffiths and Lane{footcite:p}`griffiths1999` (their
 example 1) is of the height $H = 10$, inclined at 2:1 (26.6°), with the
 unit weight $\gamma = 20$, the cohesion $c = 0.05 \, \gamma H$, the
 friction angle $\varphi = 20°$, $E = 10^5$ and $\nu = 0.3$. The soil is
-modelled by the surface of Drucker and Prager, and the foundation layer
-under the slope extends to the depth $D H$ below the crest. Griffiths
-and Lane consider $D = 1$, i.e. a base at the level of the toe, and they
-give the factor of safety 1.4. The charts of Bishop and
+modelled by the Drucker-Prager surface, and the foundation layer under
+the slope extends to the depth $D H$ below the crest. Griffiths and Lane
+consider $D = 1$, i.e. a base at the level of the toe, and they give the
+factor of safety 1.4. The charts of Bishop and
 Morgenstern{footcite:p}`bishop1960` give 1.38.
 
 The factor of safety is computed by strength reduction. The weight is
@@ -268,25 +271,26 @@ pressure dissipates, and the capacity rises to the drained one. The rate
 enters through the normalized velocity
 
 $$
-V = \frac{v B}{c_v}, \qquad c_v = k M,
+V = \frac{v B}{c_v}, \qquad c_v = k \, M_{oed},
 $$ (vf-velocity)
 
 where $v$ is the rate of the settlement, $k$ is the permeability divided
-by the unit weight of the water, and $M$ is the oedometric modulus.
-Finnie and Randolph{footcite:p}`finnie1994` give the response as
-undrained above $V \approx 10$ and as drained below $V \approx 0.01$.
+by the unit weight of the water, and $M_{oed}$ is the oedometric
+modulus. Finnie and Randolph{footcite:p}`finnie1994` give the response
+as undrained above $V \approx 10$ and as drained below $V \approx 0.01$.
 
-The clay is described by Biot's consolidation, with the plasticity of
-Mohr and Coulomb acting on the effective stress (see [Coupled
-fields](methods/coupling.md#biots-consolidation)). It has $c' = 1$,
-$\varphi' = 25°$, $\psi = 0$, $E = 1000 \, c'$, $\nu = 0.3$ and the
-buoyant weight $\gamma' B / c' = 1$, and it is at rest at the start,
-with $K_0 = 1 - \sin\varphi'$. The footing is rough and impermeable, and
-the mesh is that of the footing above. The displacement is interpolated
-on quadrilaterals of 8 nodes and the pressure on their corner nodes, and
-the plastic law is integrated by IMPL-EX. The capacity is taken as the
-load at the settlement $0.1 \, B$, and it is compared with two
-references computed on the same mesh:
+The clay is described by Biot's consolidation, with Mohr-Coulomb
+plasticity acting on the effective stress (see [Coupled
+fields](methods/coupling.md#biots-consolidation)). It has the effective
+cohesion $c' = 1$, the effective friction angle $\varphi' = 25°$,
+$\psi = 0$, $E = 1000 \, c'$, $\nu = 0.3$ and the buoyant weight
+$\gamma' B / c' = 1$, and it is at rest at the start, with the
+coefficient of the earth pressure at rest $K_0 = 1 - \sin\varphi'$. The
+footing is rough and impermeable, and the mesh is that of the footing
+above. The displacement is interpolated on quadrilaterals of 8 nodes and
+the pressure on their corner nodes, and the plastic law is integrated by
+IMPL-EX. The capacity is taken as the load at the settlement $0.1 \, B$,
+and it is compared with two references computed on the same mesh:
 
 - the undrained capacity $q_\mathrm{un}$, by total stresses, with the
   surface of Tresca and the undrained strength of the clay at rest,
@@ -330,18 +334,19 @@ The apparent conductivity of a cell of a random medium depends on the
 size of the cell and on its boundary conditions, and it tends to the
 effective conductivity as the cell grows. As in example 2 of
 Wojciechowski{footcite:p}`wojciechowski2023`, let us consider a
-two-phase medium of $F \times F$ square voxels of the size $d$. Each
+two-phase medium of $W \times W$ square voxels of the size $d$. Each
 voxel has the conductivity $k = 10$ with the probability 0.4, and $k =
-1$ otherwise. The medium is cut into square windows of $L = 2, 4, \dots,
-F$ voxels, each window is a cell, and the mean of $(k_{xx} + k_{yy}) /
-2$ over the windows of one size is computed under the following
-conditions (see
+1$ otherwise. The medium is cut into square windows of the side $L = 2
+d, 4 d, \dots, W d$, each window is a cell, and the mean of the apparent
+conductivity $(k_{xx} + k_{yy}) / 2$ over the windows of one size is
+computed under the following conditions (see
 [Constraints](methods/constraints.md#conditions-of-a-cell)):
 
 - the minimal kinematic conditions, under which the mean is taken of the
   resistivities;
-- the generalized conditions with $\ell / d = 1$ and $0.33$, and the
-  self-consistent ones with $\ell / d = 0.33$;
+- the generalized conditions, whose springs have the length $\ell$, with
+  $\ell / d = 1$ and $0.33$, and the self-consistent ones with $\ell /
+  d = 0.33$;
 - the periodic conditions, on a medium which is not periodic;
 - the kinematic uniform conditions.
 
@@ -363,10 +368,10 @@ voxels, with the conducting fraction 0.376, the means are as follows:
 The bounds of Voigt and Reuss of this medium are 4.3838 and 1.5114. The
 minimal and the kinematic uniform means are monotonic, and at every $L$
 they bound the other means. The interval between them narrows from
-1.78–3.98 at $L = 2$ to 2.50–2.69 at $L = 32$. The generalized means lie
-between them, and they change less with $L$ for the larger $\ell$. The
-same bounds hold for a medium of $16 \times 16$ voxels. The results are
-reproduced by the commands
+1.78–3.98 at $L = 2 d$ to 2.50–2.69 at $L = 32 d$. The generalized means
+lie between them, and they change less with $L$ for the larger $\ell$.
+The same bounds hold for a medium of $16 \times 16$ voxels. The results
+are reproduced by the commands
 
 ```
 python verification/sve_size.py
@@ -374,6 +379,44 @@ python verification/sve_size.py 32
 ```
 
 for the media of $16 \times 16$ and $32 \times 32$ voxels.
+
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $B$, $b$ | width and half-width of a footing | |
+| $c$ | cohesion | `c` of {class}`~fempy.materials.DruckerPrager` and {class}`~fempy.materials.MohrCoulomb` |
+| $\varphi$ | friction angle | `phi` of {class}`~fempy.materials.DruckerPrager` and {class}`~fempy.materials.MohrCoulomb` |
+| $q_\mathrm{lim}$ | limit load of a footing | |
+| $q_u$ | limit load of Prandtl, Eq. {eq}`vf-prandtl` | |
+| $N_c$, $N_q$ | bearing capacity factors, Eq. {eq}`vf-prandtl` | |
+| $x_m$ | distance from the centre of a footing to the edge of Prandtl's mechanism at the surface | |
+| $\gamma$ | unit weight of the soil | `gamma` of {func}`~fempy.geomechanics.geostatic` |
+| $q_u^\gamma$ | limit load of Terzaghi's superposition, Eq. {eq}`vf-terzaghi` | |
+| $N_\gamma$ | bearing capacity factor of the weight | |
+| $\psi$ | dilatancy angle | `phi` of the potential `g` of {class}`~fempy.materials.Plastic` |
+| $H$ | height of the slope | |
+| $D$ | depth of the base below the crest, relative to $H$ | |
+| $F$ | factor of safety, i.e. the factor of the strength reduction, Eq. {eq}`vf-reduction` | |
+| $c_F$, $\varphi_F$ | reduced cohesion and friction angle, Eq. {eq}`vf-reduction` | |
+| $V$ | normalized velocity, Eq. {eq}`vf-velocity` | |
+| $v$ | rate of the settlement | |
+| $c_v$ | coefficient of consolidation, Eq. {eq}`vf-velocity` | |
+| $k$ | conductivity, for the clay the permeability divided by the unit weight of the water | `K` of {class}`~fempy.materials.Darcy`, `k` of {class}`~fempy.materials.Fourier` |
+| $M_{oed}$ | oedometric modulus | |
+| $c'$, $\varphi'$ | effective cohesion and friction angle | `c`, `phi` of {class}`~fempy.materials.MohrCoulomb` |
+| $\gamma'$ | buoyant unit weight | `gamma` of {func}`~fempy.geomechanics.geostatic` |
+| $K_0$ | coefficient of the earth pressure at rest | `K0` of {func}`~fempy.geomechanics.geostatic` |
+| $q_\mathrm{un}$ | undrained capacity of a footing on clay | |
+| $V_{50}$ | normalized velocity at half of the drained gain | |
+| $W$ | number of voxels on a side of a medium | |
+| $d$ | size of a voxel | |
+| $L$ | side of a window, i.e. of a cell | |
+| $k_{xx}$, $k_{yy}$ | components of the apparent conductivity of a cell | {func}`~fempy.homogenization.apparent` |
+| $\ell$ | length of the springs of the generalized conditions | `ell` of {class}`~fempy.constraints.Generalized` |
 
 ## References
 

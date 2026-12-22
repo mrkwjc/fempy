@@ -31,8 +31,10 @@ example by :func:`jax.grad`, these attributes carry derivatives.
 Afterwards, they are plain arrays, from which the next solve starts.
 
 The cells of homogenization (representative or statistical volume
-elements) are solved under boundary conditions driven by a Macro. From the
-stiffest to the softest, these conditions are:
+elements) are solved under boundary conditions driven by a Macro. The
+affine conditions give the stiffest apparent tensor and the minimal ones the
+softest. The periodic and the generalized conditions lie in between, in an
+order that depends on the springs and on the cell. These conditions are:
 
 - :class:`Affine`, the kinematic uniform conditions (KUBC). The
   displacement is linear on the boundary, ``u = H x``.
@@ -135,7 +137,7 @@ class Rotation:
 
     As the ``transform`` of a :class:`Tie`, the rotation maps the master
     points onto their slaves, :math:`\mathbf{x}' = \mathbf{Q} (\mathbf{x} -
-    \mathbf{c}) + \mathbf{c}`. It also rotates the components of a vector
+    \mathbf{x}_0) + \mathbf{x}_0`. It also rotates the components of a vector
     unknown, as needed for cyclic symmetry.
 
     Parameters
@@ -147,7 +149,7 @@ class Rotation:
         Direction of the axis in three dimensions, of any length. It is not
         used in two dimensions.
     center : array_like, default 0.0
-        Centre ``c``, a point of the axis.
+        Centre :math:`\mathbf{x}_0`, a point of the axis.
 
     See Also
     --------
@@ -902,26 +904,28 @@ class Tie:
     ValueError
         When the tie is solved, if the nodes do not pair, if ``R`` is
         singular or of a wrong shape, or if the ties contradict each other or
-        the fixed values (see Notes).
+        the prescribed values (see Notes).
 
     See Also
     --------
     Periodic : Ties by a translation.
     Affine : Nodes that follow a linear field.
 
-    Notes
-    -----
-    The ties of a system are resolved together when the solve starts. A node
-    may be tied more than once, as the corner of a periodic cell is. The
-    nodes linked to each other form a class with one free node, which the
-    others follow. A fixed value of any node of a class fixes the whole
-    class. A closed loop of ties determines the components on which it acts.
-    For example, an antiperiodic corner is zero, and so is a vector on the
-    axis of a rotation. Loops and fixed values that contradict each other are
-    errors.
+    Notes ----- The ties of a system are resolved together when the solve
+    starts. A node may be tied more than once, as the corner of a periodic cell
+    is. The nodes linked to each other form a class, with one node as its
+    representative, which the others follow. A fixed component of any node of a
+    class gives an equation for the representative, and the components that it
+    determines are fixed in the whole class. A closed loop of ties determines
+    the components on which it acts. For example, an antiperiodic corner is
+    zero, and so are the components of a vector normal to the axis of a
+    rotation, at a node on the axis. Loops and prescribed values that
+    contradict each other are errors.
 
     The start of the solve is projected onto the ties. The solved system is
-    ``T^T K T``, with ``u = T u_r + c`` in terms of the free nodes ``u_r``.
+    :math:`\mathbf{T}^T \mathbf{K} \mathbf{T}`, with :math:`\mathbf{u} =
+    \mathbf{T} \tilde{\mathbf{u}} + \mathbf{c}` in terms of the values
+    :math:`\tilde{\mathbf{u}}` of the representatives.
     It is symmetric if ``K`` is, so that every solver accepts it.
 
     Where the ties close a loop, only the sum of the forces at a node is
@@ -1454,7 +1458,7 @@ class Lagrange:
         .. math::
 
             \mathbf{g}(\mathbf{u}) = \int \boldsymbol{\varphi}(\mathbf{u},
-            \nabla \mathbf{u}, \mathbf{x}) \, dV - \mathbf{g}_0
+            \nabla \mathbf{u}, \mathbf{x}) \, dV - \bar{\mathbf{g}}
 
         The second derivatives enter the tangent. Therefore, the convergence
         is quadratic also for a nonlinear function.
@@ -1469,7 +1473,7 @@ class Lagrange:
         *params : optional
             Parameters of ``phi``, such as fields.
         value : float or array_like, default 0.0
-            Value ``g_0`` of the integral.
+            Value :math:`\bar{\mathbf{g}}` of the integral.
         macro, macro_map : optional
             Macroscopic gradient and its map, as in :class:`Lagrange`.
 
@@ -1608,7 +1612,7 @@ class MacroEnergy:
 
     .. math::
 
-        E(\mathbf{u}, \mathbf{H}) = \int \psi(\mathbf{u}, \nabla
+        U(\mathbf{u}, \mathbf{H}) = \int \psi(\mathbf{u}, \nabla
         \mathbf{u}, \mathbf{x}, \mathbf{H}) \, dV
 
     is added to the energy of the system. An example is the energy of springs
@@ -1652,7 +1656,7 @@ class MacroEnergy:
     -----
     The derivatives of the energy by the unknown enter the residual and the
     tangent. Its derivative by ``H`` enters the reactions on the gradient, so
-    that the flux of the Macro includes ``(1 / V) dE/dH``. The mixed
+    that the flux of the Macro includes ``(1 / V) dU/dH``. The mixed
     derivatives couple the two. Therefore, the gradient may be given, unknown
     or mixed.
 
@@ -1969,9 +1973,10 @@ class Generalized:
         \mathbf{w} = \mathbf{u} - \mathbf{H} (\mathbf{x} - \mathbf{x}_c).
 
     The springs stand for the material outside of the cell. Their stiffness
-    :math:`\mathbf{D} = \mathbf{Q}(\mathbf{n}) / \ell` follows from the
-    stiffness tensor of that material, by the acoustic tensor :math:`Q_{ik} =
-    C_{ijkl} n_j n_l`, and from a length :math:`\ell`. The conditions tend to
+    :math:`\mathbf{D} = \mathbf{n} \cdot \mathbb{C} \cdot \mathbf{n} / \ell`
+    follows from the stiffness tensor of that material, by its acoustic
+    tensor, :math:`D_{ik} = C_{ijkl} n_j n_l / \ell`, and from a length
+    :math:`\ell`. The conditions tend to
     those of :class:`Affine` for :math:`\ell \to 0`, and to those of
     :class:`Minimal` for :math:`\ell \to \infty`. The apparent stiffness lies
     between the two. The mesh does not need to be periodic. The springs fix
@@ -2082,7 +2087,10 @@ class Generalized:
     ``D`` and ``value`` are data of the springs, so that a change of them
     does not compile the solution again. They are differentiated if they are
     traced by JAX. The ``value`` is differentiated for a closed boundary
-    only.
+    only. The operator of the average, the normals of the springs and the
+    default volume are computed when the conditions are made. Therefore,
+    they are not differentiated with respect to the coordinates of the
+    nodes.
 
     References
     ----------
@@ -2273,7 +2281,10 @@ class Minimal:
     value`` and of its rotation over the boundary. Therefore, no nodes need to
     be fixed. The multipliers of these equations are zero by equilibrium. The
     matrix of the system is singular without the multipliers, so that a
-    direct solver is needed, not an iterative one.
+    direct solver is needed, not an iterative one. The operators of the
+    average and of the rigid motions, and the default volume, are computed
+    when the conditions are made. Therefore, they are not differentiated with
+    respect to the coordinates of the nodes.
 
     If holes cut the boundary, the average is that of the fluctuation, as in
     :class:`Generalized`. It then leaves fewer rigid motions free. The
@@ -2697,11 +2708,11 @@ class _Reduction:
             x = np.linalg.lstsq(CJ, gr, rcond=None)[0]
             err = np.abs(CJ @ x - gr).max()
             if err > 1e-8 * max(np.abs(gr).max(), np.abs(x).max(), 1e-300):
-                raise ValueError(f"inconsistent ties and fixed values at "
+                raise ValueError(f"inconsistent ties and prescribed values at "
                                  f"node {r} (mismatch {err:.3e})")
             if gz.size and np.abs(gz[a:z]).max() > 1e-8 * size:
                 raise ValueError(
-                    f"the fixed value at node {r} depends on a "
+                    f"the prescribed value at node {r} depends on a "
                     "stress-controlled Macro component: fix only the "
                     "representative node of a tied class (e.g. one corner)")
             rfix.append(r * k + J)

@@ -35,13 +35,16 @@ def ramp(t):
     return t
 
 
+def pull(an):
+    return an.reaction["right"][:, 0].sum()
+
+
 def force(E, sy, u):
     law = M.Plastic(M.isotropic(E, 0.3), M.Mises(sy))
     an = Analysis(d, law, constraints=[
         Dirichlet("left", comps=0), Dirichlet("bottom", comps=1),
         Dirichlet("right", u, comps=0, amplitude=ramp)])
-    results = an.run(times, record={
-        "P": lambda an: an.reaction["right"][:, 0].sum()})
+    results = an.run(times, record={"P": pull})
     return jnp.stack(results["P"])
 
 
@@ -60,8 +63,8 @@ force then tends to the limit of a bar in plane strain, $0.1 \cdot 2
 ## Reverse and forward mode
 
 {func}`jax.grad` gives the gradient of a scalar result with respect to
-all the arguments, in the *reverse mode*. Let us take the gradient of
-the last force:
+the arguments chosen by `argnums`, by default the first one, in the
+*reverse mode*. Let us take the gradient of the last force:
 
 ```python
 def last(E, sy, u):
@@ -149,13 +152,14 @@ print(f"{slope:.6e} {(tip(1.0 + h) - tip(1.0 - h)) / (2 * h):.6e}")
 5.998919e-02 5.998919e-02
 ```
 
-The derivative agrees with the central difference to six digits. By
-Timoshenko's beam theory, $\delta = 4 P L^3 / (E H^3) + P L / (\kappa G
-H)$, its derivative is $12 P L^3 / (E H^4) + P L / (\kappa G H^2) =
-0.0602$, which differs by 0.3 %, as the deflections themselves do. The
-mesh keeps its connectivity, so that the derivative is that of the nodes
-moved continuously with the parameter. The loads move with the mesh as
-well, here the traction $1/H$ on the right side of the height $H$.
+The derivative agrees with the central difference to six digits.
+Timoshenko's beam theory gives the deflection $\delta = 4 P L^3 / (E
+H^3) + P L / (\kappa G H)$. The derivative of $u_y = -\delta$ is thus
+$12 P L^3 / (E H^4) + P L / (\kappa G H^2) = 0.0602$, which differs by
+0.3 %, as the deflections themselves do. The mesh keeps its
+connectivity, so that the derivative is that of the nodes moved
+continuously with the parameter. The loads move with the mesh as well,
+here the traction $1/H$ on the right side of the height $H$.
 
 ## Writing differentiable functions
 
@@ -171,9 +175,10 @@ A few rules follow from this:
 - The functions given to the model, e.g. the amplitudes, the functions
   of an {class}`~fempy.materials.of` and the record functions, are
   static. They are best defined once, at the level of the script, like
-  `ramp` above. Another function object compiles the model again. The
-  parameters of an `of` are given as its further arguments, e.g.
-  `of("T", softening, E0)`, rather than in the closure of its function.
+  `ramp` and `pull` above. Another function object compiles the model
+  again. The parameters of an `of` are given as its further arguments,
+  e.g. `of("T", softening, E0)`, rather than in the closure of its
+  function.
 - A record function must read the analysis that it is given. A run of
   equal linear steps is compiled into one program, in which the analysis
   is that of the step, not that of the script.

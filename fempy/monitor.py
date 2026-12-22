@@ -585,7 +585,7 @@ class Monitor:
         Parameters
         ----------
         path : str
-            Path of the file. The monitor is written as a NumPy archive
+            Path of the file. The monitor is saved as a NumPy archive
             under exactly this name, without an added extension.
 
         See Also
@@ -634,7 +634,7 @@ class Monitor:
         Parameters
         ----------
         path : str
-            Path of a file written by :meth:`save`, or by
+            Path of a file saved by :meth:`save`, or by
             :meth:`Analysis.save` for an analysis with a monitor.
 
         Returns
@@ -646,7 +646,7 @@ class Monitor:
         ------
         ValueError
             If the file holds neither a monitor nor an analysis, if it
-            was written by a newer version of fempy, or if it holds an
+            was saved by a newer version of fempy, or if it holds an
             analysis without a monitor.
 
         See Also

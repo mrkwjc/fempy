@@ -30,8 +30,8 @@ The *internal variables* $q$ describe the dissipative process itself,
 i.e. the plastic strain with the hardening variables, or the damage. The
 stress at a given strain depends on them. The other entries of the state
 are called *records*. They describe the history of the loading, such as
-the history $\kappa$ of the equivalent strain in the damage laws. The
-internal variables of the laws are as follows:
+the history of the equivalent strain in the damage laws. The internal
+variables of the laws are as follows:
 
 | law | internal variables | state |
 |---|---|---|
@@ -123,15 +123,16 @@ $\boldsymbol{\sigma} - \bar{\boldsymbol{\sigma}} = (1 - w)
 a strain held after a step. In the damage law and in perfect plasticity,
 the rate-independent value $\bar{q}$ then stays the same. Therefore the
 overstress falls by the factor $1 / (1 + \Delta t / \tau)$ in each step,
-which tends to $e^{-t / \tau}$ as the steps shorten. The symbols
-correspond to the arguments of the law as follows:
+which tends to $\mathrm{e}^{-t / \tau}$ as the steps shorten. The
+symbols correspond to the arguments and the methods of the law as
+follows:
 
 | symbol | fempy | |
 |---|---|---|
 | | `law` | the wrapped law, {class}`~fempy.materials.Plastic`, {class}`~fempy.materials.Damage` or {class}`~fempy.materials.AnisotropicDamage` |
 | $\tau$ | `tau` | the relaxation time, where 0 gives the law itself |
 | $\Delta t$ | `dt` | the length of the time step, set by an analysis (without it, the law itself) |
-| | `blend` | the method of Eq. {eq}`rg-delayed`, which other rates override |
+| | `blend()` | the method of Eq. {eq}`rg-delayed`, which other rates override |
 
 The state of the wrapper is the state of its law.
 
@@ -159,45 +160,49 @@ $$
 $$ (rg-perzyna)
 
 where $F$ is the yield function of Eq. {eq}`pl-yield`, $\langle F
-\rangle = \max(F, 0)$ and $\eta$ is a viscosity in the units of stress
-times time. The backstress evolves as in Eq. {eq}`pl-flow`. Let us
-compare the steps of the backward Euler method of the two models where
-the return is radial (see [Radial return](plasticity.md#radial-return)).
-In both models the flow keeps the direction of the trial stress.
-Moreover, the yield function decreases linearly with the multiplier,
-$F = F^{tr} - h \, \Delta\lambda$, where $h$ is the denominator of Eq.
-{eq}`pl-radial`. Perzyna's model gives $\Delta\lambda = \Delta t \, F /
-\eta$, and thus $F = F^{tr} / (1 + h \, \Delta t / \eta)$. The delayed
-law gives $\Delta\lambda = w \, F^{tr} / h$, and thus $F = (1 - w) \,
-F^{tr} = F^{tr} / (1 + \Delta t / \tau)$. Therefore the steps of the two
-models are equal for the viscosity:
+\rangle = \max(F, 0)$, $g$ is the plastic potential and $\eta$ is a
+viscosity in the units of stress times time. The backstress evolves as
+in Eq. {eq}`pl-flow`. Let us compare the steps of the backward Euler
+method of the two models where the return is radial (see [Radial
+return](plasticity.md#radial-return)). In both models the flow keeps the
+direction of the trial stress. Moreover, the yield function decreases
+linearly with the increment $\Delta\lambda$ of the plastic multiplier,
+i.e. $F = F^{tr} - h \, \Delta\lambda$, where $h$ is the denominator of
+Eq. {eq}`pl-radial`. Perzyna's model gives $\Delta\lambda = \Delta t \,
+F / \eta$, and thus $F = F^{tr} / (1 + h \, \Delta t / \eta)$. The
+delayed law gives $\Delta\lambda = w \, F^{tr} / h$, and thus $F = (1 -
+w) \, F^{tr} = F^{tr} / (1 + \Delta t / \tau)$. Therefore the steps of
+the two models are equal for the viscosity:
 
 $$
 \eta = h \, \tau,
 $$ (rg-eta)
 
-i.e. $\eta = (3 G + H + H_k) \, \tau$ for the surface of von Mises. For
-the other returns, e.g. at the apex of a cone or on the edges of the
-pyramid of Mohr and Coulomb, the two models differ in general.
+i.e. $\eta = (3 G + H + H_k) \, \tau$ for the surface of von Mises,
+where $H$ and $H_k$ are the isotropic and the kinematic hardening
+moduli. For the other returns, e.g. at the apex of a cone or on the
+edges of the Mohr-Coulomb pyramid, the two models differ in general.
 
 ### Delay damage
 
 For the damage laws, Eq. {eq}`rg-relax` lets the damage lag behind the
 damage $\bar{d}$ of the law, in which the softening and the fatigue are
-combined (Eq. {eq}`dm-combined`). The history $\kappa$ and the other
-records follow the strain without delay. This is a linear form of the
-delay damage model of Ladevèze et al.{footcite:p}`ladeveze2000`. In
-their model, the rate of the damage is a bounded function of the same
-difference, $\dot{d} = (1 - e^{-a \langle \bar{d} - d \rangle}) /
-\tau_c$. Thus the damage cannot grow faster than $1 / \tau_c$. For small
-differences this rate is linear, and Eq. {eq}`rg-relax` is recovered
-with $\tau = \tau_c / a$. Other rates, such as the bounded one, are
-given by subclasses of {class}`~fempy.materials.Delayed`, which override
-its method `blend`. In the anisotropic law, the damage tensor
-$\mathbf{D}$ relaxes to the value given by the records $\mathbf{K}$ and
-$\mathbf{F}$ (see Eq. {eq}`dm-aniso-combined`). Therefore the part of
-the damage held back in a step is not lost, and it is added in the later
-steps.
+combined (Eq. {eq}`dm-combined`). The history of the equivalent strain
+and the other records follow the strain without delay. This is a linear
+form of the delay damage model of Ladevèze et
+al.{footcite:p}`ladeveze2000`. In their model, the rate of the damage is
+a bounded function of the same difference, $\dot{d} = (1 -
+\mathrm{e}^{-a \langle \bar{d} - d \rangle}) / \tau_c$, where $a$ is a
+dimensionless parameter and $\tau_c$ is a characteristic time. Thus the
+damage cannot grow faster than $1 / \tau_c$. For small differences this
+rate is linear, and Eq. {eq}`rg-relax` is recovered with $\tau = \tau_c
+/ a$. Other rates, such as the bounded one, are given by subclasses of
+{class}`~fempy.materials.Delayed`, which override its method `blend`. In
+the anisotropic law, the damage tensor $\mathbf{D}$ relaxes to the value
+given by the records of the history $\mathbf{K}$ and of the fatigue
+damage $\mathbf{F}$ (see Eq. {eq}`dm-aniso-combined`). Therefore the
+part of the damage held back in a step is not lost, and it is added in
+the later steps.
 
 It should be noted that the regularization acts in time only. It
 introduces no length scale, and therefore the width of a localization
@@ -341,9 +346,9 @@ variables of their own. Therefore `Implex(Delayed(...))` and
 {class}`~fempy.materials.KelvinVoigt` goes outside them, e.g.
 `KelvinVoigt(Implex(law), D)`. The wrappers may also be built by an
 {class}`~fempy.materials.of`. An example is a law of the time with its
-strength reduced by a factor $F(t)$, as in the strength reduction of a
-slope. An analysis sets the length of the step $\Delta t$ in the wrapper
-and in the laws inside it (see [The time
+strength reduced by a factor that grows with the time, as in the
+strength reduction of a slope. An analysis sets the length of the step
+$\Delta t$ in the wrapper and in the laws inside it (see [The time
 step](viscoelasticity.md#the-time-step)).
 {class}`~fempy.analysis.Collapse` measures the Implex laws of the
 element groups, also those built by an {class}`~fempy.materials.of` of
@@ -364,6 +369,47 @@ itself. {class}`~fempy.materials.Delayed`, on the other hand, adds a
 relaxation to the internal variables of a rate-independent law. A length
 scale, which neither wrapper gives, is introduced by the gradient
 damage.
+
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $q$ | internal variables of a law | the state entries named in `internal` of the laws |
+| $\boldsymbol{\varepsilon}_p$ | plastic strain | state `"plastic_strain"` of {class}`~fempy.materials.Plastic` |
+| $\kappa$ | hardening variable of the plastic law | state `"kappa"` of {class}`~fempy.materials.Plastic` |
+| $\boldsymbol{\beta}$ | backstress | state `"backstress"` of {class}`~fempy.materials.Plastic` |
+| $d$ | damage | state `"damage"` of {class}`~fempy.materials.Damage` |
+| $\mathbf{D}$ | damage tensor | state `"damage"` of {class}`~fempy.materials.AnisotropicDamage` |
+| $\bar{q}$ | rate-independent internal variables, given by the update of the law | `q_bar` of {meth}`~fempy.materials.Delayed.blend` |
+| $\boldsymbol{\sigma}(\boldsymbol{\varepsilon}, q)$ | stress at fixed internal variables | `stress_at` of the laws |
+| $d_{max}$ | largest damage | `dmax` of {class}`~fempy.materials.Damage` |
+| $\bar{\boldsymbol{\sigma}}$ | rate-independent stress | |
+| $\tau$ | relaxation time | `tau` of {class}`~fempy.materials.Delayed` |
+| $w$ | weight of the rate-independent increment, Eq. {eq}`rg-delayed` | `w` of {meth}`~fempy.materials.Delayed.blend` |
+| $\mathbb{C}_{ep}$ | consistent tangent of the return, Eq. {eq}`pl-tangent` | |
+| $F$ | yield function, Eq. {eq}`pl-yield` | |
+| $\eta$ | viscosity of Perzyna's model | |
+| $g$ | plastic potential | `g` of {class}`~fempy.materials.Plastic` |
+| $\Delta\lambda$ | increment of the plastic multiplier | |
+| $h$ | denominator of Eq. {eq}`pl-radial` | |
+| $H$, $H_k$ | isotropic and kinematic hardening moduli | `H`, `Hk` of {class}`~fempy.materials.Plastic` |
+| $\bar{d}$ | damage of the law without delay | |
+| $a$, $\tau_c$ | parameter and characteristic time of the delay damage model | |
+| $\mathbf{K}$, $\mathbf{F}$ | history and fatigue damage of the anisotropic law | states `"kappa"`, `"fatigue"` of {class}`~fempy.materials.AnisotropicDamage` |
+| $q_{ex}$, $\boldsymbol{\varepsilon}_{p,ex}$, $d_{ex}$ | extrapolated internal variables, Eq. {eq}`rg-implex` | |
+| $q_n - q_{n-1}$ | increment of the internal variables over the last step | state `"<name>_increment"` of {class}`~fempy.materials.Implex` |
+| $r$ | ratio of the step lengths, clipped to $[0, 2]$ | |
+| $\Delta t_n$ | length of the last step, $t_n - t_{n-1}$ | state `"last_dt"` of {class}`~fempy.materials.Implex` |
+| $\boldsymbol{\sigma}_s$ | stress of the new state | |
+| $e$ | error of a step, Eq. {eq}`rg-error` | `errors` of {class}`~fempy.analysis.Collapse` |
+| $\boldsymbol{\varepsilon}_0$ | strain at the start of {meth}`~fempy.analysis.Analysis.advance` | |
+| $\bar{e}$ | target error of a step | `err` of {class}`~fempy.analysis.Collapse` |
+| $\bar{t}$ | traction on a bar | |
+| $\sigma_y$ | yield stress of the surface of von Mises | `sy` of {class}`~fempy.materials.Mises` |
+| $\psi$ | dilatancy angle | `phi` of the potential `g` |
 
 ## Verification
 
@@ -408,14 +454,16 @@ following problems are considered:
   plastic, the stress of the state lies on the yield surface. Moreover,
   the runs of the linear models are compared with the same runs solved
   by Newton's iterations.
-- The collapse of a plane strain bar under the traction $p$ and strength
-  reduction is compared with the exact factor $F_c = 2 \sigma_y /
-  (\sqrt{3} p)$, which it matches within 1 %. The collapse load of a
-  strip footing with an associated flow is compared with the plateau of
-  Newton's method, also within 1 %. The factor of safety of a slope is
-  compared with that of Newton's method and with the value 1.4 of
-  Griffiths and Lane. For $\psi = 0$, where Newton's method fails, both
-  structures are shown to collapse a little earlier.
+- The collapse of a plane strain bar under the traction $\bar{t}$ and
+  strength reduction is compared with the exact factor $2 \sigma_y /
+  (\sqrt{3} \bar{t})$ of the collapse, which it matches within 1 %. Here
+  $\sigma_y$ is the yield stress of the surface of von Mises. The
+  collapse load of a strip footing with an associated flow is compared
+  with the plateau of Newton's method, also within 1 %. The factor of
+  safety of a slope is compared with that of Newton's method and with
+  the value 1.4 of Griffiths and Lane. For the dilatancy angle $\psi =
+  0$, where Newton's method fails, both structures are shown to collapse
+  a little earlier.
 - The warnings of {meth}`~fempy.analysis.Analysis.advance` without a
   step rule and of {class}`~fempy.analysis.Collapse` for the laws it
   does not measure are checked, together with the error for a

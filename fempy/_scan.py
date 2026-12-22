@@ -6,9 +6,9 @@ as one jax.lax.scan - the step matrix factorized once
 callback with the right-hand side only), the rates and the state update
 in compiled code, the outputs of each step recorded inside the scan.
 The results are those of the eager steps (Analysis.step) up to
-rounding; Analysis.run and Application.run step through iterate().
+round-off; Analysis.run and Application.run step through iterate().
 
-Compiled: steps of equal length (up to rounding), at least _MIN in a
+Compiled: steps of equal length (up to round-off), at least _MIN in a
 row, the first step too (its start eager: the integrator chosen as
 Analysis.step does, Newmark's initial acceleration; not while
 analysis._CHECK_TIERS checks the eager steps' tiers, as in the tests),

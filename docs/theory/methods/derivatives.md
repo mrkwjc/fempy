@@ -119,11 +119,11 @@ convergence](nonlinear-solution.md#test-of-convergence)), and Eq.
 derivatives is therefore of the order of that of the solution. As an
 example, let us consider the necked bar of Mises material described in
 the next section, which is loaded and unloaded in ten steps. The
-derivatives of its reaction with respect to $E$, $\sigma_y$ and $H$ at
-all the steps, obtained with several tolerances, differ from those
-obtained with the default tolerance $10^{-10}$ as follows (the largest
-difference, relative to the largest derivative with respect to the same
-parameter):
+derivatives of its reaction with respect to $E$, the yield stress
+$\sigma_y$ and the hardening modulus $H$ at all the steps, obtained with
+several tolerances, differ from those obtained with the default
+tolerance $10^{-10}$ as follows (the largest difference, relative to the
+largest derivative with respect to the same parameter):
 
 | tolerance | $10^{-4}$ | $10^{-6}$ | $10^{-8}$ |
 |---|---|---|---|
@@ -132,9 +132,9 @@ parameter):
 Thus the derivatives have about as many correct digits as the solution.
 Moreover, owing to the quadratic convergence, the last iterate is
 usually much more accurate than the tolerance. Here, the tolerance
-$10^{-8}$ already gives the derivatives to the rounding. With an
-iterative solver, the tangent solves are converged to the tolerance of
-the solver as well.
+$10^{-8}$ already gives the derivatives to round-off. With an iterative
+solver, the tangent solves are converged to the tolerance of the solver
+as well.
 
 ## Derivatives through the history
 
@@ -216,24 +216,24 @@ exactly through the whole history, the yielding in compression included.
 
 In the reverse mode, the derivatives of a scalar result $y$ with respect
 to all the parameters are obtained by a single pass backwards over the
-steps. Let the bar denote, as in Eq. {eq}`ls-derivatives`, the
+steps. Let the star denote, as in Eq. {eq}`ls-derivatives`, the
 derivative of $y$ with respect to a quantity. The pass starts from
-$\bar{\mathbf{h}}_N = \partial y / \partial \mathbf{h}_N$ and
-$\bar{\boldsymbol{\theta}} = \partial y / \partial \boldsymbol{\theta}$,
+$\mathbf{h}^*_N = \partial y / \partial \mathbf{h}_N$ and
+$\boldsymbol{\theta}^* = \partial y / \partial \boldsymbol{\theta}$,
 where $N$ is the last step, and for $n = N-1, \dots, 0$ it solves the
 *adjoint* problem of each step:
 
 $$
 \begin{aligned}
-\mathbf{K}^T \boldsymbol{\lambda}_{n+1} &= \left( \frac{\partial \mathcal{H}}{\partial \mathbf{u}_{n+1}} \right)^T \bar{\mathbf{h}}_{n+1}, \\
-\bar{\mathbf{h}}_n &\leftarrow \bar{\mathbf{h}}_n + \left( \frac{\partial \mathcal{H}}{\partial \mathbf{h}_n} \right)^T \bar{\mathbf{h}}_{n+1} - \left( \frac{\partial \mathbf{r}}{\partial \mathbf{h}_n} \right)^T \boldsymbol{\lambda}_{n+1}, \\
-\bar{\boldsymbol{\theta}} &\leftarrow \bar{\boldsymbol{\theta}} + \left( \frac{\partial \mathcal{H}}{\partial \boldsymbol{\theta}} \right)^T \bar{\mathbf{h}}_{n+1} - \left( \frac{\partial \mathbf{r}}{\partial \boldsymbol{\theta}} \right)^T \boldsymbol{\lambda}_{n+1},
+\mathbf{K}^T \boldsymbol{\psi}_{n+1} &= \left( \frac{\partial \mathcal{H}}{\partial \mathbf{u}_{n+1}} \right)^T \mathbf{h}^*_{n+1}, \\
+\mathbf{h}^*_n &\leftarrow \mathbf{h}^*_n + \left( \frac{\partial \mathcal{H}}{\partial \mathbf{h}_n} \right)^T \mathbf{h}^*_{n+1} - \left( \frac{\partial \mathbf{r}}{\partial \mathbf{h}_n} \right)^T \boldsymbol{\psi}_{n+1}, \\
+\boldsymbol{\theta}^* &\leftarrow \boldsymbol{\theta}^* + \left( \frac{\partial \mathcal{H}}{\partial \boldsymbol{\theta}} \right)^T \mathbf{h}^*_{n+1} - \left( \frac{\partial \mathbf{r}}{\partial \boldsymbol{\theta}} \right)^T \boldsymbol{\psi}_{n+1},
 \end{aligned}
 $$ (dr-adjoint)
 
-where $\boldsymbol{\lambda}_{n+1}$ is the adjoint solution of the step,
-and $\bar{\mathbf{h}}_n$ starts from the derivative of $y$ with respect
-to the results of the step to $t_n$, if $y$ depends on them. This is the
+where $\boldsymbol{\psi}_{n+1}$ is the adjoint solution of the step, and
+$\mathbf{h}^*_n$ starts from the derivative of $y$ with respect to the
+results of the step to $t_n$, if $y$ depends on them. This is the
 adjoint method of the sensitivity
 analysis{footcite:p}`michaleris1994,tortorelli1994`. In fempy, JAX
 obtains Eq. {eq}`dr-adjoint` by transposing the rules of the forward
@@ -291,8 +291,8 @@ return](../laws/plasticity.md#radial-return)). Any other traced
 stiffness takes the local iterations instead, which makes the
 derivatives more than three times as costly. On the other hand, in the
 footing of {doc}`/examples/footing`, whose steps take about eleven
-iterations each, the derivatives with respect to $c$, $\varphi$ and $E$
-cost about one plain run in both modes.
+iterations each, the derivatives with respect to the cohesion $c$, the
+friction angle $\varphi$ and $E$ cost about one plain run in both modes.
 
 In the linear steps of the FWD test, a step is itself a single solve
 with the kept factorization. Each direction of the forward mode
@@ -324,9 +324,10 @@ second derivatives contain these jumps.
 
 This has to be kept in mind when the derivatives are compared with
 finite differences. For the necked bar of the table above, the central
-differences with the step $h$ differ from the derivatives as follows
-(the largest difference over the ten steps, relative to the largest
-derivative with respect to the same parameter):
+differences with the step $h$, given relative to the value $\theta$ of
+the parameter, differ from the derivatives as follows (the largest
+difference over the ten steps, relative to the largest derivative with
+respect to the same parameter):
 
 | $h / \theta$ | $10^{-2}$ | $10^{-3}$ | $10^{-4}$ | $10^{-5}$ | $10^{-6}$ | $10^{-7}$ | $10^{-8}$ |
 |---|---|---|---|---|---|---|---|
@@ -338,7 +339,7 @@ The differences agree with the derivatives to about $10^{-9}$ only in a
 narrow range of the steps. The larger steps are dominated by the
 truncation error and by the changes of the branches, which do not
 decrease with $h$, e.g. those of $H$ at $10^{-2}$ and $10^{-3}$, and the
-smaller ones by the rounding of the solution, which the differences
+smaller ones by the round-off of the solution, which the differences
 divide by $h$. The derivatives, on the other hand, need no step. The
 second derivatives are affected even more. Those of the last reaction
 with respect to $(\sigma_y, H)$, obtained by `jax.jacfwd(jax.grad(f))`
@@ -373,17 +374,18 @@ moved continuously with the parameter, e.g. by `d.replace(coors=...)`.
 The derivatives then enter through the geometry of the elements, i.e.
 their Jacobians and the weights of the integration, and through the
 loads and the measure of the domain. For the necked bar, with its nodes
-moved by $y \, (1 - a \, e^{-(x - 5)^2})$, the derivatives of the
-reaction with respect to the depth $a$ of the neck agree in the forward
-and the reverse mode to $5 \cdot 10^{-14}$, and with the central
-differences to $4 \cdot 10^{-9}$.
+moved by $x_2 \, (1 - \alpha \, \mathrm{e}^{-(x_1 - 5)^2})$, the
+derivatives of the reaction with respect to the depth $\alpha$ of the
+neck agree in the forward and the reverse mode to $5 \cdot 10^{-14}$,
+and with the central differences to $4 \cdot 10^{-9}$.
 
 However, some constraints compute their geometry in NumPy when they are
 made. The derivatives therefore leave out the pairing and the offsets of
-the ties, the default volume of a cell and the averaging operator of the
-minimal kinematic conditions. They are exact as long as the moved nodes
-do not change these, e.g. for an interface which moves inside a cell
-(see [Derivatives of the
+the ties and the default volume of a cell. They also leave out the
+operators of the average and of the rigid motions of the minimal and the
+generalized conditions, and the normals of the springs of the latter.
+They are exact as long as the moved nodes do not change these, e.g. for
+an interface which moves inside a cell (see [Derivatives of the
 solution](constraints.md#derivatives-of-the-solution)).
 
 ## Many points at once
@@ -434,9 +436,9 @@ $$
 $$ (dr-unit)
 
 in the linear and in the logarithmic scale, respectively, so that $0 \le
-z_j \le 1$ within the bounds of the parameter. The sum of the squares of
-the weighted residuals of the output $\mathbf{y}$ against the data
-$\mathbf{d}$:
+z_j \le 1$ within the bounds $\theta_j^{lo}$ and $\theta_j^{hi}$ of the
+parameter. The sum of the squares of the weighted residuals of the
+output $\mathbf{y}$ against the data $\mathbf{d}$:
 
 $$
 \Phi(\mathbf{z}) = \frac{1}{2} \sum_{i=1}^{m} \rho_i^2,
@@ -466,17 +468,17 @@ $$ (dr-cov)
 
 which holds if $\sigma_i$ are the standard deviations of the noise in
 the data. If they are only weights, the covariance is multiplied by
-$s^2$. A prior of the parameters, i.e. their mean $\bar{\mathbf{z}}$ and
-the matrix $\mathbf{L}$, adds the residuals $\mathbf{L} (\mathbf{z} -
-\bar{\mathbf{z}})$ to those of the data, and the covariance becomes that
-of the posterior{footcite:p}`tarantola2005`, with $\mathbf{J}^T
-\mathbf{J}$ augmented by the term of the prior. Finally, the singular
-values of $\mathbf{J}$ with each column multiplied by its parameter,
-i.e. of the derivatives with respect to the relative changes of the
-parameters, show what the data identify. A small singular value $s$
-means that a relative change of the parameters along its singular vector
-by $1/s$ moves the residuals by about one standard deviation of the
-data. {meth}`Application.fit_batch
+$s^2$. A prior of the parameters, i.e. their mean $\mathbf{z}_{prior}$
+and the matrix $\mathbf{L}$, adds the residuals $\mathbf{L} \,
+(\mathbf{z} - \mathbf{z}_{prior})$ to those of the data, and the
+covariance becomes that of the posterior{footcite:p}`tarantola2005`,
+with $\mathbf{J}^T \mathbf{J}$ augmented by the term of the prior.
+Finally, the singular values of $\mathbf{J}$ with each column multiplied
+by its parameter, i.e. of the derivatives with respect to the relative
+changes of the parameters, show what the data identify. A small singular
+value $\omega$ means that a relative change of the parameters along its
+singular vector by $1/\omega$ moves the residuals by about one standard
+deviation of the data. {meth}`Application.fit_batch
 <fempy.application.Application.fit_batch>` fits many problems at once,
 e.g. the tests at many points of a road, and their evaluations of each
 round are made as one batch of Jacobians.
@@ -503,6 +505,49 @@ whose change by 100 % thus moves the basin by less than the noise. The
 histories, on the other hand, see the damping in the shape and in the
 delays of the pulses. Their fit, however, needs the derivatives through
 all the steps of the dynamic analysis.
+
+## Symbols
+
+The symbols of this page, in addition to the [common
+symbols](../notation.md#common-symbols), are as follows:
+
+| symbol | meaning | fempy |
+|---|---|---|
+| $\boldsymbol{\theta}$, $\theta_j$, $\theta$ | vector of the parameters, and the value of one of them | {class}`~fempy.application.Parameter`, `params` of {meth}`Application.fit <fempy.application.Application.fit>` |
+| $\mathbf{h}_n$ | history after the step to $t_n$ | |
+| $\mathbf{u}_n$ | solution of the step to $t_n$, i.e. the vector of the nodal unknowns | `u` of {func}`~fempy.solvers.newton` |
+| $\mathbf{r}$ | residual of a step, Eq. {eq}`dr-step` | {func}`~fempy.assembly.residual` |
+| $\mathcal{H}$ | update of the history, Eq. {eq}`dr-step` | |
+| $\mathbf{u}_p$, $\bar{\mathbf{u}}_p$ | prescribed degrees of freedom and their prescribed values | `fixed` of {func}`~fempy.solvers.newton`, {class}`~fempy.constraints.Dirichlet` |
+| $\mathrm{d}(\cdot)$, $\mathrm{d}\boldsymbol{\theta}$ | tangent along a direction $\mathrm{d}\boldsymbol{\theta}$ of the parameters, Eq. {eq}`dr-tangent` | {func}`jax.jvp` |
+| $\mathbf{K}$ | step matrix, $\partial \mathbf{r} / \partial \mathbf{u}_{n+1}$ | `K` of {func}`~fempy.solvers.solve`, {func}`~fempy.assembly.tangent` |
+| $\sigma_y$ | yield stress | `sy` of {class}`~fempy.materials.Mises` |
+| $H$ | modulus of isotropic hardening | `H` of {class}`~fempy.materials.Plastic` |
+| $\bar{u}$ | prescribed displacement of the right end of the necked bar | `value` of {class}`~fempy.constraints.Dirichlet` |
+| $R$ | reaction of the right end of the necked bar | {attr}`Analysis.reaction <fempy.analysis.Analysis.reaction>` |
+| $y$ | scalar result of an analysis | |
+| $(\cdot)^*$ | adjoint, i.e. the derivative of $y$ with respect to a quantity | {func}`jax.vjp` |
+| $N$ | last step | |
+| $\boldsymbol{\psi}_{n+1}$ | adjoint solution of a step, Eq. {eq}`dr-adjoint` | |
+| $\zeta$ | damping ratio of the FWD test | |
+| $k$ | number of the directions of the forward mode, or of the fitted parameters | |
+| $m$ | number of the components of a result, or of the data | `m` of {class}`~fempy.application.Fit` |
+| $c$, $\varphi$ | cohesion and friction angle | `c`, `phi` of {class}`~fempy.materials.MohrCoulomb` |
+| $h$ | step of the finite differences | |
+| $\alpha$ | depth of the neck, relative to the height of the bar | |
+| $\mathbf{z}$, $z_j$ | unit coordinates of the parameters, Eq. {eq}`dr-unit` | `z` of {class}`~fempy.application.Fit`, {meth}`Parameter.to_unit <fempy.application.Parameter.to_unit>` |
+| $\theta_j^{lo}$, $\theta_j^{hi}$ | bounds of a parameter | `bounds` of {class}`~fempy.application.Parameter` |
+| $\mathbf{y}$, $y_i$ | output fitted to the data | {class}`~fempy.application.Output`, `value` of {class}`~fempy.application.Fit` |
+| $\mathbf{d}$, $d_i$ | data | `data` of {meth}`Application.fit <fempy.application.Application.fit>` |
+| $\Phi$ | half the sum of the squares of the weighted residuals, Eq. {eq}`dr-lsq` | `cost` of {class}`~fempy.application.Fit` |
+| $\boldsymbol{\rho}$, $\rho_i$ | weighted residuals | `residuals` of {class}`~fempy.application.Fit` |
+| $\sigma_i$ | standard deviations of the data | `sigma` of {meth}`Application.fit <fempy.application.Application.fit>` |
+| $\mathbf{J}$ | Jacobian of the residuals, $\partial \boldsymbol{\rho} / \partial \boldsymbol{\theta}$ | `J` of {class}`~fempy.application.Fit` |
+| $\operatorname{Cov}(\boldsymbol{\theta})$ | covariance of the fitted parameters, Eq. {eq}`dr-cov` | `cov` of {class}`~fempy.application.Fit` |
+| $s^2$ | variance factor, Eq. {eq}`dr-cov` | `chi2_dof` of {class}`~fempy.application.Fit` |
+| $\mathbf{z}_{prior}$ | mean of the prior | `mean` of `prior` of {meth}`Application.fit <fempy.application.Application.fit>`, `prior_mean` of {class}`~fempy.application.Fit` |
+| $\mathbf{L}$ | matrix of the prior | `L` of `prior` of {meth}`Application.fit <fempy.application.Application.fit>` |
+| $\omega$ | singular value of the Jacobian with its columns multiplied by the parameters | `sv` of {class}`~fempy.application.Fit` |
 
 ## Verification
 

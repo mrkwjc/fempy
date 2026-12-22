@@ -26,7 +26,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from fempy import (Analysis, GeneralizedAlpha, Load, Material, Model,
-                   absorbing, shapes)
+                   Monitor, absorbing, shapes)
 from fempy import materials as M
 
 # %%
@@ -61,19 +61,19 @@ z1, z2 = -layers["asphalt"], -layers["asphalt"] - layers["base"]
 z = np.unique(np.r_[-np.geomspace(H, 1.0, 10), np.linspace(-1.0, z2, 8),
                     np.linspace(z2, z1, 5), np.linspace(z1, 0.0, 4)])
 d = shapes.grid(r, z, etype="quad8")
-zc = np.asarray(d.xe.data)[:, 1]                # the elements' centres
+zc = d.xe[:, 1]                         # the heights of the elements' centres
 d = d.with_groups(egroups={"asphalt": zc > z1,
                            "base": (zc < z1) & (zc > z2),
                            "subgrade": zc < z2})
 top = d.boundary["top"]
-plate = top.subdomain(np.asarray(top.xe.data)[:, 0] < a)
+plate = top.subdomain(top.xe[:, 0] < a)
 
 # %%
 # The materials
 # -------------
 # The asphalt is described by a long-term modulus and Prony terms. The
-# Kelvin-Voigt damping of the base and the subgrade is :math:`\mathbf{D} =
-# \beta \mathbf{C}`, where :math:`\beta` is chosen for the damping ratio
+# Kelvin-Voigt damping of the base and the subgrade is :math:`\mathbb{D} =
+# \beta \mathbb{C}`, where :math:`\beta` is chosen for the damping ratio
 # :math:`\zeta` at the frequency :math:`f_0`. A
 # :class:`~fempy.materials.Material` joins a law with the density, which
 # gives the mass.
@@ -118,23 +118,21 @@ print(f"{d}, {2 * d.nnode} dofs; the plate's force "
 # %%
 # The test
 # --------
-# The test takes 120 steps of 0.5 ms from the rest at :math:`t = 0`. After
-# each step, a callback keeps the deflections at the geophones. The
-# histories of the recorded fields could be written for the viewer of gmsh
-# by ``fwd.write("fwd.msh")``.
+# The test takes 120 steps of 0.5 ms from the rest at :math:`t = 0`. A
+# :class:`~fempy.monitor.Monitor` records the deflections at the geophones,
+# at the rest and after each step. The histories of the recorded fields
+# could be written for the viewer of gmsh by ``fwd.write("fwd.msh")``.
 
 x = np.asarray(d.coors)
 surface = np.flatnonzero(np.isclose(x[:, 1], 0.0))
 sensors = [surface[np.argmin(np.abs(x[surface, 0] - g))] for g in geophones]
 times = np.arange(1, 121) * 0.5e-3
-history = [np.zeros(len(sensors))]      # (at rest at t = 0)
+deflections = {"w": lambda an: -an.u[sensors, 1] * 1e6}    # micrometres
 t0 = time.perf_counter()
-fwd.run(times, record=["u", "v"],
-        callback=lambda an: history.append(-np.asarray(
-            an.u[sensors, 1]) * 1e6))
-history = np.array(history)             # (1 + steps, sensors), micrometres
-ts = np.r_[0.0, times]                  # (their times)
+fwd.run(times, record=["u", "v"], monitor=Monitor(deflections, initial=True))
 print(f"{len(times)} steps in {time.perf_counter() - t0:.1f} s")
+h = fwd.monitor.history                 # (the rest and the 120 steps)
+ts, w = h["t"], h["w"]
 
 # %%
 # The deflections
@@ -144,18 +142,18 @@ print(f"{len(times)} steps in {time.perf_counter() - t0:.1f} s")
 
 print(f"{'r [m]':>6} {'peak [um]':>10} {'at [ms]':>8} {'delay [ms]':>11}")
 for k, g in enumerate(geophones):
-    i = int(np.argmax(history[:, k]))
-    print(f"{x[sensors[k], 0]:6.2f} {history[i, k]:10.1f} "
+    i = int(np.argmax(w[:, k]))
+    print(f"{x[sensors[k], 0]:6.2f} {w[i, k]:10.1f} "
           f"{ts[i] * 1e3:8.1f} {(ts[i] - T / 2) * 1e3:11.1f}")
 
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 8))
 for k, g in enumerate(geophones):
-    ax1.plot(ts * 1e3, history[:, k], label=f"{g:g} m")
-ax1.plot(ts * 1e3, [pulse(t) * history.max() for t in ts], "k:",
+    ax1.plot(ts * 1e3, w[:, k], label=f"{g:g} m")
+ax1.plot(ts * 1e3, [pulse(t) * w.max() for t in ts], "k:",
          label="load (scaled)")
 ax1.set(xlabel="t [ms]", ylabel="deflection [µm]")
 ax1.legend(fontsize=8)
-ax2.plot(geophones, history.max(0), "o-")
+ax2.plot(geophones, w.max(0), "o-")
 ax2.invert_yaxis()
 ax2.set(xlabel="r [m]", ylabel="peak deflection [µm]",
         title="the deflection basin")

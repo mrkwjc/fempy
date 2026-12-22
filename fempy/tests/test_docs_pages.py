@@ -161,3 +161,24 @@ def test_page_layout(page):
     problems = layout((DOCS / page).read_text(encoding="utf-8"))
     assert not problems, f"{page}, rewrap with docs/tools/wrap.py:\n" + (
         "\n".join(f"  line {n}: {p}" for n, p in problems))
+
+
+# the theory pages that list their symbols, after the common ones of the
+# notation page
+SYMBOLS = ("theory/laws/*.md", "theory/methods/*.md",
+           "theory/verification.md")
+
+
+def symbol_pages():
+    return sorted({str(p.relative_to(DOCS)) for pattern in SYMBOLS
+                   for p in DOCS.glob(pattern)})
+
+
+@pytest.mark.parametrize("page", symbol_pages() or ["(no docs)"])
+def test_page_symbols(page):
+    if not (DOCS / page).exists():
+        pytest.skip("no docs (not run from the repository)")
+    text = (DOCS / page).read_text(encoding="utf-8")
+    assert "\n## Symbols\n" in text, f"{page}: no section Symbols"
+    assert "notation.md#common-symbols" in text, (
+        f"{page}: the section Symbols does not link the common symbols")

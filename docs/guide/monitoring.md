@@ -13,10 +13,10 @@ recorded.
 
 ## The course of a run
 
-Let us consider the bar of [Derivatives](derivatives.md), stretched in
-steps of adaptive length. The monitor records two metrics of the user's
-own after each step, the displacement `u` and the force `P` of the right
-end, and prints the rows:
+Let us consider the bar of [Derivatives](derivatives.md), here of
+quadratic elements, stretched in steps of adaptive length. The monitor
+records two metrics of the user's own after each step, the displacement
+`u` and the force `P` of the right end, and prints the rows:
 
 ```python
 from fempy import Analysis, Dirichlet, Monitor, shapes
@@ -75,14 +75,16 @@ print(an.monitor.info[0]["call"], an.monitor.info[0]["ended"])
 advance end
 ```
 
-The columns `call` and `resume` count the calls of
+The column `call` counts the calls of
 {meth}`~fempy.analysis.Analysis.run` and
-{meth}`~fempy.analysis.Analysis.advance` and the restarts, and `sweeps`
-the iterations of a coupled analysis (see [Coupled fields](coupled.md)).
-The entries of `an.monitor.info` describe the calls: when they started,
-the versions of fempy and JAX, how many steps they took and why they
-ended. {meth}`Monitor.plot <fempy.monitor.Monitor.plot>` draws the
-history by matplotlib, e.g. the force against the displacement:
+{meth}`~fempy.analysis.Analysis.advance`, and also each series of steps
+recorded by hand (see below). The column `resume` counts the restarts,
+and `sweeps` the iterations of a coupled analysis (see [Coupled
+fields](coupled.md)). The entries of `an.monitor.info` describe the
+calls: when they started, the versions of fempy and JAX, how many steps
+they took and why they ended. {meth}`Monitor.plot
+<fempy.monitor.Monitor.plot>` draws the history by matplotlib, e.g. the
+force against the displacement:
 
 ```{code-block} python
 fig = an.monitor.plot(x="u", y="P", fname="bar.png")
@@ -193,5 +195,5 @@ the analysis may be saved by {meth}`Analysis.save
   {meth}`Analysis.load <fempy.analysis.Analysis.load>`.
 - The example of a [pumping test](../examples/pumping_test.rst), which
   is stopped and resumed from its checkpoint.
-- [Results in files](files.md): the results of a saved analysis read
+- [Results in files](files.md): the results of a saved analysis loaded
   without its script.

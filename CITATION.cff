@@ -16,7 +16,7 @@ identifiers:
 authors:
   - family-names: Wojciechowski
     given-names: Marek
-    affiliation: Lodz University of Technology
+    affiliation: Łódź University of Technology
     orcid: "https://orcid.org/0000-0003-3766-2801"
 repository-code: "https://github.com/mrkwjc/fempy"
 url: "https://fempy.org"
@@ -24,8 +24,8 @@ abstract: >-
   fempy is a finite element framework in which a whole analysis is
   treated as a differentiable function of its parameters. It is built
   for tasks that need many runs together with their derivatives, such
-  as calibration, sensitivity studies and design. Material laws are plain
-  functions whose consistent tangents are obtained by automatic
+  as calibration, sensitivity studies and design. Material laws are
+  small classes whose consistent tangents are obtained by automatic
   differentiation; derivatives of whole time histories, through
   plasticity, damage, coupled fields and dynamics, are exact in forward
   and reverse mode; an application layer turns a model into a function

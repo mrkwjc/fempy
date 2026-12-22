@@ -4,8 +4,11 @@ Finite element models: the problems that are solved.
 A :class:`Model` holds a domain and its physics. The physics consists
 of the laws of the materials of its element groups (or a kernel of a
 weak form), the constraints, the loads and boundary terms, the density
-and the damping. A model is immutable. Its methods are pure functions
-of the unknown ``u``, the state of the materials and the time ``t``.
+and the damping. A model holds no solution. Its methods are pure
+functions of the unknown ``u``, the state of the materials and the time
+``t``. Only :meth:`Model.solve` keeps a few results, namely the solved
+:class:`OutOfPlane` and what its constraints hold, such as the
+reactions.
 They give the residual and the tangent of the system, the external
 loads, the mass and damping matrices, and the results, such as the
 stresses, fluxes and state entries. Driving a model through time, with
@@ -164,8 +167,9 @@ class Load:
         Value per point, with the value shape of the unknown. Examples are
         a body force, a traction, a heat source or a flux into the body.
     F : array_like, Field or of, optional
-        Value conjugate to the gradient of the unknown, such as an initial
-        stress.
+        Value conjugate to the gradient of the unknown. For example, ``F =
+        -sigma0`` for an initial stress ``sigma0``, which adds to the stress
+        of the law.
     amplitude : optional
         Scaling in time (see :func:`amplitude`). By default, the load is
         constant.
@@ -1213,8 +1217,9 @@ class Model(Pytree):
         Loads and boundary terms. They include:
 
         - loads (:class:`Load`);
-        - boundary terms of scalar fields (:class:`Convection`,
-          :class:`Radiation` and :class:`Reaction`);
+        - boundary terms of scalar fields (:class:`Convection`, and
+          :class:`Radiation` for heat);
+        - volume reaction terms of scalar fields (:class:`Reaction`);
         - boundary terms of solids (:class:`Springs` and
           :class:`Dashpot`);
         - body forces given by the density (:class:`Acceleration`,
@@ -1285,12 +1290,12 @@ class Model(Pytree):
 
     Notes
     -----
-    An axisymmetric body has the coordinates ``(r, z)``, with
-    ``r = x >= 0`` and the axis at ``x = 0``. In a solid, ``u_r = 0`` is
-    added on the axis (see ``axis``), and any other value prescribed there
-    is an error. The hoop strain is ``u_r / r``, and the zz component of
-    the stress is the hoop stress. The loads, fluxes and reactions are
-    taken over the full circle (``dV = 2 pi r dr dz``).
+    An axisymmetric body has the coordinates ``(r, z)``, with ``r = x >= 0``
+    and the axis at ``x = 0``. In a solid, ``u_r = 0`` is added on the axis
+    (see ``axis``), and any other value prescribed there is an error. The hoop
+    strain is ``u_r / r``, and the third diagonal component of the stress,
+    ``[2, 2]``, is the hoop stress. The loads, fluxes and reactions are taken
+    over the full circle (``dV = 2 pi r dr dz``).
 
     In plane stress, the condition is solved in the law of each group,
     around its coupling effects. Thus, it is a condition on the total
@@ -2506,8 +2511,9 @@ class Model(Pytree):
         Notes
         -----
         The matrix is integrated on the rule that is exact for it. For
-        elements of order :math:`p`, the rule is of degree :math:`2 p` (see the
-        Notes of :class:`Model`). Thus, the matrix is the consistent one also
+        elements of order :math:`p`, the rule is of degree :math:`2 p`, more
+        for an axisymmetric body or a measure given at the nodes (see the Notes
+        of :class:`Model`). Thus, the matrix is the consistent one also
         for lines, triangles and tetrahedra, whose own rules are lower.
         """
         if self.densities is None:
@@ -3149,16 +3155,15 @@ class Model(Pytree):
         growing with y:
 
         >>> import numpy as np
-        >>> from fempy import Heat, of, shapes
+        >>> from fempy import Heat, nField, of, shapes
         >>> from fempy import materials as M
-        >>> from fempy.fields import nField
         >>> d = shapes.rectangle(1.0, 1.0, nx=2, ny=2)
         >>> def conductivity(T, p):
         ...     return M.Fourier(1.0 + p)
         >>> heat = Heat(d, of(("T", "p"), conductivity))
         >>> heat.reads
         ('p',)
-        >>> p = nField(d, np.asarray(d.coors)[:, 1])
+        >>> p = nField(d, d.x[:, 1])
         >>> k = heat.with_fields(p=p).moduli()
         >>> bool(np.allclose(k[..., 0, 0], 1.0 + d.xg[..., 1]))
         True
@@ -3465,7 +3470,7 @@ class Model(Pytree):
 
     def preview(self, fields=None):
         """
-        Show the model in the gmsh GUI.
+        Show the model in the window of gmsh.
 
         The domain is shown with the following fields (see
         :func:`fempy.mesh.preview`, which requires gmsh):

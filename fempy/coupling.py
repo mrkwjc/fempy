@@ -69,7 +69,7 @@ import jax
 import numpy as np
 
 from fempy import materials as _M
-from fempy.analysis import _Stepping
+from fempy.analysis import _Stepping, _default_linesearch
 from fempy.fields import Field
 
 
@@ -253,12 +253,12 @@ class InitialStress:
 
     Notes
     -----
-    The law gets the initial strain :math:`-\mathbf{C}^{-1} :
+    The law gets the initial strain :math:`-\mathbb{C}^{-1} :
     \boldsymbol{\sigma}_0`. Its stress is thus
 
     .. math::
 
-        \boldsymbol{\sigma} = \boldsymbol{\sigma}_0 + \mathbf{C} :
+        \boldsymbol{\sigma} = \boldsymbol{\sigma}_0 + \mathbb{C} :
         (\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_p).
 
     Therefore, a yield condition is checked for the whole stress. The
@@ -410,19 +410,19 @@ class BiotStorage:
     ``storage`` of the material, that is, the inverse of Biot's modulus.
 
     **The fixed-stress split.** The staggered scheme solves the pressure and
-    the displacement in turn, until neither of them changes. Without a
-    further measure, this fails for a stiff fluid, because each solution
-    overshoots. The split adds the term :math:`\beta (p - p_{prev})` to the
-    content, where :math:`p_{prev}` is the pressure of the previous
-    iteration. The term vanishes at convergence, so the solution is not
-    changed. With ``fixed_stress=True``, the parameter is
+    the displacement in turn, until neither of them changes. Without a further
+    measure, this fails for a stiff fluid, because each solution overshoots.
+    The split adds the term :math:`L (p - p^k)` to the content, where
+    :math:`p^k` is the pressure of the previous iteration. The term vanishes at
+    convergence, so the solution is not changed. With ``fixed_stress=True``,
+    the parameter is
 
     .. math::
 
-        \beta = \frac{b^2}{K_d}, \qquad K_d = \lambda + \frac{2 \mu}{n},
+        L = \frac{b^2}{K_d}, \qquad K_d = \lambda + \frac{2 \mu}{d},
 
     where :math:`b` is the Biot coefficient, :math:`K_d` is the drained bulk
-    modulus and :math:`n` is the dimension of the domain. The modulus is the
+    modulus and :math:`d` is the dimension of the domain. The modulus is the
     entry ``K`` of the material or that of its elastic law. The material of
     the flow must thus have one of them. It does if one material is given to
     both physics.
@@ -480,7 +480,7 @@ class BiotStorage:
                 raise ValueError(
                     f"BiotStorage(fixed_stress=True): no drained bulk "
                     f"modulus (the material{grp}: K=..., or an Elastic "
-                    "solid law; or give beta)")
+                    "solid law; or give fixed_stress as a number)")
             K = _M.bulk_modulus(C, ndime)
         return b * b / K
 
@@ -517,7 +517,7 @@ class EffectiveStress:
 
     Notes
     -----
-    In general, the pressure is a weighted sum, :math:`\sum_k w_k p_k`. Such
+    In general, the pressure is a weighted sum, :math:`\sum_k \chi_k p_k`. Such
     a sum describes pores with more than one phase. It is given as a dict
     ``{field: weight}``, or as a list of pairs ``(pressure, weight)``. A
     pressure is the name of a field or an :class:`~fempy.materials.of`. A
@@ -713,7 +713,7 @@ class Coupled:
     **The names.** A law or a coefficient reads a field by its name, as in
     ``of("T", f)``. It reads the gradient or the strain of the field as
     "T.grad" or "u.strain", and the state of its law by names such as
-    "u.kappa" (the plastic strain). The names of the fields have no dots.
+    "u.plastic_strain". The names of the fields have no dots.
     The names "t" and "x" stand for the time and the position. They are not
     to be used for fields, and neither are "v", "a", "reaction",
     "out_of_plane", and the results and the state entries of the models,
@@ -904,7 +904,7 @@ class Coupled:
                                      f"{type(src).__name__}")
                 if sub == "strain" and getattr(src, "plane_stress", False):
                     raise ValueError(f"Coupled: {name!r} reads {n!r}: the "
-                                     f"strain of a plane stress body (its "
+                                     f"strain of a plane-stress body (its "
                                      "eps_zz is not a coupling input yet)")
                 if sub == "strain" and getattr(src, "generalized", False):
                     raise ValueError(f"Coupled: {name!r} reads {n!r}: the "
@@ -1220,7 +1220,8 @@ class CoupledAnalysis(_Stepping):
                                integrator=_block_integrator(unit, igs),
                                local=True, state={n: initial.get(n)
                                                   for n in unit}, **opts)
-                blk.options["linesearch"] = True
+                if _default_linesearch(True, mono.constraints):
+                    blk.options["linesearch"] = True
                 self._runs[unit] = blk
                 for n in unit:
                     self.analyses[n] = FieldView(blk, n)

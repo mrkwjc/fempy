@@ -13,7 +13,10 @@ is one of the following:
   the value.
 - "constant": the law is affine, and the tangent depends neither on the strain
   nor on the state or the time, only on the time step. The law thus has no
-  internal variables.
+  internal variables, that is, no rate-independent state
+  (:attr:`Solid.internal <fempy.materials.Solid.internal>` is None). A state
+  that evolves with the time step, such as the viscous strains of
+  :class:`~fempy.materials.Burgers`, is allowed.
 
 A level above the truth gives silently wrong answers, such as a single Newton
 step or a stale stiffness matrix. A level below it only costs time.
@@ -27,10 +30,11 @@ three ways of solving a step of an :class:`~fempy.analysis.Analysis`.
 together with the reason against the next faster one. The ways are the
 following:
 
-- "constant": the stiffness matrix is assembled once per time step, ``r = K u +
-  r0 - f``. This way needs every law to be "constant" and the effects to be
-  affine. No coupling term may depend on the model's own field, and the
-  coefficients on the boundary may depend on no field or time.
+- "constant": the stiffness matrix is assembled once for each length ``dt`` of
+  the time step, ``r = K u + r0 - f``. This way needs every law to be
+  "constant" and the effects to be affine. No coupling term may depend on the
+  model's own field, and the coefficients on the boundary may depend on no
+  field or time.
 - "linear": the residual is affine in ``u`` at a fixed state, so that a step
   takes one evaluation and one solve. This way needs every law to be "affine"
   or "constant" and to have no internal variables. An IMPL-EX version of an
@@ -92,11 +96,12 @@ def check(law, samples=3, seed=0, scale=2e-3):
     pairs of strains and of states or, for a diffusion law, of gradients,
     values and states. The properties are the following:
 
-    - "affine": the stress at a fixed state is affine, ``f(a x + (1 - a) y) = a
-      f(x) + (1 - a) f(y)``. For a law with internal variables, this is the
+    - "affine": the stress at a fixed state is affine, ``h(s x + (1 - s) y) = s
+      h(x) + (1 - s) h(y)``. For a law with internal variables, this is the
       stress of ``stress_at``, and for a diffusion law, the flux.
     - "constant": the property of "affine" holds, the law has no internal
-      variables, and the tangent is the same at all the points and states.
+      variables (:attr:`Solid.internal <fempy.materials.Solid.internal>` is
+      None), and the tangent is the same at all the points and states.
 
     A "nonlinear" law always passes.
 

@@ -84,7 +84,7 @@ are placed on the groups by their names, e.g. `Dirichlet("left")` or
 
 Groups of elements, e.g. of two materials, are added by
 {meth}`Domain.with_groups <fempy.domain.Domain.with_groups>`. A group
-may be given by a mask of the elements, here those whose centres lie
+may be given by a mask of the elements, here those whose centroids lie
 left of x = 1:
 
 ```python
@@ -124,9 +124,9 @@ body is also a field on its boundary, without any transfer.
 
 The geometry is computed when it is asked for, and most of it is given
 as fields: the coordinates of the nodes, {attr}`~fempy.domain.Domain.x`,
-of the Gauss points, {attr}`~fempy.domain.Domain.xg`, and of the centres
-of the elements, {attr}`~fempy.domain.Domain.xe`. The weights of the
-integration are {attr}`~fempy.domain.Domain.dv`, the volume is
+of the Gauss points, {attr}`~fempy.domain.Domain.xg`, and of the
+centroids of the elements, {attr}`~fempy.domain.Domain.xe`. The weights
+of the integration are {attr}`~fempy.domain.Domain.dv`, the volume is
 {attr}`~fempy.domain.Domain.vol`, and the outer normal of a boundary is
 {attr}`~fempy.domain.Domain.normal`:
 
@@ -190,13 +190,13 @@ bending. Linear elements, quad4 and tria3, are too stiff in bending, so
 that a beam with few of them over its height deflects too little.
 Quadratic ones (quad8, quad9, tria6) are thus the usual choice for
 solids, as in [Getting started](../getting-started.md). The shape
-functions and the quadratures are given on the theory page
-[Discretization](../theory/methods/discretization.md).
+functions and the quadratures are given on the theory page [Weak form
+and discretization](../theory/methods/discretization.md).
 
 ## Meshes from gmsh
 
 Other shapes are meshed by [gmsh](https://gmsh.info), through its Python
-API (`pip install fempy[mesh]`). Within the context of
+API (`pip install "fempy[mesh]"`). Within the context of
 {func}`fempy.mesh.model` the module `gmsh` is initialized with a new,
 temporary model. The geometry is built and meshed there by the calls of
 gmsh, and {func}`fempy.mesh.from_gmsh` turns the mesh into a domain. Let
@@ -345,14 +345,15 @@ d.preview({"T": [T, 2 * T]}, {"T": [0.0, 1.0]})   # two steps
 A gField is shown by its means over the elements. The call returns when
 the window is closed. It needs gmsh with its graphical interface and a
 display, so that it is not run on a cluster; the same views are written
-to a file by {func}`fempy.io.write`, as described in [Files](files.md).
+to a file by {func}`fempy.io.write`, as described in [Results in
+files](files.md).
 
 ## See also
 
 - {mod}`fempy.domain`, {mod}`fempy.shapes`, {mod}`fempy.mesh`,
   {mod}`fempy.elements` and {mod}`fempy.fields` in the API reference.
-- The examples of a [bar](../examples/bar.rst), meshed by gmsh, and of
+- The examples of a [bar](../examples/bar.rst), shown in gmsh, and of
   the [floor heating](../examples/floor_heating.rst), whose mesh is read
   from a geometry file of gmsh.
-- [Discretization](../theory/methods/discretization.md): the shape
-  functions, the quadratures and the assembly.
+- [Weak form and discretization](../theory/methods/discretization.md):
+  the shape functions, the quadratures and the assembly.

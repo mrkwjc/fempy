@@ -46,8 +46,9 @@ MU_WATER = 1.79e-3
 L_ICE = 333.55e3
 #: Melting point of ice, K.
 T_MELT = 273.15
-#: Clapeyron's ``rho_i L / Tf``, the rise of the pressure of pore ice
-#: per kelvin of undercooling, Pa/K (about 1.12 MPa/K).
+#: Clapeyron's ``rho_i L_i / T_m``, with the absolute melting point ``T_m =
+#: T_MELT``: the rise of the pressure of pore ice per kelvin of
+#: undercooling, Pa/K (about 1.12 MPa/K).
 DS_ICE = RHO_ICE * L_ICE / T_MELT
 
 
@@ -56,7 +57,7 @@ def ice_pressure(p, T, Tf=0.0, ds=DS_ICE):
     Return the pressure of pore ice.
 
     Pore ice is in equilibrium with the liquid at the pressure ``p`` and the
-    temperature ``T`` below the melting point. Its pressure is then ``p_i = p +
+    temperature ``T`` below the melting point. Its pressure is then ``p_C = p +
     ds <Tf - T>`` (Clapeyron). The difference is the capillary pressure of the
     curved interfaces of ice and liquid in small pores.
 
@@ -69,7 +70,8 @@ def ice_pressure(p, T, Tf=0.0, ds=DS_ICE):
     Tf : float, default 0.0
         Melting point, in the units of ``T``.
     ds : float, default DS_ICE
-        Ratio ``rho_i L / Tf``, about 1.12 MPa/K.
+        Ratio ``rho_i L_i / T_m``, with the absolute melting point ``T_m =
+        T_MELT``, about 1.12 MPa/K.
 
     Returns
     -------
@@ -199,7 +201,7 @@ class Freezing(Diffusive):
         Names of the state, ``("ice",)``. The state is the ice saturation,
         which other physics read as "T.ice" (see
         :class:`~fempy.coupling.Coupled`). It is zero at the start, unless an
-        analysis is given another value (``state={"ice": S0}``).
+        analysis is given another value (``state={"ice": S_init}``).
 
     See Also
     --------
@@ -366,7 +368,8 @@ class FreezingStorage(BiotStorage):
     Tf : float, default 0.0
         Melting point of the ice pressure.
     ds : float, default DS_ICE
-        Clapeyron's ``rho_i L / Tf`` of the ice pressure.
+        Clapeyron's ``rho_i L_i / T_m`` of the ice pressure, with the absolute
+        melting point ``T_m = T_MELT``.
     thermal : bool, default True
         Whether the thermal terms are included. Without them, ``alpha`` and
         ``T0`` are not needed, and the water has its density at ``Tf``.
