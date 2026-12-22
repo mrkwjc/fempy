@@ -603,7 +603,8 @@ class Pardiso:
 
     The solver is given to :func:`solve`, :func:`newton` or an analysis as
     their ``solver``. In this way, its options are set and its factorization is
-    kept over the calls. It needs pypardiso (``pip install fempy[pardiso]``).
+    kept over the calls. It needs pypardiso
+    (``pip install "fempy[pardiso]"``).
 
     Parameters
     ----------
@@ -992,7 +993,7 @@ class AMG:
     preconditions CG for symmetric matrices and GMRES for others. The solver is
     given to :func:`solve`, :func:`newton` or an analysis as their ``solver``,
     to set its options. The name ``solver="amg"`` stands for ``AMG()``. The
-    solver needs pyamg (``pip install fempy[amg]``).
+    solver needs pyamg (``pip install "fempy[amg]"``).
 
     Parameters
     ----------
@@ -1550,7 +1551,7 @@ class CG:
         - "jacobi": block Jacobi, that is, the inverses of the diagonal blocks
           of the nodes.
         - "amg": a V-cycle of algebraic multigrid. It needs pyamg (``pip
-          install fempy[amg]``).
+          install "fempy[amg]"``).
     nullspace : "auto" or array_like, default "auto"
         Near-nullspace modes of the multigrid, as of :class:`AMG`.
     rebuild : float, default 2.0
@@ -1993,8 +1994,8 @@ class CuDSS:
     The matrix and the right-hand sides go from the host to the GPU, and the
     solution comes back. This takes a small part of the time of a
     factorization. The solver needs nvmath-python 1.1 or newer with cuDSS 1.x
-    (``pip install fempy[cudss-cu12]`` or ``[cudss-cu13]``, after the CUDA of
-    JAX).
+    (``pip install "fempy[cudss-cu12]"`` or ``"fempy[cudss-cu13]"``, after the
+    CUDA of JAX).
 
     Parameters
     ----------

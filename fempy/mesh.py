@@ -6,8 +6,8 @@ through its Python API, inside :func:`model`. The mesh then becomes a domain by
 :func:`from_gmsh`. The files of gmsh and of other programs are read by
 :func:`fempy.io.read`, by gmsh too, and written by :func:`fempy.io.write`.
 Fields are shown in the window of gmsh by :func:`preview`, and while they are
-computed by :func:`live`. The module needs gmsh (``pip install fempy[mesh]``),
-and the window needs a display.
+computed by :func:`live`. The module needs gmsh (``pip install
+"fempy[mesh]"``), and the window needs a display.
 
 A domain is made of the elements of the highest dimension of the mesh, which
 are of one type, unless one type is chosen. Its nodes are all the nodes of the

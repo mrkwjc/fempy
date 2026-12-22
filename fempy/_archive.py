@@ -48,7 +48,7 @@ def save(path, fmt, version, meta, arrays=None):
 
 def load(path, formats):
     """
-    The arrays (dict) and the metadata of a file written by 'save', of
+    The arrays (dict) and the metadata of a file saved by 'save', of
     one of 'formats': dict format -> the newest version of it this fempy
     reads (meta['format'] tells which).
     """

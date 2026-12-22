@@ -2299,7 +2299,7 @@ class Analysis(_Stepping):
         Parameters
         ----------
         path : str
-            Path of a file written by :meth:`save`.
+            Path of a file saved by :meth:`save`.
 
         Returns
         -------

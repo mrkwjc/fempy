@@ -47,7 +47,7 @@ library, called through
 [pypardiso](https://github.com/haasad/PyPardiso), cuDSS of NVIDIA,
 called through [nvmath-python](https://github.com/NVIDIA/nvmath-python),
 and the algebraic multigrid of PyAMG{footcite:p}`bell2022`. The meshes
-of the examples are made with Gmsh{footcite:p}`geuzaine2009`.
+of the examples are made with gmsh{footcite:p}`geuzaine2009`.
 
 ## References
 

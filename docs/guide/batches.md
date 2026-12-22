@@ -159,8 +159,8 @@ app = Wall(solver="cudss")
 results = app.run_batch(points)
 ```
 
-cuDSS needs nvmath-python (`pip install fempy[cudss-cu12]` or
-`fempy[cudss-cu13]`, by the version of CUDA). With PARDISO, the
+cuDSS needs nvmath-python (`pip install "fempy[cudss-cu12]"` or
+`"fempy[cudss-cu13]"`, by the version of CUDA). With PARDISO, the
 factorizations of a batch run on the threads of the CPU instead. The
 costs per point of the Jacobians of the falling weight deflectometer
 test, in batches of up to sixteen points on a V100S GPU, are given on

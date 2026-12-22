@@ -9,7 +9,7 @@ Two kinds of files are kept apart:
   These files are views of the data. What they hold is converted to their
   formats and does not come back exactly.
 - Exact saves. :func:`save` keeps a domain and fields exactly, in a NumPy
-  archive. :func:`load` gives them back. It also reads the files of
+  archive. :func:`load` gives them back. It also loads the files of
   :meth:`Analysis.save`.
 
 The format of a written file follows from its extension:
@@ -21,9 +21,9 @@ The format of a written file follows from its extension:
 - ".xdmf": a series in the XDMF format. The data are in an HDF5 file of
   the same name with the extension ".h5". The mesh and what is the same in
   all the steps are stored once. This format needs h5py (``pip install
-  fempy[xdmf]``) and does not take cubic elements.
-- ".msh": a file of gmsh. It needs gmsh (``pip install fempy[mesh]``) and
-  opens in the window of gmsh (see :mod:`fempy.mesh`).
+  "fempy[xdmf]"``) and does not take cubic elements.
+- ".msh": a file of gmsh. It needs gmsh (``pip install "fempy[mesh]"``)
+  and opens in the window of gmsh (see :mod:`fempy.mesh`).
 
 :func:`read` reads, by gmsh, the following files:
 
@@ -578,7 +578,7 @@ def load(path, fields=False, times=False):
     Parameters
     ----------
     path : str or path-like
-        Path of a file written by :func:`save` or by :meth:`Analysis.save`.
+        Path of a file saved by :func:`save` or by :meth:`Analysis.save`.
     fields : bool, default False
         Whether the fields are returned too.
     times : bool, default False

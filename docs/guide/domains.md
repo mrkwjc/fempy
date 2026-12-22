@@ -196,7 +196,7 @@ and discretization](../theory/methods/discretization.md).
 ## Meshes from gmsh
 
 Other shapes are meshed by [gmsh](https://gmsh.info), through its Python
-API (`pip install fempy[mesh]`). Within the context of
+API (`pip install "fempy[mesh]"`). Within the context of
 {func}`fempy.mesh.model` the module `gmsh` is initialized with a new,
 temporary model. The geometry is built and meshed there by the calls of
 gmsh, and {func}`fempy.mesh.from_gmsh` turns the mesh into a domain. Let

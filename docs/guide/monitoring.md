@@ -195,5 +195,5 @@ the analysis may be saved by {meth}`Analysis.save
   {meth}`Analysis.load <fempy.analysis.Analysis.load>`.
 - The example of a [pumping test](../examples/pumping_test.rst), which
   is stopped and resumed from its checkpoint.
-- [Results in files](files.md): the results of a saved analysis read
+- [Results in files](files.md): the results of a saved analysis loaded
   without its script.

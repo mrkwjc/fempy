@@ -5,9 +5,9 @@ the two kinds apart. The first kind is for *viewing*, in other programs
 such as ParaView, VisIt, PyVista or gmsh. Such files are written by
 `write` and read by `read`, and their contents are converted to the
 formats of those programs, so that they do not come back exactly. The
-second kind is for fempy itself. Such files are written by `save` and
-read by `load`, and they keep the domain and the fields exactly, so that
-the work can go on from them. In what follows, the results of an
+second kind is for fempy itself. Such files are saved by `save` and
+loaded by `load`, and they keep the domain and the fields exactly, so
+that the work can go on from them. In what follows, the results of an
 analysis are written for viewing first, and their formats are described.
 Then single fields are written, and the results are saved exactly and
 loaded back. Finally, the meshes of other programs are read.
@@ -58,7 +58,7 @@ extension of the file:
   ParaView opens the ".pvd" file and steps through the times;
 - ".xdmf": a series in the XDMF format, with the data in an HDF5 file of
   the same name, in which the mesh and what does not change are stored
-  once. It needs h5py (`pip install fempy[xdmf]`), it does not take
+  once. It needs h5py (`pip install "fempy[xdmf]"`), it does not take
   cubic elements, and it suits long series of large meshes;
 - ".msh": a file of gmsh, which opens in its window. It needs gmsh.
 
