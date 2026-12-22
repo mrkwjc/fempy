@@ -367,6 +367,16 @@ def _integrator(ig):
                     f"name ({', '.join(names)})")
 
 
+def _default_linesearch(storing, constraints):
+    """Whether newton's line search is on by default: for storage laws
+    (sharp capacities), but not with Lagrange constraints, which it does
+    not take (newton raises)."""
+    if not storing:
+        return False
+    from fempy.constraints import Lagrange, _expand
+    return not any(isinstance(c, Lagrange) for c in _expand(constraints))
+
+
 def _flat(a):
     return a.reshape(-1)
 
@@ -864,8 +874,10 @@ class _Stepping:
         dt : float
             Length of the first step.
         dt_min : float, optional
-            Shortest step length. A step cut below this length is treated
-            as not converged.
+            Shortest step length. If the length of the next step falls
+            below it, after cuts or by ``rule``, that step is treated as
+            not converged (see ``on_failure``). The last step, to
+            ``t_end``, may be shorter.
         dt_max : float, optional
             Longest step length. Default is the whole interval up to
             ``t_end``.
@@ -987,10 +999,12 @@ class _Stepping:
                 break
             t = min(float(self.t) + dt, t_end)
             try:
-                if dt_min is not None and t - float(self.t) < dt_min:
+                if dt_min is not None and dt < dt_min:
+                    # (the planned length: the remainder to t_end may
+                    # be shorter)
                     raise ConvergenceError(
-                        f"Analysis: step {t - float(self.t):g} below "
-                        f"dt_min = {dt_min:g}")
+                        f"Analysis: step {dt:g} below dt_min = "
+                        f"{dt_min:g}")
                 self.step(t)
                 steps += 1
             except ConvergenceError:
@@ -1101,7 +1115,8 @@ class Analysis(_Stepping):
         This prevents Newton's method from cycling on sharp
         nonlinearities, such as plasticity near a limit load or a phase
         change. By default, it is on for models with storage laws and
-        off otherwise.
+        off otherwise. It is never on by default with Lagrange
+        constraints, which it does not take.
     fastest : {"constant", "linear", "nonlinear"}, default "constant"
         Fastest allowed way of solving a step (see Notes). If
         "nonlinear", every step is solved by Newton iterations. This is
@@ -1403,7 +1418,8 @@ class Analysis(_Stepping):
         if getattr(sv, "precond", None) is not None:
             name += f"({sv.precond})"
         extra = [what for what, on in (
-            ("line search", o.get("linesearch", storing)),
+            ("line search", o.get("linesearch", _default_linesearch(
+                storing, self.model.constraints))),
             ("local convergence", o["local"])) if on]
         lines.append(f"newton: {name}, tol {o['tol']:g}, maxiter "
                      f"{o['maxiter']}" + "".join(", " + e for e in extra))
@@ -1582,7 +1598,7 @@ class Analysis(_Stepping):
             idx = _out_of_plane_leaves((mm, self._states))
             G = Global(*_out_of_plane_fns(tdef, idx), oop.free)
             kw["constraints"] = tuple(model.constraints) + (G,)
-        if S is not None:               # (storage laws: sharp capacities)
+        if _default_linesearch(S is not None, kw["constraints"]):
             kw.setdefault("linesearch", True)
         if self._least:                 # (a CoupledAnalysis's sweeps)
             kw["least"] = self._least

@@ -213,13 +213,14 @@ Each trial step costs an evaluation of the residual. Therefore the line
 search is off by default. It is turned on, however, for the models with
 storage laws, whose content may change sharply in a step, e.g. at the
 freezing point (see [Freezing](../laws/freezing.md)), and for the
-monolithic blocks of coupled fields. As an example, let us consider the
-equation $\int_\Omega \arctan(u) \, v \, dV = 0$ for all $v$, whose
-solution is $u = 0$. For a uniform $u$, Newton's method gives $u^{k+1} =
-u^k - (1 + (u^k)^2) \arctan u^k$. From $|u^0| > 1.3917$, the iterates
-alternate in sign and grow without bound, e.g. $2$, $-3.54$, $13.95$,
-$-279.3$. With the line search, the first step from $u^0 = 2$ is halved
-once, and the iterations then converge in five solves.
+monolithic blocks of coupled fields, unless they have Lagrange
+constraints. As an example, let us consider the equation $\int_\Omega
+\arctan(u) \, v \, dV = 0$ for all $v$, whose solution is $u = 0$. For a
+uniform $u$, Newton's method gives $u^{k+1} = u^k - (1 + (u^k)^2)
+\arctan u^k$. From $|u^0| > 1.3917$, the iterates alternate in sign and
+grow without bound, e.g. $2$, $-3.54$, $13.95$, $-279.3$. With the line
+search, the first step from $u^0 = 2$ is halved once, and the iterations
+then converge in five solves.
 
 ### Inexact solves
 

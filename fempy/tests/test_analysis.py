@@ -156,6 +156,21 @@ def test_advance():
     assert p.t == 1.0 and allc(p.u.data, q.u.data, atol=1e-4)
 
 
+def test_advance_dt_min_remainder():
+    """dt_min bounds the planned step lengths, not the last remainder to
+    t_end: 0.4 + 0.4 + 0.2 with dt_min = 0.3 reaches t_end (was: the 0.2
+    failed); a planned length below dt_min (here by a rule) still
+    fails."""
+    p, _ = bar()
+    p.advance(1.0, 0.4, dt_min=0.3, grow=1.0, record=())
+    assert p.t == 1.0 and p.ended == "end" and p.failed is None
+    assert np.allclose(np.diff(np.r_[0.0, p.times]), [0.4, 0.4, 0.2])
+    p, _ = bar()
+    with pytest.raises(RuntimeError, match="dt_min"):
+        p.advance(1.0, 0.4, dt_min=0.3, rule=lambda a, dt: 0.1, record=())
+    assert abs(p.t - 0.4) < 1e-12
+
+
 def test_implex_steps():
     """Implex(Plastic) in an Analysis: the residual linear in u (the
     tangent C), each step one linear solve (newton's lift, no

@@ -69,7 +69,7 @@ import jax
 import numpy as np
 
 from fempy import materials as _M
-from fempy.analysis import _Stepping
+from fempy.analysis import _Stepping, _default_linesearch
 from fempy.fields import Field
 
 
@@ -1220,7 +1220,8 @@ class CoupledAnalysis(_Stepping):
                                integrator=_block_integrator(unit, igs),
                                local=True, state={n: initial.get(n)
                                                   for n in unit}, **opts)
-                blk.options["linesearch"] = True
+                if _default_linesearch(True, mono.constraints):
+                    blk.options["linesearch"] = True
                 self._runs[unit] = blk
                 for n in unit:
                     self.analyses[n] = FieldView(blk, n)
