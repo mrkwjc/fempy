@@ -41,7 +41,8 @@ name        object               device  method
 A function ``f(A, b) -> x``, with ``A`` a SciPy CSR matrix of the free degrees
 of freedom, is a solver too.
 
-The direct solvers are the most robust, and PARDISO is the default. cuDSS
+The direct solvers are the most robust. PARDISO is the default if pypardiso is
+installed, and SuperLU otherwise. cuDSS
 factorizes and solves large 3D problems several times faster than PARDISO on a
 multicore CPU. Its gain is largest when it solves with a kept factorization.
 The iterative solvers need memory and time about linear in the size of the
@@ -3266,8 +3267,9 @@ def free_shared():
     The following solvers and factorizations are emptied:
 
     - The solvers that the derivatives through :func:`solve` and :func:`newton`
-      keep per name ("pardiso", "amg"). There is one of each, with the
-      factorization or the hierarchy of the last solve, which the next tangent
+      keep per name, such as "auto", "pardiso", "scipy" and "amg". There is
+      one of each, with the factorization or the hierarchy of the last solve,
+      which the next tangent
       solve reuses.
     - The shared "cudss" solver, kept across all the calls. Its analyses,
       factorizations and batches are in the memory of the GPU.
@@ -4044,9 +4046,12 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     freedom. It then converges when ``|r| <= tol |a|`` instead, with ``a`` the
     largest over the iterations. This test is independent of the units and of
     the size of the step, and an :class:`~fempy.analysis.Analysis` solves its
-    steps by it. A residual or a force scale that is not finite never passes
-    the test. A step to a state whose residual is not finite, such as one with
-    ``log J`` of an inverted element, is halved, up to 10 times.
+    steps by it. Where all the terms vanish, the residual is also accepted at
+    the round-off of ``K u``, that is, at ``100 eps |K| |u|`` per degree of
+    freedom, capped by its value at the first iterate tested. A residual or a
+    force scale that is not finite never passes the test. A step to a state
+    whose residual is not finite, such as one with ``log J`` of an inverted
+    element, is halved, up to 10 times.
 
     The constraints are the following:
 
@@ -4082,7 +4087,8 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     :func:`jax.jit`) with respect to the following:
 
     - The ``args``, among them the given components of the ``z`` of a Global.
-    - The values of ``u`` at the fixed degrees of freedom, not with ties.
+    - The values of ``u`` at the fixed degrees of freedom, also on tied
+      nodes.
     - The controlled values of the Macro constraints, that is, their ``grad``
       or ``flux`` set to traced values.
 

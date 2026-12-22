@@ -916,11 +916,12 @@ class Tie:
     The ties of a system are resolved together when the solve starts. A node
     may be tied more than once, as the corner of a periodic cell is. The
     nodes linked to each other form a class with one free node, which the
-    others follow. A fixed value of any node of a class fixes the whole
-    class. A closed loop of ties determines the components on which it acts.
-    For example, an antiperiodic corner is zero, and so is a vector on the
-    axis of a rotation. Loops and fixed values that contradict each other are
-    errors.
+    others follow. A fixed component of any node of a class gives an equation
+    for the free node, and the components that it determines are fixed in the
+    whole class. A closed loop of ties determines the components on which it
+    acts. For example, an antiperiodic corner is zero, and so are the
+    components of a vector normal to the axis of a rotation, at a node on the
+    axis. Loops and fixed values that contradict each other are errors.
 
     The start of the solve is projected onto the ties. The solved system is
     ``T^T K T``, with ``u = T u_r + c`` in terms of the free nodes ``u_r``.

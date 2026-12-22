@@ -390,8 +390,9 @@ class Result:
     """
     Result of a run of an application.
 
-    Results are made by :meth:`Application.run`, :meth:`Study.run` and
-    :meth:`Study.load`.
+    Results are made by :meth:`Application.run`,
+    :meth:`Application.run_batch`, :meth:`Application.jacobian_batch`,
+    :meth:`Study.run` and :meth:`Study.load`.
 
     Attributes
     ----------
@@ -2045,9 +2046,10 @@ class Application:
         The workers make the application again from its class and its
         options. Therefore, the class must be defined in a module that they
         can import. The problems and the arguments are sent to the workers,
-        so they must be picklable. This process computes nothing itself. It
-        is started with ``JAX_PLATFORMS=cpu`` to leave the memory of the GPUs
-        to the workers, which share it and the cores evenly.
+        so they must be picklable. With ``gpus``, this process computes
+        nothing itself. It is then started with ``JAX_PLATFORMS=cpu`` to leave
+        the memory of the GPUs to the workers, which share it and the cores
+        evenly.
 
         The points are put into the batches in the order of the problems.
         Therefore, the same call gives the same batches each time.
@@ -3077,7 +3079,7 @@ class Study:
         Notes
         -----
         Inside a block of :meth:`workers`, its workers are used, and only
-        ``timeout`` may be given here.
+        ``timeout`` and ``batch`` may be given here.
         """
         _check_batch(batch, "Study.run")
         todo = self.pending(retry_errors)

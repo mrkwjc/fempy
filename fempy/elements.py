@@ -50,7 +50,7 @@ The degree of a quadrature is that of the polynomials it integrates exactly:
 
 The defaults integrate the stiffness of straight elements exactly, that is, the
 products of the gradients :math:`\nabla N_i \cdot \nabla N_j`. The reduced
-versions use fewer points. They are cheaper and avoid the locking of nearly
+versions use fewer points. They are cheaper and reduce the locking of nearly
 incompressible materials and of bending. Their modes of zero energy differ:
 
 - A single element of quad8r or hexa20r has modes of zero energy, but a mesh of
@@ -69,7 +69,8 @@ dV`, need the degree :math:`2p` for the elements of the order :math:`p`
 default rules give it in quadrilaterals and hexahedra. They do not give it in
 lines, triangles and tetrahedra, nor on the faces of quad4 and of quad8 and
 quad9. A model therefore integrates these terms on a rule of their own, of the
-degree :math:`2p` (see :meth:`Domain.with_quadrature
+degree :math:`2p`, one more for an axisymmetric body and :math:`p` more for a
+measure given at the nodes (see :meth:`Domain.with_quadrature
 <fempy.domain.Domain.with_quadrature>`). These terms are the mass and the body
 forces of the density, the capacity, the values of the loads, dashpots,
 springs, convection, reactions and radiation. The stiffness, the materials and

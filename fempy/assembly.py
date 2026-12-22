@@ -31,8 +31,9 @@ the test function, and ``x`` are the coordinates of the point. The parameters
 - A :class:`~fempy.fields.gField` is passed as its value at the point.
 - Anything else, such as a number, is passed as it is.
 
-The integrals take the measure of the domain, ``dV = m dA``. The measure is a
-thickness, ``2 pi r`` of an axisymmetric domain or the area of a bar (see
+The integrals take the measure of the domain, ``dV = m dA`` (``m dx`` on
+lines). The measure is a thickness, ``2 pi r`` of an axisymmetric domain or the
+area of the cross-section of a bar (see
 :meth:`Domain.with_measure <fempy.domain.Domain.with_measure>`). The integrands
 are thus written per unit volume.
 

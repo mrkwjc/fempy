@@ -425,9 +425,9 @@ def rotate(C, Q):
     Rotate a stiffness tensor to other axes.
 
     The material axis ``i`` is along the column ``i`` of the rotation
-    ``Q``. Therefore, ``C'_ijkl = Q_ia Q_jb Q_kc Q_ld C_abcd``. A
-    conductivity, which is a ``3 x 3`` tensor ``k``, turns into
-    ``Q k Q^T``.
+    ``Q``. Therefore, ``C'_ijkl = Q_ia Q_jb Q_kc Q_ld C_abcd``. This function
+    takes fourth-order tensors only. A second-order tensor, such as a
+    conductivity ``k``, is rotated as ``Q @ k @ Q.T``.
 
     Parameters
     ----------
@@ -737,7 +737,8 @@ class Fourier(Diffusive):
     k : float, array or Field
         Conductivity. It is a number, a ``3 x 3`` (or ``2 x 2``) tensor of
         an anisotropic material, or a field of them. In other axes, the
-        tensor is ``Q k Q^T`` (see :func:`rotate`).
+        tensor is ``Q @ k @ Q.T``, with ``Q`` given, for example, by
+        :func:`rotation`.
 
     Examples
     --------
@@ -3323,7 +3324,8 @@ class Damage(Solid):
 
     and zero below. A fatigue law (see :class:`Fatigue`) adds the damage
     :math:`d_f`. It grows under repeated loading below the envelope, on
-    reloading before the peak. The damage is
+    reloading below the largest equivalent strain :math:`\kappa` reached so
+    far, also after the peak of the stress. The damage is
 
     .. math::
 
@@ -4211,7 +4213,9 @@ class Implex(Solid):
 
     The new state is the update of the law, that is, its implicit return.
     Its stress ``stress_at(eps, q)`` differs from the stress of the
-    equilibrium by an explicit error of the order of the step, the gap.
+    equilibrium by an explicit error, the gap. For a smooth evolution of the
+    state, the gap of a step is of the second order in the step. At a step in
+    which a point starts to flow, it is of the first order.
     The stress of the equilibrium does not depend on the update, so the
     compiled residual skips it. An update that fails (NaN) gives a NaN
     state, while the stress stays finite. Then an analysis cuts the step.

@@ -57,10 +57,12 @@ class Static:
     Static steps, with equilibrium at each time.
 
     A step solves ``r(u) = f(t)``, so that the internal forces balance
-    the external ones. Inertia and damping are ignored. The velocity
-    ``v`` is set to the change of ``u`` over the step divided by the
-    length of the step. It is used by the results that need it, such as
-    the strain rate. The acceleration ``a`` is left unchanged.
+    the external ones. Inertia and damping are ignored in the equilibrium.
+    The velocity ``v`` is set to the change of ``u`` over the step divided
+    by the length of the step. It is used by the results that need it,
+    such as the strain rate and the viscous stress of
+    :class:`~fempy.materials.KelvinVoigt`, which the result "stress" then
+    includes. The acceleration ``a`` is left unchanged.
 
     See Also
     --------
@@ -1128,8 +1130,9 @@ class Analysis(_Stepping):
     last_dt : float
         Length of the last converged part of the last step.
     iterations : int
-        Number of Newton iterations (linear solves) in the last step. It
-        is one for a linear step.
+        Number of Newton iterations (linear solves) in the last step, the
+        largest over its parts if it was cut. It is one for a linear
+        step.
     ended : str
         Reason why the last :meth:`run` or :meth:`advance` ended (see
         :meth:`advance`).
@@ -2049,9 +2052,9 @@ class Analysis(_Stepping):
               :class:`~fempy.model.Heat` model or "u" of a
               :class:`~fempy.model.Mechanics` model. Its results are
               accepted by their names prefixed with the field's name,
-              for example "T.grad" (the gradient), "u.strain",
-              "u.stress" or "u.kappa". Any result of :meth:`field` may
-              be used in this way.
+              for example "T.grad" (the gradient, which :meth:`field`
+              gives as "gradient"), "u.strain", "u.stress" or "u.kappa".
+              Any result of :meth:`field` may be used in this way.
             - The fields of other physics that the model reads, as they
               are given to it (see :class:`~fempy.coupling.Coupled`).
         where : str or Domain, optional

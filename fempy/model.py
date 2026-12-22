@@ -4,8 +4,11 @@ Finite element models: the problems that are solved.
 A :class:`Model` holds a domain and its physics. The physics consists
 of the laws of the materials of its element groups (or a kernel of a
 weak form), the constraints, the loads and boundary terms, the density
-and the damping. A model is immutable. Its methods are pure functions
-of the unknown ``u``, the state of the materials and the time ``t``.
+and the damping. A model holds no solution. Its methods are pure
+functions of the unknown ``u``, the state of the materials and the time
+``t``. Only :meth:`Model.solve` keeps a few results, namely the solved
+:class:`OutOfPlane` and what its constraints hold, such as the
+reactions.
 They give the residual and the tangent of the system, the external
 loads, the mass and damping matrices, and the results, such as the
 stresses, fluxes and state entries. Driving a model through time, with
@@ -1287,12 +1290,12 @@ class Model(Pytree):
 
     Notes
     -----
-    An axisymmetric body has the coordinates ``(r, z)``, with
-    ``r = x >= 0`` and the axis at ``x = 0``. In a solid, ``u_r = 0`` is
-    added on the axis (see ``axis``), and any other value prescribed there
-    is an error. The hoop strain is ``u_r / r``, and the zz component of
-    the stress is the hoop stress. The loads, fluxes and reactions are
-    taken over the full circle (``dV = 2 pi r dr dz``).
+    An axisymmetric body has the coordinates ``(r, z)``, with ``r = x >= 0``
+    and the axis at ``x = 0``. In a solid, ``u_r = 0`` is added on the axis
+    (see ``axis``), and any other value prescribed there is an error. The hoop
+    strain is ``u_r / r``, and the third diagonal component of the stress,
+    ``[2, 2]``, is the hoop stress. The loads, fluxes and reactions are taken
+    over the full circle (``dV = 2 pi r dr dz``).
 
     In plane stress, the condition is solved in the law of each group,
     around its coupling effects. Thus, it is a condition on the total
@@ -2508,8 +2511,9 @@ class Model(Pytree):
         Notes
         -----
         The matrix is integrated on the rule that is exact for it. For
-        elements of order :math:`p`, the rule is of degree :math:`2 p` (see the
-        Notes of :class:`Model`). Thus, the matrix is the consistent one also
+        elements of order :math:`p`, the rule is of degree :math:`2 p`, more
+        for an axisymmetric body or a measure given at the nodes (see the Notes
+        of :class:`Model`). Thus, the matrix is the consistent one also
         for lines, triangles and tetrahedra, whose own rules are lower.
         """
         if self.densities is None:
