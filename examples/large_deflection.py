@@ -9,7 +9,7 @@ its direction does not follow the rotating end, and it is large enough to
 bend the beam through about 70 degrees. Since the displacements
 are no longer small, the strain energy is written with the deformation
 gradient :math:`\mathbf{F} = \mathbf{I} + \nabla \mathbf{u}`. The material
-is compressible Neo-Hookean, with the energy in plane strain given by:
+is compressible neo-Hookean, with the energy in plane strain given by:
 
 .. math::
 
@@ -142,7 +142,7 @@ for alpha, x, sol in history[1::3]:
             H / 2 - L * np.cumsum(np.sin(th) * ds), "r--", lw=1)
     ax.annotate(f"{alpha:g}", x[tip].mean(0), xytext=(6, -10),
                 textcoords="offset points", va="top")
-ax.plot([], [], "b-", label="FE, Neo-Hooke")
+ax.plot([], [], "b-", label="FE, neo-Hookean")
 ax.plot([], [], "r--", label="elastica (centreline)")
 ax.set_aspect("equal")
 ax.grid(True, color="0.85", lw=0.5)

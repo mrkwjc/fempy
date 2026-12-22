@@ -3471,7 +3471,7 @@ class Model(Pytree):
 
     def preview(self, fields=None):
         """
-        Show the model in the gmsh GUI.
+        Show the model in the window of gmsh.
 
         The domain is shown with the following fields (see
         :func:`fempy.mesh.preview`, which requires gmsh):

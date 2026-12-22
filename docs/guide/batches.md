@@ -96,7 +96,7 @@ print(round(float(value), 4), {k: round(float(v), 4) for k, v in d.items()})
 A higher conductivity lets more heat through the wall, which warms its
 cooled face, while a higher film coefficient cools it.
 {meth}`Application.fit_batch <fempy.application.Application.fit_batch>`
-fits the parameters to many sets of data at once. The fits run side by
+fits the parameters to many data sets at once. The fits run side by
 side, and the differentiated runs of each round are computed as one
 batch. When one fit ends, the next one takes its place. Let us fit three
 walls, each measured with a noise of 0.1 °C:

@@ -104,10 +104,10 @@ Fourier's law, the step matrix depends only on the length of the step.
 The step matrix is then kept, together with its factorization, over the
 steps of the same length, and a step takes one solve. Moreover, where
 possible, a run of such steps of equal lengths is compiled as one loop,
-whose results are those of the single steps up to rounding. The steps of
-all the integrators are differentiable. Thus the derivatives of a result
-with respect to the parameters of the model are obtained through the
-whole history, including the values kept from step to step.
+whose results are those of the single steps up to round-off. The steps
+of all the integrators are differentiable. Thus the derivatives of a
+result with respect to the parameters of the model are obtained through
+the whole history, including the values kept from step to step.
 
 ## Static steps
 

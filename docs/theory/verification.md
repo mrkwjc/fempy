@@ -82,12 +82,12 @@ soil has $c = 1$, $E = 1000 \, c$ and $\nu = 0.3$, and the following
 models of the soil are compared (see
 [Plasticity](laws/plasticity.md#yield-surfaces)):
 
-- `dp`, the surface of Drucker and Prager fitted to that of Mohr and
-  Coulomb in plane strain, with the potential of Drucker and Prager;
-- `mc`, the surface of Mohr and Coulomb with its own potential,
-  integrated by the closed-form return in the principal stresses;
-- `mcs`, the surface of Mohr and Coulomb rounded at its edges, with the
-  potential of Drucker and Prager of the same fit.
+- `dp`, the Drucker-Prager surface fitted to the Mohr-Coulomb one in
+  plane strain, with the Drucker-Prager potential;
+- `mc`, the Mohr-Coulomb surface with its own potential, integrated by
+  the closed-form return in the principal stresses;
+- `mcs`, the Mohr-Coulomb surface rounded at its edges, with the
+  Drucker-Prager potential of the same fit.
 
 The limit load is reached in two ways. In the first, Newton's method is
 used with adaptive steps of the settlement and a line search. The run
@@ -220,10 +220,10 @@ The slope of Griffiths and Lane{footcite:p}`griffiths1999` (their
 example 1) is of the height $H = 10$, inclined at 2:1 (26.6°), with the
 unit weight $\gamma = 20$, the cohesion $c = 0.05 \, \gamma H$, the
 friction angle $\varphi = 20°$, $E = 10^5$ and $\nu = 0.3$. The soil is
-modelled by the surface of Drucker and Prager, and the foundation layer
-under the slope extends to the depth $D H$ below the crest. Griffiths
-and Lane consider $D = 1$, i.e. a base at the level of the toe, and they
-give the factor of safety 1.4. The charts of Bishop and
+modelled by the Drucker-Prager surface, and the foundation layer under
+the slope extends to the depth $D H$ below the crest. Griffiths and Lane
+consider $D = 1$, i.e. a base at the level of the toe, and they give the
+factor of safety 1.4. The charts of Bishop and
 Morgenstern{footcite:p}`bishop1960` give 1.38.
 
 The factor of safety is computed by strength reduction. The weight is
@@ -279,8 +279,8 @@ by the unit weight of the water, and $M_{oed}$ is the oedometric
 modulus. Finnie and Randolph{footcite:p}`finnie1994` give the response
 as undrained above $V \approx 10$ and as drained below $V \approx 0.01$.
 
-The clay is described by Biot's consolidation, with the plasticity of
-Mohr and Coulomb acting on the effective stress (see [Coupled
+The clay is described by Biot's consolidation, with Mohr-Coulomb
+plasticity acting on the effective stress (see [Coupled
 fields](methods/coupling.md#biots-consolidation)). It has the effective
 cohesion $c' = 1$, the effective friction angle $\varphi' = 25°$,
 $\psi = 0$, $E = 1000 \, c'$, $\nu = 0.3$ and the buoyant weight

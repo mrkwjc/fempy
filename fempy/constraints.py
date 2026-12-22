@@ -904,7 +904,7 @@ class Tie:
     ValueError
         When the tie is solved, if the nodes do not pair, if ``R`` is
         singular or of a wrong shape, or if the ties contradict each other or
-        the fixed values (see Notes).
+        the prescribed values (see Notes).
 
     See Also
     --------
@@ -919,8 +919,8 @@ class Tie:
     determines are fixed in the whole class. A closed loop of ties determines
     the components on which it acts. For example, an antiperiodic corner is
     zero, and so are the components of a vector normal to the axis of a
-    rotation, at a node on the axis. Loops and fixed values that contradict
-    each other are errors.
+    rotation, at a node on the axis. Loops and prescribed values that
+    contradict each other are errors.
 
     The start of the solve is projected onto the ties. The solved system is
     :math:`\mathbf{T}^T \mathbf{K} \mathbf{T}`, with :math:`\mathbf{u} =
@@ -2708,11 +2708,11 @@ class _Reduction:
             x = np.linalg.lstsq(CJ, gr, rcond=None)[0]
             err = np.abs(CJ @ x - gr).max()
             if err > 1e-8 * max(np.abs(gr).max(), np.abs(x).max(), 1e-300):
-                raise ValueError(f"inconsistent ties and fixed values at "
+                raise ValueError(f"inconsistent ties and prescribed values at "
                                  f"node {r} (mismatch {err:.3e})")
             if gz.size and np.abs(gz[a:z]).max() > 1e-8 * size:
                 raise ValueError(
-                    f"the fixed value at node {r} depends on a "
+                    f"the prescribed value at node {r} depends on a "
                     "stress-controlled Macro component: fix only the "
                     "representative node of a tied class (e.g. one corner)")
             rfix.append(r * k + J)

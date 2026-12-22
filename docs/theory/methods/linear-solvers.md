@@ -117,7 +117,7 @@ instance, $\tilde{\mathbf{K}}$ is singular, and only the constraints
 remove its rigid-body modes. The derivatives of the solution, described
 below, are nevertheless solved by the Schur complement. In a direct
 solver, the zero pivots of $\tilde{\mathbf{K}}$ then become small ones,
-perturbed by the solver or by the rounding. The large components which
+perturbed by the solver or by round-off. The large components which
 these give to $\mathbf{y}_0$ and $\mathbf{Y}$ along the rigid-body modes
 cancel in $\Delta\tilde{\mathbf{u}}$, so that the derivatives remain
 accurate.
@@ -240,9 +240,9 @@ The analysis takes from 30% to 55% of the first solve. A solve with the
 kept factorization takes from 4% to 6% of a factorization with PARDISO,
 and about 2% with cuDSS.
 
-A matrix may also be equal to the factorized one up to the rounding,
-e.g. when the time step $\Delta t$ differs from the last one by an ulp.
-Such a matrix is recognized by the entries of its scaled form:
+A matrix may also be equal to the factorized one up to round-off, e.g.
+when the time step $\Delta t$ differs from the last one by an ulp. Such
+a matrix is recognized by the entries of its scaled form:
 
 $$
 |\hat{K}_{ij} - \hat{K}^F_{ij}| \le 10^{-12},
@@ -259,7 +259,7 @@ $$
 \mathbf{v}^{j+1} = \mathbf{v}^j + \mathbf{F}^{-1} \big( \mathbf{b} - \mathbf{K} \, \mathbf{v}^j \big).
 $$ (ls-refine)
 
-The refinement stops when the residual is at the level of the rounding,
+The refinement stops when the residual is at the level of round-off,
 i.e. below $10^{-13}$ of the right-hand side, or when a step no longer
 halves it, with the norms taken after the scaling $\mathbf{S}$. If the
 residual is then below $10^{-10}$ of the right-hand side, the solution
@@ -280,20 +280,20 @@ all the calls, whose memory on the GPU is released by
 
 ### Singular matrices
 
-A direct solve of a singular matrix does not fail. The rounding leaves
-its pivots finite, and the solution consists of finite, though
-meaningless, numbers. In Newton's method, the force scale of Eq.
-{eq}`ns-scale` then grows with them, and a body without supports could
-pass as solved. The residual of each direct solve is therefore checked,
-and the matrix is taken as singular if:
+A direct solve of a singular matrix does not fail. Round-off leaves its
+pivots finite, and the solution consists of finite, though meaningless,
+numbers. In Newton's method, the force scale of Eq. {eq}`ns-scale` then
+grows with them, and a body without supports could pass as solved. The
+residual of each direct solve is therefore checked, and the matrix is
+taken as singular if:
 
 $$
 \eta = \max_j \frac{\lVert \mathbf{S} \, (\mathbf{K} \, \mathbf{v}_j - \mathbf{b}_j) \rVert}{\lVert \mathbf{S} \, \mathbf{b}_j \rVert} > 10^{-4},
 $$ (ls-singular)
 
 where $j$ runs over the nonzero right-hand sides. In a valid system,
-$\eta$ is the rounding. Over the tests and the examples of fempy, it was
-at most $5 \cdot 10^{-8}$, e.g. for the Taylor–Hood elements and for a
+$\eta$ is round-off. Over the tests and the examples of fempy, it was at
+most $5 \cdot 10^{-8}$, e.g. for the Taylor-Hood elements and for a
 footing in the undrained limit, while it was between 0.1 and 3.5 for the
 bodies without supports. As an example, let us consider a bar in heat
 conduction without a prescribed temperature. A heat flux into one of its
@@ -476,7 +476,7 @@ part of the spectrum of $\mathbf{D}_b^{-1} \mathbf{A}$, while the coarse
 levels deal with the lower one. The largest eigenvalue $\lambda_{max}$
 is estimated by the power iteration and increased by 20%, since an
 underestimate would make the smoothing diverge, whereas an overestimate
-only weakens it. Unlike the Gauss–Seidel smoothing, the Chebyshev one
+only weakens it. Unlike the Gauss-Seidel smoothing, the Chebyshev one
 needs only the products with the matrix, which run in parallel on the
 GPU.
 
@@ -497,7 +497,7 @@ times, by default twice, those right after the setup.
 
 The solver {class}`~fempy.solvers.AMG` uses the hierarchy of pyamg as it
 is, in double precision on the CPU, with its own smoothing, by default
-the symmetric block Gauss–Seidel. It is accelerated by CG for symmetric
+the symmetric block Gauss-Seidel. It is accelerated by CG for symmetric
 matrices and by GMRES for the others, and it is set up again for each
 matrix.
 
@@ -589,8 +589,8 @@ would stall the refinement.
 ## Choice of the solver
 
 The direct solvers are the most robust. They solve indefinite and badly
-conditioned matrices and the saddle points of the constraints to the
-rounding, and they detect singular matrices. Their time and memory,
+conditioned matrices and the saddle points of the constraints to
+round-off, and they detect singular matrices. Their time and memory,
 however, grow faster than the size of the problem, due to the fill of
 the factors. The iterative solvers grow about linearly, but they need a
 nonsingular matrix, they solve it to their tolerance only, and their
@@ -690,11 +690,11 @@ properties are checked:
 - The free part of the matrix taken from its blocks equals that of the
   full matrix, also for unsymmetric blocks.
 - The same matrix again is solved without a new analysis or
-  factorization, a matrix equal up to the rounding by the refinement
-  with the kept factorization, and a changed one is factorized. The same
+  factorization, a matrix equal up to round-off by the refinement with
+  the kept factorization, and a changed one is factorized. The same
   holds for the transposed solves, and for the structures kept by cuDSS.
 - The Darcy matrix in SI units and the saddle point of mixed units are
-  solved to the rounding by all the direct solvers, also by the kept
+  solved to round-off by all the direct solvers, also by the kept
   factorization and transposed. An unsymmetric coupling in the rows of
   small units is detected as unsymmetric.
 - The homogenized stiffness under the minimal kinematic boundary

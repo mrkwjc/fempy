@@ -1987,7 +1987,7 @@ class Application:
     def fit_batch(self, output, problems, free, batch=16, pad=True,
                   gpus=None, **common):
         """
-        Fit the parameters to many sets of data at once, for a GPU.
+        Fit the parameters to many data sets at once, for a GPU.
 
         The fits run side by side, and their differentiated runs are computed
         together, as by :meth:`jacobian_batch`. The results are those of
@@ -2644,7 +2644,7 @@ class Study:
     >>> J.shape, bool(np.allclose(J[:, 1], Y / X[:, 1]))
     ((16, 2), True)
 
-    Sobol indices are computed by SciPy, which calls the study for the
+    Sobol' indices are computed by SciPy, which calls the study for the
     points it needs. Most of the variance is that of the load:
 
     >>> from scipy.stats import sobol_indices, uniform
@@ -2722,7 +2722,7 @@ class Study:
         plan : {"sobol", "lhs", "grid"}, default "sobol"
             Sampling plan. It is one of:
 
-            - "sobol": a scrambled Sobol sequence, which fills the space
+            - "sobol": a scrambled Sobol' sequence, which fills the space
               evenly, best with a power of two points. A larger ``n`` extends
               the same points.
             - "lhs": a Latin hypercube, with the points of each parameter

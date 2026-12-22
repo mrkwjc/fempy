@@ -5,7 +5,7 @@ The shapes that :mod:`fempy.shapes` does not make are built and meshed by gmsh,
 through its Python API, inside :func:`model`. The mesh then becomes a domain by
 :func:`from_gmsh`. The files of gmsh and of other programs are read by
 :func:`fempy.io.read`, by gmsh too, and written by :func:`fempy.io.write`.
-Fields are shown in gmsh's window by :func:`preview`, and while they are
+Fields are shown in the window of gmsh by :func:`preview`, and while they are
 computed by :func:`live`. The module needs gmsh (``pip install fempy[mesh]``),
 and the window needs a display.
 
@@ -583,7 +583,7 @@ def write(path, d, fields=None, times=None, binary=True):
 
 def preview(d, fields=None, times=None):
     """
-    Show a domain and fields in gmsh's window.
+    Show a domain and fields in the window of gmsh.
 
     The window opens with the mesh and the fields, and the call returns when
     the user closes it. It needs gmsh with its graphical interface, and a
@@ -651,7 +651,7 @@ def preview(d, fields=None, times=None):
 
 class Live:
     """
-    View of fields in gmsh's window, made by :func:`live`.
+    View of fields in the window of gmsh, made by :func:`live`.
 
     The window opens when the view is made. It responds to the user only during
     :meth:`update`, and while :meth:`close` holds it. In a ``with`` statement,
@@ -854,7 +854,7 @@ class Live:
 
 def live(d, keep=False, hold=True, interval=0.2):
     """
-    Return a view of fields in gmsh's window, updated while they are computed.
+    Return a view of fields in the window of gmsh, updated as they change.
 
     It needs gmsh with its graphical interface, and a display.
 

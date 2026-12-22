@@ -181,8 +181,7 @@ $$ (rg-eta)
 i.e. $\eta = (3 G + H + H_k) \, \tau$ for the surface of von Mises,
 where $H$ and $H_k$ are the isotropic and the kinematic hardening
 moduli. For the other returns, e.g. at the apex of a cone or on the
-edges of the pyramid of Mohr and Coulomb, the two models differ in
-general.
+edges of the Mohr-Coulomb pyramid, the two models differ in general.
 
 ### Delay damage
 

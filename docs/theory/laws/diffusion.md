@@ -230,9 +230,9 @@ unsaturated flow. Such a material is therefore described by a storage
 law instead.
 
 A storage law gives the content itself, $m(\phi, \text{state})$, with
-internal variables of its own, e.g. the saturation or the ice content,
-the latter also with hysteresis. The rate of the content is then
-computed from its values at the steps, and the time integration is
+internal variables of its own, e.g. the saturation or the ice
+saturation, the latter also with hysteresis. The rate of the content is
+then computed from its values at the steps, and the time integration is
 applied to $m$ directly. A step of the backward Euler method solves the
 following equation:
 

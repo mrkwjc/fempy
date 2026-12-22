@@ -61,8 +61,8 @@ equation. Its tangent then includes this dependence.
 All the fields share one domain and one measure. However, the domain of
 a field may be the linear domain of the others ({meth}`Domain.linear
 <fempy.domain.Domain.linear>`), e.g. for a pressure which is linear in
-the elements of a quadratic displacement. These are the elements of
-Taylor and Hood{footcite:p}`taylor1973`, described in [Weak form and
+the elements of a quadratic displacement. These are the Taylor-Hood
+elements{footcite:p}`taylor1973`, described in [Weak form and
 discretization](discretization.md#elements).
 
 The sources determine the order of the solution in a step. Let us say
@@ -266,8 +266,8 @@ multiplier of the constraint on the volume. The problem then has the
 structure of incompressible elasticity. With equal orders of
 interpolation of the displacement and of the pressure, the pressure is
 not stable, and the load computed on a coarse mesh is far from the
-converged one. The elements of Taylor and Hood are therefore used, i.e.
-a pressure on {meth}`Domain.linear <fempy.domain.Domain.linear>` with a
+converged one. The Taylor-Hood elements are therefore used, i.e. a
+pressure on {meth}`Domain.linear <fempy.domain.Domain.linear>` with a
 quadratic displacement.
 
 The symbols of the effects correspond to fempy as follows:
@@ -460,8 +460,8 @@ The derivatives by JAX pass exactly through the monolithic steps, as
 well as through the steps of a one-way coupling. Thus the derivatives of
 a coupled analysis with respect to the parameters of its materials,
 effects and boundary conditions are obtained through its whole history,
-e.g. through a freezing soil with its ice content, the pressure of the
-liquid and the deformation of the skeleton. The monolithic scheme is
+e.g. through a freezing soil with its ice saturation, the pressure of
+the liquid and the deformation of the skeleton. The monolithic scheme is
 therefore preferred for a strong coupling, for softening and for
 derivatives. The staggered scheme suits a weak coupling and the fields
 which need different integrators.
@@ -583,8 +583,7 @@ considered:
   in the forward and the reverse modes agree with finite differences.
   The derivatives through the staggered iterations are refused.
 - A footing on an undrained soil converges on a coarse mesh with the
-  elements of Taylor and Hood, but not with equal orders of
-  interpolation.
+  Taylor-Hood elements, but not with equal orders of interpolation.
 
 The undrained cooling of a freezing soil, solved by both schemes, is
 described in [Freezing](../laws/freezing.md#verification). In addition,

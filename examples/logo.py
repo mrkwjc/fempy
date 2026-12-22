@@ -150,7 +150,7 @@ print(d)
 # analysis for a diffusivity ``D``. The material has the diffusivity of
 # :class:`~fempy.materials.Fick` and the unit capacity, and the sign is
 # kept at :math:`c = 1` by :class:`~fempy.constraints.Dirichlet`. The
-# analysis takes 40 equal steps of the implicit Euler method.
+# analysis takes 40 equal steps of the backward Euler method.
 #
 # The function :func:`jax.jvp` gives the concentration together with its
 # derivative in the direction :math:`\delta D = 1`, i.e. the

@@ -5,10 +5,10 @@ deformation becomes permanent. Such plastic deformation is described in
 fempy by the law {class}`~fempy.materials.Plastic`, which implements
 elastoplasticity at small strains. The elastic stiffness may be of any
 symmetry. The yield surface is one of the surfaces of von Mises, Hill,
-Drucker and Prager, or Mohr and Coulomb, and the plastic potential may
-be of the same kinds, which gives a non-associated flow. Moreover,
-linear isotropic and kinematic hardening are included. In what follows,
-the constitutive equations are given first. Then the yield surfaces are
+Drucker-Prager, or Mohr-Coulomb, and the plastic potential may be of the
+same kinds, which gives a non-associated flow. Moreover, linear
+isotropic and kinematic hardening are included. In what follows, the
+constitutive equations are given first. Then the yield surfaces are
 described. Finally, the return mapping, i.e. the integration of the law
 over a step, is presented. The notation follows [Notation and
 conventions](../notation.md). In particular, it should be remembered
@@ -174,7 +174,7 @@ $\varphi$ is the friction angle (or the dilatancy angle $\psi$ in the
 case of a potential). The apex is then at $p_a = c \cot\varphi$, where
 $c$ is the cohesion.
 
-### Mohr and Coulomb
+### Mohr-Coulomb
 
 The surface {class}`~fempy.materials.MohrCoulomb`, with the cohesion $c$
 and the friction angle $\varphi$, is the hexagonal pyramid given by:
@@ -204,7 +204,7 @@ as follows:
 - With `"exact"`, the pyramid itself is used. Its return mapping is
   obtained in closed form, in the principal stresses (see
   [below](#mohr-coulomb-in-principal-stresses)). This is possible for an
-  isotropic stiffness and for a potential of Mohr and Coulomb, or for no
+  isotropic stiffness and for a Mohr-Coulomb potential, or for no
   potential.
 - With `"smooth"`, the pyramid is smoothed at its edges, so that the
   surface is $C^2$ continuous{footcite:p}`abbo2011`. The smoothing
@@ -229,15 +229,14 @@ as follows:
   potential or an anisotropic stiffness. A stiffness traced by JAX is
   treated as isotropic.
 
-### Drucker and Prager
+### Drucker-Prager
 
 The surface {class}`~fempy.materials.DruckerPrager` is the circular cone
-fitted to the surface of Mohr and Coulomb{footcite:p}`drucker1952`. In
-fempy, the fit is defined by a Lode angle $\theta_0$. The cone is
-obtained from Eq. {eq}`pl-mc-lode` with $\theta$ fixed at $\theta_0$, so
-that it passes through the pyramid at this
-angle{footcite:p}`wojciechowski2018`. Thus the equivalent stress is
-given by:
+fitted to the Mohr-Coulomb surface{footcite:p}`drucker1952`. In fempy,
+the fit is defined by a Lode angle $\theta_0$. The cone is obtained from
+Eq. {eq}`pl-mc-lode` with $\theta$ fixed at $\theta_0$, so that it
+passes through the pyramid at this angle{footcite:p}`wojciechowski2018`.
+Thus the equivalent stress is given by:
 
 $$
 f(\boldsymbol{\sigma}) = \frac{q + \alpha \operatorname{tr}
@@ -270,12 +269,12 @@ with the dilatancy angle $\psi$, this condition holds at the Lode angle
 $\tan\theta_0 = -\sin\psi / \sqrt{3}$. At this angle, the cone fitted
 there and the pyramid have the same strength and the same dilatancy in
 the plane. Consequently, the limit loads of plane-strain problems are
-equal to those of Mohr and Coulomb. The law takes $\psi$ from its
-potential, or $\psi = \varphi$ for an associated flow. A potential of
-von Mises or of Hill gives $\psi = 0$. The associated flow gives the
-classical value $\alpha = \sqrt{3} \tan\varphi / \sqrt{9 + 12
-\tan^2\varphi}$ of Drucker and Prager. Finally, the cone may also be
-given directly by the argument `alpha`, in which case $k = 1$.
+equal to those of Mohr-Coulomb. The law takes $\psi$ from its potential,
+or $\psi = \varphi$ for an associated flow. A potential of von Mises or
+of Hill gives $\psi = 0$. The associated flow gives the classical value
+$\alpha = \sqrt{3} \tan\varphi / \sqrt{9 + 12 \tan^2\varphi}$ of
+Drucker-Prager. Finally, the cone may also be given directly by the
+argument `alpha`, in which case $k = 1$.
 
 ## Return mapping
 
@@ -322,7 +321,7 @@ step with the smallest residual is chosen among the fractions $1,
 \tfrac{1}{2}, \ldots, \tfrac{1}{32}$ of the Newton step. This line
 search is needed for strongly curved surfaces, e.g. near the apex of a
 cone. For a cone or the surface of von Mises with the potential of
-Drucker and Prager or of von Mises, the iterations start from the radial
+Drucker-Prager or of von Mises, the iterations start from the radial
 return of the isotropic part of $\mathbb{C}$, which is described below.
 For the other surfaces and potentials, they start from the state at
 $t_n$, i.e. from $\boldsymbol{\varepsilon}_{p,n}$ and $\Delta\lambda =
@@ -364,10 +363,10 @@ parameters are exact.
 
 ### Radial return
 
-For an isotropic stiffness and the surfaces of von Mises or Drucker and
-Prager, with a potential of the same kind, the return mapping has a
-closed form. The backstress moves together with the plastic strain, so
-that:
+For an isotropic stiffness and the surfaces of von Mises or
+Drucker-Prager, with a potential of the same kind, the return mapping
+has a closed form. The backstress moves together with the plastic
+strain, so that:
 
 $$
 \boldsymbol{\xi} = \boldsymbol{\xi}^{tr} - \bar{\mathbb{C}} :
@@ -536,11 +535,11 @@ symbols](../notation.md#common-symbols), are as follows:
 | $\varphi$ | friction angle | `phi` of {class}`~fempy.materials.DruckerPrager` and {class}`~fempy.materials.MohrCoulomb` |
 | $\psi$ | dilatancy angle | `phi` of the potential `g` |
 | $c$ | cohesion | `c` of {class}`~fempy.materials.DruckerPrager` and {class}`~fempy.materials.MohrCoulomb` |
-| $D(\theta)$ | function of the Lode angle in the surface of Mohr and Coulomb, Eqs. {eq}`pl-mc-lode` and {eq}`pl-abbo` | |
+| $D(\theta)$ | function of the Lode angle in the Mohr-Coulomb surface, Eqs. {eq}`pl-mc-lode` and {eq}`pl-abbo` | |
 | $\theta_t$ | Lode angle at which the smoothing starts | `theta_t` of {class}`~fempy.materials.MohrCoulomb` |
 | $A$, $B$, $C$ | coefficients of the smoothed $D(\theta)$, Eq. {eq}`pl-abbo` | |
-| $\theta_0$ | Lode angle of the fit of Drucker and Prager | `fit` of {class}`~fempy.materials.DruckerPrager`, its method `theta0` |
-| $\alpha$, $k$ | parameters of the cone of Drucker and Prager, Eq. {eq}`pl-dp` | `alpha` of {class}`~fempy.materials.DruckerPrager`, its method `cone` |
+| $\theta_0$ | Lode angle of the Drucker-Prager fit | `fit` of {class}`~fempy.materials.DruckerPrager`, its method `theta0` |
+| $\alpha$, $k$ | parameters of the Drucker-Prager cone, Eq. {eq}`pl-dp` | `alpha` of {class}`~fempy.materials.DruckerPrager`, its method `cone` |
 | $\boldsymbol{\xi}$ | stress relative to the backstress, $\boldsymbol{\sigma} - \boldsymbol{\beta}$, or the vector of its principal values | |
 | $\mathbf{x}$ | unknowns of the return mapping, $(\boldsymbol{\varepsilon}_p, \Delta\lambda)$ | |
 | $\mathbf{r}_1$, $r_2$, $\mathbf{r}$ | residuals of the return mapping, Eq. {eq}`pl-residual` | |

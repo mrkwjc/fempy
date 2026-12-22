@@ -647,12 +647,12 @@ class Diffusive(Law):
     A storage law also gives ``content(phi, state)``. It returns the
     stored quantity per volume ``m``, such as the enthalpy or the water
     content, and the new state. The state holds internal variables of the
-    law, such as the ice content or the saturation, possibly with
+    law, such as the saturation or the ice saturation, possibly with
     hysteresis. The transient term is then the rate ``dm/dt``. It is
     integrated by BDF on ``m``, so that the content is conserved exactly.
     It replaces the capacity term of the material (``C dphi/dt``). The
     flux uses the state that the content returns, for example in a
-    conductivity that depends on the ice content.
+    conductivity that depends on the ice saturation.
 
     Attributes
     ----------
@@ -1872,11 +1872,11 @@ _FITS = ("plane_strain", "compression", "extension", "inscribed",
 
 class DruckerPrager(Cone):
     r"""
-    Yield surface of Drucker and Prager.
+    Drucker-Prager yield surface.
 
     The cone :math:`\sqrt{3 J_2} + \alpha \operatorname{tr}
-    \boldsymbol{\sigma}`, with tension positive, is fitted to the surface
-    of Mohr and Coulomb with the cohesion ``c`` and the friction angle
+    \boldsymbol{\sigma}`, with tension positive, is fitted to the
+    Mohr-Coulomb surface with the cohesion ``c`` and the friction angle
     ``phi``. It passes through the pyramid of Mohr-Coulomb at one Lode
     angle :math:`\theta_0` [Wojciechowski2018]_. Elsewhere, the strengths
     of the two surfaces differ, by factors from 0.6 to 3. The equivalent
@@ -2117,7 +2117,7 @@ def _lode_sin3(s):
 
 class MohrCoulomb(Cone):
     r"""
-    Yield surface of Mohr and Coulomb.
+    Mohr-Coulomb yield surface.
 
     The surface with the cohesion ``c`` and the friction angle ``phi`` is
     the pyramid
@@ -4096,7 +4096,7 @@ class Delayed(Solid):
     For :class:`Plastic`, this is the viscoplasticity of Duvaut and Lions
     [Simo1998]_, with the tangent ``(1 - w) C + w C_ep``. For
     :class:`Damage`, it is a linear form of the delay damage model of
-    Ladeveze et al. [Ladeveze2000]_. As ``tau -> 0`` or
+    Ladevèze et al. [Ladeveze2000]_. As ``tau -> 0`` or
     ``dt -> infinity``, it becomes the law itself. It regularizes the
     incremental problem in time, for example of a non-associated flow or
     of a softening. However, it gives no length scale.
@@ -4129,7 +4129,7 @@ class Delayed(Solid):
     .. [Simo1998] J. C. Simo, T. J. R. Hughes, Computational
        Inelasticity, Springer, New York, 1998.
        https://doi.org/10.1007/b98904
-    .. [Ladeveze2000] P. Ladeveze, O. Allix, J.-F. Deu, D. Leveque, A
+    .. [Ladeveze2000] P. Ladevèze, O. Allix, J.-F. Deü, D. Lévêque, A
        mesomodel for localisation and damage computation in laminates,
        Computer Methods in Applied Mechanics and Engineering 183 (2000)
        105-122. https://doi.org/10.1016/S0045-7825(99)00214-5

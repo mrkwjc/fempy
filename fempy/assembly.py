@@ -1313,7 +1313,7 @@ def tangent(d, kernel, u, *params, batch_size=None):
     Examples
     --------
     The matrix of the Laplacian on a square of four elements is assembled. It
-    is symmetric, and a constant is in its null space. The row of the middle
+    is symmetric, and a constant is in its nullspace. The row of the middle
     node couples it with all the others:
 
     >>> import jax.numpy as jnp

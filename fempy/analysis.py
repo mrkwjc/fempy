@@ -627,7 +627,7 @@ _STEP_MATRIX = [None]           # (combine, matrices, coefs, the matrix)
 def _step_matrix(combine, mats, coefs):
     """The step matrix combine(*mats, *coefs) of a constant stiffness,
     kept for the same matrices (objects: K, M, C) and coefficients (up to
-    rounding, as Analysis._stiffness's dt: a time step off by an ulp): a
+    round-off, as Analysis._stiffness's dt: a time step off by an ulp): a
     run of equal steps gives the solver one matrix (its reduced CSR and
     factorization kept: solvers._solve_host); not kept while traced."""
     from fempy.solvers import _close
@@ -1479,7 +1479,7 @@ class Analysis(_Stepping):
         """(K, r0) of the step's system base(u, *inner, f) of a constant
         stiffness (the tier "constant") of the step's model mm, r = K u +
         r0 - f: K the tangent, assembled once per model and dt (equal up
-        to rounding: a time step off by an ulp; the model rebound to other
+        to round-off: a time step off by an ulp; the model rebound to other
         inputs, by Coupled, is the same: _same_but_inputs), r0 = r(0) at
         the step's state and inputs (once too where it depends on
         neither: no material state and coupling inputs, or plane stress
@@ -2180,14 +2180,14 @@ class Analysis(_Stepping):
         See Also
         --------
         save : Save the exact state of the analysis, to resume from it.
-        preview : Show the results in gmsh's window.
+        preview : Show the results in the window of gmsh.
         """
         import fempy.io
         fempy.io.write(path, self.domain, *self._shown(), binary=binary)
 
     def preview(self):
         """
-        Show the results in gmsh's window.
+        Show the results in the window of gmsh.
 
         The recorded results that are fields are shown at all the
         recorded times. If nothing was recorded, the current solution

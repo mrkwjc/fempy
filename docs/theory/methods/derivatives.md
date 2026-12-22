@@ -132,9 +132,9 @@ largest derivative with respect to the same parameter):
 Thus the derivatives have about as many correct digits as the solution.
 Moreover, owing to the quadratic convergence, the last iterate is
 usually much more accurate than the tolerance. Here, the tolerance
-$10^{-8}$ already gives the derivatives to the rounding. With an
-iterative solver, the tangent solves are converged to the tolerance of
-the solver as well.
+$10^{-8}$ already gives the derivatives to round-off. With an iterative
+solver, the tangent solves are converged to the tolerance of the solver
+as well.
 
 ## Derivatives through the history
 
@@ -339,7 +339,7 @@ The differences agree with the derivatives to about $10^{-9}$ only in a
 narrow range of the steps. The larger steps are dominated by the
 truncation error and by the changes of the branches, which do not
 decrease with $h$, e.g. those of $H$ at $10^{-2}$ and $10^{-3}$, and the
-smaller ones by the rounding of the solution, which the differences
+smaller ones by the round-off of the solution, which the differences
 divide by $h$. The derivatives, on the other hand, need no step. The
 second derivatives are affected even more. Those of the last reaction
 with respect to $(\sigma_y, H)$, obtained by `jax.jacfwd(jax.grad(f))`

@@ -24,8 +24,8 @@ deformation of the skeleton.
 
 In what follows, the enthalpy and the freezing curve are introduced
 first. Then the supercooling of water and the resulting hysteresis of
-the ice content are discussed. Next, the pressure of ice in the pores is
-given, and the water content of freezing pores is presented. Finally,
+the ice saturation are discussed. Next, the pressure of ice in the pores
+is given, and the water content of freezing pores is presented. Finally,
 the properties of water and ice used in fempy are listed. The notation
 follows [Notation and conventions](../notation.md), and the heat
 balance, with its transient term in the content form, is described in

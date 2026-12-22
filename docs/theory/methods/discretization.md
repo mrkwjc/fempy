@@ -374,8 +374,8 @@ and the pressure of a nearly incompressible material.
 the order one on the corner nodes of a mesh of the order two. Both
 meshes have the same Gauss points, so that the fields of both are
 combined in one integral. In particular, the quadratic displacement and
-the linear pressure form the elements of Taylor and
-Hood{footcite:p}`taylor1973`. These elements satisfy the inf-sup
+the linear pressure form the Taylor-Hood
+elements{footcite:p}`taylor1973`. These elements satisfy the inf-sup
 condition{footcite:p}`zienkiewicz2013`, and therefore they do not lock
 in the incompressible limit.
 
@@ -613,8 +613,8 @@ The discretization is verified by the following tests:
   user.
 - In `fempy/tests/test_taylor_hood.py`, the linear elements of quadratic
   meshes are checked. Moreover, a footing on an undrained soil is
-  computed. The load converges on a coarse mesh with the elements of
-  Taylor and Hood, but not with fields of equal orders.
+  computed. The load converges on a coarse mesh with the Taylor-Hood
+  elements, but not with fields of equal orders.
 
 The discretization is also used in the following examples:
 

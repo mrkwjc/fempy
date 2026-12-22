@@ -189,8 +189,8 @@ hardening are strongly correlated, $-0.88$, since a higher yield stress
 with a lower hardening gives similar forces over this range of strains.
 The singular values `fit.sv` of the Jacobian, scaled by the values of
 the parameters, show the same: a small one belongs to a combination of
-the parameters that the data hardly see. Fits of many sets of data at
-once are made by {meth}`Application.fit_batch
+the parameters that the data hardly see. Fits of many data sets at once
+are made by {meth}`Application.fit_batch
 <fempy.application.Application.fit_batch>`, as described in [Batched
 runs and GPU workers](batches.md). The theory of the fits is given in
 [Fits of
@@ -201,7 +201,7 @@ parameters](../theory/methods/derivatives.md#fits-of-parameters).
 A {class}`~fempy.application.Study` samples the parameters of an
 application, runs the points, and stores each result in a directory as
 soon as its run ends. Let us sample the yield stress and the hardening
-at eight points of a Sobol sequence over their bounds:
+at eight points of a Sobol' sequence over their bounds:
 
 ```python
 st = Study(app, "studies/tension", free=["sy", "H"])

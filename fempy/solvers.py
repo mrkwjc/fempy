@@ -96,7 +96,7 @@ assembly of ``K`` and ``r``. The derivatives of :func:`newton` are described in
 its Notes.
 
 The direct solvers keep their last factorization. The same matrix again, or a
-matrix equal to it up to rounding, is solved without a new factorization.
+matrix equal to it up to round-off, is solved without a new factorization.
 PARDISO also keeps its symbolic analysis while the sparsity pattern does not
 change. This analysis is the fill-reducing ordering and the structure of the
 factors, a large part of the first solve. :func:`newton` keeps one solver over
@@ -215,7 +215,7 @@ def _is_symmetric(A, rtol=1e-12):
 
 
 def _close(a, b, rtol=1e-12):
-    """Arrays of the same shape equal up to rtol entry by entry (rounding,
+    """Arrays of the same shape equal up to rtol entry by entry (round-off,
     e.g. a time step off by an ulp; a global relative test would miss a
     changed block of small entries)."""
     if a.shape != b.shape:
@@ -255,7 +255,7 @@ def _fixed(a):
 def _refined(apply, At, B, tol, maxiter, w=None):
     """(X, ok): iterative refinement X += apply(B - At X) from X =
     apply(B) (apply: a kept factorization of a nearby matrix) until a step
-    no longer halves the residual or it is at rounding level; ok: the
+    no longer halves the residual or it is at round-off level; ok: the
     residual below tol |B|; norms of the rows weighted by w (the
     equilibration: rows of mixed units count alike)."""
     def norm(R):
@@ -498,7 +498,7 @@ def _plan_for(A):
 def _close_eq(F, M, sc, rtol=1e-12, rows=None):
     """The values of M (CSR) equal to F (those of the factorized matrix,
     the same structure) up to rtol of the equilibrated matrix (sc: its
-    scaling, _equilibrated; unit diagonal): rounding of sums that cancel
+    scaling, _equilibrated; unit diagonal): round-off of sums that cancel
     (a GPU's assembly is not bitwise reproducible) is close, a changed
     block of small entries (other units) is not. Only decides to try
     refinement with the kept factorization, which checks its residual.
@@ -645,7 +645,7 @@ class Pardiso:
     Notes
     -----
     The solver keeps its last factorization. The same matrix again is solved
-    with it. A matrix equal to it up to rounding, such as that of a time step
+    with it. A matrix equal to it up to round-off, such as that of a time step
     that differs by an ulp, is solved by refinement with it. The symbolic
     analysis is kept while the matrix type and the sparsity pattern stay the
     same. This analysis is the fill-reducing ordering and the structure of the
@@ -750,7 +750,7 @@ class Pardiso:
         elif self._factor is not None and _close_eq(
                 self._factor, M, getattr(self, "_eq", (None, None))[1],
                 rows=self._layout[0]):
-            # the same up to rounding (e.g. a time step dt = t1 - t0 off
+            # the same up to round-off (e.g. a time step dt = t1 - t0 off
             # by an ulp): the kept factorization, refined with A
             X, ok = self._refine(A.T.tocsr() if transpose else A, b,
                                  transpose, 1e-10, 10)
@@ -845,7 +845,7 @@ class Pardiso:
         the kept factorization of a nearby matrix of the same size (e.g.
         the last Newton step's tangent for the tangent at the solution):
         x += M^-1 (b - A x) until a step no longer halves the residual
-        (rounding level) with the residual below tol |b|; a new
+        (round-off level) with the residual below tol |b|; a new
         factorization if there is none or the refinement stalls above it
         or needs more than maxiter steps (a farther matrix, e.g. that of
         the previous parameters of a run differentiated again: ~10 steps
@@ -1836,7 +1836,7 @@ class SuperLU:
     Notes
     -----
     The solver keeps its last factorization. The same matrix again is solved
-    with it. A matrix equal to it up to rounding, such as that of a time step
+    with it. A matrix equal to it up to round-off, such as that of a time step
     that differs by an ulp, is solved by refinement with it. :meth:`free` drops
     the factorization. The matrices are scaled to a unit diagonal before the
     factorization.
@@ -2044,7 +2044,7 @@ class CuDSS:
     analysis are done on the CPU, multithreaded. They are kept while the matrix
     type and the sparsity pattern stay the same, and the factorization is kept
     while the matrix does. The same matrix again is solved with it, and a
-    matrix equal to it up to rounding by refinement with it. The analysis is a
+    matrix equal to it up to round-off by refinement with it. The analysis is a
     large part of a first solve.
 
     With ``keep`` above 1, several structures are kept at once. Alternating
@@ -4099,7 +4099,7 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     ``K`` on the free degrees of freedom. ``K`` may be singular by modes that
     the constraints fix, such as the rigid motions of a cell under
     :class:`~fempy.constraints.Minimal` conditions. The direct solvers then
-    give the derivatives to the rounding, and the iterative ones to about 8
+    give the derivatives to round-off, and the iterative ones to about 8
     digits.
 
     Traced values captured by ``system`` count as ``args``. Examples are
@@ -4128,7 +4128,7 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     --------
     A bar in plane stress, perfectly plastic, is pulled beyond its yield
     stress, to a strain of 0.002. Its reaction is the yield stress times the
-    cross section, ``250 * 0.1 = 25``:
+    cross-section, ``250 * 0.1 = 25``:
 
     >>> import jax
     >>> from fempy import Dirichlet, Mechanics, shapes
@@ -4150,7 +4150,7 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     (25.0, 5)
 
     The derivative of the reaction with respect to the yield stress is the
-    cross section, 0.1:
+    cross-section, 0.1:
 
     >>> def reaction(sy):
     ...     m, state, pull, constraints = bar(sy)
