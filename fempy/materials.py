@@ -12,7 +12,7 @@ differentiation. Therefore, a law gives only the stress (or the flux).
 
 There are two kinds of laws so far, which are kept apart by type:
 
-- Solid laws (:class:`Solid`), of small strain mechanics. The method
+- Solid laws (:class:`Solid`), of small-strain mechanics. The method
   ``stress(eps, state)`` returns the stress and the new state at the
   strain. Both the stress and the strain are ``3 x 3`` tensors. A
   solid law is always three-dimensional. On a two-dimensional domain,

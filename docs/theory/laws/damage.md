@@ -308,7 +308,7 @@ Kutti, which also holds in tension{footcite:p}`tepfers1979b`. In fempy,
 the line is interpreted as a linear decline of the residual strength.
 This means that each cycle adds $(1 - S) / N$ to the damage, so that
 under a constant amplitude the strength $(1 - d) f_t$ falls to the
-stress $\sigma_{max}$ after $N$ cycles. This behavior follows from the
+stress $\sigma_{max}$ after $N$ cycles. This behaviour follows from the
 function:
 
 $$

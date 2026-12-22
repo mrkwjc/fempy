@@ -146,15 +146,15 @@ $$
 $$ (df-fourier)
 
 where $\mathbf{k}$ is the conductivity and $\mathbf{D}$ is the
-diffusivity{footcite:p}`crank1975`. These are symmetric positive
-definite second order tensors, or numbers for isotropic materials, i.e.
-$\mathbf{k} = k \, \mathbf{I}$. An anisotropic tensor, e.g. of a layered
-or a fibrous material, is given in the material axes as
-$\operatorname{diag}(k_1, k_2, k_3)$. In the axes of the body it is then
-$\mathbf{Q} \mathbf{k} \mathbf{Q}^T$, where the columns of the rotation
-$\mathbf{Q}$ ({func}`~fempy.materials.rotation`) are the material axes.
-On a two-dimensional domain the tensor may also be given as a $2 \times
-2$ tensor in the plane.
+diffusivity{footcite:p}`crank1975`. These are symmetric
+positive-definite second-order tensors, or numbers for isotropic
+materials, i.e. $\mathbf{k} = k \, \mathbf{I}$. An anisotropic tensor,
+e.g. of a layered or a fibrous material, is given in the material axes
+as $\operatorname{diag}(k_1, k_2, k_3)$. In the axes of the body it is
+then $\mathbf{Q} \mathbf{k} \mathbf{Q}^T$, where the columns of the
+rotation $\mathbf{Q}$ ({func}`~fempy.materials.rotation`) are the
+material axes. On a two-dimensional domain the tensor may also be given
+as a $2 \times 2$ tensor in the plane.
 
 Darcy's law of flow in a porous medium, {class}`~fempy.materials.Darcy`,
 also takes into account the weight of the fluid:

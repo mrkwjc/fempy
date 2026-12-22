@@ -14,8 +14,8 @@ gField ``eps`` is a gField of tensors.
 Fields hold full tensors:
 
 - A vector is of the shape ``(d,)``.
-- A second order tensor is of the shape ``(d, d)``.
-- A fourth order tensor is of the shape ``(d, d, d, d)``.
+- A second-order tensor is of the shape ``(d, d)``.
+- A fourth-order tensor is of the shape ``(d, d, d, d)``.
 
 The dimension ``d`` is read from the shapes, so that the functions work in 1D,
 2D and 3D alike. They do not know about plane strain or plane stress. For
@@ -116,7 +116,7 @@ def _vector(a, name):
 
 def _square(A, name):
     if A.ndim != 2 or A.shape[0] != A.shape[1]:
-        raise ValueError(f"{name}: expected a square second order tensor, "
+        raise ValueError(f"{name}: expected a square second-order tensor, "
                          f"got shape {A.shape}")
 
 
@@ -131,7 +131,7 @@ def dot(a, b):
 
     - The scalar product of vectors.
     - A tensor applied to a vector.
-    - The product of second order tensors.
+    - The product of second-order tensors.
 
     Parameters
     ----------
@@ -163,8 +163,8 @@ def ddot(A, B):
     Return the double contraction ``A : B``.
 
     The last two axes of ``A`` are contracted with the first two of ``B``. The
-    result is the scalar product of second order tensors, or a fourth order
-    tensor applied to a second order one, such as ``C : eps``.
+    result is the scalar product of second-order tensors, or a fourth-order
+    tensor applied to a second-order one, such as ``C : eps``.
 
     Parameters
     ----------
@@ -207,7 +207,7 @@ def outer(a, b):
 
     Examples
     --------
-    The product of two vectors is a second order tensor:
+    The product of two vectors is a second-order tensor:
 
     >>> import jax.numpy as jnp
     >>> from fempy import tensor as T
@@ -294,7 +294,7 @@ def norm(a):
 @pointwise
 def transpose(A):
     """
-    Return the transpose of a second order tensor.
+    Return the transpose of a second-order tensor.
 
     Parameters
     ----------
@@ -313,7 +313,7 @@ def transpose(A):
     """
     A = jnp.asarray(A)
     if A.ndim != 2:
-        raise ValueError(f"transpose: expected a second order tensor, "
+        raise ValueError(f"transpose: expected a second-order tensor, "
                          f"got shape {A.shape}")
     return A.T
 
@@ -336,7 +336,7 @@ def sym(A):
     Raises
     ------
     ValueError
-        If ``A`` is not a square second order tensor.
+        If ``A`` is not a square second-order tensor.
 
     Examples
     --------
@@ -371,7 +371,7 @@ def skw(A):
     Raises
     ------
     ValueError
-        If ``A`` is not a square second order tensor.
+        If ``A`` is not a square second-order tensor.
 
     Examples
     --------
@@ -406,7 +406,7 @@ def tr(A):
     Raises
     ------
     ValueError
-        If ``A`` is not a square second order tensor.
+        If ``A`` is not a square second-order tensor.
 
     Examples
     --------
@@ -440,7 +440,7 @@ def vol(A):
     Raises
     ------
     ValueError
-        If ``A`` is not a square second order tensor.
+        If ``A`` is not a square second-order tensor.
 
     Examples
     --------
@@ -478,7 +478,7 @@ def dev(A):
     Raises
     ------
     ValueError
-        If ``A`` is not a square second order tensor.
+        If ``A`` is not a square second-order tensor.
 
     Examples
     --------
@@ -513,7 +513,7 @@ def det(A):
     Raises
     ------
     ValueError
-        If ``A`` is not a square second order tensor.
+        If ``A`` is not a square second-order tensor.
 
     Examples
     --------
@@ -548,7 +548,7 @@ def inv(A):
     Raises
     ------
     ValueError
-        If ``A`` is not a square second order tensor.
+        If ``A`` is not a square second-order tensor.
 
     Examples
     --------
@@ -585,7 +585,7 @@ def invariants(A):
     Raises
     ------
     ValueError
-        If ``A`` is not a square second order tensor.
+        If ``A`` is not a square second-order tensor.
 
     Examples
     --------
@@ -682,7 +682,7 @@ def eigh(A):
     Raises
     ------
     ValueError
-        If ``A`` is not a square second order tensor.
+        If ``A`` is not a square second-order tensor.
 
     See Also
     --------
@@ -751,7 +751,7 @@ def sym_function(A, f, *params, has_aux=False):
     Raises
     ------
     ValueError
-        If ``A`` is not a square second order tensor.
+        If ``A`` is not a square second-order tensor.
 
     Notes
     -----
@@ -857,7 +857,7 @@ def positive_part(A):
 # ### Constant tensors (of shape (d, d) and (d, d, d, d))
 def eye(d, dtype=float):
     """
-    Return the second order identity.
+    Return the second-order identity.
 
     Parameters
     ----------
@@ -876,7 +876,7 @@ def eye(d, dtype=float):
 
 def I4(d, dtype=float):
     """
-    Return the fourth order identity, ``I4 : A = A``.
+    Return the fourth-order identity, ``I4 : A = A``.
 
     Parameters
     ----------
@@ -896,7 +896,7 @@ def I4(d, dtype=float):
 
 def I4sym(d, dtype=float):
     """
-    Return the symmetric fourth order identity, ``I4sym : A = sym(A)``.
+    Return the symmetric fourth-order identity, ``I4sym : A = sym(A)``.
 
     Parameters
     ----------
@@ -1022,8 +1022,8 @@ def acoustic(C, n):
     The tensor is the stiffness against a field that varies along the direction
     ``n``. It depends on the order of the stiffness ``C`` as follows:
 
-    - For a fourth order ``C``, it is the tensor ``Q_ik = C_ijkl n_j n_l``.
-    - For a second order ``C``, such as a conductivity, it is the number ``n .
+    - For a fourth-order ``C``, it is the tensor ``Q_ik = C_ijkl n_j n_l``.
+    - For a second-order ``C``, such as a conductivity, it is the number ``n .
       C . n``.
     - For a number, it is the number as it is.
 
@@ -1041,7 +1041,7 @@ def acoustic(C, n):
     Returns
     -------
     array or Field
-        ``Q``, ``(d, d)`` for a fourth order ``C``, a number otherwise.
+        ``Q``, ``(d, d)`` for a fourth-order ``C``, a number otherwise.
 
     Raises
     ------

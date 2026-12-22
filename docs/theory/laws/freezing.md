@@ -3,7 +3,7 @@
 When water-saturated porous materials, such as soils, rocks or concrete,
 are exposed to temperatures below zero, the water in their pores
 freezes. This process affects both the heat transfer and the mechanical
-behavior of the material. Water in small pores freezes at lower
+behaviour of the material. Water in small pores freezes at lower
 temperatures than water in large ones, so that freezing takes place over
 a range of temperatures, and the latent heat is released gradually
 within this range. The ice that forms has a different conductivity and

@@ -1821,7 +1821,7 @@ class SuperLU:
       columns are solved with one factorization.
     - ``f(A, b, transpose=True)`` is the solution of ``A^T x = b``.
 
-    The solver uses :func:`scipy.sparse.linalg.splu`, single threaded. It is
+    The solver uses :func:`scipy.sparse.linalg.splu`, single-threaded. It is
     the default when pypardiso is not installed.
 
     Attributes

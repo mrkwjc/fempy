@@ -654,7 +654,7 @@ def _center(center, n, shape):
     """The centre as an array of n coordinates, checked."""
     c = np.asarray(center, dtype=float)
     if c.shape != (n,):
-        raise ValueError(f"the center of a {shape} must be {n} "
+        raise ValueError(f"the centre of a {shape} must be {n} "
                          f"coordinates, not of the shape {c.shape}")
     return c
 

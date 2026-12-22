@@ -439,8 +439,8 @@ displacements with no strain at any Gauss point. The stiffness of an
 element is a sum of the contributions of its $n_g$ points. Each of these
 contributions has a rank of at most $n_\varepsilon$, the number of the
 independent strain components, i.e. 3 in a plane and 6 in space. Thus
-the number $n_0$ of the modes of zero energy, other than the $n_r$ rigid
-body motions, satisfies the following condition:
+the number $n_0$ of the modes of zero energy, other than the $n_r$
+rigid-body motions, satisfies the following condition:
 
 $$
 n_0 \ge n_e k - n_r - n_g \, n_\varepsilon,
@@ -578,7 +578,7 @@ symbols](../notation.md#common-symbols), are as follows:
 | $n$ | number of the Gauss points in each direction | |
 | $n_g$ | number of the Gauss points of an element | `ngauss` of {class}`~fempy.elements.Element` |
 | $n_\varepsilon$ | number of the independent strain components | |
-| $n_r$ | number of the rigid body motions | |
+| $n_r$ | number of the rigid-body motions | |
 | $n_0$ | number of the modes of zero energy, Eq. {eq}`wf-zero-modes` | |
 | $A$ | area of a triangle | |
 | $q$ | degree of the rule of the terms without derivatives, Eq. {eq}`wf-mass-degree` | |

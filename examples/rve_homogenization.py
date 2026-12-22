@@ -218,7 +218,7 @@ plt.show()
 # (\mathbb{C}^{-1})_{1111}` of the apparent tensor.
 
 nan = np.nan
-print("uniaxial stress, the plane strain modulus E'_x = sxx / exx:")
+print("uniaxial stress, the plane-strain modulus E'_x = sxx / exx:")
 for bc, C in (("minimal", R["minimal"]), ("generalized", general[0.3]),
               ("periodic", Cp), ("affine", R["affine"])):
     Em = Macro(strain=[[0.01, nan], [nan, nan]],

@@ -308,5 +308,5 @@ def test_plane_stress_errors():
         Analysis(Mechanics(d, elastic()), plane="stress")
     mech = Mechanics(d, elastic(), plane="stress")
     heat = Heat(d, of("u.strain", lambda e: M.Fourier(1.0 + jnp.trace(e))))
-    with pytest.raises(ValueError, match="plane stress body"):
+    with pytest.raises(ValueError, match="plane-stress body"):
         Coupled({"u": mech, "T": heat})

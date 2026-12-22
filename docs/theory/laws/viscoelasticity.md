@@ -3,9 +3,9 @@
 Many materials, such as asphalt, polymers or soils, respond to loading
 in a way that depends on its rate and on its history. Their stress
 relaxes under a held strain, and their strain creeps under a held
-stress. Such viscoelastic behavior is described in fempy by laws built
+stress. Such viscoelastic behaviour is described in fempy by laws built
 of springs and dashpots. The stiffnesses and the viscosities of these
-elements are fourth order tensors, which may also be anisotropic. Four
+elements are fourth-order tensors, which may also be anisotropic. Four
 laws are available. {class}`~fempy.materials.Viscoelastic` is the
 generalized Maxwell model, whose relaxation is a series of exponentials.
 {class}`~fempy.materials.Burgers` and {class}`~fempy.materials.Maxwell`

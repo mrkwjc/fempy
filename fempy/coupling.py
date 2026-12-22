@@ -904,7 +904,7 @@ class Coupled:
                                      f"{type(src).__name__}")
                 if sub == "strain" and getattr(src, "plane_stress", False):
                     raise ValueError(f"Coupled: {name!r} reads {n!r}: the "
-                                     f"strain of a plane stress body (its "
+                                     f"strain of a plane-stress body (its "
                                      "eps_zz is not a coupling input yet)")
                 if sub == "strain" and getattr(src, "generalized", False):
                     raise ValueError(f"Coupled: {name!r} reads {n!r}: the "
