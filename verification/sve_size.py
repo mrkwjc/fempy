@@ -3,11 +3,12 @@ Size convergence of the apparent conductivity of random voxel cells
 under each kind of boundary conditions (as example 2 of Wojciechowski,
 SGEM 2023; D10 in docs/design/model-design.md).
 
-A random two-phase medium of F x F voxels (of size d): each conducts
-k = 10 with probability 0.4, else k = 1 (2D, isotropic in the mean). It
-is cut into square windows of L = 2, 4, ..., F voxels, each window a
-cell; the mean apparent conductivity k_app = (k_xx + k_yy) / 2 over the
-windows of one size against L / d (every size averages the same medium):
+A random two-phase medium of W x W square voxels of the size d: each
+conducts k = 10 with probability 0.4, else k = 1 (2D, isotropic in the
+mean). It is cut into square windows of the side L = 2 d, 4 d, ..., W d,
+each window a cell; the mean apparent conductivity k_app = (k_xx +
+k_yy) / 2 over the windows of one size against L / d (every size
+averages the same medium):
 
     minimal      the average gradient only: too soft for small cells
                  (the mean of the resistivities, <K^-1>^-1)
@@ -40,33 +41,34 @@ from fempy import materials as M
 from fempy.constraints import Affine, Generalized, Macro, Minimal, Periodic
 from fempy.homogenization import apparent, self_consistent
 
-F = int(sys.argv[1]) if len(sys.argv) > 1 else 16
-sizes = [L for L in (2, 4, 8, 16, 32, 64) if L <= F and F % L == 0]
+W = int(sys.argv[1]) if len(sys.argv) > 1 else 16
+sizes = [n for n in (2, 4, 8, 16, 32, 64) if n <= W and W % n == 0]
 k1, k2 = 1.0, 10.0
 d = 1.0                                 # the voxel size
-medium = np.random.default_rng(0).random((F, F)) < 0.4   # [y, x]
+medium = np.random.default_rng(0).random((W, W)) < 0.4   # [y, x]
 
 
 @functools.cache
-def domain(L):
-    """The mesh of a cell of L x L voxels: one per size, so all its
-    cells and conditions compile once (a new mesh compiles again)."""
-    return shapes.rectangle(L * d, L * d, L, L)
+def domain(n):
+    """The mesh of a cell of n x n voxels (the side L = n d): one per
+    size, so all its cells and conditions compile once (a new mesh
+    compiles again)."""
+    return shapes.rectangle(n * d, n * d, n, n)
 
 
-def windows(L):
-    """The masks (inclusions per element) of the (F / L)^2 windows."""
-    mesh = domain(L)
+def windows(n):
+    """The masks (inclusions per element) of the (W / n)^2 windows."""
+    mesh = domain(n)
     xc = np.asarray(mesh.coors)[np.asarray(mesh.conec)].mean(1)
     ix, iy = np.floor(xc / d).astype(int).T
-    return [medium[j + iy, i + ix] for j in range(0, F, L)
-            for i in range(0, F, L)]
+    return [medium[j + iy, i + ix] for j in range(0, W, n)
+            for i in range(0, W, n)]
 
 
-def cells(L, bc, masks, ell_over_d=None):
-    """Cells of L x L voxels, one per mask (generalized: ell = ell_over_d
+def cells(n, bc, masks, ell_over_d=None):
+    """Cells of n x n voxels, one per mask (generalized: ell = ell_over_d
     d)."""
-    mesh = domain(L)
+    mesh = domain(n)
     corner = np.flatnonzero(np.all(np.asarray(mesh.coors) == 0, axis=1))
     out = []
     for mask in masks:
@@ -100,20 +102,20 @@ def k_mean(K, compliance=False):
 columns = ["minimal", "gen 1", "gen 0.33", "self-cons.", "periodic",
            "affine"]
 f = medium.mean()
-print(f"{F} x {F} voxels, k = {k1:g} / {k2:g}, fraction {f:.3f}; Voigt "
+print(f"{W} x {W} voxels, k = {k1:g} / {k2:g}, fraction {f:.3f}; Voigt "
       f"{(1 - f) * k1 + f * k2:.4f}, Reuss "
       f"{1 / ((1 - f) / k1 + f / k2):.4f}")
 head = "".join(f"{c:>11s}" for c in columns)
 print(f"\n{'L / d':>6s}{'cells':>7s}{head}{'wall':>7s}")
-for L in sizes:
-    masks = windows(L)
+for n in sizes:
+    masks = windows(n)
     t = time.perf_counter()
-    row = [apparent(cells(L, "minimal", masks))]
-    row += [apparent(cells(L, "generalized", masks, ell_over_d))
+    row = [apparent(cells(n, "minimal", masks))]
+    row += [apparent(cells(n, "generalized", masks, ell_over_d))
             for ell_over_d in (1.0, 0.33)]
-    row.append(self_consistent(cells(L, "generalized", masks,
+    row.append(self_consistent(cells(n, "generalized", masks,
                                      ell_over_d=0.33))[0])
-    row += [apparent(cells(L, bc, masks)) for bc in ("periodic", "affine")]
+    row += [apparent(cells(n, bc, masks)) for bc in ("periodic", "affine")]
     ks = [k_mean(row[0], compliance=True)] + [k_mean(K) for K in row[1:]]
-    print(f"{L:6d}{len(masks):7d}" + "".join(f"{k:11.4f}" for k in ks)
+    print(f"{n:6d}{len(masks):7d}" + "".join(f"{k:11.4f}" for k in ks)
           + f"{time.perf_counter() - t:6.1f}s")

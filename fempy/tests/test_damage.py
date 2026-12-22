@@ -48,16 +48,16 @@ def test_tensile_strain():
     assert np.all(np.isfinite(g))
 
 def test_helmholtz_reaction():
-    """e - l^2 e'' = cos(k x), no flux at the ends: e = cos(k x) / (1 +
-    l^2 k^2)."""
+    """e - l^2 e'' = cos(w x), no flux at the ends: e = cos(w x) / (1 +
+    l^2 w^2), w the wavenumber."""
     L, l = 1.0, 0.1
     d = shapes.rectangle(L, 0.05, 40, 1, "quad8")
     x = np.asarray(d.coors)[:, 0]
-    k = 2 * np.pi / L
+    w = 2 * np.pi / L
     m = Diffusion(d, M.Fick(l ** 2), loads=[
-        Reaction(1.0, of("x", lambda x: jnp.cos(k * x[0])))])
+        Reaction(1.0, of("x", lambda x: jnp.cos(w * x[0])))])
     e = m.solve(m.zero(), m.initial_state())
-    np.testing.assert_allclose(e.data, np.cos(k * x) / (1 + l ** 2 * k ** 2),
+    np.testing.assert_allclose(e.data, np.cos(w * x) / (1 + l ** 2 * w ** 2),
                                atol=1e-6)
 
 

@@ -371,13 +371,13 @@ def test_implex_step_warnings():
 
 def test_collapse_strength_reduction():
     """IMPL-EX with Collapse and its step rule under strength reduction
-    (the plane strain bar under a fixed traction, its Mises strength sy
-    / F(t), the law of t evaluated by Collapse for C and sy): the stop
-    within 1 % of the exact collapse F_c = 2 sy / (sqrt(3) p) (IMPL-EX
-    never fails: past F_c the deformation runs away while the state's
-    stresses stop changing); the steps x [0.5, 1.2] each (dt_max
-    aside); the released stress finite once yielded, NaN without
-    IMPL-EX."""
+    (the plane strain bar under a fixed traction p, its Mises strength
+    sy / F(t), the law of t evaluated by Collapse for C and sy): the stop
+    within 1 % of the exact factor at the collapse, F_c = 2 sy /
+    (sqrt(3) p) (IMPL-EX never fails: past F_c the deformation runs away
+    while the state's stresses stop changing); the steps x [0.5, 1.2]
+    each (dt_max aside); the released stress finite once yielded, NaN
+    without IMPL-EX."""
     from fempy import Collapse, of
     C, sy, p = M.isotropic(200e3, 0.3), 250.0, 125.0
     d = shapes.rectangle(4, 1, nx=4, ny=1, etype="quad4")
@@ -414,11 +414,11 @@ def test_strength_reduction(solver):
     """Strength reduction by a law of the time, of("t", ...): a plane
     strain bar under a fixed traction p (applied for t <= 1), its Mises
     strength sy / F with F = t from 1 on, to collapse by advance; the
-    exact collapse F_c = 2 sy / (sqrt(3) p) (sigma_z relaxed to p / 2;
-    first yield at F = sy / (p sqrt(1 - nu + nu^2)), contained flow
-    between); the law evaluated in every (cut) step at its own time.
-    SuperLU past the collapse: |u| ~ 1e12 from the singular K, not
-    accepted by newton's round-off floor."""
+    exact factor at the collapse, F_c = 2 sy / (sqrt(3) p) (sigma_z
+    relaxed to p / 2; first yield at F = sy / (p sqrt(1 - nu + nu^2)),
+    contained flow between); the law evaluated in every (cut) step at its
+    own time. SuperLU past the collapse: |u| ~ 1e12 from the singular K,
+    not accepted by newton's round-off floor."""
     from fempy import of
     C, sy, p = M.isotropic(200e3, 0.3), 250.0, 125.0
     law = of("t", lambda t, sy: M.Plastic(
