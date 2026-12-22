@@ -17,7 +17,7 @@ minimal
 generalized
     The average strain is prescribed, and springs hold the boundary to
     :math:`\bar{\boldsymbol\varepsilon} \mathbf{x}`. Their stiffness is
-    :math:`D = \mathbf{n} \cdot \mathbf{C} \cdot \mathbf{n} / \ell`,
+    :math:`\mathbf{D} = \mathbf{n} \cdot \mathbb{C} \cdot \mathbf{n} / \ell`,
     i.e. the acoustic tensor of the material next to the boundary over a
     length :math:`\ell`. The limit :math:`\ell \to \infty` gives the
     minimal conditions, and :math:`\ell \to 0` the affine ones. No
@@ -128,7 +128,7 @@ def C_iso(E, nu):
 # independent component of the strain. The generalized conditions are
 # used over a range of :math:`\ell`. In addition, the self-consistent
 # conditions are used, whose springs take the apparent tensor itself,
-# :math:`\mathbf{C}_s = \mathbf{C}_{app}(\mathbf{C}_s)`. They are solved by
+# :math:`\mathbb{C}_s = \mathbb{C}_{app}(\mathbb{C}_s)`. They are solved by
 # :func:`~fempy.homogenization.self_consistent`.
 
 Cm, Ci = C_iso(E[0], nu[0]), C_iso(E[1], nu[1])
@@ -215,7 +215,7 @@ plt.show()
 # the strain :math:`\bar\varepsilon_{xx}` is given, and the other average
 # stresses are zero. The modulus obtained in this way should be equal to
 # :math:`E'_x = \bar\sigma_{xx} / \bar\varepsilon_{xx} = 1 /
-# (\mathbf{C}^{-1})_{11}` of the apparent tensor.
+# (\mathbb{C}^{-1})_{1111}` of the apparent tensor.
 
 nan = np.nan
 print("uniaxial stress, the plane strain modulus E'_x = sxx / exx:")

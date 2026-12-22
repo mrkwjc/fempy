@@ -253,12 +253,12 @@ class InitialStress:
 
     Notes
     -----
-    The law gets the initial strain :math:`-\mathbf{C}^{-1} :
+    The law gets the initial strain :math:`-\mathbb{C}^{-1} :
     \boldsymbol{\sigma}_0`. Its stress is thus
 
     .. math::
 
-        \boldsymbol{\sigma} = \boldsymbol{\sigma}_0 + \mathbf{C} :
+        \boldsymbol{\sigma} = \boldsymbol{\sigma}_0 + \mathbb{C} :
         (\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_p).
 
     Therefore, a yield condition is checked for the whole stress. The

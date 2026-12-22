@@ -72,8 +72,8 @@ plate = top.subdomain(np.asarray(top.xe.data)[:, 0] < a)
 # The materials
 # -------------
 # The asphalt is described by a long-term modulus and Prony terms. The
-# Kelvin-Voigt damping of the base and the subgrade is :math:`\mathbf{D} =
-# \beta \mathbf{C}`, where :math:`\beta` is chosen for the damping ratio
+# Kelvin-Voigt damping of the base and the subgrade is :math:`\mathbb{D} =
+# \beta \mathbb{C}`, where :math:`\beta` is chosen for the damping ratio
 # :math:`\zeta` at the frequency :math:`f_0`. A
 # :class:`~fempy.materials.Material` joins a law with the density, which
 # gives the mass.

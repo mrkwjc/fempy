@@ -123,11 +123,11 @@ def isotropic(E, nu):
     .. math::
 
         \mathbb{C} = \lambda \, \mathbf{I} \otimes \mathbf{I}
-        + 2 \mu \, \mathbb{I}^s, \quad
+        + 2 \mu \, \mathbb{I}, \quad
         \lambda = \frac{E \nu}{(1 + \nu) (1 - 2 \nu)}, \quad
         \mu = \frac{E}{2 (1 + \nu)},
 
-    where :math:`\mathbb{I}^s` is the symmetric fourth-order unit tensor.
+    where :math:`\mathbb{I}` is the symmetric fourth-order identity.
 
     Parameters
     ----------
@@ -341,7 +341,7 @@ def bulk_modulus(C, d=3):
     """
     Compute the bulk modulus of a stiffness tensor.
 
-    The bulk modulus is the mean of ``C_iijj`` over ``i, j < d``. That is,
+    The bulk modulus is the mean of ``C[i, i, j, j]`` over ``i, j < d``. That is,
     it is the mean stress per unit volumetric strain in ``d`` dimensions.
     For an isotropic tensor, it is ``lambda + 2 mu / d``. This gives
     ``E / (3 (1 - 2 nu))`` in three dimensions and ``lambda + mu`` in
@@ -650,7 +650,7 @@ class Diffusive(Law):
     law, such as the ice content or the saturation, possibly with
     hysteresis. The transient term is then the rate ``dm/dt``. It is
     integrated by BDF on ``m``, so that the content is conserved exactly.
-    It replaces the capacity term of the material (``c dphi/dt``). The
+    It replaces the capacity term of the material (``C dphi/dt``). The
     flux uses the state that the content returns, for example in a
     conductivity that depends on the ice content.
 
@@ -1631,7 +1631,7 @@ class Mises(Pytree):
 
     .. math::
 
-        \sigma_e = \sqrt{\tfrac{3}{2} \, \mathbf{s} : \mathbf{s}}, \quad
+        f = \sqrt{\tfrac{3}{2} \, \mathbf{s} : \mathbf{s}}, \quad
         \mathbf{s} = \operatorname{dev} \boldsymbol{\sigma},
 
     is the uniaxial stress with the same J2. The strength is the yield
@@ -1719,7 +1719,7 @@ class Hill48(Pytree):
 
     .. math::
 
-        \sigma_e^2 = F (\sigma_{22} - \sigma_{33})^2
+        f^2 = F (\sigma_{22} - \sigma_{33})^2
         + G (\sigma_{33} - \sigma_{11})^2
         + H (\sigma_{11} - \sigma_{22})^2
         + 2 L \sigma_{23}^2 + 2 M \sigma_{13}^2 + 2 N \sigma_{12}^2.
@@ -1804,7 +1804,7 @@ class Hill48(Pytree):
         Returns
         -------
         array
-            Equivalent stress ``sigma_e``, in the units of the stress.
+            Equivalent stress ``f``, in the units of the stress.
         """
         s = T.sym(sig)              # (a symmetric gradient: flow)
         s = s if self.Q is None else self.Q.T @ s @ self.Q
@@ -1824,10 +1824,10 @@ class Cone(Pytree):
 
     .. math::
 
-        \sigma_e = g(\operatorname{dev} \boldsymbol{\sigma})
+        f = f_d(\operatorname{dev} \boldsymbol{\sigma})
         + a \operatorname{tr} \boldsymbol{\sigma},
 
-    where ``g`` is positively homogeneous. Thus, the surface is a cone with
+    where ``f_d`` is positively homogeneous. Thus, the surface is a cone with
     its apex at the mean stress ``p = strength / (3 a)``, with tension
     positive. In :class:`Plastic`, a cone yield surface with a cone
     potential has an exact return to the apex, beyond which the material
@@ -1837,10 +1837,10 @@ class Cone(Pytree):
 
     Subclasses define:
 
-    - ``deviatoric(s)``: the function ``g``;
+    - ``deviatoric(s)``: the function ``f_d``;
     - ``pressure``: the coefficient ``a``;
-    - ``dual(m)``: the dual norm of ``g``, that is, the maximum of
-      ``m : s`` over ``g(s) <= 1``, used for the normal cone of the apex;
+    - ``dual(m)``: the dual norm of ``f_d``, that is, the maximum of
+      ``m : s`` over ``f_d(s) <= 1``, used for the normal cone of the apex;
     - ``strength``.
 
     For :class:`DruckerPrager` and :class:`MohrCoulomb`,
@@ -1884,13 +1884,13 @@ class DruckerPrager(Cone):
 
     .. math::
 
-        \sigma_e = \frac{\sqrt{3 J_2} + \alpha \operatorname{tr}
+        f = \frac{\sqrt{3 J_2} + \alpha \operatorname{tr}
         \boldsymbol{\sigma}}{k}, \quad
         \alpha = \frac{\sin\varphi}{D}, \quad
         k = \frac{3 \cos\varphi}{D}, \quad
         D = \sqrt{3} \cos\theta_0 - \sin\varphi \sin\theta_0.
 
-    Its strength is ``c``, that is, ``sigma_e <= c + H kappa`` in
+    Its strength is ``c``, that is, ``f <= c + H kappa`` in
     :class:`Plastic`. Its apex is at the mean stress ``c cot(phi)``.
 
     The fit is given by a Lode angle :math:`\theta_0` (``-pi/6`` in
@@ -2124,7 +2124,7 @@ class MohrCoulomb(Cone):
 
     .. math::
 
-        \sigma_e = \frac{(\sigma_1 - \sigma_3)
+        f = \frac{(\sigma_1 - \sigma_3)
         + (\sigma_1 + \sigma_3) \sin\varphi}{2 \cos\varphi} \le c.
 
     Here :math:`\sigma_1 \ge \sigma_2 \ge \sigma_3` are the principal
@@ -2145,7 +2145,7 @@ class MohrCoulomb(Cone):
 
       .. math::
 
-          \sigma_e = \frac{q D(\theta) + \sin\varphi
+          f = \frac{q D(\theta) + \sin\varphi
           \operatorname{tr} \boldsymbol{\sigma}}{3 \cos\varphi},
           \quad D = \sqrt{3} \cos\theta - \sin\varphi \sin\theta.
 
@@ -2317,7 +2317,7 @@ class MohrCoulomb(Cone):
         """
         Compute the dual norm of the deviatoric function.
 
-        The maximum of ``m : s`` over ``g(s) <= 1`` is sought over the Lode
+        The maximum of ``m : s`` over ``f_d(s) <= 1`` is sought over the Lode
         angles of the deviators ``s`` coaxial with ``m``. The angles are
         sampled twice, and the result is refined by a parabola, to about 1e-10
         relative. The norm only decides whether a return is to the apex.
@@ -3121,8 +3121,9 @@ class Fatigue(Pytree):
     the history along the tension. The first loading and the new maxima
     are covered by the softening, so nothing is counted twice.
 
-    Subclasses define ``G(S, R)``. A step adds
-    ``G(S, R) - G(S_old, R_old)``. Therefore, the increments of a
+    Subclasses define ``G(S, R)``. A step adds ``G(S, R) - G(S_n, R_n)``,
+    where ``S_n`` and ``R_n`` are the ratios at the end of the last step.
+    Therefore, the increments of a
     reloading at a constant ``d`` telescope to ``G(S_max, R) - G(S_rev,
     1)``.
     """
@@ -3174,10 +3175,10 @@ class SemiLog(Fatigue):
 
         S = 1 - \beta (1 - R) \log_{10} N,
 
-    gives the life of ``N`` cycles at the ratios ``S = sigma_max / f`` and
-    ``R = sigma_min / sigma_max``. The slope ``beta`` is 0.064 after
-    Aas-Jakobsen (in compression) or 0.0685 after Tepfers and Kutti (also
-    in tension).
+    gives the life of ``N`` cycles at the ratios ``S = sigma_max / f_t`` and
+    ``R = sigma_min / sigma_max``, where ``f_t`` is the strength. The slope
+    ``beta`` is 0.064 after Aas-Jakobsen (in compression) or 0.0685 after
+    Tepfers and Kutti (also in tension).
 
     The line is read as a linear residual strength. A cycle adds
     ``(1 - S) / N(S, R)`` to the damage. Thus, under a constant amplitude,
@@ -3319,7 +3320,7 @@ class Damage(Solid):
     .. math::
 
         d_s = 1 - \frac{\kappa_0}{\kappa} \left(1 - \alpha + \alpha
-        e^{-\beta (\kappa - \kappa_0)}\right) \quad
+        \mathrm{e}^{-\beta (\kappa - \kappa_0)}\right) \quad
         \text{for } \kappa > \kappa_0,
 
     and zero below. A fatigue law (see :class:`Fatigue`) adds the damage
@@ -3546,13 +3547,14 @@ class AnisotropicDamage(Damage):
     .. math::
 
         \mathbf{M} = \sum_i \frac{\langle \varepsilon_i
-        \rangle}{\varepsilon_{\max}} \mathbf{n}_i \otimes \mathbf{n}_i.
+        \rangle}{\varepsilon_{\max}} \mathbf{m}_i \otimes \mathbf{m}_i,
 
-    The history :math:`\mathbf{K}` grows by the part of :math:`e
-    \mathbf{M}` that exceeds it, :math:`\mathbf{K} \leftarrow \mathbf{K} +
-    \langle e \mathbf{M} - \mathbf{K} \rangle`. Thus, each direction keeps
-    its own largest strain. A direction loaded for the first time
-    therefore starts undamaged.
+    where :math:`\varepsilon_i` are the principal strains and
+    :math:`\mathbf{m}_i` their directions. The history :math:`\mathbf{K}` grows
+    by the part of :math:`e \mathbf{M}` that exceeds it, :math:`\mathbf{K}
+    \leftarrow \mathbf{K} + \langle e \mathbf{M} - \mathbf{K} \rangle`. Thus,
+    each direction keeps its own largest strain. A direction loaded for the
+    first time therefore starts undamaged.
 
     The softening of :class:`Damage`, applied to the eigenvalues of ``K``,
     gives the tensor :math:`\mathbf{D}_s`. The fatigue (see
@@ -3691,10 +3693,13 @@ class Viscoelastic(Solid):
 
     .. math::
 
-        \mathbf{h}_i \leftarrow e^{-\Delta t / \tau_i} \mathbf{h}_i
-        + \frac{\tau_i}{\Delta t} \left(1 - e^{-\Delta t / \tau_i}\right)
-        \mathbb{C}_i : (\boldsymbol{\varepsilon}
-        - \boldsymbol{\varepsilon}_{old}).
+        \mathbf{h}_i = \mathrm{e}^{-\Delta t / \tau_i} \mathbf{h}_{i,n}
+        + \frac{\tau_i}{\Delta t} \left(1 - \mathrm{e}^{-\Delta t / \tau_i}
+        \right) \mathbb{C}_i : (\boldsymbol{\varepsilon}
+        - \boldsymbol{\varepsilon}_n),
+
+    where :math:`\mathbf{h}_{i,n}` and :math:`\boldsymbol{\varepsilon}_n`
+    are the values at the end of the last step.
 
     Parameters
     ----------
@@ -3813,7 +3818,7 @@ class Burgers(Solid):
         + \mathbb{D}_K : \dot{\boldsymbol{\varepsilon}}_K.
 
     The stiffnesses and the viscosities are tensors, possibly
-    anisotropic. For example, ``D_M = shear(eta)`` gives a deviatoric creep
+    anisotropic. For example, ``D_M = shear(eta_s)`` gives a deviatoric creep
     only. In one dimension, the creep compliance is
 
     .. math::
@@ -3930,7 +3935,7 @@ class Maxwell(Burgers):
         \dot{\boldsymbol{\varepsilon}}_v = \mathbb{D}^{-1} :
         \boldsymbol{\sigma}.
 
-    The viscosity may be any tensor, for example ``shear(eta)`` for a
+    The viscosity may be any tensor, for example ``shear(eta_s)`` for a
     deviatoric flow only. The law is integrated by backward Euler over the
     time step. It is a :class:`Burgers` model without the Kelvin element.
     For a viscosity proportional to the stiffness, ``D = tau C``, the same
@@ -3993,7 +3998,7 @@ class KelvinVoigt(Solid):
     to the stress of the material. The stress of the law, ``stress``, is
     that of the material, which is rate independent. The dashpot term is
     assembled by an analysis as a damping matrix. It uses the velocity of
-    the time integration in dynamics, or ``(u - u_old) / dt`` in a
+    the time integration in dynamics, or ``(u - u_n) / dt`` in a
     quasi-static creep. An analysis gives it as the result
     "viscous_stress" and includes it in "stress".
 
@@ -4003,7 +4008,7 @@ class KelvinVoigt(Solid):
         Solid law, or a stiffness tensor ``C`` for ``Elastic(C)``.
     D : array
         Viscosity tensor, in the forms of the stiffnesses, such as
-        ``bulk(eta_bulk) + shear(eta_shear)`` or
+        ``bulk(eta_b) + shear(eta_s)`` or
         ``eta * isotropic(1, nu)``.
 
     Raises
@@ -4079,13 +4084,14 @@ class Delayed(Solid):
 
     .. math::
 
-        q = q_0 + w (\bar q - q_0), \quad
+        q = q_n + w (\bar q - q_n), \quad
         w = \frac{\Delta t}{\tau + \Delta t},
 
     where :math:`\bar q` is the update of the law from the state
-    :math:`q_0`. The stress is that of the law at :math:`q`,
-    ``stress_at(eps, q)``. The records, such as ``kappa``, are those of
-    the update of the law. The tangent follows by AD through the blend.
+    :math:`q_n` at the end of the last step. The stress is that of the law
+    at :math:`q`, ``stress_at(eps, q)``. The records, such as ``kappa``, are
+    those of the update of the law. The tangent follows by AD through the
+    blend.
 
     For :class:`Plastic`, this is the viscoplasticity of Duvaut and Lions
     [Simo1998]_, with the tangent ``(1 - w) C + w C_ep``. For
@@ -4201,15 +4207,16 @@ class Implex(Solid):
 
     .. math::
 
-        q_{ex} = q_0 + r \, \Delta q_{last}, \quad
-        r = \frac{\Delta t}{\Delta t_{last}}.
+        q_{ex} = q_n + r \, (q_n - q_{n-1}), \quad
+        r = \frac{\Delta t}{\Delta t_n},
 
-    Here ``r`` is clipped to ``[0, 2]``, and it is 0 at the first step. The
-    tangent is taken at the fixed ``q_ex``. For :class:`Plastic`, it is
-    ``C``. Thus, a run needs one factorization, and there is no local
-    iteration inside the global one. The Implex of an "affine" law is
-    "affine" too, so it belongs to the linear tier (see
-    :mod:`fempy.linearity`).
+    where :math:`q_{n-1}` and :math:`q_n` are the internal variables at the
+    ends of the last two steps, and :math:`\Delta t_n` is the length of the
+    last step. Here ``r`` is clipped to ``[0, 2]``, and it is 0 at the first
+    step. The tangent is taken at the fixed ``q_ex``. For :class:`Plastic`, it
+    is ``C``. Thus, a run needs one factorization, and there is no local
+    iteration inside the global one. The Implex of an "affine" law is "affine"
+    too, so it belongs to the linear tier (see :mod:`fempy.linearity`).
 
     The new state is the update of the law, that is, its implicit return.
     Its stress ``stress_at(eps, q)`` differs from the stress of the
@@ -4710,7 +4717,7 @@ def storage(d, material, u, state=(), axisym=None):
     and ``v`` are the test functions of the nodes. Its derivative with
     respect to ``u`` is computed as well. The rate of the vector is the
     transient term. Thus, a time step written by hand, for example by
-    backward Euler, adds ``(m - m_old) / dt`` to the :func:`residual`.
+    backward Euler, adds ``(m - m_n) / dt`` to the :func:`residual`.
 
     Parameters
     ----------
