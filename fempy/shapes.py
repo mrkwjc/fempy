@@ -581,10 +581,10 @@ def join(*domains, tol=1e-8):
     The group ``"left"`` holds the left side of ``b`` too, at ``x = 1``. A
     group of the left side of the whole is given by the coordinates:
 
-    >>> np.unique(d.coors[d.ngroups["left"], 0]).tolist()
+    >>> np.unique(d.x["left", 0]).tolist()
     [0.0, 1.0]
-    >>> d = d.with_groups(ngroups={"wall": np.isclose(d.coors[:, 0], 0.0)})
-    >>> d.ngroups["wall"].tolist()
+    >>> d = d.with_groups(ngroups={"wall": d.x[:, 0] == 0.0})
+    >>> d.ngroup("wall").tolist()
     [0, 1, 2]
     """
     if not domains:

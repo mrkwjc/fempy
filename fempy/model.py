@@ -3155,16 +3155,15 @@ class Model(Pytree):
         growing with y:
 
         >>> import numpy as np
-        >>> from fempy import Heat, of, shapes
+        >>> from fempy import Heat, nField, of, shapes
         >>> from fempy import materials as M
-        >>> from fempy.fields import nField
         >>> d = shapes.rectangle(1.0, 1.0, nx=2, ny=2)
         >>> def conductivity(T, p):
         ...     return M.Fourier(1.0 + p)
         >>> heat = Heat(d, of(("T", "p"), conductivity))
         >>> heat.reads
         ('p',)
-        >>> p = nField(d, np.asarray(d.coors)[:, 1])
+        >>> p = nField(d, d.x[:, 1])
         >>> k = heat.with_fields(p=p).moduli()
         >>> bool(np.allclose(k[..., 0, 0], 1.0 + d.xg[..., 1]))
         True

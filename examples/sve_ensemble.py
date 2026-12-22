@@ -15,10 +15,11 @@ automatic differentiation. Finally, a short
 Each cell is a square of :math:`8 \times 8` voxels in plane strain. Each
 voxel is either the stiffer inclusion, with :math:`E_{inc}` and
 :math:`\nu_{inc}`, with the probability 0.4, or the matrix, with :math:`E
-= 1` and :math:`\nu = 0.3`. The conditions are those of the composite
-cell example. The generalized conditions take :math:`\ell = 0.33 \, d`,
-where :math:`d` is the size of a voxel. The self-consistent conditions
-make the springs of the mean tensor of the ensemble.
+= 1` and :math:`\nu = 0.3`. The conditions are those of the
+:ref:`composite cell example <sphx_glr_examples_rve_homogenization.py>`.
+The generalized conditions take :math:`\ell = 0.33 \, d`, where
+:math:`d` is the size of a voxel. The self-consistent conditions make the
+springs of the mean tensor of the ensemble.
 """
 
 import tempfile

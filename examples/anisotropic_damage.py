@@ -78,17 +78,17 @@ laws = {"isotropic": M.Damage(C, kappa0, beta=beta, k=k, nu=nu),
 # is continued with the pull along :math:`y`. The damage tensor stays
 # diagonal, and its diagonal is printed.
 
-stress = {"sx": lambda an: an.field("stress").data[..., 0, 0].mean(),
-          "sy": lambda an: an.field("stress").data[..., 1, 1].mean()}
+stress = {"sx": lambda an: an.field("stress")[..., 0, 0].mean(),
+          "sy": lambda an: an.field("stress")[..., 1, 1].mean()}
 runs, after = {}, {}
 for name, law in laws.items():
     an = Analysis(d, law, constraints=rollers)
     an.run(steps[steps <= 2], record=(), monitor=Monitor(metrics=stress))
-    after[name] = tuple(an.field(n).data[0, 0] for n in law.state_names)
+    after[name] = tuple(an.field(n)[0, 0] for n in law.state_names)
     an.run(steps[steps > 2], record=())
     runs[name] = an
     D1 = np.asarray(after[name][law.state_names.index("damage")])
-    D2 = np.asarray(an.field("damage").data[0, 0])
+    D2 = np.asarray(an.field("damage")[0, 0])
     if D1.ndim == 2:
         D1, D2 = np.diag(D1), np.diag(D2)
     print(f"{name:>11}: the damage after the first loading "

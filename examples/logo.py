@@ -43,8 +43,7 @@ radius, fit = 0.22, (0.68, 0.78)    # corners; the sign's width, height
 h_sign, h_far = 0.008, 0.03        # sizes of the elements
 # The front is the diffusion length sqrt(D t) at the end of the analysis,
 # i.e. about how far the concentration has spread from the sign. It fixes
-# the end time t = front**2 / D. Since D and t enter only as their
-# product, the front alone decides how far the coloured band reaches.
+# the end time t = front**2 / D.
 D, front, steps = 1.0, 0.1, 40      # diffusivity; front; time steps
 
 # %%
