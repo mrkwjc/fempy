@@ -4,7 +4,8 @@ affine with a constant stiffness (the tier "constant", fempy.linearity)
 as one jax.lax.scan - the step matrix factorized once
 (solvers._kept_solver), each step one residual assembly, one solve (a
 callback with the right-hand side only), the rates and the state update
-in compiled code, the outputs of each step recorded inside the scan.
+in compiled code, the outputs of each step recorded inside the scan
+(only what changes from step to step: not the domain of a field).
 The results are those of the eager steps (Analysis.step) up to
 round-off; Analysis.run and Application.run step through iterate().
 
@@ -222,11 +223,53 @@ def batch(analyses, times, record, key, plain=None):
 
 
 class _Segment:
-    """The records of a member's run of n compiled steps (batch): one
-    tree, the steps stacked (n, ...)."""
+    """The records of a member's run of n compiled steps (batch): the
+    leaves that change, stacked (n, ...), and the layout of the records
+    (_split_record)."""
 
-    def __init__(self, tree, n):
-        self.tree, self.n = tree, n
+    def __init__(self, leaves, n, layout):
+        self.leaves, self.n, self.layout = leaves, n, layout
+
+    def step(self, j):
+        """The records of step j."""
+        return _join(self.layout, [x[j] for x in self.leaves])
+
+    def stacked(self):
+        """The records stacked (n, ...), the leaves alike in all steps
+        broadcast."""
+        return _join(self.layout, self.leaves, self.n)
+
+
+def _split_record(rec):
+    """(the leaves of a step's record that change from step to step, the
+    layout of the record: (treedef, which leaves change, the others)).
+    An array not traced in the step, e.g. the domain of a field, is
+    alike in all steps: not stacked by the run (nor split at its end)."""
+    leaves, rdef = jax.tree_util.tree_flatten(rec)
+    moves = [isinstance(x, jax.core.Tracer) or
+             not isinstance(x, (jax.Array, np.ndarray)) for x in leaves]
+    return [x for x, m in zip(leaves, moves) if m], \
+        (rdef, moves, [x for x, m in zip(leaves, moves) if not m])
+
+
+def _join(layout, moving, n=None):
+    """The record of the leaves that change ('moving') and the layout
+    (_split_record); n: of n steps stacked (n, ...), the other leaves
+    broadcast."""
+    rdef, moves, same = layout
+    if n is not None:
+        same = [(np if isinstance(x, np.ndarray) else jnp).broadcast_to(
+            x, (n,) + x.shape) for x in same]
+    moving, same = iter(moving), iter(same)
+    return jax.tree_util.tree_unflatten(
+        rdef, [next(moving) if m else next(same) for m in moves])
+
+
+def _steps(layout, moving, n):
+    """The records of each of n steps from the leaves stacked by a run
+    ('moving': each split at once, not indexed per step)."""
+    cols = [list(x) for x in moving]
+    return [_join(layout, [c[k] for c in cols]) for k in range(n)]
 
 
 class _Records:
@@ -258,7 +301,7 @@ class _Records:
         self._j += 1
         if self._j == x.n:
             self._i, self._j = self._i + 1, 0
-        return jax.tree_util.tree_map(lambda a: a[j], x.tree)
+        return x.step(j)
 
     def take(self):
         """(the records stacked (n, ...), n) of the next n steps, a run
@@ -267,7 +310,7 @@ class _Records:
                 self._items[self._i], _Segment):
             x = self._items[self._i]
             self._i += 1
-            return x.tree, x.n
+            return x.stacked(), x.n
         return None
 
 
@@ -279,8 +322,8 @@ def _run_batch(analyses, group, adef, record):
     from fempy.solvers import _running
     m0, plan0, seg, prepared0, _, _ = group[0]
     axes, stacked = _stack([e[4] for e in group])
-    fn = _runner(analyses[m0], plan0, record, prepared0[1],
-                 (tuple(axes), adef))
+    fn, layout = _runner(analyses[m0], plan0, record, prepared0[1],
+                         (tuple(axes), adef))
     try:
         out = _running(fn, *stacked)
     except (jax.errors.JAXTypeError, _Fallback):
@@ -290,7 +333,7 @@ def _run_batch(analyses, group, adef, record):
         return [e] * len(group)
     traced = any(isinstance(x, jax.core.Tracer) for x in stacked)
     return _members(analyses, group, out, traced,
-                    [plan for _, plan, _, _, _, _ in group])
+                    [plan for _, plan, _, _, _, _ in group], layout["rec"])
 
 
 def _stack(per_member):
@@ -311,10 +354,10 @@ def _stack(per_member):
     return axes, stacked
 
 
-def _members(analyses, group, out, traced, plans):
+def _members(analyses, group, out, traced, plans, layout):
     """The members' records (_Segment; None: not finite) from the
     output 'out' of a batched run, their analyses set to the end (as by
-    plans, one per member)."""
+    plans, one per member); 'layout': of the records (_split_record)."""
     from fempy.solvers import release_kept
     *out, token = out
     if not traced:
@@ -324,8 +367,10 @@ def _members(analyses, group, out, traced, plans):
         ok = np.all(np.asarray(out[1][1]), axis=-1)
     except Exception:                   # (traced: as the eager steps)
         ok = np.ones(len(group), dtype=bool)
-    recs = out[1][0] if traced else \
-        jax.tree_util.tree_map(np.asarray, out[1][0])       # (B, n, ...)
+    recs = out[1][0]                    # (the leaves that change: B, n, ...)
+    if not traced:                      # (NumPy leaves)
+        recs = [np.asarray(x) for x in recs]
+        layout = layout[:2] + ([np.asarray(x) for x in layout[2]],)
     ends = _split((out[0], out[2]), len(group))
     done = []
     for k, ((m, _, seg, _, _, _), plan) in enumerate(zip(group, plans)):
@@ -334,8 +379,7 @@ def _members(analyses, group, out, traced, plans):
             continue
         end, rv = ends[k]
         _finish(analyses[m], plan, seg, (end, None, rv))
-        done.append(_Segment(jax.tree_util.tree_map(lambda x: x[k], recs),
-                             len(seg)))
+        done.append(_Segment([x[k] for x in recs], len(seg), layout))
     return done
 
 
@@ -405,8 +449,8 @@ def _run_twins(analyses, plain, group, record):
         return [None] * len(group)
     from fempy.solvers import _running
     adef = adef[0]
-    fn = _runner(ans[0], plan, record, prepared0[1],
-                 ((0,) * len(args), adef))
+    fn, layout = _runner(ans[0], plan, record, prepared0[1],
+                         ((0,) * len(args), adef))
     try:
         out = _running(fn, *args)
     except (jax.errors.JAXTypeError, _Fallback):
@@ -422,7 +466,7 @@ def _run_twins(analyses, plain, group, record):
         plans.append(dict(plan, mm=an.model.at_time(seg[0]).at_dt(
             plan["dt"]), dirs=_expand(an.model.constraints)))
     traced = any(isinstance(x, jax.core.Tracer) for x in args)
-    return _members(analyses, group, out, traced, plans)
+    return _members(analyses, group, out, traced, plans, layout["rec"])
 
 
 def _preparer(an, plan, seg, sdef, axes, count):
@@ -664,7 +708,7 @@ def _run(an, plan, times, record, prepared=None):
     step; 'an' set to the end ('prepared': _args(an, plan, times))."""
     from fempy.solvers import _running, release_kept
     args, static = prepared or _args(an, plan, times)
-    fn = _runner(an, plan, record, static)
+    fn, layout = _runner(an, plan, record, static)
     traced = any(isinstance(x, jax.core.Tracer)
                  for x in jax.tree_util.tree_leaves(args))
     try:
@@ -686,9 +730,7 @@ def _run(an, plan, times, record, prepared=None):
     if bad:
         raise _Fallback
     _finish(an, plan, times, out)
-    recs = out[1][0]
-    return [jax.tree_util.tree_map(lambda x: x[k], recs)
-            for k in range(len(times))]
+    return _steps(layout["rec"], out[1][0], len(times))
 
 
 def _host(x):
@@ -809,15 +851,17 @@ def _reject(plan):
 
 
 def _runner(an, plan, record, static, batch=None):
-    """The jitted run of a plan's structure (cached): of one analysis,
-    or with 'batch' (axes, adef: 0 / None for each leaf of the
-    arguments, their treedef) jit(vmap) of a batch (of the leaves)."""
+    """(the jitted run of a plan's structure, its layout: {"rec": of
+    the records, _split_record, once traced}) (cached): of one
+    analysis, or with 'batch' (axes, adef: 0 / None for each leaf of
+    the arguments, their treedef) jit(vmap) of a batch (of the
+    leaves)."""
     k = (plan["key"], batch)
-    fn = _RUNS.get(k)
-    if fn is None:
+    got = _RUNS.get(k)
+    if got is None:
         fixed, dpos, fixed_r0 = static
-        run = _compile(an, plan, record, fixed, dpos, plan["dofs"],
-                       fixed_r0, plan["lift"])
+        run, layout = _compile(an, plan, record, fixed, dpos,
+                               plan["dofs"], fixed_r0, plan["lift"])
         if batch is None:
             fn = jax.jit(run)
         else:                           # (the arguments' leaves)
@@ -826,15 +870,18 @@ def _runner(an, plan, record, static, batch=None):
             def flat(*xs):
                 return run(*jax.tree_util.tree_unflatten(adef, xs))
             fn = jax.jit(jax.vmap(flat, in_axes=axes))
-        _RUNS[k] = fn
+        got = _RUNS[k] = fn, layout
         while len(_RUNS) > _RUNS_MAX:
             _RUNS.pop(next(iter(_RUNS)))
-    return fn
+    return got
 
 
 def _compile(an, plan, record, fixed, dpos, dofs, fixed_r0, lift):
-    """The run of steps of a plan's structure (to jit); the token of its
-    kept factorization the last of its outputs (solvers.release_kept)."""
+    """(the run of steps of a plan's structure (to jit), its layout:
+    {"rec": of the records, set when the run is traced}); the token of
+    its kept factorization the last of the run's outputs
+    (solvers.release_kept), the records of its steps only their leaves
+    that change (_split_record)."""
     from fempy.analysis import BDF, Newmark, Static, _flat
     from fempy.constraints import _Live, _expand
     from fempy.fields import nField
@@ -855,6 +902,7 @@ def _compile(an, plan, record, fixed, dpos, dofs, fixed_r0, lift):
     cons = list(_expand(an.model.constraints)) + list(plan["dirs"])
 
     table = plan["table"]
+    layout = {}
 
     def run(mleaves, model_leaves, K, Mm, C, coefs, carry, loads, V, times):
         # (the views' model and step model of the leaves given: of this
@@ -957,6 +1005,7 @@ def _compile(an, plan, record, fixed, dpos, dofs, fixed_r0, lift):
             finally:
                 for c in held_by:
                     c._live.pop("reaction", None)
+            rec, layout["rec"] = _split_record(rec)
             return (un, vn, an_, nxt, nst, st, u, res, du), (rec, ok)
         F = loads[0]                    # (the amplitudes, or the vectors)
         xs = (F[:-1], F[1:], V, times)
@@ -964,4 +1013,4 @@ def _compile(an, plan, record, fixed, dpos, dofs, fixed_r0, lift):
         rv = _flat(end[7]) + A @ end[8]     # (the last step's residual)
         return end, (recs, ok), rv, token
 
-    return run
+    return run, layout

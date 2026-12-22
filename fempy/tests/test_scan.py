@@ -457,6 +457,46 @@ def test_batch_equals_eager(start, monkeypatch):
                 for t in h.__dict__.get("_kept", ())} - before
 
 
+def field_record(an):
+    return {"u": an.u, "tip": an.u.data[-1, 0]}
+
+
+def test_records_alike_in_all_steps(monkeypatch):
+    """The leaves of a record not traced in the steps (the domain of a
+    field) not stacked by the run: of one run, each step's record holds
+    the domain's own arrays; of a batch, NumPy ones, broadcast in the
+    records stacked by take(); the values those of the eager steps."""
+    import fempy.analysis
+    monkeypatch.setattr(fempy.analysis, "_CHECK_TIERS", False)
+    an = visco(0.8)
+    own = jax.tree_util.tree_leaves(an.domain)
+    seen = spy(monkeypatch)
+    recs = list(_scan.iterate(an, TIMES, field_record, field_record))
+    assert seen == [len(TIMES)]
+    ref, _ = eager_records(lambda: visco(0.8), TIMES)
+    for x, y in zip(recs, ref):
+        assert all(p is q for p, q in
+                   zip(jax.tree_util.tree_leaves(x["u"].domain), own))
+        close(x["u"].data, y["u"])
+        close(x["tip"], y["tip"])
+    sizes = batched(monkeypatch)
+    ans = [visco(E) for E in (0.8, 1.3)]
+    its = _scan.batch(ans, TIMES, field_record, field_record)
+    assert sizes == [2]
+    stacked, n = its[0].take()
+    assert n == len(TIMES) and its[0].take() is None
+    for x, y in zip(jax.tree_util.tree_leaves(stacked["u"].domain), own):
+        assert isinstance(x, np.ndarray) and x.shape == (n,) + y.shape
+        close(x[-1], y)
+    close(stacked["u"].data, np.stack([r["u"] for r in ref]))
+    ref, _ = eager_records(lambda: visco(1.3), TIMES)
+    for x, y in zip(its[1], ref):
+        assert all(isinstance(p, (np.ndarray, np.generic))
+                   for p in jax.tree_util.tree_leaves(x))
+        close(x["u"].data, y["u"])
+        close(x["tip"], y["tip"])
+
+
 def test_batch_fallback_and_errors(monkeypatch):
     """A member whose batched run is not finite: back to its start,
     stepped eagerly (the others kept); a member whose step fails: its
@@ -464,14 +504,14 @@ def test_batch_fallback_and_errors(monkeypatch):
     runner = _scan._runner
 
     def patched(an, plan, record, static, batch=None):
-        fn = runner(an, plan, record, static, batch)
+        fn, layout = runner(an, plan, record, static, batch)
         if batch is None:
-            return fn
+            return fn, layout
 
         def second_not_finite(*args):
             end, (recs, ok), rv, token = fn(*args)
             return end, (recs, ok.at[1].set(False)), rv, token
-        return second_not_finite
+        return second_not_finite, layout
     monkeypatch.setattr(_scan, "_runner", patched)
     sizes = batched(monkeypatch)
     def boom(x):
