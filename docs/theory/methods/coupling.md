@@ -52,11 +52,11 @@ the value of a field, e.g. "T", the gradient of a scalar field,
 "T.grad", and the strain of a displacement, "u.strain". In addition, a
 source may be an entry of the state of the law of another physics, e.g.
 the ice saturation "T.ice" of a freezing soil or the plastic strain
-"u.kappa". Finally, "x" and "t" denote the position and the time. For
-example, the law `of("T", lambda T: Elastic(isotropic(E(T), nu)))` gives
-a solid whose modulus depends on the temperature. A law may also read
-its own field, e.g. a conductivity $k(T)$ in the heat equation. Its
-tangent then includes this dependence.
+"u.plastic_strain". Finally, "x" and "t" denote the position and the
+time. For example, the law `of("T", lambda T: Elastic(isotropic(E(T),
+nu)))` gives a solid whose modulus depends on the temperature. A law may
+also read its own field, e.g. a conductivity $k(T)$ in the heat
+equation. Its tangent then includes this dependence.
 
 All the fields share one domain and one measure. However, the domain of
 a field may be the linear domain of the others ({meth}`Domain.linear

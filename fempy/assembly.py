@@ -1413,7 +1413,8 @@ def load(d, f=None, F=None, batch_size=None):
     - ``f`` is a value per unit volume, such as a body force or a source, or
       per unit area on a boundary, such as a traction or a flux.
     - ``F``, its counterpart, is multiplied by the gradients of the test
-      functions. It is, for example, an initial, thermal or residual stress.
+      functions. For example, ``F = -sigma0`` for an initial or residual
+      stress ``sigma0``, which adds to the stress of the law.
 
     The vector is ``int (f N_i + F : grad N_i) dV`` over the domain.
 
@@ -1461,7 +1462,8 @@ def load(d, f=None, F=None, batch_size=None):
     - ``load(b, [0.0, -1.0])``: a traction.
     - ``load(b, -p * b.normal)``: a normal pressure ``p``.
     - ``load(b, s @ b.normal)``: the traction of a stress tensor ``s``.
-    - ``load(d, F=sigma0)``: an initial stress.
+    - ``load(d, F=-sigma0)``: an initial stress ``sigma0`` (see also
+      :class:`~fempy.coupling.InitialStress`).
 
     Examples
     --------

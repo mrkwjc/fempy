@@ -9,15 +9,16 @@ settlement; the load levels off at the limit (collapse) load, which for
 weightless soil of cohesion c and friction angle phi is Prandtl's
 
     q_u = c N_c,   N_c = (N_q - 1) cot(phi),
-    N_q = exp(pi tan(phi)) tan(pi/4 + phi/2)^2      (phi = 0: 2 + pi)
+    N_q = exp(pi tan(phi)) tan(pi/4 + phi/2)^2      (phi = 0: N_c = 2 + pi)
 
 for a rough footing (no slip: Prandtl's rigid wedge under it) and a
 smooth one (free slip: Hill's mechanism) alike. Half of it is modelled
-(symmetry), on a mesh graded towards the footing's edge, the domain
-sized by Prandtl's mechanism (1.5 times its extent); quad8 with
-reduced integration (the plastic flow ties the volumetric strain to the
-shear strain by the dilatancy, a constraint like incompressibility:
-full integration locks, the load keeps rising). The models, the same in
+(symmetry), on a mesh graded towards the footing's edge; the half of
+the domain is max(12 b, 1.5 times the extent of Prandtl's mechanism)
+wide and 0.85 times as deep. The elements are quad8 with reduced
+integration (the plastic flow ties the volumetric strain to the shear
+strain by the dilatancy, a constraint like incompressibility: full
+integration locks, the load keeps rising). The models, the same in
 plane strain:
 
     dp   Drucker-Prager fitted to Mohr-Coulomb in plane strain
@@ -43,7 +44,7 @@ into tension); the settlement s on top of that. The limit load then
 exceeds c N_c; Terzaghi's superposition c N_c + gamma b N_gamma (for a
 rough footing at phi = 30 degrees N_gamma = 14.75, exact: Martin 2005)
 is conservative: the mechanism of both is stronger than the sum of
-each one's (the meshes here: 15-20 % above it at gamma B / c = 1).
+each one's (the meshes here: 15-22 % above it at gamma B / c = 1).
 
 Two ways to the limit:
 
@@ -123,7 +124,7 @@ def extent(phi):
 
 def mesh(level, W, D, growth=1.25):
     """Half the domain, W x D, graded towards the footing's edge x = b:
-    4 2^level elements under the footing, the element size growing by
+    4 2^level - 1 elements under the footing, the element size growing by
     growth^(1/2^level) away from it."""
     n = 4 * 2 ** level
     xf = np.unique(np.r_[0.0, b - b * (np.geomspace(1, 0.08, n) - 0.08)

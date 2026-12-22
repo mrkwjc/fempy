@@ -3948,7 +3948,8 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     tol : float, default 1e-10
         Tolerance of the convergence test (see Notes).
     maxiter : int, default 20
-        Largest number of iterations.
+        Largest number of iterations. The first solve, which brings in new
+        prescribed values, is not counted.
     jit : bool, default True
         Whether ``system`` is compiled by :func:`jax.jit`. Without it,
         ``system`` is called as it is, for example when JAX cannot trace it.
@@ -3977,7 +3978,9 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     linesearch : bool, default False
         Whether a step that does not reduce the norm of the residual is halved.
         The reduction required is 1e-4 of the fraction of the step (the Armijo
-        condition). The step is halved up to 10 times, after which it is taken.
+        condition). The step is halved up to 10 times. If no fraction
+        satisfies the condition, the largest step with a finite residual,
+        normally the full one, is taken.
         This prevents the cycling of Newton's method on sharp nonlinearities,
         such as a phase change or retention curves. It is not for Lagrange
         constraints.
@@ -4099,8 +4102,10 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
     of a MacroEnergy count as ``args`` too. The derivatives with respect to the
     coordinates leave out the geometry of the ties, that is, their pairing and
     the macro offsets ``H (x_s - x_m)``. They also leave out the default volume
-    of the cell of a Macro. This is right while the boundary of the cell does
-    not move. With a nonlinear Lagrange constraint, the term ``lam . d2g/du2``
+    of the cell of a Macro, and the operators of the average, of the rigid
+    motions and of the springs of :class:`~fempy.constraints.Minimal` and
+    :class:`~fempy.constraints.Generalized`. This is right while the boundary
+    of the cell does not move. With a nonlinear Lagrange constraint, the term ``lam . d2g/du2``
     is in the derivatives only if its ``hessian`` is given (see
     :meth:`Lagrange.integral <fempy.constraints.Lagrange.integral>`).
 

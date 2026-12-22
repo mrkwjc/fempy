@@ -413,7 +413,7 @@ Hill{footcite:p}`hill1963`, i.e. the average of the energy product
 equals the product of the averages. Several conditions do so, and they
 give different apparent tensors of a cell which is not large enough to
 be representative{footcite:p}`huet1990,hazanov1994`. fempy provides the
-following ones, from the stiffest to the softest:
+following ones:
 
 | Conditions | Constraint | On the boundary |
 |---|---|---|
@@ -422,11 +422,15 @@ following ones, from the stiffest to the softest:
 | generalized | {class}`~fempy.constraints.Generalized` | springs hold $\mathbf{w}$, the average of Eq. {eq}`ct-mean-strain` |
 | minimal kinematic (MKBC) | {class}`~fempy.constraints.Minimal` | the average of Eq. {eq}`ct-mean-strain`, a uniform traction |
 
-The generalized conditions lie between the kinematic uniform and the
-minimal kinematic ones, and so do the periodic ones. Under the
-generalized conditions, the condition of Hill holds with the energy of
-the springs included. Under each of the conditions, the gradient, the
-flux or a mix of their components is given by the Macro.
+The kinematic uniform conditions give the stiffest tensor, and the
+minimal kinematic ones the softest. The generalized conditions lie
+between them, and so do the periodic ones. However, the periodic and the
+generalized conditions are not ordered with respect to each other in
+general, since their order depends on the stiffness of the springs and
+on the cell. Under the generalized conditions, the condition of Hill
+holds with the energy of the springs included. Under each of the
+conditions, the gradient, the flux or a mix of their components is given
+by the Macro.
 
 ### Kinematic uniform and periodic conditions
 
@@ -675,14 +679,17 @@ MacroEnergy and the given unknowns of a Global, whenever these are
 traced by JAX. The derivatives follow from the implicit function theorem
 at the solution. The tangent of the bordered system of Eq.
 {eq}`ct-macro-border` is solved by its Schur complement, Eq.
-{eq}`ls-schur`, with one factorization of the tangent at the solution,
-see [Derivatives of the
-solution](linear-solvers.md#derivatives-of-the-solution). A given
-component of the gradient moves its unknown $z_c$, while a given
-component of the flux changes the load $\bar{f}_{z,c}$. In this way, the
-apparent tensor of Eq. {eq}`ct-apparent` takes a single linear solve
-with all its directions as the columns. It is differentiable in turn,
-e.g. with respect to the material parameters of the cell and to $\ell$.
+{eq}`ls-schur`, with the factorization kept from the last iteration, see
+[Derivatives of the
+solution](linear-solvers.md#derivatives-of-the-solution). This holds
+also under the minimal kinematic conditions, for which the tangent of
+the cell alone is singular (see [The linear
+system](linear-solvers.md#the-linear-system)). A given component of the
+gradient moves its unknown $z_c$, while a given component of the flux
+changes the load $\bar{f}_{z,c}$. In this way, the apparent tensor of
+Eq. {eq}`ct-apparent` takes a single linear solve with all its
+directions as the columns. It is differentiable in turn, e.g. with
+respect to the material parameters of the cell and to $\ell$.
 
 The results which the constraints hold, i.e. the reactions, the
 multipliers and the gradient and the flux of a Macro, have their
@@ -690,11 +697,14 @@ derivatives inside the function which is differentiated. After it, they
 are plain arrays again, from which the next solve starts. With a
 nonlinear Lagrange constraint, the term $\mathbf{G}_\lambda$ enters the
 derivatives only if its `hessian` is given. Finally, the derivatives
-with respect to the coordinates of the nodes leave out the geometry of
-the ties, i.e. the pairing and the offsets $\mathbf{H} (\mathbf{x}_s -
-\mathbf{x}_m)$, as well as the default volume of a cell. This is exact
-as long as the boundary of the cell does not move, e.g. for an interface
-which moves inside it.
+with respect to the coordinates of the nodes leave out the geometry
+which the constraints compute when they are made. This is the pairing
+and the offsets $\mathbf{H} (\mathbf{x}_s - \mathbf{x}_m)$ of the ties
+and the default volume of a cell. It is also the operator of the average
+of the minimal and the generalized conditions, the operator of the rigid
+motions of the minimal ones and the normals of the springs of the
+generalized ones. This is exact as long as the boundary of the cell does
+not move, e.g. for an interface which moves inside it.
 
 ## Verification
 

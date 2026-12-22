@@ -70,14 +70,16 @@ footing, under which a rigid wedge of the soil moves with the footing,
 and for a smooth one, which slips freely on the soil.
 
 Half of the footing is modelled, by symmetry. The mesh is graded towards
-the edge of the footing, with $4 \cdot 2^n$ elements under the half of
-the footing at the level $n$, and the domain extends to 1.5 times the
-size of Prandtl's mechanism. The elements are quadrilaterals of 8 nodes
-with reduced integration. The full integration locks, since the plastic
-flow ties the volumetric strain to the shear strain by the dilatancy,
-which is a constraint similar to the incompressibility. The soil has
-$c = 1$, $E = 1000 \, c$ and $\nu = 0.3$, and the following models of
-the soil are compared (see
+the edge of the footing, with 3, 7 and 15 elements under the half of the
+footing at levels 0, 1 and 2. The modelled half of the domain is
+$\max(12 b, 1.5 x_m)$ wide and 0.85 times as deep, where $x_m$ is the
+distance from the centre of the footing to the point at which Prandtl's
+mechanism reaches the surface. The elements are quadrilaterals of 8
+nodes with reduced integration. The full integration locks, since the
+plastic flow ties the volumetric strain to the shear strain by the
+dilatancy, which is a constraint similar to the incompressibility. The
+soil has $c = 1$, $E = 1000 \, c$ and $\nu = 0.3$, and the following
+models of the soil are compared (see
 [Plasticity](laws/plasticity.md#yield-surfaces)):
 
 - `dp`, the surface of Drucker and Prager fitted to that of Mohr and
@@ -114,7 +116,7 @@ of Eq. {eq}`vf-prandtl`:
 
 The meshes have 270, 1248 and 5412 elements at $\varphi = 0°$ and $20°$,
 and 285, 1353 and 5865 at $\varphi = 30°$. At every angle, the error
-decreases 2.6–3.1 times from one level to the next, and it is 0.6–0.7 %
+decreases 2.5–3.3 times from one level to the next, and it is 0.6–0.7 %
 at level 2. The model `mcs` takes 141 steps at level 1, against 15 of
 the model `mc`, and therefore it is given only at levels 0 and 1. Its
 flow is not associated in the deviatoric plane, and its steps stay short

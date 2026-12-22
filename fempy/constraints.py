@@ -31,8 +31,10 @@ example by :func:`jax.grad`, these attributes carry derivatives.
 Afterwards, they are plain arrays, from which the next solve starts.
 
 The cells of homogenization (representative or statistical volume
-elements) are solved under boundary conditions driven by a Macro. From the
-stiffest to the softest, these conditions are:
+elements) are solved under boundary conditions driven by a Macro. The
+affine conditions give the stiffest apparent tensor and the minimal ones the
+softest. The periodic and the generalized conditions lie in between, in an
+order that depends on the springs and on the cell. These conditions are:
 
 - :class:`Affine`, the kinematic uniform conditions (KUBC). The
   displacement is linear on the boundary, ``u = H x``.
@@ -2082,7 +2084,10 @@ class Generalized:
     ``D`` and ``value`` are data of the springs, so that a change of them
     does not compile the solution again. They are differentiated if they are
     traced by JAX. The ``value`` is differentiated for a closed boundary
-    only.
+    only. The operator of the average, the normals of the springs and the
+    default volume are computed when the conditions are made. Therefore,
+    they are not differentiated with respect to the coordinates of the
+    nodes.
 
     References
     ----------
@@ -2273,7 +2278,10 @@ class Minimal:
     value`` and of its rotation over the boundary. Therefore, no nodes need to
     be fixed. The multipliers of these equations are zero by equilibrium. The
     matrix of the system is singular without the multipliers, so that a
-    direct solver is needed, not an iterative one.
+    direct solver is needed, not an iterative one. The operators of the
+    average and of the rigid motions, and the default volume, are computed
+    when the conditions are made. Therefore, they are not differentiated with
+    respect to the coordinates of the nodes.
 
     If holes cut the boundary, the average is that of the fluctuation, as in
     :class:`Generalized`. It then leaves fewer rigid motions free. The

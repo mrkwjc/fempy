@@ -16,7 +16,8 @@ level, of the same element size).
 
 Strength reduction: the law of the time t (fempy.of), c / F and
 arctan(tan(phi) / F) with F = max(1, t); psi stays (psi = 0: no
-dilatancy at any F; associated: psi = phi / F). The weight first:
+dilatancy at any F; associated: the potential of the reduced phi,
+tan(psi) = tan(phi) / F). The weight first:
 Material(rho=2, solid=law) with Gravity(10, amplitude=min(t, 1)), in
 10 steps to t = 1 (F = 1); then t (= F) grows from 1 in adaptive steps,
 first dF = 0.0025: IMPL-EX (one linear solve a step, robust also for psi

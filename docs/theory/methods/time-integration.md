@@ -262,13 +262,13 @@ length of the step, and it has no numerical
 damping{footcite:p}`hughes2000`. In particular, it conserves the energy
 of an undamped linear system. Its only error is the elongation of the
 periods. With $\Omega = \omega \, \Delta t$ for a mode of the angular
-frequency $\omega$, the relative elongation is about $\Omega^2 / 12$,
-i.e. 3.2% for 10 steps per period and 0.8% for 20. On the other hand,
-the highest modes of a mesh are poorly resolved, and they are not damped
-either. A numerical damping is obtained for $\gamma > 1/2$, e.g. with
-$\beta = (\gamma + 1/2)^2 / 4$. However, the damping ratio of the low
-modes is then about $(\gamma - 1/2) \, \Omega / 2$, and the method is
-only of the first order. This drawback is removed by the
+frequency $\omega$, the relative elongation is about $\Omega^2 / 12$. It
+is exactly 3.2% for 10 steps per period and 0.8% for 20. On the other
+hand, the highest modes of a mesh are poorly resolved, and they are not
+damped either. A numerical damping is obtained for $\gamma > 1/2$, e.g.
+with $\beta = (\gamma + 1/2)^2 / 4$. However, the damping ratio of the
+low modes is then about $(\gamma - 1/2) \, \Omega / 2$, and the method
+is only of the first order. This drawback is removed by the
 generalized-alpha method described below.
 
 The first dynamic step needs the acceleration at the start. It is
@@ -316,9 +316,11 @@ also be taken at the intermediate displacement $(1 - \alpha_f) \,
 \mathbf{u}_{n+1} + \alpha_f \, \mathbf{u}_n$. The weighted means are
 used instead, since the laws are then evaluated at the ends of the steps
 only. The state of the materials is updated at the end of the step from
-$\mathbf{u}_{n+1}$, as in the other integrators, and no evaluation is
-added. In linear problems, both forms are identical. The acceleration at
-the start is given by Eq. {eq}`ti-initial`, as in Newmark's method.
+$\mathbf{u}_{n+1}$, as in the other integrators. After the step, the
+internal and the damping forces at $t_{n+1}$ are evaluated once more,
+and they enter the weighted means of the next step. In linear problems,
+both forms are identical. The acceleration at the start is given by Eq.
+{eq}`ti-initial`, as in Newmark's method.
 
 All four parameters follow from one, the spectral radius $\rho_\infty$
 at infinite frequency, $0 \le \rho_\infty \le 1$:

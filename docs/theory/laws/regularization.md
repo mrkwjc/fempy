@@ -124,14 +124,14 @@ a strain held after a step. In the damage law and in perfect plasticity,
 the rate-independent value $\bar{q}$ then stays the same. Therefore the
 overstress falls by the factor $1 / (1 + \Delta t / \tau)$ in each step,
 which tends to $e^{-t / \tau}$ as the steps shorten. The symbols
-correspond to the arguments of the law as follows:
+correspond to the arguments and the methods of the law as follows:
 
 | symbol | fempy | |
 |---|---|---|
 | | `law` | the wrapped law, {class}`~fempy.materials.Plastic`, {class}`~fempy.materials.Damage` or {class}`~fempy.materials.AnisotropicDamage` |
 | $\tau$ | `tau` | the relaxation time, where 0 gives the law itself |
 | $\Delta t$ | `dt` | the length of the time step, set by an analysis (without it, the law itself) |
-| | `blend` | the method of Eq. {eq}`rg-delayed`, which other rates override |
+| | `blend()` | the method of Eq. {eq}`rg-delayed`, which other rates override |
 
 The state of the wrapper is the state of its law.
 

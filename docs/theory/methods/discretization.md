@@ -63,9 +63,11 @@ the loads ({class}`~fempy.model.Load`). A load adds the integral $\int
 (\mathbf{f} \cdot \mathbf{v} + \mathbf{F} : \nabla \mathbf{v}) \, dV$
 over the domain or over a part of its boundary. The value $\mathbf{f}$
 is a body force, a traction or a source, and $\mathbf{F}$ is a value
-conjugate to the gradient, e.g. an initial stress. The weight $\rho
-\mathbf{g}$ and the inertial force $-\rho \mathbf{a}$ of an accelerating
-frame are the body forces of the density ({class}`~fempy.model.Gravity`,
+conjugate to the gradient. For example, $\mathbf{F} =
+-\boldsymbol{\sigma}_0$ for an initial stress $\boldsymbol{\sigma}_0$,
+which adds to the stress given by the law. The weight $\rho \mathbf{g}$
+and the inertial force $-\rho \mathbf{a}$ of an accelerating frame are
+the body forces of the density ({class}`~fempy.model.Gravity`,
 {class}`~fempy.model.Acceleration`). Other boundary terms depend on the
 unknown itself or on its rate, e.g. the elastic supports of
 {class}`~fempy.model.Springs` and the viscous dashpots of

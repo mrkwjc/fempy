@@ -164,8 +164,9 @@ class Load:
         Value per point, with the value shape of the unknown. Examples are
         a body force, a traction, a heat source or a flux into the body.
     F : array_like, Field or of, optional
-        Value conjugate to the gradient of the unknown, such as an initial
-        stress.
+        Value conjugate to the gradient of the unknown. For example, ``F =
+        -sigma0`` for an initial stress ``sigma0``, which adds to the stress
+        of the law.
     amplitude : optional
         Scaling in time (see :func:`amplitude`). By default, the load is
         constant.

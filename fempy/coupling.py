@@ -713,7 +713,7 @@ class Coupled:
     **The names.** A law or a coefficient reads a field by its name, as in
     ``of("T", f)``. It reads the gradient or the strain of the field as
     "T.grad" or "u.strain", and the state of its law by names such as
-    "u.kappa" (the plastic strain). The names of the fields have no dots.
+    "u.plastic_strain". The names of the fields have no dots.
     The names "t" and "x" stand for the time and the position. They are not
     to be used for fields, and neither are "v", "a", "reaction",
     "out_of_plane", and the results and the state entries of the models,

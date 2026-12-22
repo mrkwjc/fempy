@@ -267,8 +267,9 @@ $\tan\theta_0 = -\sin\psi / \sqrt{3}$. At this angle, the cone fitted
 there and the pyramid have the same strength and the same dilatancy in
 the plane. Consequently, the limit loads of plane-strain problems are
 equal to those of Mohr and Coulomb. The law takes $\psi$ from its
-potential, or $\psi = \varphi$ for an associated flow. The latter gives
-the classical value $\alpha = \sqrt{3} \tan\varphi / \sqrt{9 + 12
+potential, or $\psi = \varphi$ for an associated flow. A potential of
+von Mises or of Hill gives $\psi = 0$. The associated flow gives the
+classical value $\alpha = \sqrt{3} \tan\varphi / \sqrt{9 + 12
 \tan^2\varphi}$ of Drucker and Prager. Finally, the cone may also be
 given directly by the argument `alpha`, in which case $k = 1$.
 
@@ -316,11 +317,14 @@ works for any stiffness, surface and potential. In each iteration, the
 step with the smallest residual is chosen among the fractions $1,
 \tfrac{1}{2}, \ldots, \tfrac{1}{32}$ of the Newton step. This line
 search is needed for strongly curved surfaces, e.g. near the apex of a
-cone. The iterations start from the radial return of the isotropic part
-of $\mathbb{C}$, which is described below. If they do not converge, the
-stress and the state are set to NaN. As a result, the global
-{func}`~fempy.solvers.newton` halves its step, and an analysis cuts its
-load step.
+cone. For a cone or the surface of von Mises with the potential of
+Drucker and Prager or of von Mises, the iterations start from the radial
+return of the isotropic part of $\mathbb{C}$, which is described below.
+For the other surfaces and potentials, they start from the state at
+$t_n$, i.e. from $\boldsymbol{\varepsilon}_{p,n}$ and $\Delta\lambda =
+0$. If they do not converge, the stress and the state are set to NaN. As
+a result, the global {func}`~fempy.solvers.newton` halves its step, and
+an analysis cuts its load step.
 
 ### Consistent tangent and derivatives
 
@@ -502,8 +506,8 @@ return are checked. Moreover, the following problems with closed-form or
 published solutions are considered:
 
 - {doc}`/examples/plasticity` presents a thick-walled cylinder of von
-  Mises material. Its plastic zone and limit pressure are compared with
-  the closed-form solution.
+  Mises material. Its plastic zone is compared with the closed-form
+  solution.
 - {doc}`/examples/footing` computes the bearing capacity of a strip
   footing (Mohr-Coulomb), which is compared with Prandtl's solution $c
   N_c$.

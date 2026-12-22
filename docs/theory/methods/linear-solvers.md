@@ -109,11 +109,17 @@ $$
 $$ (ls-schur)
 
 where the columns of $\mathbf{P}$ are solved together with the
-right-hand side. The Schur complement needs a nonsingular
-$\tilde{\mathbf{K}}$, whereas the bordered matrix as a whole does not.
-Under the minimal kinematic boundary conditions of a cell, for instance,
-$\tilde{\mathbf{K}}$ is singular, and only the constraints remove its
-rigid-body modes.
+right-hand side. In exact arithmetic, the Schur complement needs a
+nonsingular $\tilde{\mathbf{K}}$, whereas the bordered matrix as a whole
+does not. Under the minimal kinematic boundary conditions of a cell, for
+instance, $\tilde{\mathbf{K}}$ is singular, and only the constraints
+remove its rigid-body modes. The derivatives of the solution, described
+below, are nevertheless solved by the Schur complement. In a direct
+solver, the zero pivots of $\tilde{\mathbf{K}}$ then become small ones,
+perturbed by the solver or by the rounding. The large components which
+these give to $\mathbf{y}_0$ and $\mathbf{Y}$ along the rigid-body modes
+cancel in $\Delta\tilde{\mathbf{u}}$, so that the derivatives remain
+accurate.
 
 ## Direct solvers
 
@@ -369,7 +375,7 @@ precision, which XLA compiles differently in its two uses within an
 iteration of BiCGSTAB. After the iterations, the true residual is
 therefore computed, and a right-hand side which does not satisfy Eq.
 {eq}`ls-krylov` is solved again for its
-correction{footcite:p}`vandervorst2000`, up to four times and within
+correction{footcite:p}`vandervorst2000`, up to three times and within
 `maxiter` iterations in all. As an example, let us consider the
 diffusion with an advection of the velocity 5 along $x$ in a unit square
 of $64 \times 64$ and $128 \times 128$ cells of quadratic triangles,
@@ -590,7 +596,7 @@ in seconds, on the CPU and the GPU given above:
 |---|---|---|---|---|---|
 | 46 875 | 0.54 | 0.31 | 1.73 | 1.28 | 0.089 |
 | 107 811 | 1.79 | 0.71 | 4.68 | 2.81 | 0.18 |
-| 206 763 | 5.16 | 1.45 | 9.38 | 5.26 | 0.33 |
+| 206 763 | 5.17 | 1.47 | 9.38 | 5.26 | 0.33 |
 
 In this range, the time of PARDISO grows as $n^{1.5}$ with the number of
 the degrees of freedom $n$, and that of AMG as $n^{1.15}$. On the CPU,

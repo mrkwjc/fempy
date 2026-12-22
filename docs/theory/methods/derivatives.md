@@ -380,10 +380,11 @@ differences to $4 \cdot 10^{-9}$.
 
 However, some constraints compute their geometry in NumPy when they are
 made. The derivatives therefore leave out the pairing and the offsets of
-the ties, the default volume of a cell and the averaging operator of the
-minimal kinematic conditions. They are exact as long as the moved nodes
-do not change these, e.g. for an interface which moves inside a cell
-(see [Derivatives of the
+the ties and the default volume of a cell. They also leave out the
+operators of the average and of the rigid motions of the minimal and the
+generalized conditions, and the normals of the springs of the latter.
+They are exact as long as the moved nodes do not change these, e.g. for
+an interface which moves inside a cell (see [Derivatives of the
 solution](constraints.md#derivatives-of-the-solution)).
 
 ## Many points at once

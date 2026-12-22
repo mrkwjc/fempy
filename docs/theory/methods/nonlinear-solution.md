@@ -58,7 +58,9 @@ The change of the prescribed values is thus spread over the body by the
 tangent at the start. The iterations of a step, as reported by an
 analysis in its attribute `iterations`, count the linear solves,
 including that of Eq. {eq}`ns-lift`. A linear problem is thus solved by
-a single solve.
+a single solve. The solve of Eq. {eq}`ns-lift` is not counted against
+the limit of the iterations, so that a step with a lift may take one
+solve more than `maxiter`.
 
 The tangent of a law is the derivative of its stress, obtained by
 automatic differentiation (see [Residual and
@@ -204,7 +206,8 @@ finite residual, normally the full one, is taken, and the iterations go
 on from it. With the local test of Eq. {eq}`ns-local`, each entry of the
 residual is divided by its tolerance $\max(\text{tol} \, \bar{a}_i,
 e_i)$ before the norm is taken, so that the rows of different units
-count alike. The line search does not apply to Lagrange multipliers.
+count alike. The line search is not available with Lagrange multipliers,
+and asking for both raises an error.
 
 Each trial step costs an evaluation of the residual. Therefore the line
 search is off by default. It is turned on, however, for the models with
@@ -307,21 +310,21 @@ the reason against the next faster one.
 
 A step which does not converge is cut in half, and its parts are solved
 in turn. A step does not converge when Newton's method does not meet its
-test within `maxiter` iterations, 20 by default, or when its residual is
-still not finite after the halvings. Moreover, a material state which is
-not finite after the step fails the step as well. This occurs, e.g.,
-when the return of an IMPL-EX law fails, which the equilibrium of the
-step does not see. The ends of the parts are kept in a stack. After a
-part converges, the next one goes from its end to the latest pending
-end, so that a step cut once may be completed in two parts. A part which
-does not converge is cut again, down to `cutback` halvings, 6 by
-default, i.e. down to $\Delta t / 64$. Below that, a
-{class}`~fempy.solvers.ConvergenceError` is raised, and the analysis
-stays at the end of its last converged part. A linear step with a
-singular matrix raises the error at once, since the halvings would not
-help. After a step, the analysis holds the number of its halvings in
-`cuts`, the length of its last converged part in `last_dt`, and the
-largest number of iterations of its parts in `iterations`.
+test within `maxiter` iterations, 20 by default, not counting the lift
+of Eq. {eq}`ns-lift`, or when its residual is still not finite after the
+halvings. Moreover, a material state which is not finite after the step
+fails the step as well. This occurs, e.g., when the return of an IMPL-EX
+law fails, which the equilibrium of the step does not see. The ends of
+the parts are kept in a stack. After a part converges, the next one goes
+from its end to the latest pending end, so that a step cut once may be
+completed in two parts. A part which does not converge is cut again,
+down to `cutback` halvings, 6 by default, i.e. down to $\Delta t / 64$.
+Below that, a {class}`~fempy.solvers.ConvergenceError` is raised, and
+the analysis stays at the end of its last converged part. A linear step
+with a singular matrix raises the error at once, since the halvings
+would not help. After a step, the analysis holds the number of its
+halvings in `cuts`, the length of its last converged part in `last_dt`,
+and the largest number of iterations of its parts in `iterations`.
 
 ### Steps of adaptive length
 

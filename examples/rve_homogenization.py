@@ -7,8 +7,9 @@ contains a stiff circular inclusion. The *apparent stiffness* of the cell,
 :math:`C_{ijkl} = \partial \bar\sigma_{ij} / \partial
 \bar\varepsilon_{kl}`, is the derivative of the average stress with
 respect to the average strain. It depends on the boundary conditions by
-which the average strain is imposed on the cell. From the softest to the
-stiffest, these conditions are as follows.
+which the average strain is imposed on the cell. These conditions are as
+follows, the minimal ones giving the softest stiffness and the affine ones
+the stiffest.
 
 minimal
     Only the average strain is prescribed, by Lagrange multipliers. This
