@@ -10,9 +10,10 @@ calibration of material models, sensitivity studies and design. The main
 features of fempy are as follows.
 
 - Material laws, including their internal state and return mappings, are
-  written as plain functions. Their consistent tangents are obtained by
-  automatic differentiation, so that a new law needs neither a
-  hand-derived tangent nor hand-derived sensitivities.
+  written as a single method of a small class, which gives the stress.
+  Their consistent tangents are obtained by automatic differentiation,
+  so that a new law needs neither a hand-derived tangent nor
+  hand-derived sensitivities.
 - The derivatives of whole time histories are exact, also through
   plasticity, damage, coupled fields and dynamics. They are available in
   the forward and the reverse mode, with respect to the material

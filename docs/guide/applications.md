@@ -119,8 +119,9 @@ The strip yields in the second step, after which the force grows by the
 hardening. The status of a run is "ok" when all its steps are done,
 "failed" when a step did not converge, e.g. at a limit load, or the
 failure criterion {meth}`~fempy.application.Application.failed` was met,
-and "error" otherwise. A failed run is a result too, whose outputs hold
-the steps before the failure.
+and "error" otherwise. A failed run is a result too. Its outputs hold
+the steps before the failure, and also the step in which the criterion
+was met.
 
 The derivatives of an output with respect to the parameters are given by
 {meth}`Application.jacobian <fempy.application.Application.jacobian>`,
@@ -162,7 +163,7 @@ import numpy as np
 truth = {"E": 210e3, "sy": 270.0, "H": 1500.0}
 data = app.run(**truth).outputs["force"]
 data = data + 5.0 * np.random.default_rng(0).standard_normal(data.shape)
-fit = app.fit("force", data, ["E", "sy", "H"], sigma=5.0, at=None)
+fit = app.fit("force", data, ["E", "sy", "H"], sigma=5.0)
 print(fit.success, fit.evaluations, round(fit.chi2_dof, 2))
 for name in fit.free:
     print(f"{name}: {fit.x[name]:.1f} +- {fit.std[name]:.1f}")
@@ -222,12 +223,13 @@ The other parameters keep their defaults, or the values given by
 parameters and an output of the runs as arrays, e.g. for a surrogate
 model, and {meth}`Study.table <fempy.application.Study.table>` gives all
 the runs as a table of pandas. A study that is stopped loses only the
-runs in progress. Made again with the same directory, it finds the
-stored runs, and {meth}`Study.run <fempy.application.Study.run>` runs
-only the points that have none:
+runs in progress. Made again with the same directory and sampled again,
+it has the same points and finds their stored runs. {meth}`Study.run
+<fempy.application.Study.run>` then runs only the points that have none:
 
 ```python
 st = Study(app, "studies/tension", free=["sy", "H"])
+st.sample(8)
 print(len(st.pending()), len(st.run()))
 ```
 
@@ -236,8 +238,10 @@ print(len(st.pending()), len(st.run()))
 ```
 
 The runs are stored under keys made of the application's name, version
-and options and of the values of all the parameters. A new version of
-the application, or other options, thus start new runs.
+and options and of the values of all the parameters. A directory holds
+the study of one application, version, options and choice of the free
+and the fixed parameters. A study with any of these changed is therefore
+refused there, and it is given a directory of its own.
 {meth}`Study.jacobians <fempy.application.Study.jacobians>` stores the
 derivatives of the points next to their runs, and {meth}`Study.evaluate
 <fempy.application.Study.evaluate>` runs new points in the unit

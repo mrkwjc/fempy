@@ -2,9 +2,11 @@
 
 fempy requires Python 3.12 or newer. Its required dependencies are JAX
 (version 0.12 or newer), NumPy and SciPy, which are installed together
-with it. In what follows, the installation of fempy is described first.
-Then the optional dependencies and the use of a GPU are described.
-Finally, it is shown how the tests are run.
+with it. Below Python 3.14, zstandard is installed as well, so that the
+compilation cache of JAX is compressed in the same way as by the
+standard library of Python 3.14. In what follows, the installation of
+fempy is described first. Then the optional dependencies and the use of
+a GPU are described. Finally, it is shown how the tests are run.
 
 ## Installing fempy
 
@@ -38,7 +40,7 @@ the following table.
 | `pardiso` | pypardiso | Intel MKL PARDISO, a direct solver for the CPU (x86) |
 | `amg` | pyamg, numba | algebraic multigrid for large problems |
 | `cudss-cu12`, `cudss-cu13` | nvmath-python | NVIDIA cuDSS, a direct solver for the GPU (CUDA 12 or 13) |
-| `test` | pytest, pytest-xdist | running the tests |
+| `test` | pytest, pytest-xdist, pandas | running the tests |
 | `examples` | matplotlib, gmsh, h5py | running the examples |
 | `docs` | sphinx, myst-parser, furo, sphinx-gallery, sphinxcontrib-bibtex (and `examples`) | building the documentation |
 

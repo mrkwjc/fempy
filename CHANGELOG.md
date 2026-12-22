@@ -27,7 +27,7 @@ line (2018, tagged `v0.3.1`; its later development is on the
   Newmark, generalized-alpha), Newton with consistent tangents,
   constraints (Dirichlet, ties, periodicity, Lagrange multipliers),
   initial states of the materials, collapse detection; linear solvers
-  SuperLU, PARDISO, algebraic multigrid and cuDSS.
+  SuperLU, PARDISO, algebraic multigrid, conjugate gradients and cuDSS.
 - Exact derivatives of solutions and whole load histories, in forward
   and reverse mode, with respect to material parameters, loads, boundary
   values and node coordinates.

@@ -22,9 +22,10 @@ calibration of material models, sensitivity studies and design. The main
 features of fempy are as follows.
 
 - Material laws, including their internal state and return mappings, are
-  written as plain functions. Their consistent tangents are obtained by
-  automatic differentiation, so that a new law needs neither a
-  hand-derived tangent nor hand-derived sensitivities.
+  written as a single method of a small class, which gives the stress.
+  Their consistent tangents are obtained by automatic differentiation,
+  so that a new law needs neither a hand-derived tangent nor
+  hand-derived sensitivities.
 - The derivatives of whole time histories are exact, also through
   plasticity, damage, coupled fields and dynamics. They are available in
   the forward and the reverse mode, with respect to the material
@@ -99,9 +100,9 @@ pavement model. Their sources are in [examples](https://github.com/mrkwjc/fempy/
   ties, periodicity, Lagrange multipliers; homogenization of RVEs and
   SVEs with affine, periodic, minimal or generalized boundary
   conditions.
-- **Solvers:** Newton with consistent tangents; SuperLU, PARDISO,
-  algebraic multigrid and conjugate gradients on the CPU, cuDSS on the
-  GPU.
+- **Solvers:** Newton with consistent tangents; SuperLU, PARDISO and
+  algebraic multigrid on the CPU, cuDSS on the GPU, conjugate gradients
+  with a multigrid preconditioner on both.
 - **Results:** VTU/PVD, XDMF and gmsh files for ParaView and gmsh; exact
   save and load of analyses, restarts from checkpoints, monitors of
   chosen quantities.

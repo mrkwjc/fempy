@@ -36,8 +36,8 @@ and the reference temperature `T0`, are entries of the
 {class}`~fempy.materials.Material` of each element group, next to its
 laws. The same material is thus usually given to all the physics. The
 effects of freezing pores are in {mod}`fempy.freezing`. The equations of
-all of them are given on the theory page
-[Coupling](../theory/methods/coupling.md).
+all of them are given on the theory page [Coupled
+fields](../theory/methods/coupling.md).
 
 ## A prescribed field
 
@@ -209,7 +209,7 @@ solved as one system (see [Derivatives](derivatives.md)).
 ## See also
 
 - {mod}`fempy.coupling` and {mod}`fempy.freezing` in the API reference.
-- [Coupling](../theory/methods/coupling.md) and
+- [Coupled fields](../theory/methods/coupling.md) and
   [Freezing](../theory/laws/freezing.md) on the theory pages.
 - The verification study of a [footing on consolidating
   clay](../theory/verification.md#footing-on-consolidating-clay): the

@@ -401,8 +401,9 @@ class Result:
         - "ok": all the steps are done.
         - "failed": the failure criterion was met
           (:meth:`Application.failed`), or a step did not converge, also
-          when cut, such as at a limit load. This is a result too, and the
-          outputs hold the steps before it.
+          when cut, such as at a limit load. This is a result too. The
+          outputs hold the steps before the failure, and also the step in
+          which the criterion was met.
         - "error": another exception, such as a mistake in the application.
     outputs : dict
         Outputs by name, as arrays. An output per step has all the steps

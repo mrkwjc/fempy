@@ -1214,8 +1214,9 @@ class Model(Pytree):
         Loads and boundary terms. They include:
 
         - loads (:class:`Load`);
-        - boundary terms of scalar fields (:class:`Convection`,
-          :class:`Radiation` and :class:`Reaction`);
+        - boundary terms of scalar fields (:class:`Convection`, and
+          :class:`Radiation` for heat);
+        - volume reaction terms of scalar fields (:class:`Reaction`);
         - boundary terms of solids (:class:`Springs` and
           :class:`Dashpot`);
         - body forces given by the density (:class:`Acceleration`,
