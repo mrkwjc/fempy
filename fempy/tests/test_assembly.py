@@ -69,6 +69,57 @@ def test_laplace_matrix():
                 op()
 
 
+def test_chunk_memory():
+    """A mesh above _CHUNK_MIN elements is assembled in chunks by the
+    estimate of its kernel's intermediates within the chunk memory, the
+    same residual and tangent as at once (None); a small mesh at once;
+    the memory checked."""
+    from fempy import assembly as A
+    d = hexgrid(11)                     # 1331 elements
+    u = nField(d, 0.0)
+    w = nField(d, np.random.default_rng(0).random(d.nnode))
+    old = A.set_chunk_memory(None)
+    try:
+        K, r = tangent(d, weak(laplace), u), residual(d, weak(laplace), w)
+        A.set_chunk_memory(1)           # (chunks of _CHUNK_MIN: two)
+        fn = weak(laplace)
+        args = [jnp.zeros((d.nelem, 8, 3))]
+        assert A._chunk_size(lambda x: x * 2.0, args, d.nelem) == \
+            A._CHUNK_MIN
+        assert A._chunk_size(lambda x: x, args, A._CHUNK_MIN) is None
+        assert allc(tangent(d, fn, u).data, K.data)
+        assert allc(residual(d, fn, w).data, r.data)
+        with pytest.raises(ValueError, match="positive"):
+            A.set_chunk_memory(0)
+    finally:
+        A.set_chunk_memory(old)
+    assert A.set_chunk_memory(old) == old
+
+
+def test_remat_reverse():
+    """A reverse pass through the assembly keeps the inputs of the
+    elements, not the intermediates of their kernel (rematerialized): the
+    basis at the Gauss points alone would take 2 kB per hexahedron."""
+    d = hexgrid(6)
+    u = nField(d, jnp.linspace(0.0, 1.0, d.nnode))
+
+    def form(v, gv, u, gu, x, k):
+        return k * (gu @ gv)
+
+    def f(k):
+        return residual(d, weak(form), u, eField(d, k)).data
+    r, back = jax.vjp(f, jnp.ones(d.nelem))
+    kept = sum(np.asarray(a).nbytes for a in jax.tree_util.tree_leaves(back)
+               if hasattr(a, "nbytes"))
+    assert kept < 600 * d.nelem
+    h = 1e-6
+    e = np.zeros(d.nelem)
+    e[3] = 1.0
+    fd = (f(1.0 + h * e) - f(1.0 - h * e)) / (2 * h)
+    c = np.random.default_rng(1).random(r.shape)
+    assert allc(back(jnp.asarray(c))[0][3], np.sum(c * fd), rtol=1e-6)
+
+
 def test_tangent_is_jacobian():
     d = grid(2, "tria3")
 

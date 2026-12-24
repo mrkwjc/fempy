@@ -67,10 +67,13 @@ functions and their gradients. This is about twice as fast as the
 differentiation of the whole element, at the cost of larger temporaries.
 :func:`set_method` chooses between the two.
 
-With ``batch_size``, the elements are assembled in chunks (by
-:func:`jax.lax.scan`), so that the element matrices of only one chunk exist at
-a time. The assembly is differentiable with respect to the unknown, the
-parameters and the coordinates of the nodes, and runs inside :func:`jax.jit`.
+The elements of a large mesh are assembled in chunks (by :func:`jax.lax.scan`),
+so that the temporaries of only one chunk exist at a time. Their size is set by
+:func:`set_chunk_memory`, or for a call by ``batch_size``. The kernels are
+evaluated again in a reverse pass of differentiation, rather than keeping their
+temporaries (:func:`jax.checkpoint`). The assembly is differentiable with
+respect to the unknown, the parameters and the coordinates of the nodes, and
+runs inside :func:`jax.jit`.
 """
 
 import functools
@@ -84,7 +87,7 @@ from fempy.fields import Field, eField, nField
 from fempy.pytree import Pytree
 
 __all__ = ["energy", "weak", "residual", "tangent", "load", "functional",
-           "average_stress", "set_method", "Matrix"]
+           "average_stress", "set_method", "set_chunk_memory", "Matrix"]
 
 
 # ### Integrands
@@ -159,6 +162,109 @@ def set_method(method):
         raise ValueError(f"method must be one of {_METHODS}, got {method!r}")
     old, _METHOD = _METHOD, method
     return old
+
+
+# ### Chunks of elements
+#
+# The element kernels of a large mesh are evaluated in chunks (lax.scan in
+# _scatter), so that the temporaries of one chunk only exist at a time: the
+# basis Phi at the Gauss points and the element matrices of the "point"
+# method take several kB per element (6 kB for a hexahedron of heat), a
+# hundred times the solution. The size of a chunk follows from the
+# intermediates of the kernel of one element (their sum in its jaxpr, an
+# upper bound: XLA fuses most of them, ~15x less for HEX8) within
+# _CHUNK_MEMORY. Measured (heat, 1M nodes, GPU): chunks of 16k-65k elements
+# cut the peak memory of the system 3x at the same time; the remat of the
+# kernel (jax.checkpoint in _scatter) that of a reverse pass, which kept
+# Phi for the transposition.
+
+_CHUNK_MEMORY = 2 * 2 ** 30     # bytes of a chunk's estimated intermediates
+_CHUNK_MIN = 1024               # elements: never fewer per chunk
+
+
+def set_chunk_memory(nbytes):
+    """
+    Set the memory of the chunks in which large meshes are assembled.
+
+    The element kernels of a mesh are evaluated in chunks of elements, so
+    that the temporaries of one chunk only exist at a time. Its size is set
+    by the intermediates of the kernel of one element, estimated from its
+    computation, within the memory given here. The default is 2 GiB of this
+    estimate, which is an upper bound. The temporaries actually allocated
+    are about an order of magnitude smaller. The chunks have at least 1024
+    elements, and smaller meshes are assembled at once.
+
+    Parameters
+    ----------
+    nbytes : int or None
+        Memory of the estimated intermediates of one chunk. None assembles
+        every mesh at once, which is somewhat faster for small meshes but
+        takes more memory for large ones.
+
+    Returns
+    -------
+    int or None
+        Previous value.
+
+    Raises
+    ------
+    ValueError
+        If ``nbytes`` is not positive.
+
+    Notes
+    -----
+    The ``batch_size`` of :func:`residual`, :func:`tangent` and :func:`load`
+    sets the number of elements per chunk for a call. The value takes effect
+    when a function is traced next. Functions already compiled by
+    :func:`jax.jit` keep theirs.
+
+    Examples
+    --------
+    The chunks are turned off and then restored:
+
+    >>> from fempy.assembly import set_chunk_memory
+    >>> old = set_chunk_memory(None)
+    >>> old == 2 * 2**30
+    True
+    >>> set_chunk_memory(old) is None
+    True
+    """
+    global _CHUNK_MEMORY
+    if nbytes is not None:
+        nbytes = int(nbytes)
+        if nbytes <= 0:
+            raise ValueError(f"chunk memory must be positive, got {nbytes}")
+    old, _CHUNK_MEMORY = _CHUNK_MEMORY, nbytes
+    return old
+
+
+def _intermediates(jaxpr):
+    """Bytes of all the values computed in a jaxpr, its inner jaxprs
+    included once (an upper bound of its temporaries)."""
+    total = 0
+    for e in jaxpr.eqns:
+        for v in e.outvars:
+            a = v.aval
+            if hasattr(a, "shape") and hasattr(a, "dtype"):
+                total += int(np.prod(a.shape)) * np.dtype(a.dtype).itemsize
+        for p in e.params.values():
+            for sub in p if isinstance(p, (list, tuple)) else (p,):
+                sub = getattr(sub, "jaxpr", sub)
+                if hasattr(sub, "eqns"):
+                    total += _intermediates(sub)
+    return total
+
+
+def _chunk_size(fn, args, nelem):
+    """Elements per chunk of fn over 'args' (a leading axis of nelem
+    elements) within _CHUNK_MEMORY, or None: all at once."""
+    if _CHUNK_MEMORY is None or nelem <= _CHUNK_MIN:
+        return None
+    one = [jax.ShapeDtypeStruct(jnp.shape(a)[1:], jnp.result_type(a))
+           for a in args]
+    per = _intermediates(jax.make_jaxpr(fn)(*one).jaxpr)
+    size = max(_CHUNK_MIN, _CHUNK_MEMORY // max(per, 1))
+    return None if size >= nelem else size
 
 
 def _merge(u, gu):
@@ -610,11 +716,14 @@ def _element_args(d, kernel, u, params):
 def _scatter(fn, args, idx, size, batch_size, magnitude=False):
     """
     out[idx[e]] += fn(*args[e]) over all elements e; fn returns an array
-    of shape (idx.shape[1], *t), out has shape (size, *t). With
-    'batch_size', elements are processed in chunks by lax.scan, of equal
-    sizes up to batch_size (the padding fewer elements than chunks: the
-    padded copies cost their evaluation, and their scatter to one slot
-    serializes the atomic adds).
+    of shape (idx.shape[1], *t), out has shape (size, *t). The elements
+    are processed in chunks by lax.scan, of equal sizes up to batch_size
+    (None: _chunk_size, by the intermediates of fn; the padding fewer
+    elements than chunks: the padded copies cost their evaluation, and
+    their scatter to one slot serializes the atomic adds). fn is
+    rematerialized (jax.checkpoint): a reverse pass evaluates it again
+    rather than keeping its intermediates, e.g. the basis at the Gauss
+    points, per element.
     magnitude: also the sum of the absolute element values (fn's own
     'magnitude' where it has one: (value, its scale)), (out, mag).
     """
@@ -630,11 +739,14 @@ def _scatter(fn, args, idx, size, batch_size, magnitude=False):
         both = _scatter(lambda *a: jnp.moveaxis(fn2(*a), 0, 1), args, idx,
                         size, batch_size)
         return both[:, 0], both[:, 1]
+    if batch_size is None:
+        batch_size = _chunk_size(fn, args, nelem)
+    kernel = jax.checkpoint(fn)
     if batch_size is None or batch_size >= nelem:
         out = jax.eval_shape(jax.vmap(fn), *args)
         if nelem == 0:
             return jnp.zeros((size,) + out.shape[2:], out.dtype)
-        vals = jax.vmap(fn)(*args)
+        vals = jax.vmap(kernel)(*args)
         return jnp.zeros((size,) + vals.shape[2:], vals.dtype).at[
             jindex(idx)].add(vals)
     nchunk = -(-nelem // batch_size)
@@ -649,7 +761,7 @@ def _scatter(fn, args, idx, size, batch_size, magnitude=False):
 
     def step(acc, chunk):
         i, a = chunk
-        return acc.at[i].add(jax.vmap(fn)(*a)), None
+        return acc.at[i].add(jax.vmap(kernel)(*a)), None
 
     acc = jnp.zeros((size + 1,) + out.shape[2:], out.dtype)
     acc, _ = jax.lax.scan(step, acc, (jindex(idx), args))
@@ -675,7 +787,9 @@ def residual(d, kernel, u, *params, batch_size=None, magnitude=False):
         Parameters of the kernel: fields of ``d`` and anything else (see
         :mod:`fempy.assembly`).
     batch_size : int, optional
-        Number of the elements assembled at a time. By default, all of them.
+        Number of the elements assembled at a time. By default, the elements
+        of a large mesh are assembled in chunks (see :func:`set_chunk_memory`),
+        and those of a small one at once.
     magnitude : bool, default False
         Whether the force scale is returned too. At each degree of freedom, the
         scale is the sum of the absolute values of the contributions. These are
@@ -1290,7 +1404,9 @@ def tangent(d, kernel, u, *params, batch_size=None):
     *params
         Parameters of the kernel (see :func:`residual`).
     batch_size : int, optional
-        Number of the elements assembled at a time. By default, all of them.
+        Number of the elements assembled at a time. By default, the elements
+        of a large mesh are assembled in chunks (see :func:`set_chunk_memory`),
+        and those of a small one at once.
 
     Returns
     -------
