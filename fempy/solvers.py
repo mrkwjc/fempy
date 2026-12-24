@@ -4256,6 +4256,15 @@ def _eval_context():
     return eval_context()
 
 
+def _zero_tangent(a):
+    """A zero tangent of the primal 'a': of its dtype if it is a floating
+    one (a float32 parameter needs a float32 tangent in jax.jvp, also
+    under jax_enable_x64), else of the default float."""
+    a = jnp.asarray(a)
+    return jnp.zeros(a.shape, a.dtype if jnp.issubdtype(a.dtype, jnp.inexact)
+                     else float)
+
+
 def _newton_ad(system, u0, fixed, tol, maxiter, jit, solver, constraints,
                verbose, inexact, args, found, return_macro, linesearch=False,
                local=False, info=None, dirs=(), dvals=(), linear=False,
@@ -4336,8 +4345,7 @@ def _newton_ad(system, u0, fixed, tol, maxiter, jit, solver, constraints,
         u, st = field(x), holder
 
         def zeros(t, p):
-            return jnp.zeros_like(jnp.asarray(p, dtype=float)) \
-                if isinstance(t, SymbolicZero) else t
+            return _zero_tangent(p) if isinstance(t, SymbolicZero) else t
         sz = (lambda t: isinstance(t, SymbolicZero))
         zero_u0 = sz(dx0)
         dvals = [None if v is None else zeros(t, v)
@@ -4346,8 +4354,7 @@ def _newton_ad(system, u0, fixed, tol, maxiter, jit, solver, constraints,
         # the params of the energies (concrete where not traced) and their
         # tangents
         ps = tuple(e.params if p is None else p for e, p in zip(ens, pv))
-        dps = tuple(jax.tree_util.tree_map(
-            lambda a: jnp.zeros_like(jnp.asarray(a, dtype=float)), p)
+        dps = tuple(jax.tree_util.tree_map(_zero_tangent, p)
             if t is None else jax.tree_util.tree_map(zeros, t, p, is_leaf=sz)
             for p, t in zip(ps, dpv))
         given = [(i, t) for i, t, v in zip(ddofs, ddv, dv)
@@ -4669,7 +4676,7 @@ def _rule_core(spec, mask, u, z, lam, args, given, du0, dvals, H, ps=(),
     leaves, treedef = jax.tree_util.tree_flatten(args)
     given = iter(given)
     dargs = jax.tree_util.tree_unflatten(treedef, [
-        next(given) if m else jnp.zeros_like(jnp.asarray(a, dtype=float))
+        next(given) if m else _zero_tangent(a)
         for a, m in zip(leaves, mask)])
     return _border_tangent(spec.system, u, z, lam, args, dargs, du0, None,
                            dvals, spec.st, spec.solver, True, H, ps, dps,

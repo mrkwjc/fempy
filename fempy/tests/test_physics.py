@@ -91,6 +91,29 @@ def test_convection_derivative():
     np.testing.assert_allclose(jax.grad(TL)(h), exact, rtol=1e-8)
 
 
+def test_float32_parameter_derivative():
+    """A float32 conductivity per element, held constant, while the
+    derivative is taken in a float64 source: its zero tangent is float32
+    (a float64 one was rejected by jax.jvp); the same derivative as with
+    a float64 conductivity, and the one in the float32 field itself."""
+    from fempy import eField
+    d = strip(4)
+    s = jnp.ones(d.nelem)
+
+    def total(s, k):
+        m = Heat(d, M.Fourier(eField(d, jnp.asarray(k))),
+                 constraints=ends(0.0), loads=[Load(d, eField(d, s))])
+        return m.solve(m.zero(), m.initial_state()).data.sum()
+
+    k32 = np.full(d.nelem, 2.0, np.float32)
+    ref = jax.grad(total)(s, k32.astype(float))
+    np.testing.assert_allclose(jax.grad(total)(s, k32), ref, rtol=1e-12)
+    gk = jax.grad(total, 1)(s, jnp.asarray(k32))
+    assert gk.dtype == jnp.float32
+    np.testing.assert_allclose(gk, jax.grad(total, 1)(s, k32.astype(float)),
+                               rtol=1e-5)
+
+
 def test_convection_reaction_affine():
     """Convection (a time-varying ambient value) and Reaction: bilinear
     terms, the residual affine, K once per dt (the summary's tier); a
