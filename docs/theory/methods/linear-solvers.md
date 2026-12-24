@@ -581,10 +581,15 @@ The derivatives through Newton's method need solves with the tangent at
 the solution, while the kept factorization is that of the last iterate,
 which differs from it only slightly. The tangent solves are therefore
 refined with this factorization by Eq. {eq}`ls-refine`, with up to three
-steps, and the matrix is factorized only if these do not suffice. This
-is done only with a factorization made by the same solution. That of
-another problem, e.g. of the previous cell in a loop over an ensemble,
-would stall the refinement.
+steps, and the matrix is factorized only if these do not suffice. For a
+residual that is affine in the unknowns, solved in a single step by the
+option `linear` of {func}`~fempy.solvers.newton`, the matrix of that
+step is itself the tangent at the solution. The derivative rule then
+takes this matrix from the solve instead of evaluating it again, and the
+tangent solves use its factorization directly. The refinement is done
+only with a factorization made by the same solution. That of another
+problem, e.g. of the previous cell in a loop over an ensemble, would
+stall the refinement.
 
 ## Choice of the solver
 

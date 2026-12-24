@@ -4326,6 +4326,7 @@ def _newton_ad(system, u0, fixed, tol, maxiter, jit, solver, constraints,
                                  verbose, inexact, state=state, args=args,
                                  linesearch=linesearch, local=local,
                                  linear=linear)
+        ktan["K"] = state.pop("K", None)
         holder.update(results=results, **state)
         if info is not None:
             info["iterations"] = state["iterations"]
@@ -4333,6 +4334,10 @@ def _newton_ad(system, u0, fixed, tol, maxiter, jit, solver, constraints,
                 jnp.asarray(state["lam"], dtype=float))
 
     me = {}                     # nwt for its rule (see below)
+    # K of an affine system's forward solve (linear): the rule's tangent,
+    # not evaluated again. Not in the holder: _Spec keeps that one (the
+    # compiled rule's cache), K would stay with it
+    ktan = {}
 
     @jax.custom_jvp
     def nwt(u0, args, vals, dv, pv):
@@ -4370,6 +4375,9 @@ def _newton_ad(system, u0, fixed, tol, maxiter, jit, solver, constraints,
             du0 = du0.reshape(x.shape)
             st = dict(st, user=np.union1d(
                 st["user"], np.concatenate([i for i, _ in given])))
+        # the forward solve's K for concrete primals (traced ones, an
+        # outer derivative: K from the rule, differentiable in them)
+        Kf = None if _traced(x0, args, vals, dv, pv) else ktan.get("K")
         if jit:                         # one compiled rule per structure
             # only the nonzero tangents of args go in (the mask: static),
             # the zeros made inside: one eager zeros_like per leaf of the
@@ -4380,13 +4388,13 @@ def _newton_ad(system, u0, fixed, tol, maxiter, jit, solver, constraints,
             H = _rule_hierarchy(system, u, z, lam, args, st, solver, ps)
             du, dz, dlam = _RULE(_Spec(system, st, solver), mask, u, z, lam,
                                  args, given, du0, dvals, H, ps, dps,
-                                 jnp.int32(st.get("owner", -1)))
+                                 jnp.int32(st.get("owner", -1)), Kf)
         else:
             dargs = jax.tree_util.tree_map(zeros, dargs, args, is_leaf=sz)
             du, dz, dlam = _border_tangent(system, u, z, lam, args, dargs,
                                            du0, vals, dvals, st, solver,
                                            jit, ps=ps, dps=dps,
-                                           owner=st.get("owner", -1))
+                                           owner=st.get("owner", -1), K=Kf)
         return (x, z, lam), (du, dz, dlam)
 
     nwt.defjvp(rule, symbolic_zeros=True)
@@ -4672,7 +4680,7 @@ class _Spec:
 
 
 def _rule_core(spec, mask, u, z, lam, args, given, du0, dvals, H, ps=(),
-               dps=(), owner=-1):
+               dps=(), owner=-1, K=None):
     leaves, treedef = jax.tree_util.tree_flatten(args)
     given = iter(given)
     dargs = jax.tree_util.tree_unflatten(treedef, [
@@ -4680,7 +4688,7 @@ def _rule_core(spec, mask, u, z, lam, args, given, du0, dvals, H, ps=(),
         for a, m in zip(leaves, mask)])
     return _border_tangent(spec.system, u, z, lam, args, dargs, du0, None,
                            dvals, spec.st, spec.solver, True, H, ps, dps,
-                           owner=owner)
+                           owner=owner, K=K)
 
 
 def _rule_solver(solver, st):
@@ -4733,14 +4741,16 @@ _STATE_OUT_JIT = jax.jit(_state_out_core, static_argnums=(0,))
 
 def _border_tangent(system, u, z, lam, args, dargs, du0, vals, dvals, st,
                     solver, jit, H=None, ps=(), dps=(), together=False,
-                    owner=-1):
+                    owner=-1, K=None):
     """
     The tangent (du, dz, dlam) of the newton state at (u, z, lam) for
     the tangents of args, of u at its fixed dofs (du0, None: zero), of
     the given macro values and of the params of the MacroEnergy terms
-    (ps, dps); st: the state of _newton (fixed dofs, tie, macros, ...).
-    Bordered system by its Schur complement: y = S(K) C (a transposable
-    solve, _HostLinear.tangent or CG) for the field. together: the
+    (ps, dps); st: the state of _newton (fixed dofs, tie, macros, ...);
+    K: the tangent at the solution if known (an affine system's, from its
+    forward solve), else evaluated. Bordered system by its Schur
+    complement: y = S(K) C (a transposable solve, _HostLinear.tangent or
+    CG) for the field. together: the
     columns of the border and the right-hand side in one solve (one
     factorization; the tangents then not transposable: not for a
     derivative rule, e.g. batched apparent tensors).
@@ -4800,7 +4810,8 @@ def _border_tangent(system, u, z, lam, args, dargs, du0, vals, dvals, st,
 
     lags = tuple(lags)
     dphi = _at(_dphi, jit)(system, lags, u, args, lam, du_p, dargs)
-    K = _at(_tangent_K, jit)(system, lags, u, args, lam)
+    if K is None:
+        K = _at(_tangent_K, jit)(system, lags, u, args, lam)
     es = st.get("es", ())
     if es:                  # the energies: their terms in dphi, K, F_z
         zm = z[:Z.nz]
@@ -5295,6 +5306,11 @@ def _newton(system, u, fixed, tol, maxiter, jit, solver, constraints,
                                  Dall=Dall, Bz=Bz, lags=lags, jit=jit,
                                  sym=sym, iterations=it,
                                  residual=r, gl=gl, nzm=nzm, es=es, ps=ps)
+                    if linear and not (lags or ens or gl or border):
+                        # an affine system (still linear: its residual
+                        # test passed): K of its evaluation is the tangent
+                        # at the solution, for the derivative rule
+                        state["K"] = K
                     # the solver's factorization owned by this solve if
                     # made here: its tangent solves may refine with it (not
                     # with another problem's, e.g. the previous cell's)

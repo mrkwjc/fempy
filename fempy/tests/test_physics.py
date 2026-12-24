@@ -114,6 +114,40 @@ def test_float32_parameter_derivative():
                                rtol=1e-5)
 
 
+def test_linear_rule_forward_tangent(monkeypatch):
+    """An affine system solved with linear=True: the derivative rule takes
+    K of the forward solve (_tangent_K not evaluated) for concrete
+    primals, the same gradient as with K evaluated (linear=False); under
+    an outer derivative (forward over reverse) K is the rule's, traced:
+    the same second order."""
+    import fempy.solvers as S
+    from fempy import eField
+    d = strip(8)
+
+    def total(k, linear, jit=True):
+        m = Heat(d, M.Fourier(eField(d, k)), constraints=ends(0.0),
+                 loads=[Load(d, 1.0)])
+        return m.solve(m.zero(), m.initial_state(), linear=linear,
+                       jit=jit).data.sum()
+
+    k = jnp.linspace(1.0, 2.0, d.nelem)
+    ref = jax.grad(total)(k, False)
+    np.testing.assert_allclose(jax.grad(total)(k, True), ref, rtol=1e-12)
+    calls = []
+    orig = S._tangent_K
+    monkeypatch.setattr(S, "_tangent_K",
+                        lambda *a: calls.append(1) or orig(*a))
+    g = jax.grad(total)(k, True, False)
+    assert not calls
+    np.testing.assert_allclose(g, ref, rtol=1e-12)
+    jax.grad(total)(k, False, False)
+    assert calls
+    v = jnp.cos(jnp.arange(d.nelem))
+    h = [jax.jvp(jax.grad(lambda x: total(x, lin)), (k,), (v,))[1]
+         for lin in (True, False)]
+    np.testing.assert_allclose(h[0], h[1], rtol=1e-10)
+
+
 def test_convection_reaction_affine():
     """Convection (a time-varying ambient value) and Reaction: bilinear
     terms, the residual affine, K once per dt (the summary's tier); a

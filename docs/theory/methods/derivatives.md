@@ -552,11 +552,11 @@ symbols](../notation.md#common-symbols), are as follows:
 ## Verification
 
 The derivatives are verified by the tests in
-`fempy/tests/test_solvers.py`, `fempy/tests/test_analysis.py`,
-`fempy/tests/test_history.py`, `fempy/tests/test_scan.py`,
-`fempy/tests/test_application.py`, `fempy/tests/test_study.py` and in
-the tests of the laws and the methods. In these tests, the following
-properties are checked:
+`fempy/tests/test_solvers.py`, `fempy/tests/test_physics.py`,
+`fempy/tests/test_analysis.py`, `fempy/tests/test_history.py`,
+`fempy/tests/test_scan.py`, `fempy/tests/test_application.py`,
+`fempy/tests/test_study.py` and in the tests of the laws and the
+methods. In these tests, the following properties are checked:
 
 - The derivatives through Newton's method with respect to its arguments,
   to the prescribed values, also on tied nodes, and to the coordinates
@@ -564,7 +564,10 @@ properties are checked:
   in the forward and in the reverse mode, with every solver, and so do
   the second derivatives. The tangent and the adjoint solves reuse the
   factorization of the solution, and a function which calls Newton's
-  method under `jax.jit` raises an error.
+  method under `jax.jit` raises an error. For an affine system solved in
+  a single step, the rule takes the matrix of the solve instead of
+  evaluating it, and the first and the second derivatives are those of
+  the evaluated matrix.
 - The derivatives through the runs of analyses agree with the finite
   differences: those of a plastic bar with respect to the yield stress,
   also of one group of elements, those of dynamic and axisymmetric runs
