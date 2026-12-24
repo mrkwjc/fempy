@@ -284,7 +284,7 @@ def _apparent_core(spec, treedef, axes, t, k, leaves, x0, z0, lam0):
     of the newton state in each direction of the Macro's components
     (_border_tangent: state-free, at the template's start), the flux's
     tangent from it."""
-    from fempy.solvers import _border_tangent, _state_out
+    from fempy.solvers import _border_tangent, _state_out, _zero_tangent
     st = spec.st
     E = st["Z"].macros[k]
     basis = jnp.asarray(E._basis)
@@ -296,8 +296,7 @@ def _apparent_core(spec, treedef, axes, t, k, leaves, x0, z0, lam0):
         args = (m, m.initial_state(), m.external(t))
         ps = tuple(pv)
         dps = jax.tree_util.tree_map(jnp.zeros_like, ps)
-        dargs = jax.tree_util.tree_map(
-            lambda a: jnp.zeros_like(jnp.asarray(a, dtype=float)), args)
+        dargs = jax.tree_util.tree_map(_zero_tangent, args)
         u = cell.zero()._new(x0)
 
         def direction(e):
