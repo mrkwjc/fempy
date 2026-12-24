@@ -250,6 +250,22 @@ fast, at the cost of larger temporary arrays. The method is chosen by
 with respect to the parameters of the integrand and the coordinates of
 the nodes.
 
+The temporary arrays of the differentiation at the Gauss points, i.e.
+the basis $\varphi_{a\alpha}$ at every point and the matrices of the
+elements, take several kilobytes per element. For a hexahedron of heat
+conduction, this is about 6 kB, i.e. about a hundred times its share of
+the solution. Therefore, the elements of a large mesh are assembled in
+chunks, so that the temporaries of only one chunk exist at a time. The
+size of a chunk follows from the intermediates of the kernel of one
+element, within the memory set by
+{func}`~fempy.assembly.set_chunk_memory`. Moreover, in a reverse pass of
+differentiation the kernels are evaluated again, instead of keeping
+their temporaries, in particular the basis at the Gauss points. For the
+steady heat conduction in a slab of 524 288 hexahedra, with about one
+million nodes, the peak memory of a GPU (V100S) is thereby reduced from
+3.8 to 1.3 GiB for the solution and from 5.3 to 2.0 GiB for its
+gradient, while the times remain the same.
+
 For a solid, $S_{i\alpha} = \sigma_{i\alpha}$ for $\alpha = 1, \dots,
 d$, and $H_{i\alpha j\beta} = \partial \sigma_{i\alpha} / \partial
 (\partial u_j / \partial x_\beta)$ is the tangent of the law. The column
@@ -598,9 +614,12 @@ The discretization is verified by the following tests:
 - In `fempy/tests/test_assembly.py`, meshes of quad4, tria3 and hexa8
   pass the patch test, and the tangent is compared with the derivative
   of the whole residual. The two methods of differentiation give the
-  same results. In addition, Poisson's equation is solved on refined
-  meshes. The error of the values then decreases as $h^2$ for tria3 and
-  quad4 and as $h^3$ for tria6 and quad9.
+  same results. A mesh above the size of a chunk is assembled in chunks
+  with the same residual and tangent as at once, and a reverse pass
+  through the assembly keeps the inputs of the elements, but not the
+  basis at their Gauss points. In addition, Poisson's equation is solved
+  on refined meshes. The error of the values then decreases as $h^2$ for
+  tria3 and quad4 and as $h^3$ for tria6 and quad9.
 - In `fempy/tests/test_exact_rule.py`, the products of the shape
   functions are shown to be integrated exactly by the rule of the degree
   $2p$. The mass of tria3 is compared with Eq. {eq}`wf-mass-tria3`, and
