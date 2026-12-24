@@ -256,12 +256,13 @@ def _intermediates(jaxpr):
 
 
 def _chunk_size(fn, args, nelem):
-    """Elements per chunk of fn over 'args' (a leading axis of nelem
-    elements) within _CHUNK_MEMORY, or None: all at once."""
+    """Elements per chunk of fn over 'args' (pytrees, e.g. a PointInput's
+    (Z, x), whose leaves have a leading axis of nelem elements) within
+    _CHUNK_MEMORY, or None: all at once."""
     if _CHUNK_MEMORY is None or nelem <= _CHUNK_MIN:
         return None
-    one = [jax.ShapeDtypeStruct(jnp.shape(a)[1:], jnp.result_type(a))
-           for a in args]
+    one = jax.tree.map(lambda a: jax.ShapeDtypeStruct(
+        jnp.shape(a)[1:], jnp.result_type(a)), args)
     per = _intermediates(jax.make_jaxpr(fn)(*one).jaxpr)
     size = max(_CHUNK_MIN, _CHUNK_MEMORY // max(per, 1))
     return None if size >= nelem else size
@@ -755,9 +756,12 @@ def _scatter(fn, args, idx, size, batch_size, magnitude=False):
     # padding: copies of element 0, scattered to an extra discarded slot
     idx = np.concatenate([idx, np.full((pad, idx.shape[1]), size)])
     idx = idx.reshape(nchunk, batch_size, -1)
-    args = [jnp.concatenate([a, jnp.repeat(a[:1], pad, axis=0)])
-            .reshape((nchunk, batch_size) + a.shape[1:]) for a in args]
-    out = jax.eval_shape(jax.vmap(fn), *[a[0] for a in args])
+
+    def chunks(a):                      # (a leaf of the per-element args)
+        a = jnp.concatenate([a, jnp.repeat(a[:1], pad, axis=0)])
+        return a.reshape((nchunk, batch_size) + a.shape[1:])
+    args = jax.tree.map(chunks, args)
+    out = jax.eval_shape(jax.vmap(fn), *jax.tree.map(lambda a: a[0], args))
 
     def step(acc, chunk):
         i, a = chunk

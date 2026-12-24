@@ -96,6 +96,46 @@ def test_chunk_memory():
     assert A.set_chunk_memory(old) == old
 
 
+def test_chunk_point_input():
+    """A parameter that is a pytree per element (a PointInput: the value
+    and the gradient of a field and the coordinates at the points) is
+    assembled in chunks too, the same as at once: by the estimate of a
+    mesh above _CHUNK_MIN (also traced, as in a compiled step), in chunks
+    of _CHUNK_MIN and by batch_size."""
+    from fempy import assembly as A
+    from fempy.assembly import PointInput
+
+    class Sq(PointInput):
+        def at(self, w, gw, x):
+            return w ** 2 + gw @ gw
+
+    kern = weak(lambda v, gv, u, gu, x, c: c * (gu @ gv))
+    d = hexgrid(11)                     # 1331 elements
+    rng = np.random.default_rng(0)
+    u, w = nField(d, rng.random(d.nnode)), nField(d, rng.random(d.nnode))
+
+    def r(wd, **kw):
+        return residual(d, kern, u, Sq(nField(d, wd)), **kw).data
+
+    def K(**kw):
+        return tangent(d, kern, u, Sq(w), **kw).data
+
+    old = A.set_chunk_memory(None)
+    try:
+        r0, K0 = r(w.data), K()
+        A.set_chunk_memory(old)
+        assert allc(jax.jit(r)(w.data), r0)
+        assert allc(K(), K0)
+        A.set_chunk_memory(1)           # (chunks of _CHUNK_MIN: two)
+        assert allc(jax.jit(r)(w.data), r0)
+        assert allc(K(), K0)
+        A.set_chunk_memory(None)
+        assert allc(r(w.data, batch_size=500), r0)
+        assert allc(K(batch_size=500), K0)
+    finally:
+        A.set_chunk_memory(old)
+
+
 def test_remat_reverse():
     """A reverse pass through the assembly keeps the inputs of the
     elements, not the intermediates of their kernel (rematerialized): the
