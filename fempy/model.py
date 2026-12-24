@@ -2704,6 +2704,12 @@ class Model(Pytree):
 
         Notes
         -----
+        A model whose residual is affine in the unknown (see
+        :mod:`fempy.linearity`), such as one of elastic laws, is solved by
+        one evaluation and one solve, as in a step of an
+        :class:`~fempy.analysis.Analysis`. This is newton's option
+        ``linear``, which may also be given.
+
         In generalized plane strain, the model keeps the solved
         :class:`OutOfPlane`, with its strain, curvatures and resultants. It is
         used for the results and as the starting point of the next solution.
@@ -2748,6 +2754,11 @@ class Model(Pytree):
             from fempy.constraints import Global
             G = Global(*_solve_globals(), m.out_of_plane.free)
             cons = tuple(cons) + (G,)
+        if "linear" not in options:
+            # an affine residual (fempy.linearity): one evaluation and one
+            # solve, as in a step of an Analysis
+            from fempy.linearity import tier
+            options = dict(options, linear=tier(m)[0] != "nonlinear")
         u = newton(_system, u, self._s.fixed,
                    args=(m, state, self.external(t)), constraints=cons,
                    **options)

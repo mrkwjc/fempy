@@ -2072,8 +2072,10 @@ def test_singular_solve_warns(solver):
 
 
 def test_singular_newton(monkeypatch):
-    """Without supports: Model.solve (newton iterations) fails with a hint;
-    an Analysis step of the one-solve way fails at once (no step cuts),
+    """Without supports: Model.solve fails at once with a hint (one solve:
+    the model is elastic), by newton iterations (linear=False) with
+    another; an Analysis step of the one-solve way fails at once (no step
+    cuts),
     a compiled run of steps too (its solves NaN, with a warning: stepped
     again eagerly), and advance stops on it. A balanced load on rollers
     along it and a clamped beam: no warning."""
@@ -2085,8 +2087,10 @@ def test_singular_newton(monkeypatch):
     # (the test aid that solves the step again by newton iterations: those
     # fail on a singular system, as the first line here)
     monkeypatch.setattr(fempy.analysis, "_CHECK_TIERS", False)
-    with pytest.raises(ConvergenceError, match="tangent was singular"):
+    with pytest.raises(ConvergenceError, match="matrix is singular"):
         unsupported().solve(t=1.0)
+    with pytest.raises(ConvergenceError, match="tangent was singular"):
+        unsupported().solve(t=1.0, linear=False)
     an = Analysis(unsupported())
     with pytest.raises(ConvergenceError, match="matrix is singular"):
         an.step(1.0)
