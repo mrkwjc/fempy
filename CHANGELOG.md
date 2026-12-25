@@ -7,6 +7,34 @@ version 1.0, a minor version may change the API.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-25
+
+### Changed
+
+- The elements of a large mesh are assembled in chunks, and a reverse
+  pass evaluates their kernels again instead of keeping their
+  intermediates; `set_chunk_memory` bounds the memory of a chunk. For
+  the steady heat conduction in a slab of 524 288 hexahedra on a GPU,
+  the peak memory falls from 3.8 to 1.3 GiB for the solution and from
+  5.3 to 2.0 GiB for its gradient, at the same times.
+- `Model.solve` solves an affine model in one step, as a step of an
+  `Analysis` does, with one evaluation of the residual fewer; the option
+  `linear` may still be given. A model without supports now raises
+  `ConvergenceError` at once: its matrix is singular.
+- The derivative rule of `newton` takes the matrix of an affine solve
+  instead of evaluating it again. A gradient of a linear heat problem of
+  one million nodes on a GPU takes 1.23 s instead of 1.70 s.
+- The documentation says that the kernels of a `Model` differentiate at
+  the Gauss points, whatever `set_method` sets.
+
+### Fixed
+
+- A model with a float32 parameter, e.g. a conductivity per element,
+  failed under `jax.grad` with respect to another parameter: the zero
+  tangents now keep the dtype of their parameters.
+- The assembly with `batch_size` failed for a coupling input (a
+  `PointInput`, e.g. of a Biot storage).
+
 ## [0.5.1] - 2026-12-23
 
 ### Fixed
