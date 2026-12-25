@@ -754,7 +754,10 @@ def _scatter(fn, args, idx, size, batch_size, magnitude=False):
     batch_size = -(-nelem // nchunk)
     pad = nchunk * batch_size - nelem
     # padding: copies of element 0, scattered to an extra discarded slot
-    idx = np.concatenate([idx, np.full((pad, idx.shape[1]), size)])
+    # (in idx's own dtype: an int64 padding doubles the pattern's int32
+    # slots, a constant of the program, on the host and on the device)
+    idx = np.concatenate([idx, np.full((pad, idx.shape[1]), size,
+                                       idx.dtype)])
     idx = idx.reshape(nchunk, batch_size, -1)
 
     def chunks(a):                      # (a leaf of the per-element args)
