@@ -245,10 +245,12 @@ $\mathbf{H} = \partial^2 \psi / \partial \mathbf{z}^2$, which is
 symmetric. Alternatively, the residual of a whole element can be
 differentiated with respect to its degrees of freedom. The results are
 the same, but the differentiation at the Gauss points is about twice as
-fast, at the cost of larger temporary arrays. The method is chosen by
-{func}`~fempy.assembly.set_method`. The assembly is also differentiable
-with respect to the parameters of the integrand and the coordinates of
-the nodes.
+fast, at the cost of larger temporary arrays. The method of the kernels
+made by {func}`~fempy.assembly.energy` and {func}`~fempy.assembly.weak`
+is chosen by {func}`~fempy.assembly.set_method`, while the kernels of a
+{class}`~fempy.model.Model` always differentiate at the Gauss points.
+The assembly is also differentiable with respect to the parameters of
+the integrand and the coordinates of the nodes.
 
 The temporary arrays of the differentiation at the Gauss points, i.e.
 the basis $\varphi_{a\alpha}$ at every point and the matrices of the

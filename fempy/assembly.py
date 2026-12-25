@@ -142,7 +142,9 @@ def set_method(method):
 
     Notes
     -----
-    Kernels made with their own ``method`` keep it. The default takes effect
+    Kernels made with their own ``method`` keep it. This includes the kernels
+    of a :class:`~fempy.model.Model`, i.e. of its materials, loads, boundary
+    terms and masses, which always use "point". The default takes effect
     when a function is traced next. Functions already compiled by
     :func:`jax.jit` keep theirs.
 
