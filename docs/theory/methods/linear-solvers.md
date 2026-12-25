@@ -129,13 +129,14 @@ and the backward substitution. In fempy, three of them are available:
 PARDISO of Intel MKL{footcite:p}`schenk2004`, multithreaded on the CPU,
 SuperLU of SciPy{footcite:p}`li2005`, single-threaded, and cuDSS of
 NVIDIA, on the GPU. PARDISO is the default if pypardiso is installed,
-and SuperLU otherwise. PARDISO and cuDSS factorize a symmetric matrix as
-symmetric indefinite, $\mathbf{K} = \mathbf{L} \mathbf{D} \mathbf{L}^T$,
-with the pivoting of Bunch and Kaufman{footcite:p}`bunch1977` in
-PARDISO. Only the upper triangle of the matrix is then passed to the
-solver, and the factorization takes about half of the work of the LU
-factorization of an unsymmetric matrix. SuperLU factorizes all the
-matrices by LU.
+and SuperLU otherwise. The default solves on the CPU, also when JAX
+computes on a GPU. The option `solver="cudss"` solves on the GPU.
+PARDISO and cuDSS factorize a symmetric matrix as symmetric indefinite,
+$\mathbf{K} = \mathbf{L} \mathbf{D} \mathbf{L}^T$, with the pivoting of
+Bunch and Kaufman{footcite:p}`bunch1977` in PARDISO. Only the upper
+triangle of the matrix is then passed to the solver, and the
+factorization takes about half of the work of the LU factorization of an
+unsymmetric matrix. SuperLU factorizes all the matrices by LU.
 
 The symmetry is detected for each new matrix. Since the rows of a
 coupled system may be of very different units, the matrix is compared
@@ -223,11 +224,16 @@ stay, and the factorization while the matrix does. Moreover,
 {func}`~fempy.solvers.newton` keeps one solver over its iterations, and
 an {class}`~fempy.analysis.Analysis` keeps one over its steps. A linear
 problem at a constant step is therefore factorized once for all its
-steps. As an example, let us consider an elastic cube of $32^3$ and
-$40^3$ hexahedra of 8 nodes, clamped on one side. The times of its
-solves by {func}`~fempy.solvers.solve`, i.e. together with the
-preparation of the matrix by fempy, are as follows, in seconds, with
-PARDISO on 24 cores of a Xeon Gold 5220R and cuDSS on a V100S GPU:
+steps. A direct solver given by its name, e.g. the default `"auto"`, is
+kept as well, one per name. Separate calls of
+{func}`~fempy.solvers.solve`, {func}`~fempy.solvers.newton` and
+{meth}`Model.solve <fempy.model.Model.solve>` thus share its analysis
+and its last factorization. {func}`~fempy.solvers.free_shared` releases
+it. As an example, let us consider an elastic cube of $32^3$ and $40^3$
+hexahedra of 8 nodes, clamped on one side. The times of its solves by
+{func}`~fempy.solvers.solve`, i.e. together with the preparation of the
+matrix by fempy, are as follows, in seconds, with PARDISO on 24 cores of
+a Xeon Gold 5220R and cuDSS on a V100S GPU:
 
 | Solver | Degrees of freedom | First matrix: analysis, factorization and solve | New values: factorization and solve | Same matrix: solve |
 |---|---|---|---|---|
@@ -694,6 +700,8 @@ properties are checked:
   solves.
 - The free part of the matrix taken from its blocks equals that of the
   full matrix, also for unsymmetric blocks.
+- Separate solves by a solver's name analyse a pattern once and
+  factorize only new values.
 - The same matrix again is solved without a new analysis or
   factorization, a matrix equal up to round-off by the refinement with
   the kept factorization, and a changed one is factorized. The same

@@ -24,8 +24,13 @@ version 1.0, a minor version may change the API.
 - The derivative rule of `newton` takes the matrix of an affine solve
   instead of evaluating it again. A gradient of a linear heat problem of
   one million nodes on a GPU takes 1.23 s instead of 1.70 s.
+- A direct solver given by its name, e.g. the default `"auto"`, is kept
+  between separate solves. PARDISO thus analyses a pattern only once. A
+  forward solve of a linear heat problem of one million nodes on 24
+  cores takes 2.3 s instead of 5.0 s.
 - The documentation says that the kernels of a `Model` differentiate at
-  the Gauss points, whatever `set_method` sets.
+  the Gauss points, whatever `set_method` sets. It also says that the
+  default solver runs on the CPU, even when JAX computes on a GPU.
 
 ### Fixed
 
