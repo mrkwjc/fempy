@@ -188,6 +188,35 @@ def test_unknown_solver():
 
 
 @pardiso
+def test_eager_solves_keep_the_named_solver():
+    """Eager solves by name use the solver kept per name. Separate calls
+    of solve and of Model.solve thus analyse a pattern once. They
+    factorize only new values. free_shared releases the solver."""
+    from fempy import Dirichlet, Heat
+    from fempy import materials as Ma
+    from fempy import solvers as S
+    d, u, K, r, fixed = elastic()
+    S.free_shared()
+    S._SHARED.pop("pardiso", None)
+    x1 = solve(K, r, fixed, solver="pardiso")
+    p = S._SHARED["pardiso"]
+    assert p.analyses == 1 and p.factorizations == 1
+    x2 = solve(2.0 * K, r, fixed, solver="pardiso")
+    assert p.analyses == 1 and p.factorizations == 2
+    assert allc(x2.data, x1.data / 2)
+    solve(2.0 * K, r, fixed, solver="pardiso")      # the same matrix
+    assert p.analyses == 1 and p.factorizations == 2
+    h = shapes.rectangle(1.0, 1.0, 4, 4)
+    for k in (1.0, 2.0):
+        heat = Heat(h, Ma.Fourier(k), constraints=[
+            Dirichlet("left", 0.0), Dirichlet("right", 1.0)])
+        heat.solve(solver="pardiso")
+    assert p.analyses == 2 and p.factorizations == 4
+    S.free_shared()
+    assert p._pattern is None and S._SHARED["pardiso"] is p
+
+
+@pardiso
 def test_pardiso_reuse_and_type():
     d, u, K, r, fixed = elastic()
     free = np.setdiff1d(np.arange(K.shape[0]), fixed)

@@ -42,13 +42,18 @@ A function ``f(A, b) -> x``, with ``A`` a SciPy CSR matrix of the free degrees
 of freedom, is a solver too.
 
 The direct solvers are the most robust. PARDISO is the default if pypardiso is
-installed, and SuperLU otherwise. cuDSS
+installed, and SuperLU otherwise. The default solves on the CPU, also when JAX
+computes on a GPU. The option ``solver="cudss"`` solves on the GPU. cuDSS
 factorizes and solves large 3D problems several times faster than PARDISO on a
 multicore CPU. Its gain is largest when it solves with a kept factorization.
 The iterative solvers need memory and time about linear in the size of the
 problem, and the direct ones need more. The iterative ones are thus faster than
 PARDISO for large 3D problems, from a few hundred thousand degrees of freedom.
 "cg-amg" is faster from smaller problems than AMG.
+
+A direct solver given by its name is kept, one per name. Its symbolic analysis
+and its last factorization thus serve the next solves, also those of separate
+calls. :func:`free_shared` releases it.
 
 "cg" keeps the matrix, the right-hand side and the solution on the device of
 JAX, such as the GPU. Its iterations, however, grow with the mesh and with
@@ -2955,7 +2960,7 @@ def _solve(K, r, fixed=(), du_fixed=None, solver="auto", tie=None):
     du_fixed then)."""
     if tie is not None and du_fixed is not None:
         raise ValueError("du_fixed with constraints")
-    f, owned = _linear_solver(solver)
+    f, owned = _eager_solver(solver)
     jaxside = isinstance(f, CG)
     traced = _traced(K, r, du_fixed)
     R, coors, unpack = _columns(K, r, jnp if jaxside or traced else np)
@@ -3267,11 +3272,11 @@ def free_shared():
 
     The following solvers and factorizations are emptied:
 
-    - The solvers that the derivatives through :func:`solve` and :func:`newton`
-      keep per name, such as "auto", "pardiso", "scipy" and "amg". There is
-      one of each, with the factorization or the hierarchy of the last solve,
-      which the next tangent
-      solve reuses.
+    - The solvers kept per name, such as "auto", "pardiso", "scipy" and
+      "amg". The direct ones serve the solves by name. All of them serve the
+      derivatives through :func:`solve` and :func:`newton`. There is one of
+      each, with the factorization or the hierarchy of the last solve. The
+      next solve or tangent solve reuses it.
     - The shared "cudss" solver, kept across all the calls. Its analyses,
       factorizations and batches are in the memory of the GPU.
     - The factorizations kept by compiled steps and by the members of batches.
@@ -3305,6 +3310,25 @@ def _shared_solver(solver):
     if not owned or isinstance(f, CG):
         return solver
     return _SHARED.setdefault(solver, f)
+
+
+def _eager_solver(solver):
+    """
+    (callable, owned) for 'solver' in an eager solve. A direct solver
+    named by a string (PARDISO, SuperLU) is the one kept per name, the
+    same as for the derivatives. Its analysis and its last factorization
+    thus serve the next solves. Other solvers are made for the solve, as
+    by _linear_solver.
+    """
+    if isinstance(solver, str):
+        kept = _SHARED.get(solver)
+        if isinstance(kept, (Pardiso, SuperLU)):
+            return kept, False
+    f, owned = _linear_solver(solver)
+    if owned and isinstance(solver, str) and isinstance(f, (Pardiso,
+                                                            SuperLU)):
+        return _SHARED.setdefault(solver, f), False
+    return f, owned
 
 
 def _host_linear_for(solver, K, tie, coors):
@@ -3957,9 +3981,9 @@ def newton(system, u, fixed=(), tol=1e-10, maxiter=20, jit=True,
         Whether ``system`` is compiled by :func:`jax.jit`. Without it,
         ``system`` is called as it is, for example when JAX cannot trace it.
     solver : str or object, default "auto"
-        Linear solver (see :mod:`fempy.solvers`). A solver given by its name is
-        kept over the iterations, for example PARDISO with one symbolic
-        analysis.
+        Linear solver (see :mod:`fempy.solvers`). A direct solver given by
+        its name is the one kept per name. PARDISO thus keeps its symbolic
+        analysis over the iterations and for the next calls.
     constraints : sequence, optional
         Constraints of :mod:`fempy.constraints` (see Notes).
     verbose : bool, default False
@@ -5106,7 +5130,7 @@ def _newton(system, u, fixed, tol, maxiter, jit, solver, constraints,
         if sc:
             sc = [np.asarray(sc[0], dtype=float).reshape(-1) + ep[3]]
         return (r, K + KE, *sc)
-    lin, owned = _linear_solver(solver)
+    lin, owned = _eager_solver(solver)
     nfact = getattr(lin, "factorizations", None)
     free = r0 = g0 = None
     gres = 0.0
