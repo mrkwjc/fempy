@@ -142,7 +142,9 @@ def set_method(method):
 
     Notes
     -----
-    Kernels made with their own ``method`` keep it. The default takes effect
+    Kernels made with their own ``method`` keep it. This includes the kernels
+    of a :class:`~fempy.model.Model`, i.e. of its materials, loads, boundary
+    terms and masses, which always use "point". The default takes effect
     when a function is traced next. Functions already compiled by
     :func:`jax.jit` keep theirs.
 
@@ -754,7 +756,10 @@ def _scatter(fn, args, idx, size, batch_size, magnitude=False):
     batch_size = -(-nelem // nchunk)
     pad = nchunk * batch_size - nelem
     # padding: copies of element 0, scattered to an extra discarded slot
-    idx = np.concatenate([idx, np.full((pad, idx.shape[1]), size)])
+    # (in idx's own dtype: an int64 padding doubles the pattern's int32
+    # slots, a constant of the program, on the host and on the device)
+    idx = np.concatenate([idx, np.full((pad, idx.shape[1]), size,
+                                       idx.dtype)])
     idx = idx.reshape(nchunk, batch_size, -1)
 
     def chunks(a):                      # (a leaf of the per-element args)

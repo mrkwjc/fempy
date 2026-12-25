@@ -96,6 +96,36 @@ def test_chunk_memory():
     assert A.set_chunk_memory(old) == old
 
 
+def test_chunk_index_dtype():
+    """The padded indices of the chunks keep the int32 of the pattern's
+    slots: an int64 padding doubled their memory, a constant of the
+    program, on the host and on the device."""
+    from jax.extend.core import Jaxpr
+    from fempy import assembly as A
+    d = hexgrid(11)                     # 1331 elements
+    u = nField(d, 0.0)
+
+    def eqns(jaxpr):                    # (also those of inner jaxprs)
+        for e in jaxpr.eqns:
+            yield e
+            for p in e.params.values():
+                for q in (p if isinstance(p, (list, tuple)) else [p]):
+                    q = getattr(q, "jaxpr", q)
+                    if isinstance(q, Jaxpr):
+                        yield from eqns(q)
+
+    old = A.set_chunk_memory(1)         # (chunks of _CHUNK_MIN: two)
+    try:
+        jaxpr = jax.make_jaxpr(
+            lambda u: tangent(d, weak(laplace), u).data)(u).jaxpr
+    finally:
+        A.set_chunk_memory(old)
+    scans = [e for e in eqns(jaxpr) if e.primitive.name == "scan"]
+    ints = [v.aval.dtype for e in scans for v in e.invars
+            if jnp.issubdtype(v.aval.dtype, jnp.integer)]
+    assert scans and ints and all(t == jnp.int32 for t in ints)
+
+
 def test_chunk_point_input():
     """A parameter that is a pytree per element (a PointInput: the value
     and the gradient of a field and the coordinates at the points) is
