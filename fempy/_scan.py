@@ -50,10 +50,23 @@ def released():
     """The kept factorizations made inside (of traced runs: kept for
     their derivatives' solves, e.g. jax.vjp's pullbacks) freed at the
     end: around a derivative computed in full (Application.jacobian),
-    so that they do not pile up until the next ones push them out."""
-    from fempy.solvers import _HOSTS
+    so that they do not pile up until the next ones push them out.
+    Also the host solves cached inside for the solvers of the runs'
+    analyses (not the shared ones kept per name): those analyses are
+    gone, while the cache held their solvers with their last
+    factorizations, and the next run factorized beside them (at 430k
+    dofs with PARDISO two factorizations of ~5.6 GiB at once). And the
+    solvers of the runs' newton calls (_RUNS), whatever their analyses'
+    lifetime, and those of the host solves used inside (e.g. a compiled
+    rule's own, for the pullbacks of reverse mode after the run's solver
+    is gone). The memory freed is returned to the system (_trim_heap)."""
+    from fempy.solvers import (_HOST, _HOSTS, _RUNS, _SHARED, _run_solver,
+                               _trim_heap)
     before = {(id(h), t) for h in _HOSTS
               for t in h.__dict__.get("_kept", ())}
+    cached = dict(_HOST)
+    runs = set(_RUNS)
+    used = {id(h): h.used for h in _HOSTS}
     try:
         yield
     finally:
@@ -62,6 +75,27 @@ def released():
                    if (id(h), t) not in before]
             if new:
                 h.release(new)
+        shared = {id(f) for f in _SHARED.values()}
+        done = set(shared)
+
+        def free(f):
+            if f is not None and id(f) not in done:
+                done.add(id(f))
+                if hasattr(f, "free"):
+                    f.free()
+        for key, h in list(_HOST.items()):
+            if cached.get(key) is h or id(h.f) in shared:
+                continue
+            del _HOST[key]
+            for f in [h.f] + h.__dict__.get("_pool", []):
+                free(f)
+        for t in [t for t in list(_RUNS) if t not in runs]:
+            free(_run_solver(t))
+        for h in list(_HOSTS):
+            if h.used != used.get(id(h), 0):
+                for f in [h.f] + h.__dict__.get("_pool", []):
+                    free(f)
+        _trim_heap()
 
 
 class _Fallback(Exception):

@@ -35,6 +35,16 @@ version 1.0, a minor version may change the API.
   gradients were used instead of BiCGSTAB. `Matrix.is_symmetric` now
   compares the matrix scaled to a unit diagonal, as the direct solvers
   do.
+- Repeated derivatives of runs with a direct solver on the host, e.g.
+  calls of `Application.grad`, solved the tangents of each run with the
+  solver of the first one. From the second call on, that solver
+  factorized them again, beside the run's own factorization. The
+  tangents are now solved with the run's own solver. After a derivative,
+  an `Application` also frees the factorizations of its runs, and on
+  Linux the memory freed is returned to the system. For a plastic plate
+  of 185 000 degrees of freedom with PARDISO, the peak host memory of a
+  gradient falls from 7.3 to 5.9 GiB, and the memory kept afterwards
+  from 6.5 to 3.8 GiB.
 
 ## [0.5.2] - 2026-12-25
 
