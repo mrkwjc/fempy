@@ -19,6 +19,8 @@ version 1.0, a minor version may change the API.
 - Newmark's method no longer evaluates the internal and damping forces
   once more after each step. Only the generalized-alpha method uses
   them.
+- The docstrings of `Newmark` and `GeneralizedAlpha` list their
+  attributes.
 
 ### Fixed
 

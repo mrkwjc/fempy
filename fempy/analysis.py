@@ -201,6 +201,19 @@ class Newmark:
     gamma : float, default 0.5
         Parameter of the velocity update.
 
+    Attributes
+    ----------
+    beta : float
+        As given.
+    gamma : float
+        As given.
+    am : float
+        Weight of the previous step in the inertia, zero here (see
+        :class:`GeneralizedAlpha`).
+    af : float
+        Weight of the previous step in the internal, damping and external
+        forces, zero here.
+
     See Also
     --------
     GeneralizedAlpha : With numerical damping of the high frequencies.
@@ -302,6 +315,21 @@ class GeneralizedAlpha(Newmark):
         equilibrium, as by a sudden load. Its displacement is zero after
         the first step. In the second step, however, it returns at minus
         half of its initial value.
+
+    Attributes
+    ----------
+    rho_inf : float
+        As given.
+    am : float
+        Weight of the previous step in the inertia,
+        ``(2 rho_inf - 1) / (rho_inf + 1)``.
+    af : float
+        Weight of the previous step in the internal, damping and external
+        forces, ``rho_inf / (rho_inf + 1)``.
+    beta : float
+        Parameter of the displacement update, ``(1 - am + af)^2 / 4``.
+    gamma : float
+        Parameter of the velocity update, ``1/2 - am + af``.
 
     Raises
     ------
