@@ -21,6 +21,9 @@ version 1.0, a minor version may change the API.
   them.
 - The docstrings of `Newmark` and `GeneralizedAlpha` list their
   attributes.
+- The docstrings of `Application.grad` and `Application.jacobian`, and
+  the pages on the derivatives, say that with an iterative solver the
+  reverse mode is usually cheaper for a scalar output.
 
 ### Fixed
 

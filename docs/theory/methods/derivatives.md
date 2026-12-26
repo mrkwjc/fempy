@@ -305,7 +305,9 @@ components of the result, and it does not keep the steps in memory. For
 this reason, it is the default mode of the methods of an
 {class}`~fempy.application.Application`. The reverse mode pays off for a
 scalar result of many parameters, e.g. a misfit or an objective of a
-design.
+design. With an iterative solver, each direction of the forward mode
+needs a solve of its own in each step. The reverse mode then usually
+pays off already for a scalar of a few parameters.
 
 ## Smoothness of the results
 

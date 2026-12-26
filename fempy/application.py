@@ -1259,8 +1259,13 @@ class Application:
         all the parameters. It costs a few plain runs. Its memory grows with
         the number of the parameters, not with that of the steps. In the
         reverse mode, one run is followed by a pass backwards for each
-        component of the output. It keeps all the steps in memory, and it
-        pays off only for many parameters and few components.
+        component of the output. It keeps all the steps in memory. With a
+        direct solver, it pays off only for many parameters and few
+        components, since the forward mode reuses the factorizations of the
+        run for all the parameters. With an iterative solver, e.g.
+        :class:`~fempy.solvers.CG`, each parameter of the forward mode needs
+        a solve of its own in each step. The reverse mode then usually pays
+        off already for a few parameters and one component.
 
         With a failure criterion, a plain run up to the last step needed
         comes first, since the criterion itself is not differentiated.
@@ -1525,6 +1530,13 @@ class Application:
         ------
         ValueError
             If the output is not a scalar, and as for :meth:`jacobian`.
+
+        Notes
+        -----
+        The reverse mode needs a single pass backwards, whatever the number
+        of the parameters. The forward mode is the default, since it is
+        cheap with a direct solver, as described for :meth:`jacobian`. With
+        an iterative solver, the reverse mode is usually cheaper.
         """
         if self._output(output).per == "step" and at is None:
             raise ValueError(f"{type(self).__name__}.grad: output "
