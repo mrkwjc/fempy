@@ -1,0 +1,29 @@
+﻿fempy.fields
+============
+
+.. automodule:: fempy.fields
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      grad
+      div
+      integrate
+      onnodes
+      onelems
+      ongauss
+      onconec
+      onfaces
+      onboundary
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Field
+      nField
+      eField
+      gField
+   

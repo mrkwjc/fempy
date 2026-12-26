@@ -1,0 +1,12 @@
+﻿fempy.linearity
+===============
+
+.. automodule:: fempy.linearity
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      check
+   

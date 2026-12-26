@@ -1,0 +1,12 @@
+﻿fempy.monitor
+=============
+
+.. automodule:: fempy.monitor
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Monitor
+   

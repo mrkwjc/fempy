@@ -1,0 +1,1074 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="7. Regularizations in time" href="regularization.html"><link rel="prev" title="5. Damage and fatigue" href="damage.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>6. Viscoelasticity - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">Theory</a><input aria-label="Toggle navigation of Theory" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/theory/laws/viscoelasticity.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section class="tex2jax_ignore mathjax_ignore" id="viscoelasticity">
+<h1><span class="section-number">6. </span>Viscoelasticity<a class="headerlink" href="#viscoelasticity" title="Link to this heading">¶</a></h1>
+<p>Many materials, such as asphalt, polymers or soils, respond to loading
+in a way that depends on its rate and on its history. Their stress
+relaxes under a held strain, and their strain creeps under a held
+stress. Such viscoelastic behaviour is described in fempy by laws built
+of springs and dashpots. The stiffnesses and the viscosities of these
+elements are fourth-order tensors, which may also be anisotropic. Four
+laws are available. <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Viscoelastic" title="fempy.materials.Viscoelastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Viscoelastic</span></code></a> is the
+generalized Maxwell model, whose relaxation is a series of exponentials.
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Burgers" title="fempy.materials.Burgers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Burgers</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Maxwell" title="fempy.materials.Maxwell"><code class="xref py py-class docutils literal notranslate"><span class="pre">Maxwell</span></code></a>
+are the models of springs and dashpots in series. Finally,
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.KelvinVoigt" title="fempy.materials.KelvinVoigt"><code class="xref py py-class docutils literal notranslate"><span class="pre">KelvinVoigt</span></code></a> adds a dashpot in parallel to any
+solid law. In what follows, the two basic elements are introduced first.
+Then the laws are presented in the above order. Finally, the length of
+the time step is discussed, since the first three laws depend on it. The
+notation follows <a class="reference internal" href="../notation.html"><span class="std std-doc">Notation and conventions</span></a>.</p>
+<section id="springs-and-dashpots">
+<h2>Springs and dashpots<a class="headerlink" href="#springs-and-dashpots" title="Link to this heading">¶</a></h2>
+<p>A spring with the stiffness <span class="math notranslate nohighlight">\(\mathbb{C}\)</span> carries the stress
+<span class="math notranslate nohighlight">\(\mathbb{C} : \boldsymbol{\varepsilon}\)</span>, and a dashpot with the
+viscosity <span class="math notranslate nohighlight">\(\mathbb{D}\)</span> carries the stress <span class="math notranslate nohighlight">\(\mathbb{D} :
+\dot{\boldsymbol{\varepsilon}}\)</span>. The viscosities are tensors of the same
+forms as the stiffnesses. For example, <span class="math notranslate nohighlight">\(\mathbb{D} = 3 \eta_b \,
+\mathbb{P}_{vol} + 2 \eta_s \, \mathbb{P}_{dev}\)</span> has different bulk and
+shear viscosities (<code class="docutils literal notranslate"><span class="pre">bulk(eta_b)</span> <span class="pre">+</span> <span class="pre">shear(eta_s)</span></code>, see Eq.
+<a class="reference internal" href="elasticity.html#equation-el-split">(3.3)</a>), and <span class="math notranslate nohighlight">\(\mathbb{D} = \tau \, \mathbb{C}\)</span> is proportional
+to a stiffness, with the factor <span class="math notranslate nohighlight">\(\tau\)</span> of the dimension of time. Two
+elements in series carry the same stress, and their strains add. Two
+elements in parallel have the same strain, and their stresses add. A
+spring in series with a dashpot <span class="math notranslate nohighlight">\(\mathbb{D} = \tau \, \mathbb{C}\)</span> is
+called a <em>Maxwell element</em>, and the two in parallel are called a <em>Kelvin
+element</em>. Let us consider a strain <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_0\)</span> applied
+to a Maxwell element at <span class="math notranslate nohighlight">\(t = 0\)</span> and then held, and a stress
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_0\)</span> applied to a Kelvin element in the same way. The
+responses of the two elements are then given by:</p>
+<div class="math-wrapper docutils container" id="equation-ve-elements">
+<div class="math notranslate nohighlight" id="equation-ve-elements">
+<span class="eqno">(6.1)<a class="headerlink" href="#equation-ve-elements" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \mathrm{e}^{-t / \tau} \, \mathbb{C} :
+\boldsymbol{\varepsilon}_0, \qquad
+\boldsymbol{\varepsilon} = \left( 1 - \mathrm{e}^{-t / \tau} \right)
+\mathbb{C}^{-1} : \boldsymbol{\sigma}_0.\]</div>
+</div>
+<p>Thus the Maxwell element relaxes with the <em>relaxation time</em> <span class="math notranslate nohighlight">\(\tau\)</span>, and
+the Kelvin element creeps with the <em>retardation time</em> <span class="math notranslate nohighlight">\(\tau\)</span>. In one
+dimension, <span class="math notranslate nohighlight">\(\tau = \eta / E\)</span>, where <span class="math notranslate nohighlight">\(\eta\)</span> is the viscosity of the
+dashpot and <span class="math notranslate nohighlight">\(E\)</span> is the modulus of the spring. The laws described below
+are the classical combinations of these two elements, as given e.g. by
+Findley et al.<a class="footnote-reference brackets" href="#footcite-findley1976" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
+</section>
+<section id="generalized-maxwell-model">
+<h2>Generalized Maxwell model<a class="headerlink" href="#generalized-maxwell-model" title="Link to this heading">¶</a></h2>
+<p>In <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Viscoelastic" title="fempy.materials.Viscoelastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Viscoelastic</span></code></a>, a spring with the long-term
+stiffness <span class="math notranslate nohighlight">\(\mathbb{C}_\infty\)</span> is connected in parallel with Maxwell
+elements, called <em>branches</em>. The branch <span class="math notranslate nohighlight">\(i\)</span> has the stiffness
+<span class="math notranslate nohighlight">\(\mathbb{C}_i\)</span> and the dashpot <span class="math notranslate nohighlight">\(\mathbb{D}_i = \tau_i \, \mathbb{C}_i\)</span>.
+The stress is given by:</p>
+<div class="math-wrapper docutils container" id="equation-ve-prony">
+<div class="math notranslate nohighlight" id="equation-ve-prony">
+<span class="eqno">(6.2)<a class="headerlink" href="#equation-ve-prony" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \mathbb{C}_\infty : \boldsymbol{\varepsilon}
++ \sum_i \mathbf{h}_i, \qquad
+\dot{\mathbf{h}}_i + \frac{\mathbf{h}_i}{\tau_i} =
+\mathbb{C}_i : \dot{\boldsymbol{\varepsilon}},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{h}_i\)</span> is the stress of the branch <span class="math notranslate nohighlight">\(i\)</span>. This stress is
+equal to the stress of its spring, <span class="math notranslate nohighlight">\(\mathbb{C}_i :
+(\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_i^v)\)</span>, where the
+strain of its dashpot follows from <span class="math notranslate nohighlight">\(\dot{\boldsymbol{\varepsilon}}_i^v =
+\mathbb{D}_i^{-1} : \mathbf{h}_i\)</span>. For a strain history that starts from
+zero, including jumps, the solution of Eq. <a class="reference internal" href="#equation-ve-prony">(6.2)</a> is the
+hereditary integral:</p>
+<div class="math-wrapper docutils container" id="equation-ve-relaxation">
+<div class="math notranslate nohighlight" id="equation-ve-relaxation">
+<span class="eqno">(6.3)<a class="headerlink" href="#equation-ve-relaxation" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma}(t) = \int_0^t \mathbb{G}(t - s) :
+\dot{\boldsymbol{\varepsilon}}(s) \, ds, \qquad
+\mathbb{G}(t) = \mathbb{C}_\infty + \sum_i \mathbb{C}_i \,
+\mathrm{e}^{-t / \tau_i}.\]</div>
+</div>
+<p>The relaxation tensor <span class="math notranslate nohighlight">\(\mathbb{G}\)</span> has the form of a <em>Prony series</em>. It
+falls from the instantaneous stiffness <span class="math notranslate nohighlight">\(\mathbb{C}_0 =
+\mathbb{C}_\infty + \sum_i \mathbb{C}_i\)</span> to the long-term stiffness
+<span class="math notranslate nohighlight">\(\mathbb{C}_\infty\)</span>. The branches may have any stiffnesses. In
+particular, they may be anisotropic, or they may be built by
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.bulk" title="fempy.materials.bulk"><code class="xref py py-func docutils literal notranslate"><span class="pre">bulk()</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.shear" title="fempy.materials.shear"><code class="xref py py-func docutils literal notranslate"><span class="pre">shear()</span></code></a> to
+describe different volumetric and deviatoric relaxations, as in Taylor
+et al.<a class="footnote-reference brackets" href="#footcite-taylor1970" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. For isotropic stiffnesses with a common
+Poisson’s ratio, the uniaxial relaxation modulus is the Prony series of
+the moduli, <span class="math notranslate nohighlight">\(E(t) = E_\infty + \sum_i E_i \, \mathrm{e}^{-t / \tau_i}\)</span>.
+Such series are fitted, for example, to the relaxation tests of asphalt.</p>
+<p>The integral <a class="reference internal" href="#equation-ve-relaxation">(6.3)</a> requires the whole history of the
+strain. However, the stresses of the branches turn it into a recursion
+over the time steps. Each step then needs only the state of the previous
+step, which has a fixed size. Let us assume that the strain is linear in
+time within a step, i.e. <span class="math notranslate nohighlight">\(\dot{\boldsymbol{\varepsilon}} =
+\Delta\boldsymbol{\varepsilon} / \Delta t\)</span>. Then Eq. <a class="reference internal" href="#equation-ve-prony">(6.2)</a> is
+solved exactly by:</p>
+<div class="math-wrapper docutils container" id="equation-ve-exponential">
+<div class="math notranslate nohighlight" id="equation-ve-exponential">
+<span class="eqno">(6.4)<a class="headerlink" href="#equation-ve-exponential" title="Link to this equation">¶</a></span>\[\mathbf{h}_i = \mathrm{e}^{-\Delta t / \tau_i} \, \mathbf{h}_{i,n}
++ \frac{\tau_i}{\Delta t}
+\left( 1 - \mathrm{e}^{-\Delta t / \tau_i} \right)
+\mathbb{C}_i : \Delta\boldsymbol{\varepsilon}.\]</div>
+</div>
+<p>This is called the <em>exponential rule</em>. It is the recursion of Taylor et
+al.<a class="footnote-reference brackets" href="#footcite-taylor1970" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> at a constant temperature, where their
+factor is exact. Thus the rule is exact for any length of the steps,
+provided that the strain is piecewise linear in time. Moreover, it is
+stable for any <span class="math notranslate nohighlight">\(\Delta t\)</span>, since <span class="math notranslate nohighlight">\(\mathrm{e}^{-\Delta t / \tau_i} &lt; 1\)</span>.
+The tangent of a step is given by:</p>
+<div class="math-wrapper docutils container" id="equation-ve-tangent">
+<div class="math notranslate nohighlight" id="equation-ve-tangent">
+<span class="eqno">(6.5)<a class="headerlink" href="#equation-ve-tangent" title="Link to this equation">¶</a></span>\[\frac{\partial \boldsymbol{\sigma}}{\partial \boldsymbol{\varepsilon}}
+= \mathbb{C}_\infty + \sum_i \frac{\tau_i}{\Delta t}
+\left( 1 - \mathrm{e}^{-\Delta t / \tau_i} \right) \mathbb{C}_i,\]</div>
+</div>
+<p>and it depends only on the length of the step. For steps much shorter
+than the relaxation times it is equal to the instantaneous stiffness
+<span class="math notranslate nohighlight">\(\mathbb{C}_0\)</span>, and for steps much longer it is equal to the long-term
+stiffness <span class="math notranslate nohighlight">\(\mathbb{C}_\infty\)</span> (see <a class="reference internal" href="#the-time-step"><span class="std std-ref">The time step</span></a>). The symbols
+correspond to the arguments and the state of the law as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}_\infty\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C_inf</span></code></p></td>
+<td><p>the long-term stiffness</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}_i\)</span>, <span class="math notranslate nohighlight">\(\tau_i\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">branches</span></code></p></td>
+<td><p>the stiffnesses and the relaxation times of the branches, as pairs <code class="docutils literal notranslate"><span class="pre">(C_i,</span> <span class="pre">tau_i)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\Delta t\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dt</span></code></p></td>
+<td><p>the length of the time step, set by an analysis</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_n\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;strain_old&quot;</span></code></p></td>
+<td><p>the strain of the last step</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{h}_i\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;branch_stress1&quot;</span></code>, …</p></td>
+<td><p>the stresses of the branches</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="burgers-and-maxwell-models">
+<h2>Burgers and Maxwell models<a class="headerlink" href="#burgers-and-maxwell-models" title="Link to this heading">¶</a></h2>
+<p>In <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Burgers" title="fempy.materials.Burgers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Burgers</span></code></a>, a Maxwell element with the spring
+<span class="math notranslate nohighlight">\(\mathbb{C}_M\)</span> and the dashpot <span class="math notranslate nohighlight">\(\mathbb{D}_M\)</span> is connected in series
+with a Kelvin element with the spring <span class="math notranslate nohighlight">\(\mathbb{C}_K\)</span> and the dashpot
+<span class="math notranslate nohighlight">\(\mathbb{D}_K\)</span>. The strains of the elements add, which gives:</p>
+<div class="math-wrapper docutils container" id="equation-ve-burgers">
+<div class="math notranslate nohighlight" id="equation-ve-burgers">
+<span class="eqno">(6.6)<a class="headerlink" href="#equation-ve-burgers" title="Link to this equation">¶</a></span>\[\boldsymbol{\varepsilon} = \mathbb{C}_M^{-1} : \boldsymbol{\sigma}
++ \boldsymbol{\varepsilon}_v + \boldsymbol{\varepsilon}_K, \qquad
+\dot{\boldsymbol{\varepsilon}}_v = \mathbb{D}_M^{-1} :
+\boldsymbol{\sigma}, \qquad
+\boldsymbol{\sigma} = \mathbb{C}_K : \boldsymbol{\varepsilon}_K
++ \mathbb{D}_K : \dot{\boldsymbol{\varepsilon}}_K,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_v\)</span> is the viscous strain of the Maxwell
+dashpot and <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_K\)</span> is the strain of the Kelvin
+element. Here the viscosities do not have to be proportional to the
+stiffnesses, so that the model has two independent times. In one
+dimension, a stress <span class="math notranslate nohighlight">\(\sigma_0\)</span> applied at <span class="math notranslate nohighlight">\(t = 0\)</span> and then held gives
+the strain <span class="math notranslate nohighlight">\(\varepsilon = J(t) \, \sigma_0\)</span>, with the creep
+compliance<a class="footnote-reference brackets" href="#footcite-findley1976" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>:</p>
+<div class="math-wrapper docutils container" id="equation-ve-creep">
+<div class="math notranslate nohighlight" id="equation-ve-creep">
+<span class="eqno">(6.7)<a class="headerlink" href="#equation-ve-creep" title="Link to this equation">¶</a></span>\[J(t) = \frac{1}{E_M} + \frac{t}{\eta_M} + \frac{1}{E_K}
+\left( 1 - \mathrm{e}^{-E_K t / \eta_K} \right),\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(E_M\)</span> and <span class="math notranslate nohighlight">\(E_K\)</span> are the moduli of the springs, and <span class="math notranslate nohighlight">\(\eta_M\)</span> and
+<span class="math notranslate nohighlight">\(\eta_K\)</span> are the viscosities of the dashpots. The three terms of the
+compliance are the instantaneous elastic strain, the viscous flow at a
+constant rate and the delayed elastic strain with the retardation time
+<span class="math notranslate nohighlight">\(\eta_K / E_K\)</span>.</p>
+<p>The law is integrated over the step by the backward Euler method:</p>
+<div class="math-wrapper docutils container" id="equation-ve-burgers-euler">
+<div class="math notranslate nohighlight" id="equation-ve-burgers-euler">
+<span class="eqno">(6.8)<a class="headerlink" href="#equation-ve-burgers-euler" title="Link to this equation">¶</a></span>\[\boldsymbol{\varepsilon}_v = \boldsymbol{\varepsilon}_{v,n}
++ \Delta t \, \mathbb{D}_M^{-1} : \boldsymbol{\sigma}, \qquad
+\boldsymbol{\sigma} = \mathbb{C}_K : \boldsymbol{\varepsilon}_K
++ \mathbb{D}_K : \frac{\boldsymbol{\varepsilon}_K
+- \boldsymbol{\varepsilon}_{K,n}}{\Delta t}.\]</div>
+</div>
+<p>The two strains are eliminated from the sum <a class="reference internal" href="#equation-ve-burgers">(6.6)</a>, which
+gives the stress of the step:</p>
+<div class="math-wrapper docutils container" id="equation-ve-burgers-step">
+<div class="math notranslate nohighlight" id="equation-ve-burgers-step">
+<span class="eqno">(6.9)<a class="headerlink" href="#equation-ve-burgers-step" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \mathbb{S}^{-1} : \left( \boldsymbol{\varepsilon}
+- \boldsymbol{\varepsilon}_{v,n} - \mathbb{A}^{-1} :
+\frac{\mathbb{D}_K}{\Delta t} : \boldsymbol{\varepsilon}_{K,n}
+\right), \qquad
+\mathbb{S} = \mathbb{C}_M^{-1} + \Delta t \, \mathbb{D}_M^{-1}
++ \mathbb{A}^{-1}, \qquad
+\mathbb{A} = \mathbb{C}_K + \frac{\mathbb{D}_K}{\Delta t}.\]</div>
+</div>
+<p>The strains are then obtained from Eq. <a class="reference internal" href="#equation-ve-burgers-euler">(6.8)</a>, with
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_K = \mathbb{A}^{-1} : (\boldsymbol{\sigma} +
+\mathbb{D}_K : \boldsymbol{\varepsilon}_{K,n} / \Delta t)\)</span>. The
+compliance of the step <span class="math notranslate nohighlight">\(\mathbb{S}\)</span> depends only on the length of the
+step, and its inverse is the tangent. The inverses are computed on the
+symmetric tensors, as the inverses of <span class="math notranslate nohighlight">\(6 \times 6\)</span> matrices with the
+shear components scaled by <span class="math notranslate nohighlight">\(\sqrt{2}\)</span> (Mandel’s notation). For the
+viscosity <span class="math notranslate nohighlight">\(\mathbb{D}_M\)</span>, the pseudo-inverse is used, so that a dashpot
+that is singular for some strains does not flow in them. For example,
+<span class="math notranslate nohighlight">\(\mathbb{D}_M = 2 \eta_s \, \mathbb{P}_{dev}\)</span> (<code class="docutils literal notranslate"><span class="pre">shear(eta_s)</span></code>) gives the
+deviatoric flow <span class="math notranslate nohighlight">\(\dot{\boldsymbol{\varepsilon}}_v = \operatorname{dev}
+\boldsymbol{\sigma} / (2 \eta_s)\)</span> at a constant volume. The backward
+Euler method is of the first order. However, under a constant stress it
+is exact for the viscous flow, since the rate of this flow is then
+constant. Only the strain of the Kelvin element converges at the first
+order to the exponential of Eq. <a class="reference internal" href="#equation-ve-creep">(6.7)</a>.</p>
+<p>The elements are optional, and the model has three special cases.
+Without the Maxwell dashpot, it is the <em>standard linear solid</em>, i.e. a
+spring in series with a Kelvin element. Its creep tends to <span class="math notranslate nohighlight">\(1 / E_M + 1
+/ E_K\)</span> instead of growing without bound. Without the Kelvin dashpot, it
+consists of two springs in series. Without the Kelvin element, it is the
+Maxwell model <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Maxwell" title="fempy.materials.Maxwell"><code class="xref py py-class docutils literal notranslate"><span class="pre">Maxwell</span></code></a>, given by:</p>
+<div class="math-wrapper docutils container" id="equation-ve-maxwell">
+<div class="math notranslate nohighlight" id="equation-ve-maxwell">
+<span class="eqno">(6.10)<a class="headerlink" href="#equation-ve-maxwell" title="Link to this equation">¶</a></span>\[\boldsymbol{\varepsilon} = \mathbb{C}^{-1} : \boldsymbol{\sigma}
++ \boldsymbol{\varepsilon}_v, \qquad
+\dot{\boldsymbol{\varepsilon}}_v = \mathbb{D}^{-1} :
+\boldsymbol{\sigma},\]</div>
+</div>
+<p>with a viscosity of any form, e.g. <code class="docutils literal notranslate"><span class="pre">shear(eta_s)</span></code> for a viscous flow of
+the deviator only. For a viscosity proportional to the stiffness,
+<span class="math notranslate nohighlight">\(\mathbb{D} = \tau \, \mathbb{C}\)</span>, a step of the backward Euler method
+gives:</p>
+<div class="math-wrapper docutils container" id="equation-ve-maxwell-step">
+<div class="math notranslate nohighlight" id="equation-ve-maxwell-step">
+<span class="eqno">(6.11)<a class="headerlink" href="#equation-ve-maxwell-step" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \frac{\boldsymbol{\sigma}_n + \mathbb{C} :
+\Delta\boldsymbol{\varepsilon}}{1 + \Delta t / \tau}.\]</div>
+</div>
+<p>The same model can also be written as <code class="docutils literal notranslate"><span class="pre">Viscoelastic(0</span> <span class="pre">*</span> <span class="pre">C,</span> <span class="pre">[(C,</span> <span class="pre">tau)])</span></code>,
+which is integrated exactly by the exponential rule
+<a class="reference internal" href="#equation-ve-exponential">(6.4)</a>. The two rules agree to the first order in <span class="math notranslate nohighlight">\(\Delta
+t / \tau\)</span>, but they differ for long steps. For example, a strain applied
+over a step as long as <span class="math notranslate nohighlight">\(\tau\)</span> gives the stress <span class="math notranslate nohighlight">\(\tfrac{1}{2} \,
+\mathbb{C} : \boldsymbol{\varepsilon}\)</span> by Eq. <a class="reference internal" href="#equation-ve-maxwell-step">(6.11)</a>, and
+the exact stress <span class="math notranslate nohighlight">\((1 - \mathrm{e}^{-1}) \, \mathbb{C} :
+\boldsymbol{\varepsilon} \approx 0.632 \, \mathbb{C} :
+\boldsymbol{\varepsilon}\)</span> by Eq. <a class="reference internal" href="#equation-ve-exponential">(6.4)</a>. The symbols
+correspond to the arguments and the state of the two laws as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}_M\)</span>, <span class="math notranslate nohighlight">\(\mathbb{D}_M\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C_M</span></code>, <code class="docutils literal notranslate"><span class="pre">D_M</span></code></p></td>
+<td><p>the stiffness and the viscosity of the Maxwell element (<code class="docutils literal notranslate"><span class="pre">C</span></code>, <code class="docutils literal notranslate"><span class="pre">D</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Maxwell" title="fempy.materials.Maxwell"><code class="xref py py-class docutils literal notranslate"><span class="pre">Maxwell</span></code></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}_K\)</span>, <span class="math notranslate nohighlight">\(\mathbb{D}_K\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C_K</span></code>, <code class="docutils literal notranslate"><span class="pre">D_K</span></code></p></td>
+<td><p>the stiffness and the viscosity of the Kelvin element</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\Delta t\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dt</span></code></p></td>
+<td><p>the length of the time step, set by an analysis</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_v\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;viscous_strain&quot;</span></code></p></td>
+<td><p>the strain of the Maxwell dashpot</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_K\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;kelvin_strain&quot;</span></code></p></td>
+<td><p>the strain of the Kelvin element (not in <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Maxwell" title="fempy.materials.Maxwell"><code class="xref py py-class docutils literal notranslate"><span class="pre">Maxwell</span></code></a>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="kelvin-voigt-damping">
+<h2>Kelvin-Voigt damping<a class="headerlink" href="#kelvin-voigt-damping" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.KelvinVoigt" title="fempy.materials.KelvinVoigt"><code class="xref py py-class docutils literal notranslate"><span class="pre">KelvinVoigt</span></code></a> adds a dashpot with the viscosity
+<span class="math notranslate nohighlight">\(\mathbb{D}\)</span> in parallel to a solid law with the stress
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_m\)</span>:</p>
+<div class="math-wrapper docutils container" id="equation-ve-kelvin">
+<div class="math notranslate nohighlight" id="equation-ve-kelvin">
+<span class="eqno">(6.12)<a class="headerlink" href="#equation-ve-kelvin" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \boldsymbol{\sigma}_m(\boldsymbol{\varepsilon})
++ \mathbb{D} : \dot{\boldsymbol{\varepsilon}}.\]</div>
+</div>
+<p>The material may be any solid law, also one with internal variables,
+e.g. a plastic one. A stiffness tensor given in its place stands for
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Elastic" title="fempy.materials.Elastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Elastic</span></code></a>. The law has the state of its material
+and, for a material without internal variables, also its linearity. The
+stress of the law itself is the rate-independent stress of the material.
+The stress of the dashpot, which is linear in the velocity, enters the
+equations through its virtual work:</p>
+<div class="math-wrapper docutils container" id="equation-ve-damping">
+<div class="math notranslate nohighlight" id="equation-ve-damping">
+<span class="eqno">(6.13)<a class="headerlink" href="#equation-ve-damping" title="Link to this equation">¶</a></span>\[\int_\Omega \operatorname{sym} \nabla \mathbf{v} : \mathbb{D} :
+\operatorname{sym} \nabla \dot{\mathbf{u}} \, dV,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{v}\)</span> is a test function. This means that the stress of the
+dashpot enters through the damping matrix, i.e. the coefficient of
+<span class="math notranslate nohighlight">\(\dot{\mathbf{u}}\)</span> (<a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Model.damping" title="fempy.model.Model.damping"><code class="xref py py-meth docutils literal notranslate"><span class="pre">damping()</span></code></a>), together with
+the Rayleigh damping and the dashpots on the boundary. In dynamics, the
+velocity is given by the time integration. A quasi-static model with
+damping is integrated by <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.BDF" title="fempy.analysis.BDF"><code class="xref py py-class docutils literal notranslate"><span class="pre">BDF</span></code></a>, by default of the
+first order, with the velocity <span class="math notranslate nohighlight">\((\mathbf{u} - \mathbf{u}_n) / \Delta t\)</span>.
+An analysis gives the stress of the dashpots, <span class="math notranslate nohighlight">\(\mathbb{D} :
+\dot{\boldsymbol{\varepsilon}}\)</span>, as the result <code class="docutils literal notranslate"><span class="pre">&quot;viscous_stress&quot;</span></code>, and
+the strain rate as <code class="docutils literal notranslate"><span class="pre">&quot;strain_rate&quot;</span></code>. The result <code class="docutils literal notranslate"><span class="pre">&quot;stress&quot;</span></code> includes the
+viscous stress. Nested wrappers add their viscosities.</p>
+<p>Let us consider an elastic material with <span class="math notranslate nohighlight">\(\mathbb{D} = \tau \,
+\mathbb{C}\)</span>. A stress held from <span class="math notranslate nohighlight">\(t = 0\)</span> then gives the creep of the
+Kelvin element <a class="reference internal" href="#equation-ve-elements">(6.1)</a>. BDF of the first order approximates
+this creep by <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_n = (1 - (1 + \Delta t /
+\tau)^{-n}) \, \mathbb{C}^{-1} : \boldsymbol{\sigma}_0\)</span> after <span class="math notranslate nohighlight">\(n\)</span> equal
+steps. In dynamics, <span class="math notranslate nohighlight">\(\mathbb{D} = \beta_R \, \mathbb{C}\)</span> gives the
+damping matrix <span class="math notranslate nohighlight">\(\beta_R \mathbf{K}\)</span>, where <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> is the global
+stiffness matrix. This is the stiffness-proportional Rayleigh damping
+with the coefficient <span class="math notranslate nohighlight">\(\beta_R\)</span>. A mode with the angular frequency
+<span class="math notranslate nohighlight">\(\omega\)</span> is then damped with the ratio:</p>
+<div class="math-wrapper docutils container" id="equation-ve-rayleigh">
+<div class="math notranslate nohighlight" id="equation-ve-rayleigh">
+<span class="eqno">(6.14)<a class="headerlink" href="#equation-ve-rayleigh" title="Link to this equation">¶</a></span>\[\zeta = \frac{\beta_R \, \omega}{2}.\]</div>
+</div>
+<p>Thus a damping ratio <span class="math notranslate nohighlight">\(\zeta\)</span> at the frequency <span class="math notranslate nohighlight">\(f\)</span> is obtained with
+<span class="math notranslate nohighlight">\(\beta_R = \zeta / (\pi f)\)</span>, while the higher modes are damped more
+strongly. The symbols correspond to the arguments of the law as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_m\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>the solid law, or a stiffness tensor for <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Elastic" title="fempy.materials.Elastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Elastic</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbb{D}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">D</span></code></p></td>
+<td><p>the viscosity of the dashpot</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="the-time-step">
+<h2>The time step<a class="headerlink" href="#the-time-step" title="Link to this heading">¶</a></h2>
+<p>The laws <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Viscoelastic" title="fempy.materials.Viscoelastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Viscoelastic</span></code></a>,
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Burgers" title="fempy.materials.Burgers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Burgers</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Maxwell" title="fempy.materials.Maxwell"><code class="xref py py-class docutils literal notranslate"><span class="pre">Maxwell</span></code></a>
+integrate their rates over the time step. Therefore they depend on its
+length <span class="math notranslate nohighlight">\(\Delta t\)</span>, which is their argument <code class="docutils literal notranslate"><span class="pre">dt</span></code>. An analysis sets this
+length at each step (<a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Model.at_dt" title="fempy.model.Model.at_dt"><code class="xref py py-meth docutils literal notranslate"><span class="pre">at_dt()</span></code></a>). This is done
+also in the laws wrapped by <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.KelvinVoigt" title="fempy.materials.KelvinVoigt"><code class="xref py py-class docutils literal notranslate"><span class="pre">KelvinVoigt</span></code></a>,
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Delayed" title="fempy.materials.Delayed"><code class="xref py py-class docutils literal notranslate"><span class="pre">Delayed</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Implex" title="fempy.materials.Implex"><code class="xref py py-class docutils literal notranslate"><span class="pre">Implex</span></code></a>,
+and in the laws built by an <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.of" title="fempy.materials.of"><code class="xref py py-class docutils literal notranslate"><span class="pre">of</span></code></a>. Thus steps of
+different lengths are integrated, each with its own length. Outside an
+analysis, <code class="docutils literal notranslate"><span class="pre">law.replace(dt=...)</span></code> gives the law for another step length.</p>
+<p>At a given <span class="math notranslate nohighlight">\(\Delta t\)</span>, the stress of each of the three laws is affine in
+the strain, at the state from the start of the step. Its tangent, given
+by Eq. <a class="reference internal" href="#equation-ve-tangent">(6.5)</a> or by <span class="math notranslate nohighlight">\(\mathbb{S}^{-1}\)</span> of Eq.
+<a class="reference internal" href="#equation-ve-burgers-step">(6.9)</a>, depends neither on the strain nor on the state.
+Therefore the laws are of the linearity “constant” (see
+<a class="reference internal" href="../../api/generated/fempy.linearity.html#module-fempy.linearity" title="fempy.linearity"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.linearity</span></code></a>), as is <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Elastic" title="fempy.materials.Elastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Elastic</span></code></a>. A
+model of such laws is linear. This means that a step requires a single
+linear solve, without Newton’s iterations. Moreover, the stiffness
+matrix is assembled once and reused as long as the length of the step
+stays the same, while the state enters the right-hand side only. Like
+any parameter of a law, the stiffnesses, the viscosities and the
+relaxation times may be traced by JAX. Thus the derivatives of a
+response with respect to them are obtained by automatic differentiation
+through the steps.</p>
+</section>
+<section id="related-laws">
+<h2>Related laws<a class="headerlink" href="#related-laws" title="Link to this heading">¶</a></h2>
+<p>The elastic law is a limit of the viscoelastic ones.
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Viscoelastic" title="fempy.materials.Viscoelastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Viscoelastic</span></code></a> responds to slow loadings with
+its long-term stiffness <code class="docutils literal notranslate"><span class="pre">C_inf</span></code>, and to fast loadings with the
+instantaneous one. For the laws with internal variables, the rate
+dependence is given instead by <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Delayed" title="fempy.materials.Delayed"><code class="xref py py-class docutils literal notranslate"><span class="pre">Delayed</span></code></a>. It
+lets the internal variables of a plastic or damage law lag behind their
+rate-independent values and relax to them within a time <span class="math notranslate nohighlight">\(\tau\)</span>. This
+gives the viscoplasticity of Duvaut and Lions and the delay damage (see
+<a class="reference internal" href="regularization.html"><span class="std std-doc">Regularizations in time</span></a>).</p>
+</section>
+<section id="symbols">
+<h2>Symbols<a class="headerlink" href="#symbols" title="Link to this heading">¶</a></h2>
+<p>The symbols of this page, in addition to the <a class="reference internal" href="../notation.html#common-symbols"><span class="std std-ref">common
+symbols</span></a>, are as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>meaning</p></th>
+<th class="head"><p>fempy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{D}\)</span></p></td>
+<td><p>viscosity of a dashpot</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">D</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Maxwell" title="fempy.materials.Maxwell"><code class="xref py py-class docutils literal notranslate"><span class="pre">Maxwell</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.KelvinVoigt" title="fempy.materials.KelvinVoigt"><code class="xref py py-class docutils literal notranslate"><span class="pre">KelvinVoigt</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\dot{\boldsymbol{\varepsilon}}\)</span></p></td>
+<td><p>strain rate</p></td>
+<td><p>result <code class="docutils literal notranslate"><span class="pre">&quot;strain_rate&quot;</span></code> of an analysis</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\eta_b\)</span>, <span class="math notranslate nohighlight">\(\eta_s\)</span></p></td>
+<td><p>bulk and shear viscosities</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.bulk" title="fempy.materials.bulk"><code class="xref py py-func docutils literal notranslate"><span class="pre">bulk()</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.shear" title="fempy.materials.shear"><code class="xref py py-func docutils literal notranslate"><span class="pre">shear()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\tau\)</span></p></td>
+<td><p>relaxation time, or retardation time of a Kelvin element, Eq. <a class="reference internal" href="#equation-ve-elements">(6.1)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tau</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Delayed" title="fempy.materials.Delayed"><code class="xref py py-class docutils literal notranslate"><span class="pre">Delayed</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_0\)</span></p></td>
+<td><p>strain applied at <span class="math notranslate nohighlight">\(t = 0\)</span> and then held</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_0\)</span>, <span class="math notranslate nohighlight">\(\sigma_0\)</span></p></td>
+<td><p>stress applied at <span class="math notranslate nohighlight">\(t = 0\)</span> and then held</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\eta\)</span></p></td>
+<td><p>viscosity of a dashpot in one dimension</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}_\infty\)</span></p></td>
+<td><p>long-term stiffness</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C_inf</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Viscoelastic" title="fempy.materials.Viscoelastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Viscoelastic</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}_i\)</span>, <span class="math notranslate nohighlight">\(\tau_i\)</span></p></td>
+<td><p>stiffness and relaxation time of the branch <span class="math notranslate nohighlight">\(i\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">branches</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Viscoelastic" title="fempy.materials.Viscoelastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Viscoelastic</span></code></a>, as pairs <code class="docutils literal notranslate"><span class="pre">(C_i,</span> <span class="pre">tau_i)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbb{D}_i\)</span></p></td>
+<td><p>viscosity of the dashpot of the branch <span class="math notranslate nohighlight">\(i\)</span>, <span class="math notranslate nohighlight">\(\tau_i \, \mathbb{C}_i\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{h}_i\)</span></p></td>
+<td><p>stress of the branch <span class="math notranslate nohighlight">\(i\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;branch_stress1&quot;</span></code>, … of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Viscoelastic" title="fempy.materials.Viscoelastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Viscoelastic</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_i^v\)</span></p></td>
+<td><p>strain of the dashpot of the branch <span class="math notranslate nohighlight">\(i\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{G}\)</span></p></td>
+<td><p>relaxation tensor, Eq. <a class="reference internal" href="#equation-ve-relaxation">(6.3)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}_0\)</span></p></td>
+<td><p>instantaneous stiffness</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(E(t)\)</span></p></td>
+<td><p>uniaxial relaxation modulus</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(E_\infty\)</span>, <span class="math notranslate nohighlight">\(E_i\)</span></p></td>
+<td><p>Young’s moduli of <span class="math notranslate nohighlight">\(\mathbb{C}_\infty\)</span> and <span class="math notranslate nohighlight">\(\mathbb{C}_i\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_n\)</span></p></td>
+<td><p>strain of the last step</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;strain_old&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Viscoelastic" title="fempy.materials.Viscoelastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Viscoelastic</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}_M\)</span>, <span class="math notranslate nohighlight">\(\mathbb{D}_M\)</span></p></td>
+<td><p>stiffness and viscosity of the Maxwell element</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C_M</span></code>, <code class="docutils literal notranslate"><span class="pre">D_M</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Burgers" title="fempy.materials.Burgers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Burgers</span></code></a>, <code class="docutils literal notranslate"><span class="pre">C</span></code>, <code class="docutils literal notranslate"><span class="pre">D</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Maxwell" title="fempy.materials.Maxwell"><code class="xref py py-class docutils literal notranslate"><span class="pre">Maxwell</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}_K\)</span>, <span class="math notranslate nohighlight">\(\mathbb{D}_K\)</span></p></td>
+<td><p>stiffness and viscosity of the Kelvin element</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C_K</span></code>, <code class="docutils literal notranslate"><span class="pre">D_K</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Burgers" title="fempy.materials.Burgers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Burgers</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_v\)</span></p></td>
+<td><p>viscous strain of the Maxwell dashpot</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;viscous_strain&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Burgers" title="fempy.materials.Burgers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Burgers</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Maxwell" title="fempy.materials.Maxwell"><code class="xref py py-class docutils literal notranslate"><span class="pre">Maxwell</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_K\)</span></p></td>
+<td><p>strain of the Kelvin element</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;kelvin_strain&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Burgers" title="fempy.materials.Burgers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Burgers</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(J(t)\)</span></p></td>
+<td><p>creep compliance in one dimension, Eq. <a class="reference internal" href="#equation-ve-creep">(6.7)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(E_M\)</span>, <span class="math notranslate nohighlight">\(E_K\)</span></p></td>
+<td><p>moduli of the Maxwell and Kelvin springs in one dimension</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\eta_M\)</span>, <span class="math notranslate nohighlight">\(\eta_K\)</span></p></td>
+<td><p>viscosities of the Maxwell and Kelvin dashpots in one dimension</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{S}\)</span></p></td>
+<td><p>compliance of a step of the Burgers model, Eq. <a class="reference internal" href="#equation-ve-burgers-step">(6.9)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbb{A}\)</span></p></td>
+<td><p>stiffness of the Kelvin element over a step, Eq. <a class="reference internal" href="#equation-ve-burgers-step">(6.9)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_m\)</span></p></td>
+<td><p>stress of the material of a Kelvin-Voigt law</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">material</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.KelvinVoigt" title="fempy.materials.KelvinVoigt"><code class="xref py py-class docutils literal notranslate"><span class="pre">KelvinVoigt</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{v}\)</span></p></td>
+<td><p>test function</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\dot{\mathbf{u}}\)</span></p></td>
+<td><p>velocity</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v</span></code> of <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Analysis" title="fempy.analysis.Analysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">Analysis</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\beta_R\)</span></p></td>
+<td><p>coefficient of the stiffness-proportional Rayleigh damping</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rayleigh=(alpha,</span> <span class="pre">beta)</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Model" title="fempy.model.Model"><code class="xref py py-class docutils literal notranslate"><span class="pre">Model</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{K}\)</span></p></td>
+<td><p>global stiffness matrix</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Model.system" title="fempy.model.Model.system"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Model.system</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\omega\)</span></p></td>
+<td><p>angular frequency of a mode</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\zeta\)</span></p></td>
+<td><p>damping ratio of a mode, Eq. <a class="reference internal" href="#equation-ve-rayleigh">(6.14)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(f\)</span></p></td>
+<td><p>frequency of a mode</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading">¶</a></h2>
+<p>The laws are verified by the tests in <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_materials.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_analysis.py</span></code>, <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_model.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_coupling.py</span></code> and <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_scan.py</span></code>. The
+following problems are considered:</p>
+<ul class="simple">
+<li><p>A strain is applied over the first step and then held, with a
+deviatoric and a volumetric branch. The relaxation is compared with
+the closed form of Eq. <a class="reference internal" href="#equation-ve-relaxation">(6.3)</a>, which the exponential rule
+<a class="reference internal" href="#equation-ve-exponential">(6.4)</a> reproduces exactly. Its derivative with respect
+to a relaxation time is compared with finite differences.</p></li>
+<li><p>The same relaxation is computed over steps of different lengths, each
+with its own <span class="math notranslate nohighlight">\(\Delta t\)</span>, also for a law built by an
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.of" title="fempy.materials.of"><code class="xref py py-class docutils literal notranslate"><span class="pre">of</span></code></a>.</p></li>
+<li><p>The stiffness matrix is assembled once per step length, and again when
+the length changes. The histories and the derivatives are the same as
+when the matrix is assembled at each step.</p></li>
+<li><p>The creep of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Burgers" title="fempy.materials.Burgers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Burgers</span></code></a> under a constant stress
+is compared with the recursions of the backward Euler method, over
+steps of different lengths. Its special cases, the Maxwell model and
+the standard linear solid, are also checked.</p></li>
+<li><p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Maxwell" title="fempy.materials.Maxwell"><code class="xref py py-class docutils literal notranslate"><span class="pre">Maxwell</span></code></a> is compared with the Burgers model
+without the Kelvin element. Its relaxation is shown to converge at the
+first order to the exponential of Eq. <a class="reference internal" href="#equation-ve-elements">(6.1)</a>, and the same
+model is integrated by the exponential rule.</p></li>
+<li><p>The creep of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.KelvinVoigt" title="fempy.materials.KelvinVoigt"><code class="xref py py-class docutils literal notranslate"><span class="pre">KelvinVoigt</span></code></a> under a constant
+stress is compared with the recursion of BDF of the first order.
+Moreover, the orders of convergence of BDF of the first and the second
+order are checked against the exact creep.</p></li>
+<li><p>The dashpot <span class="math notranslate nohighlight">\(\mathbb{D} = \beta_R \, \mathbb{C}\)</span> is compared with the
+Rayleigh damping <span class="math notranslate nohighlight">\(\beta_R \mathbf{K}\)</span> in dynamics.</p></li>
+<li><p>The results <code class="docutils literal notranslate"><span class="pre">&quot;viscous_stress&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;strain_rate&quot;</span></code> are checked,
+including their zero values in the element groups without a dashpot,
+and so are the nested wrappers.</p></li>
+<li><p>The compiled runs of viscoelastic and damped bars are compared with
+the steps computed one by one, together with their derivatives.</p></li>
+</ul>
+<p>The laws are used in <a class="reference internal" href="../../examples/fwd.html"><span class="doc">Falling weight deflectometer test</span></a>, which simulates the falling
+weight deflectometer test of a pavement. In this example, a viscoelastic
+asphalt layer lies over layers with Kelvin-Voigt damping.</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id5">
+</div>
+</section>
+</section>
+<hr class="footnotes docutils" />
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-findley1976" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id4">2</a>)</span>
+<p>William N. Findley, James S. Lai, and Kasif Onaran. <em>Creep and Relaxation of Nonlinear Viscoelastic Materials, with an Introduction to Linear Viscoelasticity</em>. North-Holland Series in Applied Mathematics and Mechanics. North-Holland, Amsterdam, 1976. <a class="reference external" href="https://doi.org/10.1016/B978-0-7204-2369-3.X5001-2">doi:10.1016/B978-0-7204-2369-3.X5001-2</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-taylor1970" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id3">2</a>)</span>
+<p>Robert L. Taylor, Karl S. Pister, and Gerald L. Goudreau. Thermomechanical analysis of viscoelastic solids. <em>International Journal for Numerical Methods in Engineering</em>, 2(1):45–59, 1970. <a class="reference external" href="https://doi.org/10.1002/nme.1620020106">doi:10.1002/nme.1620020106</a>.</p>
+</aside>
+</aside>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="regularization.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"><span class="section-number">7. </span>Regularizations in time</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="damage.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">5. </span>Damage and fatigue</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">6. Viscoelasticity</a><ul>
+<li><a class="reference internal" href="#springs-and-dashpots">Springs and dashpots</a></li>
+<li><a class="reference internal" href="#generalized-maxwell-model">Generalized Maxwell model</a></li>
+<li><a class="reference internal" href="#burgers-and-maxwell-models">Burgers and Maxwell models</a></li>
+<li><a class="reference internal" href="#kelvin-voigt-damping">Kelvin-Voigt damping</a></li>
+<li><a class="reference internal" href="#the-time-step">The time step</a></li>
+<li><a class="reference internal" href="#related-laws">Related laws</a></li>
+<li><a class="reference internal" href="#symbols">Symbols</a></li>
+<li><a class="reference internal" href="#verification">Verification</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

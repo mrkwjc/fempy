@@ -1,0 +1,1394 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="fempy.pytree" href="fempy.pytree.html"><link rel="prev" title="fempy.assembly" href="fempy.assembly.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.tensor - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/api/generated/fempy.tensor.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="module-fempy.tensor">
+<span id="fempy-tensor"></span><h1>fempy.tensor<a class="headerlink" href="#module-fempy.tensor" title="Link to this heading">¶</a></h1>
+<p>Vector and tensor algebra of one point, in any dimension.</p>
+<p>The functions are written for the values of one point in <a class="reference external" href="https://docs.jax.dev/en/latest/jax.numpy.html#module-jax.numpy" title="(in JAX)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">jax.numpy</span></code></a>. They
+are thus used directly in integrands and material laws, such as <code class="docutils literal notranslate"><span class="pre">T.dev(A)</span></code> of
+a tensor <code class="docutils literal notranslate"><span class="pre">A</span></code> of the shape <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+<p>They take fields too. They are then applied at all the points of the field (see
+<a class="reference internal" href="#fempy.tensor.pointwise" title="fempy.tensor.pointwise"><code class="xref py py-func docutils literal notranslate"><span class="pre">pointwise()</span></code></a>). The other field arguments are taken at the same points, and
+the remaining ones as constants. For example, <code class="docutils literal notranslate"><span class="pre">T.mises(sigma)</span></code> of a gField of
+stresses is a gField of numbers. <code class="docutils literal notranslate"><span class="pre">T.ddot(C,</span> <span class="pre">eps)</span></code> of a constant <code class="docutils literal notranslate"><span class="pre">C</span></code> and a
+gField <code class="docutils literal notranslate"><span class="pre">eps</span></code> is a gField of tensors.</p>
+<p>Fields hold full tensors:</p>
+<ul class="simple">
+<li><p>A vector is of the shape <code class="docutils literal notranslate"><span class="pre">(d,)</span></code>.</p></li>
+<li><p>A second-order tensor is of the shape <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p></li>
+<li><p>A fourth-order tensor is of the shape <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d,</span> <span class="pre">d,</span> <span class="pre">d)</span></code>.</p></li>
+</ul>
+<p>The dimension <code class="docutils literal notranslate"><span class="pre">d</span></code> is read from the shapes, so that the functions work in 1D,
+2D and 3D alike. They do not know about plane strain or plane stress. For
+example, the deviator of a 2 x 2 stress is taken in two dimensions. Its von
+Mises equivalent is thus not that of the 3D stress with <code class="docutils literal notranslate"><span class="pre">s_zz</span> <span class="pre">=</span> <span class="pre">0</span></code>. Such a
+tensor is embedded in 3D with <a class="reference internal" href="#fempy.tensor.to3d" title="fempy.tensor.to3d"><code class="xref py py-func docutils literal notranslate"><span class="pre">to3d()</span></code></a>, which supplies its <code class="docutils literal notranslate"><span class="pre">zz</span></code>
+component. It is computed with there, and projected back with <a class="reference internal" href="#fempy.tensor.to2d" title="fempy.tensor.to2d"><code class="xref py py-func docutils literal notranslate"><span class="pre">to2d()</span></code></a> when
+needed.</p>
+<p class="rubric">Examples</p>
+<p>The von Mises equivalent of a plane stress is computed in 3D:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">30.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">mises</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">to3d</span><span class="p">(</span><span class="n">s</span><span class="p">))),</span> <span class="mi">6</span><span class="p">)</span>       <span class="c1"># sqrt(s^2 + 3 t^2)</span>
+<span class="go">112.694277</span>
+</pre></div>
+</div>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.pointwise" title="fempy.tensor.pointwise"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pointwise</span></code></a>(fn)</p></td>
+<td><p>Make a function of one point accept fields.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.dot" title="fempy.tensor.dot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dot</span></code></a>(a, b)</p></td>
+<td><p>Return the single contraction of two tensors.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.outer" title="fempy.tensor.outer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">outer</span></code></a>(a, b)</p></td>
+<td><p>Return the tensor product <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">x</span> <span class="pre">b</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.cross" title="fempy.tensor.cross"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cross</span></code></a>(a, b)</p></td>
+<td><p>Return the cross product of two vectors.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.norm" title="fempy.tensor.norm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">norm</span></code></a>(a)</p></td>
+<td><p>Return the Euclidean norm of a vector or the Frobenius norm of a tensor.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.transpose" title="fempy.tensor.transpose"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose</span></code></a>(A)</p></td>
+<td><p>Return the transpose of a second-order tensor.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.sym" title="fempy.tensor.sym"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sym</span></code></a>(A)</p></td>
+<td><p>Return the symmetric part of a tensor, <code class="docutils literal notranslate"><span class="pre">(A</span> <span class="pre">+</span> <span class="pre">A^T)</span> <span class="pre">/</span> <span class="pre">2</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.skw" title="fempy.tensor.skw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">skw</span></code></a>(A)</p></td>
+<td><p>Return the skew part of a tensor, <code class="docutils literal notranslate"><span class="pre">(A</span> <span class="pre">-</span> <span class="pre">A^T)</span> <span class="pre">/</span> <span class="pre">2</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.tr" title="fempy.tensor.tr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tr</span></code></a>(A)</p></td>
+<td><p>Return the trace of a tensor.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.dev" title="fempy.tensor.dev"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dev</span></code></a>(A)</p></td>
+<td><p>Return the deviatoric part of a tensor, <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">-</span> <span class="pre">tr(A)</span> <span class="pre">/</span> <span class="pre">d</span> <span class="pre">I</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.vol" title="fempy.tensor.vol"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vol</span></code></a>(A)</p></td>
+<td><p>Return the volumetric part of a tensor, <code class="docutils literal notranslate"><span class="pre">tr(A)</span> <span class="pre">/</span> <span class="pre">d</span> <span class="pre">I</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.det" title="fempy.tensor.det"><code class="xref py py-obj docutils literal notranslate"><span class="pre">det</span></code></a>(A)</p></td>
+<td><p>Return the determinant of a tensor.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.inv" title="fempy.tensor.inv"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inv</span></code></a>(A)</p></td>
+<td><p>Return the inverse of a tensor.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.ddot" title="fempy.tensor.ddot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ddot</span></code></a>(A, B)</p></td>
+<td><p>Return the double contraction <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">:</span> <span class="pre">B</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.invariants" title="fempy.tensor.invariants"><code class="xref py py-obj docutils literal notranslate"><span class="pre">invariants</span></code></a>(A)</p></td>
+<td><p>Return the principal invariants of a tensor.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.J2" title="fempy.tensor.J2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">J2</span></code></a>(A)</p></td>
+<td><p>Return the second invariant of the deviator, <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">:</span> <span class="pre">s</span> <span class="pre">/</span> <span class="pre">2</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.mises" title="fempy.tensor.mises"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mises</span></code></a>(A)</p></td>
+<td><p>Return the von Mises equivalent of a tensor, <code class="docutils literal notranslate"><span class="pre">sqrt(3</span> <span class="pre">J2)</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.eigh" title="fempy.tensor.eigh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">eigh</span></code></a>(A)</p></td>
+<td><p>Return the eigenvalues and the eigenvectors of a symmetric tensor.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.sym_function" title="fempy.tensor.sym_function"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sym_function</span></code></a>(A, f, *params[, has_aux])</p></td>
+<td><p>Return an isotropic function of a symmetric tensor.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.positive_part" title="fempy.tensor.positive_part"><code class="xref py py-obj docutils literal notranslate"><span class="pre">positive_part</span></code></a>(A)</p></td>
+<td><p>Return the tensile part of a symmetric tensor.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.eye" title="fempy.tensor.eye"><code class="xref py py-obj docutils literal notranslate"><span class="pre">eye</span></code></a>(d[, dtype])</p></td>
+<td><p>Return the second-order identity.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.I4" title="fempy.tensor.I4"><code class="xref py py-obj docutils literal notranslate"><span class="pre">I4</span></code></a>(d[, dtype])</p></td>
+<td><p>Return the fourth-order identity, <code class="docutils literal notranslate"><span class="pre">I4</span> <span class="pre">:</span> <span class="pre">A</span> <span class="pre">=</span> <span class="pre">A</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.I4sym" title="fempy.tensor.I4sym"><code class="xref py py-obj docutils literal notranslate"><span class="pre">I4sym</span></code></a>(d[, dtype])</p></td>
+<td><p>Return the symmetric fourth-order identity, <code class="docutils literal notranslate"><span class="pre">I4sym</span> <span class="pre">:</span> <span class="pre">A</span> <span class="pre">=</span> <span class="pre">sym(A)</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.P_vol" title="fempy.tensor.P_vol"><code class="xref py py-obj docutils literal notranslate"><span class="pre">P_vol</span></code></a>(d[, dtype])</p></td>
+<td><p>Return the volumetric projector, <code class="docutils literal notranslate"><span class="pre">P_vol</span> <span class="pre">:</span> <span class="pre">A</span> <span class="pre">=</span> <span class="pre">vol(A)</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.P_dev" title="fempy.tensor.P_dev"><code class="xref py py-obj docutils literal notranslate"><span class="pre">P_dev</span></code></a>(d[, dtype])</p></td>
+<td><p>Return the deviatoric projector on symmetric tensors.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.isotropic" title="fempy.tensor.isotropic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">isotropic</span></code></a>(lam, mu, d)</p></td>
+<td><p>Return the isotropic elasticity tensor, <code class="docutils literal notranslate"><span class="pre">lam</span> <span class="pre">I</span> <span class="pre">x</span> <span class="pre">I</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">mu</span> <span class="pre">I4sym</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.acoustic" title="fempy.tensor.acoustic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">acoustic</span></code></a>(C, n)</p></td>
+<td><p>Return the acoustic tensor of a stiffness for a direction.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.tensor.to3d" title="fempy.tensor.to3d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to3d</span></code></a>(a[, zz])</p></td>
+<td><p>Embed a 2D vector or tensor in 3D.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.tensor.to2d" title="fempy.tensor.to2d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to2d</span></code></a>(a)</p></td>
+<td><p>Return the in-plane part of a 3D vector or tensor.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.pointwise">
+<span class="sig-name descname"><span class="pre">pointwise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#pointwise"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.pointwise" title="Link to this definition">¶</a></dt>
+<dd><p>Make a function of one point accept fields.</p>
+<p>The function is written for the values of one point. The wrapped function
+applies it to all the points of a field (by <a class="reference internal" href="fempy.fields.html#fempy.fields.Field.map" title="fempy.fields.Field.map"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Field.map</span></code></a>) when one of its arguments is a field. The other
+fields are then mapped together, and the other arguments are taken as
+constants. Without fields, the wrapped function calls the function as it
+is. All the functions of <a class="reference internal" href="#module-fempy.tensor" title="fempy.tensor"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.tensor</span></code></a> are wrapped in this way.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>fn</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">callable</span></code>) – Function of one point.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">callable</span></code> – Function of points and of fields.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>A function of the pressure is applied to a gField of stresses:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">gField</span><span class="p">,</span> <span class="n">shapes</span><span class="p">,</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nd">@T</span><span class="o">.</span><span class="n">pointwise</span>
+<span class="gp">... </span><span class="k">def</span><span class="w"> </span><span class="nf">pressure</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="o">-</span><span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">pressure</span><span class="p">(</span><span class="n">gField</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span>
+<span class="go">gField(vshape=(), Domain(quad4, nelem=4, ndime=2))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[:]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+<span class="go">2.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.dot">
+<span class="sig-name descname"><span class="pre">dot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#dot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.dot" title="Link to this definition">¶</a></dt>
+<dd><p>Return the single contraction of two tensors.</p>
+<p>The last axis of <code class="docutils literal notranslate"><span class="pre">a</span></code> is contracted with the first axis of <code class="docutils literal notranslate"><span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">.</span>
+<span class="pre">b</span></code>. The result is one of the following:</p>
+<ul class="simple">
+<li><p>The scalar product of vectors.</p></li>
+<li><p>A tensor applied to a vector.</p></li>
+<li><p>The product of second-order tensors.</p></li>
+</ul>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>a, b</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Factors.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Contraction.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>A tensor is applied to a vector:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])))</span>
+<span class="go">[3. 4.]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.outer">
+<span class="sig-name descname"><span class="pre">outer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#outer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.outer" title="Link to this definition">¶</a></dt>
+<dd><p>Return the tensor product <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">x</span> <span class="pre">b</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>a, b</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Factors, of any orders.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Product, of the order of <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span></code> together.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The product of two vectors is a second-order tensor:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])))</span>
+<span class="go">[[3. 4.]</span>
+<span class="go"> [6. 8.]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.cross">
+<span class="sig-name descname"><span class="pre">cross</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#cross"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.cross" title="Link to this definition">¶</a></dt>
+<dd><p>Return the cross product of two vectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>a, b</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Vectors, both of 2 or both of 3 components.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Vector <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">x</span> <span class="pre">b</span></code> in 3D. In 2D, the scalar <code class="docutils literal notranslate"><span class="pre">a_x</span> <span class="pre">b_y</span> <span class="pre">-</span> <span class="pre">a_y</span> <span class="pre">b_x</span></code>, its
+out-of-plane component.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the arguments are not vectors of 2 or 3 components of the same
+    length.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The product of the first two base vectors is computed in 3D and in 2D:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])))</span>
+<span class="go">[0. 0. 1.]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])))</span>
+<span class="go">1.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.norm">
+<span class="sig-name descname"><span class="pre">norm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#norm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.norm" title="Link to this definition">¶</a></dt>
+<dd><p>Return the Euclidean norm of a vector or the Frobenius norm of a tensor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>a</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Vector or tensor.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Norm, <code class="docutils literal notranslate"><span class="pre">sqrt(sum</span> <span class="pre">a^2)</span></code> over all the components.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The norm of a vector is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])))</span>
+<span class="go">5.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.transpose">
+<span class="sig-name descname"><span class="pre">transpose</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#transpose"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.transpose" title="Link to this definition">¶</a></dt>
+<dd><p>Return the transpose of a second-order tensor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Transpose <code class="docutils literal notranslate"><span class="pre">A^T</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not of the second order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.sym">
+<span class="sig-name descname"><span class="pre">sym</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#sym"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.sym" title="Link to this definition">¶</a></dt>
+<dd><p>Return the symmetric part of a tensor, <code class="docutils literal notranslate"><span class="pre">(A</span> <span class="pre">+</span> <span class="pre">A^T)</span> <span class="pre">/</span> <span class="pre">2</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, square, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Symmetric part, such as the small strain of a displacement gradient.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not a square second-order tensor.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The symmetric part of a displacement gradient is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">sym</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])))</span>
+<span class="go">[[1. 1.]</span>
+<span class="go"> [1. 1.]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.skw">
+<span class="sig-name descname"><span class="pre">skw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#skw"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.skw" title="Link to this definition">¶</a></dt>
+<dd><p>Return the skew part of a tensor, <code class="docutils literal notranslate"><span class="pre">(A</span> <span class="pre">-</span> <span class="pre">A^T)</span> <span class="pre">/</span> <span class="pre">2</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, square, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Skew part, such as the small rotation of a displacement gradient.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not a square second-order tensor.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The skew part of a displacement gradient is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">skw</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])))</span>
+<span class="go">[[ 0.  1.]</span>
+<span class="go"> [-1.  0.]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.tr">
+<span class="sig-name descname"><span class="pre">tr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#tr"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.tr" title="Link to this definition">¶</a></dt>
+<dd><p>Return the trace of a tensor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, square, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Trace, a scalar.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not a square second-order tensor.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The trace of a diagonal tensor is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">tr</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]))))</span>
+<span class="go">6.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.dev">
+<span class="sig-name descname"><span class="pre">dev</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#dev"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.dev" title="Link to this definition">¶</a></dt>
+<dd><p>Return the deviatoric part of a tensor, <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">-</span> <span class="pre">tr(A)</span> <span class="pre">/</span> <span class="pre">d</span> <span class="pre">I</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, square, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Deviator, with the dimension <code class="docutils literal notranslate"><span class="pre">d</span></code> of <code class="docutils literal notranslate"><span class="pre">A</span></code>. That of a 2 x 2 tensor is
+not the in-plane part of the 3D deviator (see <a class="reference internal" href="#module-fempy.tensor" title="fempy.tensor"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.tensor</span></code></a>).</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not a square second-order tensor.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The deviator of a uniaxial stress is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">dev</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))))</span>
+<span class="go">[[ 2.  0.  0.]</span>
+<span class="go"> [ 0. -1.  0.]</span>
+<span class="go"> [ 0.  0. -1.]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.vol">
+<span class="sig-name descname"><span class="pre">vol</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#vol"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.vol" title="Link to this definition">¶</a></dt>
+<dd><p>Return the volumetric part of a tensor, <code class="docutils literal notranslate"><span class="pre">tr(A)</span> <span class="pre">/</span> <span class="pre">d</span> <span class="pre">I</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, square, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Volumetric part, with the dimension <code class="docutils literal notranslate"><span class="pre">d</span></code> of <code class="docutils literal notranslate"><span class="pre">A</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not a square second-order tensor.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The volumetric part of a diagonal tensor is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">vol</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]))))</span>
+<span class="go">[[2. 0. 0.]</span>
+<span class="go"> [0. 2. 0.]</span>
+<span class="go"> [0. 0. 2.]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.det">
+<span class="sig-name descname"><span class="pre">det</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#det"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.det" title="Link to this definition">¶</a></dt>
+<dd><p>Return the determinant of a tensor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, square, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Determinant. It is computed in closed form up to <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">=</span> <span class="pre">3</span></code> and by JAX’s
+LU factorization above.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not a square second-order tensor.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The determinant of a 2 x 2 tensor is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]])))</span>
+<span class="go">5.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.inv">
+<span class="sig-name descname"><span class="pre">inv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#inv"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.inv" title="Link to this definition">¶</a></dt>
+<dd><p>Return the inverse of a tensor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, square and regular, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Inverse. It is computed in closed form (the adjugate over the
+determinant) up to <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">=</span> <span class="pre">3</span></code> and by JAX’s LU factorization above.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not a square second-order tensor.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The inverse of a 2 x 2 tensor is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])))</span>
+<span class="go">[[ 1. -1.]</span>
+<span class="go"> [-1.  2.]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.ddot">
+<span class="sig-name descname"><span class="pre">ddot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">B</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#ddot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.ddot" title="Link to this definition">¶</a></dt>
+<dd><p>Return the double contraction <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">:</span> <span class="pre">B</span></code>.</p>
+<p>The last two axes of <code class="docutils literal notranslate"><span class="pre">A</span></code> are contracted with the first two of <code class="docutils literal notranslate"><span class="pre">B</span></code>. The
+result is the scalar product of second-order tensors, or a fourth-order
+tensor applied to a second-order one, such as <code class="docutils literal notranslate"><span class="pre">C</span> <span class="pre">:</span> <span class="pre">eps</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A, B</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Factors.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Contraction.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The scalar product of the identity and a diagonal tensor is the trace of
+the latter:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">ddot</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]))))</span>
+<span class="go">6.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.invariants">
+<span class="sig-name descname"><span class="pre">invariants</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#invariants"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.invariants" title="Link to this definition">¶</a></dt>
+<dd><p>Return the principal invariants of a tensor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, square, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>, usually 3 x 3.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a> – <code class="docutils literal notranslate"><span class="pre">(I1,</span> <span class="pre">I2,</span> <span class="pre">I3)</span></code>, that is, the trace, <code class="docutils literal notranslate"><span class="pre">(I1^2</span> <span class="pre">-</span> <span class="pre">tr(A</span> <span class="pre">A))</span> <span class="pre">/</span> <span class="pre">2</span></code> and the
+determinant. For a 2 x 2 tensor, <code class="docutils literal notranslate"><span class="pre">I2</span></code> and <code class="docutils literal notranslate"><span class="pre">I3</span></code> are both its
+determinant.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not a square second-order tensor.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The invariants of a diagonal tensor are computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">I</span><span class="p">)</span> <span class="k">for</span> <span class="n">I</span> <span class="ow">in</span> <span class="n">T</span><span class="o">.</span><span class="n">invariants</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])))]</span>
+<span class="go">[9.0, 26.0, 24.0]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.J2">
+<span class="sig-name descname"><span class="pre">J2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#J2"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.J2" title="Link to this definition">¶</a></dt>
+<dd><p>Return the second invariant of the deviator, <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">:</span> <span class="pre">s</span> <span class="pre">/</span> <span class="pre">2</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, square, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>, usually a 3 x 3 stress.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – <code class="docutils literal notranslate"><span class="pre">J2</span></code>, with the deviator <code class="docutils literal notranslate"><span class="pre">s</span></code> of the dimension of <code class="docutils literal notranslate"><span class="pre">A</span></code> (see
+<a class="reference internal" href="#fempy.tensor.dev" title="fempy.tensor.dev"><code class="xref py py-func docutils literal notranslate"><span class="pre">dev()</span></code></a>).</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p><code class="docutils literal notranslate"><span class="pre">J2</span></code> of a uniaxial stress is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">J2</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))))</span>
+<span class="go">3.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.mises">
+<span class="sig-name descname"><span class="pre">mises</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#mises"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.mises" title="Link to this definition">¶</a></dt>
+<dd><p>Return the von Mises equivalent of a tensor, <code class="docutils literal notranslate"><span class="pre">sqrt(3</span> <span class="pre">J2)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, square, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>, usually a 3 x 3 stress.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Equivalent, such as <code class="docutils literal notranslate"><span class="pre">|s|</span></code> of a uniaxial stress <code class="docutils literal notranslate"><span class="pre">s</span></code> in 3D. A 2 x 2
+stress gives the value of its 2D deviator, not of the 3D stress with
+<code class="docutils literal notranslate"><span class="pre">s_zz</span> <span class="pre">=</span> <span class="pre">0</span></code>. To get the latter, the stress is first embedded by to3d.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The equivalent of a uniaxial stress is computed in 3D and in 2D:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">mises</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">to3d</span><span class="p">(</span><span class="n">s</span><span class="p">))),</span> <span class="mi">6</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">mises</span><span class="p">(</span><span class="n">s</span><span class="p">)),</span> <span class="mi">6</span><span class="p">)</span>
+<span class="go">(100.0, 86.60254)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.eigh">
+<span class="sig-name descname"><span class="pre">eigh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#eigh"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.eigh" title="Link to this definition">¶</a></dt>
+<dd><p>Return the eigenvalues and the eigenvectors of a symmetric tensor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, symmetric, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a> – <code class="docutils literal notranslate"><span class="pre">(lam,</span> <span class="pre">Q)</span></code>, that is, the eigenvalues in ascending order and the
+eigenvectors as the columns of <code class="docutils literal notranslate"><span class="pre">Q</span></code>, as of
+<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.numpy.linalg.eigh.html#jax.numpy.linalg.eigh" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.numpy.linalg.eigh()</span></code></a>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not a square second-order tensor.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.tensor.sym_function" title="fempy.tensor.sym_function"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sym_function</span></code></a></dt><dd><p>Functions of the eigenvalues, with finite derivatives at equal eigenvalues.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<p>The eigenvalues of a 2 x 2 tensor are computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lam</span><span class="p">,</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]]))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">lam</span><span class="p">)</span>
+<span class="go">[1. 3.]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.sym_function">
+<span class="sig-name descname"><span class="pre">sym_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_aux</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#sym_function"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.sym_function" title="Link to this definition">¶</a></dt>
+<dd><p>Return an isotropic function of a symmetric tensor.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">=</span> <span class="pre">Q</span> <span class="pre">diag(lam)</span> <span class="pre">Q^T</span></code>, the result is <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">diag(f(lam))</span> <span class="pre">Q^T</span></code>. The
+function thus maps the eigenvalues to new principal values on the same
+eigenvectors. Examples are the logarithm of a stretch and a return mapping
+in the principal stresses.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, symmetric, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>. Its symmetric part is used.</p></li>
+<li><p><strong>f</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">callable</span></code>) – Function <code class="docutils literal notranslate"><span class="pre">f(lam,</span> <span class="pre">*params)</span></code>, which gives the new principal values from
+the eigenvalues in descending order, <code class="docutils literal notranslate"><span class="pre">lam_1</span> <span class="pre">&gt;=</span> <span class="pre">lam_2</span> <span class="pre">&gt;=</span> <span class="pre">...</span></code>. It is
+of one of the following kinds:</p>
+<ul>
+<li><p>Elementwise, such as <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.numpy.exp.html#jax.numpy.exp" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.numpy.exp()</span></code></a>.</p></li>
+<li><p>Coupling the eigenvalues, each value a function of all of them. Such
+a function must commute with their permutations, as the principal
+values of an isotropic function do.</p></li>
+</ul>
+</li>
+<li><p><strong>*params</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Further arguments of <code class="docutils literal notranslate"><span class="pre">f</span></code>, with respect to which the result is
+differentiable too. Values traced by JAX are passed here, not closed
+over in <code class="docutils literal notranslate"><span class="pre">f</span></code>. The derivative rule may run in another trace, such as
+that of a function jitted and differentiated later.</p></li>
+<li><p><strong>has_aux</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether <code class="docutils literal notranslate"><span class="pre">f</span></code> returns <code class="docutils literal notranslate"><span class="pre">(values,</span> <span class="pre">aux)</span></code>, with <code class="docutils literal notranslate"><span class="pre">aux</span></code> a function of the
+eigenvalues, such as an invariant or a plastic multiplier.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a> – Tensor <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">diag(f(lam))</span> <span class="pre">Q^T</span></code>. With <code class="docutils literal notranslate"><span class="pre">has_aux</span></code>, <code class="docutils literal notranslate"><span class="pre">(tensor,</span> <span class="pre">aux)</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">A</span></code> is not a square second-order tensor.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>The derivative follows its own rule (Daleckii-Krein). Let <code class="docutils literal notranslate"><span class="pre">dA'</span> <span class="pre">=</span> <span class="pre">Q^T</span> <span class="pre">dA</span>
+<span class="pre">Q</span></code>. The change of the result is then as follows:</p>
+<ul class="simple">
+<li><p>Its diagonal is the Jacobian of <code class="docutils literal notranslate"><span class="pre">f</span></code> applied to the diagonal of <code class="docutils literal notranslate"><span class="pre">dA'</span></code>,
+with the tangents of the parameters.</p></li>
+<li><p>Its off-diagonal entries are the divided differences <code class="docutils literal notranslate"><span class="pre">(f_i</span> <span class="pre">-</span> <span class="pre">f_j)</span> <span class="pre">/</span>
+<span class="pre">(lam_i</span> <span class="pre">-</span> <span class="pre">lam_j)</span></code> times <code class="docutils literal notranslate"><span class="pre">dA'_ij</span></code>. At equal eigenvalues, these are
+replaced by their limit <code class="docutils literal notranslate"><span class="pre">J_ii</span> <span class="pre">-</span> <span class="pre">J_ij</span></code>, the mean over <code class="docutils literal notranslate"><span class="pre">i</span></code> and <code class="docutils literal notranslate"><span class="pre">j</span></code>.</p></li>
+</ul>
+<p>The first derivative is thus finite and right at equal eigenvalues, where
+the derivative of the eigenvectors is not (differentiating eigh gives NaN).
+Second derivatives at equal eigenvalues are not, since the rule’s own
+derivative goes through eigh.</p>
+<p class="rubric">Examples</p>
+<p>The exponential of a tensor is computed, and its derivative at the
+identity, where the eigenvalues are equal. The derivative is <code class="docutils literal notranslate"><span class="pre">e</span></code> on the
+diagonal and <code class="docutils literal notranslate"><span class="pre">e</span> <span class="pre">/</span> <span class="pre">2</span></code> for the symmetric shear:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">expm</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">T</span><span class="o">.</span><span class="n">sym_function</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">exp</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">expm</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]))))</span>
+<span class="go">[[1.         0.        ]</span>
+<span class="go"> [0.         2.71828183]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dA</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">jvp</span><span class="p">(</span><span class="n">expm</span><span class="p">,</span> <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">),),</span> <span class="p">(</span><span class="n">dA</span><span class="p">,))[</span><span class="mi">1</span><span class="p">])</span>
+<span class="go">[[0.         2.71828183]</span>
+<span class="go"> [2.71828183 0.        ]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.positive_part">
+<span class="sig-name descname"><span class="pre">positive_part</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#positive_part"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.positive_part" title="Link to this definition">¶</a></dt>
+<dd><p>Return the tensile part of a symmetric tensor.</p>
+<p>The part is <code class="docutils literal notranslate"><span class="pre">sum</span> <span class="pre">&lt;lam_i&gt;</span> <span class="pre">n_i</span> <span class="pre">n_i</span></code>, of the positive eigenvalues <code class="docutils literal notranslate"><span class="pre">lam_i</span></code>
+and their eigenvectors <code class="docutils literal notranslate"><span class="pre">n_i</span></code>. An example is the part of a strain that
+opens cracks in damage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>A</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Tensor, symmetric, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Tensile part (see <a class="reference internal" href="#fempy.tensor.sym_function" title="fempy.tensor.sym_function"><code class="xref py py-func docutils literal notranslate"><span class="pre">sym_function()</span></code></a>).</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The tensile part of a diagonal tensor is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">positive_part</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">]))))</span>
+<span class="go">[[1. 0.]</span>
+<span class="go"> [0. 0.]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.eye">
+<span class="sig-name descname"><span class="pre">eye</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'float'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#eye"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.eye" title="Link to this definition">¶</a></dt>
+<dd><p>Return the second-order identity.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>d</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Dimension.</p></li>
+<li><p><strong>dtype</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">dtype</span></code>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – Type of the values.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Identity, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.I4">
+<span class="sig-name descname"><span class="pre">I4</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'float'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#I4"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.I4" title="Link to this definition">¶</a></dt>
+<dd><p>Return the fourth-order identity, <code class="docutils literal notranslate"><span class="pre">I4</span> <span class="pre">:</span> <span class="pre">A</span> <span class="pre">=</span> <span class="pre">A</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>d</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Dimension.</p></li>
+<li><p><strong>dtype</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">dtype</span></code>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – Type of the values.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Identity, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d,</span> <span class="pre">d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.I4sym">
+<span class="sig-name descname"><span class="pre">I4sym</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'float'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#I4sym"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.I4sym" title="Link to this definition">¶</a></dt>
+<dd><p>Return the symmetric fourth-order identity, <code class="docutils literal notranslate"><span class="pre">I4sym</span> <span class="pre">:</span> <span class="pre">A</span> <span class="pre">=</span> <span class="pre">sym(A)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>d</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Dimension.</p></li>
+<li><p><strong>dtype</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">dtype</span></code>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – Type of the values.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Identity on symmetric tensors, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d,</span> <span class="pre">d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The identity applied to a tensor gives its symmetric part:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">ddot</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">I4sym</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])))</span>
+<span class="go">[[1. 1.]</span>
+<span class="go"> [1. 1.]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.P_vol">
+<span class="sig-name descname"><span class="pre">P_vol</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'float'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#P_vol"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.P_vol" title="Link to this definition">¶</a></dt>
+<dd><p>Return the volumetric projector, <code class="docutils literal notranslate"><span class="pre">P_vol</span> <span class="pre">:</span> <span class="pre">A</span> <span class="pre">=</span> <span class="pre">vol(A)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>d</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Dimension.</p></li>
+<li><p><strong>dtype</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">dtype</span></code>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – Type of the values.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Projector <code class="docutils literal notranslate"><span class="pre">I</span> <span class="pre">x</span> <span class="pre">I</span> <span class="pre">/</span> <span class="pre">d</span></code>, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d,</span> <span class="pre">d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.P_dev">
+<span class="sig-name descname"><span class="pre">P_dev</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'float'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#P_dev"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.P_dev" title="Link to this definition">¶</a></dt>
+<dd><p>Return the deviatoric projector on symmetric tensors.</p>
+<p>The projector gives <code class="docutils literal notranslate"><span class="pre">P_dev</span> <span class="pre">:</span> <span class="pre">A</span> <span class="pre">=</span> <span class="pre">dev(sym(A))</span></code>, that is, <code class="docutils literal notranslate"><span class="pre">P_dev</span> <span class="pre">=</span> <span class="pre">I4sym</span> <span class="pre">-</span>
+<span class="pre">P_vol</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>d</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Dimension.</p></li>
+<li><p><strong>dtype</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">dtype</span></code>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – Type of the values.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Projector, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d,</span> <span class="pre">d,</span> <span class="pre">d)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.isotropic">
+<span class="sig-name descname"><span class="pre">isotropic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lam</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#isotropic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.isotropic" title="Link to this definition">¶</a></dt>
+<dd><p>Return the isotropic elasticity tensor, <code class="docutils literal notranslate"><span class="pre">lam</span> <span class="pre">I</span> <span class="pre">x</span> <span class="pre">I</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">mu</span> <span class="pre">I4sym</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lam, mu</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Lamé constants, numbers or fields.</p></li>
+<li><p><strong>d</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Dimension.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Tensor, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d,</span> <span class="pre">d,</span> <span class="pre">d)</span></code>. It is a field if <code class="docutils literal notranslate"><span class="pre">lam</span></code> or <code class="docutils literal notranslate"><span class="pre">mu</span></code> is one.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The stress of a uniaxial strain, <code class="docutils literal notranslate"><span class="pre">lam</span> <span class="pre">tr(eps)</span> <span class="pre">I</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">mu</span> <span class="pre">eps</span></code>, is computed:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">C</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">isotropic</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">ddot</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1e-3</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])))</span>
+<span class="go">[[0.004 0.   ]</span>
+<span class="go"> [0.    0.002]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.acoustic">
+<span class="sig-name descname"><span class="pre">acoustic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">C</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#acoustic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.acoustic" title="Link to this definition">¶</a></dt>
+<dd><p>Return the acoustic tensor of a stiffness for a direction.</p>
+<p>The tensor is the stiffness against a field that varies along the direction
+<code class="docutils literal notranslate"><span class="pre">n</span></code>. It depends on the order of the stiffness <code class="docutils literal notranslate"><span class="pre">C</span></code> as follows:</p>
+<ul class="simple">
+<li><p>For a fourth-order <code class="docutils literal notranslate"><span class="pre">C</span></code>, it is the tensor <code class="docutils literal notranslate"><span class="pre">Q_ik</span> <span class="pre">=</span> <span class="pre">C_ijkl</span> <span class="pre">n_j</span> <span class="pre">n_l</span></code>.</p></li>
+<li><p>For a second-order <code class="docutils literal notranslate"><span class="pre">C</span></code>, such as a conductivity, it is the number <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">.</span>
+<span class="pre">C</span> <span class="pre">.</span> <span class="pre">n</span></code>.</p></li>
+<li><p>For a number, it is the number as it is.</p></li>
+</ul>
+<p>It gives, for example, the springs of generalized boundary conditions
+(<a class="reference internal" href="fempy.constraints.html#fempy.constraints.Generalized" title="fempy.constraints.Generalized"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generalized</span></code></a>) and the localization condition
+<code class="docutils literal notranslate"><span class="pre">det</span> <span class="pre">Q</span> <span class="pre">=</span> <span class="pre">0</span></code> of a softening law.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>C</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Stiffness, of the fourth, the second or the zeroth order.</p></li>
+<li><p><strong>n</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Direction, a unit vector <code class="docutils literal notranslate"><span class="pre">(d,)</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – <code class="docutils literal notranslate"><span class="pre">Q</span></code>, <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">d)</span></code> for a fourth-order <code class="docutils literal notranslate"><span class="pre">C</span></code>, a number otherwise.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">C</span></code> is of another order.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>For isotropic elasticity, the tensor is <code class="docutils literal notranslate"><span class="pre">lam</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">mu</span></code> along <code class="docutils literal notranslate"><span class="pre">n</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mu</span></code> across it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">acoustic</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">isotropic</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])))</span>
+<span class="go">[[4. 0.]</span>
+<span class="go"> [0. 1.]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.to3d">
+<span class="sig-name descname"><span class="pre">to3d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#to3d"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.to3d" title="Link to this definition">¶</a></dt>
+<dd><p>Embed a 2D vector or tensor in 3D.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>a</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Vector <code class="docutils literal notranslate"><span class="pre">(2,)</span></code> or tensor <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">2)</span></code>.</p></li>
+<li><p><strong>zz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">0.0</span></code>) – Third component of a vector, or the <code class="docutils literal notranslate"><span class="pre">[2,</span> <span class="pre">2]</span></code> entry of a tensor, such
+as the out-of-plane stress or strain.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Vector <code class="docutils literal notranslate"><span class="pre">(3,)</span></code> or tensor <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">a</span></code> is not of the shape <code class="docutils literal notranslate"><span class="pre">(2,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">2)</span></code>.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>A 2 x 2 tensor is embedded with a given <code class="docutils literal notranslate"><span class="pre">zz</span></code> entry:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span> <span class="k">as</span> <span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">T</span><span class="o">.</span><span class="n">to3d</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]]),</span> <span class="n">zz</span><span class="o">=</span><span class="mf">5.0</span><span class="p">))</span>
+<span class="go">[[1. 2. 0.]</span>
+<span class="go"> [2. 1. 0.]</span>
+<span class="go"> [0. 0. 5.]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.tensor.to2d">
+<span class="sig-name descname"><span class="pre">to2d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/tensor.html#to2d"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.tensor.to2d" title="Link to this definition">¶</a></dt>
+<dd><p>Return the in-plane part of a 3D vector or tensor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>a</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>) – Vector <code class="docutils literal notranslate"><span class="pre">(3,)</span></code> or tensor <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference internal" href="fempy.fields.html#fempy.fields.Field" title="fempy.fields.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a> – Vector <code class="docutils literal notranslate"><span class="pre">(2,)</span></code> or tensor <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">2)</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">a</span></code> is not of the shape <code class="docutils literal notranslate"><span class="pre">(3,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="fempy.pytree.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">fempy.pytree</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="fempy.assembly.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">fempy.assembly</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">fempy.tensor</a><ul>
+<li><a class="reference internal" href="#fempy.tensor.pointwise"><code class="docutils literal notranslate"><span class="pre">pointwise()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.dot"><code class="docutils literal notranslate"><span class="pre">dot()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.outer"><code class="docutils literal notranslate"><span class="pre">outer()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.cross"><code class="docutils literal notranslate"><span class="pre">cross()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.norm"><code class="docutils literal notranslate"><span class="pre">norm()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.transpose"><code class="docutils literal notranslate"><span class="pre">transpose()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.sym"><code class="docutils literal notranslate"><span class="pre">sym()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.skw"><code class="docutils literal notranslate"><span class="pre">skw()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.tr"><code class="docutils literal notranslate"><span class="pre">tr()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.dev"><code class="docutils literal notranslate"><span class="pre">dev()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.vol"><code class="docutils literal notranslate"><span class="pre">vol()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.det"><code class="docutils literal notranslate"><span class="pre">det()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.inv"><code class="docutils literal notranslate"><span class="pre">inv()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.ddot"><code class="docutils literal notranslate"><span class="pre">ddot()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.invariants"><code class="docutils literal notranslate"><span class="pre">invariants()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.J2"><code class="docutils literal notranslate"><span class="pre">J2()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.mises"><code class="docutils literal notranslate"><span class="pre">mises()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.eigh"><code class="docutils literal notranslate"><span class="pre">eigh()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.sym_function"><code class="docutils literal notranslate"><span class="pre">sym_function()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.positive_part"><code class="docutils literal notranslate"><span class="pre">positive_part()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.eye"><code class="docutils literal notranslate"><span class="pre">eye()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.I4"><code class="docutils literal notranslate"><span class="pre">I4()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.I4sym"><code class="docutils literal notranslate"><span class="pre">I4sym()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.P_vol"><code class="docutils literal notranslate"><span class="pre">P_vol()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.P_dev"><code class="docutils literal notranslate"><span class="pre">P_dev()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.isotropic"><code class="docutils literal notranslate"><span class="pre">isotropic()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.acoustic"><code class="docutils literal notranslate"><span class="pre">acoustic()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.to3d"><code class="docutils literal notranslate"><span class="pre">to3d()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.tensor.to2d"><code class="docutils literal notranslate"><span class="pre">to2d()</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

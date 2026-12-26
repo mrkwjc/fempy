@@ -1,0 +1,26 @@
+﻿fempy.assembly
+==============
+
+.. automodule:: fempy.assembly
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      energy
+      weak
+      residual
+      tangent
+      load
+      functional
+      average_stress
+      set_method
+      set_chunk_memory
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Matrix
+   

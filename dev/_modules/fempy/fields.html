@@ -1,0 +1,1585 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.fields - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <h1>Source code for fempy.fields</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Fields: values at the nodes, in the elements or at the Gauss points.</span>
+
+<span class="sd">A field holds the values of a quantity on a</span>
+<span class="sd">:class:`~fempy.domain.Domain`, such as a temperature, a displacement or a</span>
+<span class="sd">stress. There are three kinds of fields, by the points that hold the</span>
+<span class="sd">values:</span>
+
+<span class="sd">- :class:`nField`: values at the nodes, ``(nnode, *vshape)``. They are</span>
+<span class="sd">  interpolated in the elements by the shape functions.</span>
+<span class="sd">- :class:`eField`: values in the elements, ``(nelem, *vshape)``, constant</span>
+<span class="sd">  in each element.</span>
+<span class="sd">- :class:`gField`: values at the Gauss points, ``(nelem, ngauss,</span>
+<span class="sd">  *vshape)``.</span>
+
+<span class="sd">Here ``vshape`` is the shape of the value at one point: ``()`` for a</span>
+<span class="sd">scalar, ``(2,)`` for a vector in the plane and ``(3, 3)`` for a tensor.</span>
+<span class="sd">The solutions of the models are nFields. Their gradients, the strains and</span>
+<span class="sd">the stresses are gFields.</span>
+
+<span class="sd">The values are stored in the array ``data``. A field is indexed as this</span>
+<span class="sd">array, or by the name of a group. For example, ``u["left"]`` are the</span>
+<span class="sd">values at the nodes of the side, and ``u[:, 0]`` are the first</span>
+<span class="sd">components. Fields are not changed in place. Instead,</span>
+<span class="sd">``u.at["left"].set(0.0)`` is a copy with other values</span>
+<span class="sd">(:attr:`Field.at`).</span>
+
+<span class="sd">Calculations with fields use the following tools:</span>
+
+<span class="sd">- The operators ``+ - * / **``, ``@`` and the comparisons act at each</span>
+<span class="sd">  point. Thus, a scalar field scales the vectors or the tensors of</span>
+<span class="sd">  another field.</span>
+<span class="sd">- :meth:`Field.map` applies a function written for one point to all the</span>
+<span class="sd">  points. The functions of :mod:`fempy.tensor` take fields as they take</span>
+<span class="sd">  the values of one point.</span>
+<span class="sd">- :func:`grad` and :func:`div` are the derivatives of an nField.</span>
+<span class="sd">- :meth:`Field.min`, :meth:`Field.max`, :meth:`Field.sum` and</span>
+<span class="sd">  :meth:`Field.mean` reduce the values to one point.</span>
+<span class="sd">  :meth:`Field.integrate` and :attr:`Field.average` take the volumes</span>
+<span class="sd">  into account.</span>
+
+<span class="sd">In a calculation with fields of different kinds, nFields and eFields are</span>
+<span class="sd">brought to the Gauss points, which is exact. The transfers in the other</span>
+<span class="sd">direction lose a part of the information, so they are written out. These</span>
+<span class="sd">are ``onelems``, the means over the elements, and ``onnodes``, a</span>
+<span class="sd">projection to the nodes, such as that of a stress for a plot.</span>
+<span class="sd">:attr:`Field.onboundary` and :attr:`Field.onfaces` are the fields on the</span>
+<span class="sd">boundary and on the faces. The transfers are also functions of the same</span>
+<span class="sd">names, such as ``onnodes(f)``.</span>
+
+<span class="sd">Fields are pytrees (:class:`~fempy.pytree.Pytree`) of the values and of</span>
+<span class="sd">the domain. Therefore, they are passed to the functions transformed by</span>
+<span class="sd">JAX, which trace the coordinates of the nodes as well.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">operator</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy._jax</span><span class="w"> </span><span class="kn">import</span> <span class="n">jindex</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.pytree</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pytree</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_align</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Append unit axes to the array of lower rank (leading alignment)."""</span>
+    <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&lt;</span> <span class="n">b</span><span class="o">.</span><span class="n">ndim</span><span class="p">:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">shape</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)</span> <span class="o">*</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">ndim</span> <span class="o">-</span> <span class="n">a</span><span class="o">.</span><span class="n">ndim</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">b</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&lt;</span> <span class="n">a</span><span class="o">.</span><span class="n">ndim</span><span class="p">:</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">shape</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">ndim</span> <span class="o">-</span> <span class="n">b</span><span class="o">.</span><span class="n">ndim</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_promote</span><span class="p">(</span><span class="n">fields</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Fields of mixed kinds converted to gFields by exact transfers: node</span>
+<span class="sd">    fields interpolated (on the domain of the gField, or of the eField if</span>
+<span class="sd">    there is none: node fields share the root numbering, so this works for</span>
+<span class="sd">    subdomains, faces and boundaries, too), element fields broadcast. Lossy</span>
+<span class="sd">    transfers (from gFields, between node and element fields) stay</span>
+<span class="sd">    explicit.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">({</span><span class="nb">type</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">})</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span>
+    <span class="n">ref</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">gField</span><span class="p">)),</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ref</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">eField</span><span class="p">))</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">domain</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">nField</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">pshape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">nnode</span><span class="p">,):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"node field of another mesh"</span><span class="p">)</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="n">nField</span><span class="o">.</span><span class="n">_make</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">ongauss</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">eField</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">_topo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">d</span><span class="o">.</span><span class="n">_topo</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"element field on another domain; "</span>
+                                 <span class="s2">"transfer it explicitly"</span><span class="p">)</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">ongauss</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<div class="viewcode-block" id="Field">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.Field">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Field</span><span class="p">(</span><span class="n">Pytree</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Base class of :class:`nField`, :class:`eField` and :class:`gField`.</span>
+
+<span class="sd">    The base class holds what the fields share: the shapes, the indexing, the</span>
+<span class="sd">    operators, the reductions and the integrals.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    domain : Domain</span>
+<span class="sd">        Domain of the field.</span>
+<span class="sd">    value : array_like, default 0.0</span>
+<span class="sd">        Values at all the points, ``(*pshape, *vshape)``, or the value of one</span>
+<span class="sd">        point, ``(*vshape)``, for all of them.</span>
+<span class="sd">    dtype : optional</span>
+<span class="sd">        Type of the values. Default is the type of ``value``.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : array</span>
+<span class="sd">        Values, ``(*pshape, *vshape)``.</span>
+<span class="sd">    domain : Domain</span>
+<span class="sd">        Domain of the field.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If the value is a field.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The type of the values is kept. Thus, a field of the integer 0 takes</span>
+<span class="sd">    integers only. A field to be filled with numbers later starts with 0.0.</span>
+
+<span class="sd">    The operators act at each point. The fields on both sides have the same</span>
+<span class="sd">    points, or they are brought to the Gauss points (see</span>
+<span class="sd">    :mod:`fempy.fields`). Their values are aligned from the first axis, so</span>
+<span class="sd">    that a scalar field times a field of vectors is a field of vectors.</span>
+<span class="sd">    Numbers and arrays follow the rules of NumPy for ``data``, aligned from</span>
+<span class="sd">    the last axis. Thus, an array with the shape of the value at one point is</span>
+<span class="sd">    the same for all the points. A scalar field times a constant vector is</span>
+<span class="sd">    written with :meth:`map`. The operator ``@`` is the product of matrices</span>
+<span class="sd">    at each point.</span>
+
+<span class="sd">    The functions of NumPy and of :mod:`jax.numpy` take the array of a</span>
+<span class="sd">    field, ``f[:]``, not the field itself.</span>
+
+<span class="sd">    The comparisons, ``==`` included, give fields of truth values. Such a</span>
+<span class="sd">    field is not a condition for an ``if``, where it raises a ValueError.</span>
+<span class="sd">    The condition is written as ``(f == g)[:].all()``.</span>
+
+<span class="sd">    Fields of the same kind are combined if they have the same number of</span>
+<span class="sd">    points. Fields of related domains are not told apart. This is right for</span>
+<span class="sd">    the values at the nodes of a body and of its boundary, which belong</span>
+<span class="sd">    together. It is wrong for the values in the elements of two groups of</span>
+<span class="sd">    the same size, which do not.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A scalar field times a field of vectors, and a comparison, are computed</span>
+<span class="sd">    as follows:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy import nField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">    &gt;&gt;&gt; T = nField(d, 20.0 + d.x[:, 0])</span>
+<span class="sd">    &gt;&gt;&gt; u = nField(d, [0.0, 0.5])</span>
+<span class="sd">    &gt;&gt;&gt; u</span>
+<span class="sd">    nField(vshape=(2,), Domain(quad4, nelem=2, ndime=2))</span>
+<span class="sd">    &gt;&gt;&gt; print((T * u)["right"])</span>
+<span class="sd">    [[ 0. 11.]</span>
+<span class="sd">     [ 0. 11.]]</span>
+<span class="sd">    &gt;&gt;&gt; int((T &gt; 20.5).sum())</span>
+<span class="sd">    4</span>
+<span class="sd">    """</span>
+
+    <span class="n">_nprefix</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># number of leading (point) axes</span>
+    <span class="c1"># NumPy operands (np.float64 * field, array + field) defer to the</span>
+    <span class="c1"># field's operators instead of converting it to a plain array</span>
+    <span class="n">__array_ufunc__</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">domain</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Field</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"use transfers (onnodes, onelems, ongauss) to "</span>
+                            <span class="s2">"convert fields"</span><span class="p">)</span>
+        <span class="n">pshape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pshape</span><span class="p">(</span><span class="n">domain</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="c1"># a Python number gives a weakly typed array: its dtype made</span>
+        <span class="c1"># strong, or a compiled program taking the field compiles again</span>
+        <span class="c1"># once a computed (strong) field replaces it</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"weak_type"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">lax</span><span class="o">.</span><span class="n">convert_element_type</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="n">pshape</span><span class="p">)]</span> <span class="o">!=</span> <span class="n">pshape</span><span class="p">:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">pshape</span> <span class="o">+</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">domain</span> <span class="o">=</span> <span class="n">domain</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_pshape</span><span class="p">(</span><span class="n">domain</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">domain</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="nb">object</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">domain</span> <span class="o">=</span> <span class="n">data</span><span class="p">,</span> <span class="n">domain</span>
+        <span class="k">return</span> <span class="n">f</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_new</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">(vshape=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">vshape</span><span class="si">}</span><span class="s2">, "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="si">!r}</span><span class="s2">)"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__array__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+
+    <span class="c1"># ### Shapes</span>
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">shape</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Shape of ``data``, ``(*pshape, *vshape)``."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">pshape</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Shape of the points, such as ``(nelem, ngauss)``, the first axes of</span>
+<span class="sd">        ``data``."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="bp">self</span><span class="o">.</span><span class="n">_nprefix</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vshape</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Shape of the value at one point, the last axes of ``data``."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_nprefix</span><span class="p">:]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rank</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Order of the value as a tensor: 0 for a scalar, 1 for a vector and 2</span>
+<span class="sd">        for a stress."""</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">vshape</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dim</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Size of the last axis of the value, None for a scalar."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">vshape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">vshape</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ndim</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Number of the axes of ``data``."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">ndim</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dtype</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Type of the values."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">dtype</span>
+
+    <span class="c1"># ### Indexing</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ids</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">egroup</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ids</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">and</span> <span class="n">key</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ids</span><span class="p">(</span><span class="n">key</span><span class="p">[</span><span class="mi">0</span><span class="p">]),)</span> <span class="o">+</span> <span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="k">return</span> <span class="n">key</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Selected values, an array of JAX.</span>
+
+<span class="sd">        The key is one of ``data``, or starts with the name of a group: of</span>
+<span class="sd">        nodes (or of elements, for their nodes) for an nField, of elements</span>
+<span class="sd">        (or of nodes, for the elements with all their nodes in it) for an</span>
+<span class="sd">        eField and a gField.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">(</span><span class="n">key</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># (by __getitem__ it would not end: JAX takes indices past the</span>
+        <span class="c1"># end as the last one)</span>
+        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># (f == g is a field: an `if` of it would always be true)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the truth value of a field is ambiguous: reduce "</span>
+                         <span class="s2">"it, e.g. (f == g)[:].all()"</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Copies of the field with other values at some points.</span>
+
+<span class="sd">        As with the arrays of JAX, ``f.at[key].set(value)`` is a copy of the</span>
+<span class="sd">        field with the values set. The key is as in the indexing of the field,</span>
+<span class="sd">        including the names of groups. The other methods are:</span>
+
+<span class="sd">        - ``add``, ``multiply``, ``divide``, ``power``, ``min`` and ``max``,</span>
+<span class="sd">          which combine the present values with the given one;</span>
+<span class="sd">        - ``get``, which returns the values.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        The second component is set on the right side, and then 1 is added to</span>
+<span class="sd">        both components there:</span>
+
+<span class="sd">        &gt;&gt;&gt; from fempy import nField, shapes</span>
+<span class="sd">        &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">        &gt;&gt;&gt; u = nField(d, [0.0, 0.0]).at["right", 1].set(0.1)</span>
+<span class="sd">        &gt;&gt;&gt; print(u.at["right"].add(1.0)["right"])</span>
+<span class="sd">        [[1.  1.1]</span>
+<span class="sd">         [1.  1.1]]</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_At</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Field.subfield">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.Field.subfield">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">subfield</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the field on a part of the domain.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        key : str, array_like, slice or None</span>
+<span class="sd">            Elements of the part, as in :meth:`Domain.egroup</span>
+<span class="sd">            &lt;fempy.domain.Domain.egroup&gt;`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Field</span>
+<span class="sd">            Field of the same kind on ``domain[key]``.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        An nField keeps the values at all the nodes of the root. However, its</span>
+<span class="sd">        reductions and integrals are those of the part.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        The largest temperature on the whole domain and on its left half is:</span>
+
+<span class="sd">        &gt;&gt;&gt; from fempy import nField, shapes</span>
+<span class="sd">        &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">        &gt;&gt;&gt; d = d.with_groups(egroups={"left half": [0]})</span>
+<span class="sd">        &gt;&gt;&gt; T = nField(d, d.x[:, 0])</span>
+<span class="sd">        &gt;&gt;&gt; float(T.max()), float(T.subfield("left half").max())</span>
+<span class="sd">        (2.0, 1.0)</span>
+<span class="sd">        """</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">egroup</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">subdomain</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">ids</span><span class="p">])</span></div>
+
+
+    <span class="c1"># ### Arithmetic</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_binary</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="bp">self</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Field</span><span class="p">):</span>
+            <span class="n">base</span><span class="p">,</span> <span class="n">other</span> <span class="o">=</span> <span class="n">_promote</span><span class="p">([</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">other</span><span class="o">.</span><span class="n">pshape</span> <span class="o">!=</span> <span class="n">base</span><span class="o">.</span><span class="n">pshape</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"fields of different point shapes: "</span>
+                                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="o">.</span><span class="n">pshape</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">other</span><span class="o">.</span><span class="n">pshape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">_align</span><span class="p">(</span><span class="n">base</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">other</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">base</span><span class="o">.</span><span class="n">_new</span><span class="p">(</span><span class="n">op</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="k">if</span> <span class="n">reverse</span> <span class="k">else</span> <span class="n">op</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">add</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__radd__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__sub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">sub</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__rsub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">sub</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">mul</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__rmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">mul</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__truediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">truediv</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__rtruediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">truediv</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__pow__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">pow</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__rpow__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">pow</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__lt__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">lt</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__le__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">le</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__gt__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">gt</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__ge__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">ge</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">eq</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__ne__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_binary</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">ne</span><span class="p">)</span>
+
+    <span class="fm">__hash__</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__matmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Pointwise matrix product (other: field or constant)."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">matmul</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__rmatmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">matmul</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">),</span> <span class="n">other</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_new</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__pos__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__abs__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_new</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">))</span>
+
+    <span class="c1"># ### Pointwise functions</span>
+<div class="viewcode-block" id="Field.map">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.Field.map">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">map</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Apply a function of one point to all the points.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        fn : callable</span>
+<span class="sd">            Function ``fn(value, *args, **kwargs)`` of the value at one point,</span>
+<span class="sd">            ``(*vshape)``. It is vectorized by :func:`jax.vmap`, so it is</span>
+<span class="sd">            written with :mod:`jax.numpy`. It returns an array, or a tuple or</span>
+<span class="sd">            another pytree of arrays.</span>
+<span class="sd">        *args, **kwargs</span>
+<span class="sd">            Additional arguments. For a field, the function gets its value at</span>
+<span class="sd">            the point. Anything else is passed as it is.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Field</span>
+<span class="sd">            Field of the results, or a pytree of fields if the function returns</span>
+<span class="sd">            one. It is of the kind of this field, or a gField if fields of</span>
+<span class="sd">            different kinds are given.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the fields have different points.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        The vectors ``0.1 k n`` are computed from a field ``k`` and a constant</span>
+<span class="sd">        vector ``n``, followed by their lengths:</span>
+
+<span class="sd">        &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">        &gt;&gt;&gt; from fempy import eField, nField, shapes</span>
+<span class="sd">        &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">        &gt;&gt;&gt; k = eField(d, [10.0, 20.0])</span>
+<span class="sd">        &gt;&gt;&gt; s = k.map(lambda k, n: k * 0.1 * n, jnp.array([1.0, 0.0]))</span>
+<span class="sd">        &gt;&gt;&gt; print(s[:])</span>
+<span class="sd">        [[1. 0.]</span>
+<span class="sd">         [2. 0.]]</span>
+<span class="sd">        &gt;&gt;&gt; print(s.map(jnp.linalg.norm)[:])</span>
+<span class="sd">        [1. 2.]</span>
+<span class="sd">        """</span>
+        <span class="n">given</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="nb">dict</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">(</span><span class="n">args</span><span class="p">)),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">}</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">given</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">Field</span><span class="p">)]</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="n">_promote</span><span class="p">([</span><span class="bp">self</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">given</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">names</span><span class="p">])</span>
+        <span class="bp">self</span> <span class="o">=</span> <span class="n">fields</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">pshape</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pshape</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"map over fields of different point shapes"</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">point</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="o">*</span><span class="n">values</span><span class="p">):</span>
+            <span class="n">full</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">given</span><span class="p">,</span> <span class="o">**</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">values</span><span class="p">))}</span>
+            <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">full</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">))),</span>
+                      <span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">full</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">})</span>
+
+        <span class="n">flat</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="o">-</span><span class="mi">1</span><span class="p">,)</span> <span class="o">+</span> <span class="n">f</span><span class="o">.</span><span class="n">vshape</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">]</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="n">point</span><span class="p">)(</span><span class="o">*</span><span class="n">flat</span><span class="p">)</span>
+        <span class="n">pshape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pshape</span>
+        <span class="k">return</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+            <span class="k">lambda</span> <span class="n">o</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_new</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">pshape</span> <span class="o">+</span> <span class="n">o</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">:])),</span> <span class="n">out</span><span class="p">)</span></div>
+
+
+    <span class="c1"># ### Transfers</span>
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">onconec</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Values at the nodes of each element, an array ``(nelem, nenod,</span>
+<span class="sd">        *vshape)``.</span>
+
+<span class="sd">        The values of a field that is not an nField are first projected to the</span>
+<span class="sd">        nodes.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">onnodes</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">jconec</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">onfaces</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Field on the faces of all the elements.</span>
+
+<span class="sd">        It is as :attr:`onboundary`, but on ``domain.faces``. Thus, the values</span>
+<span class="sd">        on both sides of an interior face are known, such as for the jump of an</span>
+<span class="sd">        eField between two elements.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_onfaces</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">faces</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">onboundary</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Field on the boundary of the domain.</span>
+
+<span class="sd">        An nField has the same values there, as the boundary has the same</span>
+<span class="sd">        nodes. The values of an eField are those of the element of each face.</span>
+<span class="sd">        A gField is averaged over the elements first. Its values on the</span>
+<span class="sd">        boundary are thus the means of the elements there, not extrapolated</span>
+<span class="sd">        values.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        The mean temperature of the right side of a plate, and the integral</span>
+<span class="sd">        over the whole boundary, are:</span>
+
+<span class="sd">        &gt;&gt;&gt; from fempy import nField, shapes</span>
+<span class="sd">        &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">        &gt;&gt;&gt; T = nField(d, d.x[:, 0]).onboundary</span>
+<span class="sd">        &gt;&gt;&gt; float(T.subfield("right").average), float(T.integrate())</span>
+<span class="sd">        (2.0, 6.0)</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_onfaces</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">boundary</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_onfaces</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">faces</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">faces</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"domain of point elements has no faces"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">onelems</span><span class="o">.</span><span class="n">_onfaces</span><span class="p">(</span><span class="n">faces</span><span class="p">)</span><span class="o">.</span><span class="n">ongauss</span>
+
+    <span class="c1"># ### Reductions over the points</span>
+    <span class="c1"># (the methods of NumPy without its arguments: np.min(f) and others</span>
+    <span class="c1"># are errors, f.min() is per component)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_points</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The values at the points of the field's own domain."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_reduced</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">op</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_points</span><span class="p">(),</span> <span class="n">axis</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_nprefix</span><span class="p">)))</span>
+
+<div class="viewcode-block" id="Field.min">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.Field.min">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">min</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the smallest value over the points.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        array</span>
+<span class="sd">            Value ``(*vshape)``. For a scalar field it is a number, and for</span>
+<span class="sd">            others it holds one value for each component.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        The points of an nField are the nodes that its domain uses. This</span>
+<span class="sd">        matters for a part of a domain, such as its boundary, whose nFields</span>
+<span class="sd">        have values at all the nodes of the root in ``data``. The same holds</span>
+<span class="sd">        for :meth:`max`, :meth:`sum` and :meth:`mean`.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        The smallest and the largest coordinates of the nodes of a rectangle,</span>
+<span class="sd">        and the smallest ones on its right side, are:</span>
+
+<span class="sd">        &gt;&gt;&gt; from fempy import nField, shapes</span>
+<span class="sd">        &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">        &gt;&gt;&gt; u = nField(d, d.x[:])</span>
+<span class="sd">        &gt;&gt;&gt; print(u.min(), u.max())</span>
+<span class="sd">        [0. 0.] [2. 1.]</span>
+<span class="sd">        &gt;&gt;&gt; print(nField(d.boundary["right"], u[:]).min())</span>
+<span class="sd">        [2. 0.]</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reduced</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">min</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Field.max">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.Field.max">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the largest value over the points.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        array</span>
+<span class="sd">            Value ``(*vshape)``, one for each component (see :meth:`min`).</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reduced</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Field.sum">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.Field.sum">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the sum of the values at the points.</span>
+
+<span class="sd">        It is the total of values that belong to the points, such as forces at</span>
+<span class="sd">        the nodes. The total of a density, such as a body force, is its</span>
+<span class="sd">        integral, :meth:`integrate`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        array</span>
+<span class="sd">            Sum ``(*vshape)``, one for each component (see :meth:`min`).</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        A traction of 3 acts on the right side of a plate with the height 2.</span>
+<span class="sd">        The total of its forces at the nodes is:</span>
+
+<span class="sd">        &gt;&gt;&gt; from fempy import Load, shapes</span>
+<span class="sd">        &gt;&gt;&gt; d = shapes.rectangle(1.0, 2.0, nx=2, ny=4)</span>
+<span class="sd">        &gt;&gt;&gt; print(Load("right", [3.0, 0.0]).vector(d, 0.0).sum())</span>
+<span class="sd">        [6. 0.]</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reduced</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Field.mean">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.Field.mean">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the mean of the values at the points.</span>
+
+<span class="sd">        Each point counts the same. On a mesh of elements of different sizes,</span>
+<span class="sd">        the mean over the volume, :attr:`average`, differs from it.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        array</span>
+<span class="sd">            Mean ``(*vshape)``, one for each component (see :meth:`min`).</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        On two elements with the lengths 1 and 3, the two means differ:</span>
+
+<span class="sd">        &gt;&gt;&gt; from fempy import eField, shapes</span>
+<span class="sd">        &gt;&gt;&gt; d = shapes.grid([0.0, 1.0, 4.0], [0.0, 1.0])</span>
+<span class="sd">        &gt;&gt;&gt; e = eField(d, [0.0, 1.0])</span>
+<span class="sd">        &gt;&gt;&gt; float(e.mean()), float(e.average)</span>
+<span class="sd">        (0.5, 0.75)</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reduced</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">mean</span><span class="p">)</span></div>
+
+
+    <span class="c1"># ### Integrals</span>
+<div class="viewcode-block" id="Field.integrate">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.Field.integrate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">integrate</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the integral over the domain.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        array</span>
+<span class="sd">            Integral by the quadrature of the elements, ``(*vshape)``. It</span>
+<span class="sd">            includes the measure of the domain, such as the thickness of a</span>
+<span class="sd">            plate (:meth:`Domain.with_measure</span>
+<span class="sd">            &lt;fempy.domain.Domain.with_measure&gt;`).</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        The integral of ``x y`` over a rectangle is:</span>
+
+<span class="sd">        &gt;&gt;&gt; from fempy import shapes</span>
+<span class="sd">        &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">        &gt;&gt;&gt; xy = d.xg.map(lambda x: x[0] * x[1])</span>
+<span class="sd">        &gt;&gt;&gt; round(float(xy.integrate()), 12)</span>
+<span class="sd">        1.0</span>
+<span class="sd">        """</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ongauss</span><span class="o">.</span><span class="n">data</span>
+        <span class="n">w</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">_align</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">_gvol</span><span class="p">,</span> <span class="n">g</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">average</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Mean over the volume, ``(*vshape)``.</span>
+
+<span class="sd">        It is the integral divided by the volume, both with the measure of the</span>
+<span class="sd">        domain.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">integrate</span><span class="p">()</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">vol</span>
+
+<div class="viewcode-block" id="Field.preview">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.Field.preview">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">preview</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Show the field in the window of gmsh.</span>
+
+<span class="sd">        It needs gmsh with its graphical interface. A gField is shown by its</span>
+<span class="sd">        means over the elements.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        name : str, optional</span>
+<span class="sd">            Name of the field in the window. Default is the name of its class.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        fempy.io.write : Fields in a file.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.mesh</span><span class="w"> </span><span class="kn">import</span> <span class="n">preview</span>
+        <span class="n">preview</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="p">{</span><span class="n">name</span> <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">:</span> <span class="bp">self</span><span class="p">})</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="nField">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.nField">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">nField</span><span class="p">(</span><span class="n">Field</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Field of values at the nodes.</span>
+
+<span class="sd">    In the elements, the field is interpolated by their shape functions. The</span>
+<span class="sd">    solutions of the models are nFields.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    domain : Domain</span>
+<span class="sd">        Domain of the field.</span>
+<span class="sd">    value : array_like, default 0.0</span>
+<span class="sd">        Values at the nodes, ``(nnode, *vshape)``, or the value of one node,</span>
+<span class="sd">        ``(*vshape)``, for all of them.</span>
+<span class="sd">    dtype : optional</span>
+<span class="sd">        Type of the values. Default is the type of ``value``.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    Field : The indexing, the operators, the reductions and the integrals.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The nodes are those of the root of the domain, also if the domain is a</span>
+<span class="sd">    part of it, such as its boundary. Thus, an nField of a body is also an</span>
+<span class="sd">    nField of its parts, with the same values.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A displacement and a temperature on a rectangle are created as follows:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy import nField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">    &gt;&gt;&gt; u = nField(d, [0.0, 0.0])</span>
+<span class="sd">    &gt;&gt;&gt; u.shape, u.vshape</span>
+<span class="sd">    ((6, 2), (2,))</span>
+<span class="sd">    &gt;&gt;&gt; T = nField(d, 20.0 + d.x[:, 0])</span>
+<span class="sd">    &gt;&gt;&gt; print(T["right"])</span>
+<span class="sd">    [22. 22.]</span>
+<span class="sd">    """</span>
+
+    <span class="n">_nprefix</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_pshape</span><span class="p">(</span><span class="n">domain</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">domain</span><span class="o">.</span><span class="n">nnode</span><span class="p">,)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ids</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">ngroup</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_points</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># the nodes of the elements: the data have those of the root</span>
+        <span class="n">nodes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">nodes</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">nnode</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">jindex</span><span class="p">(</span><span class="n">nodes</span><span class="p">)]</span>
+
+<div class="viewcode-block" id="nField.subfield">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.nField.subfield">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">subfield</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+        <span class="c1"># (the values are shared: the numbers of the nodes are the root's)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">subdomain</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">onnodes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Field itself."""</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ongauss</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Values at the Gauss points, interpolated by the shape functions."""</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span>
+        <span class="k">return</span> <span class="n">gField</span><span class="o">.</span><span class="n">_make</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">etype</span><span class="o">.</span><span class="n">interp</span><span class="p">)(</span><span class="bp">self</span><span class="o">.</span><span class="n">onconec</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">onelems</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Means over the elements of the values at the Gauss points, as in</span>
+<span class="sd">        :attr:`gField.onelems`."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ongauss</span><span class="o">.</span><span class="n">onelems</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_onfaces</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">faces</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">faces</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"domain of point elements has no faces"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="eField">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.eField">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">eField</span><span class="p">(</span><span class="n">Field</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Field of one value in each element.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    domain : Domain</span>
+<span class="sd">        Domain of the field.</span>
+<span class="sd">    value : array_like, default 0.0</span>
+<span class="sd">        Values in the elements, ``(nelem, *vshape)``, or the value of one</span>
+<span class="sd">        element, ``(*vshape)``, for all of them.</span>
+<span class="sd">    dtype : optional</span>
+<span class="sd">        Type of the values. Default is the type of ``value``.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    Field : The indexing, the operators, the reductions and the integrals.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A modulus takes another value in a group of elements:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy import eField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(3.0, 1.0, nx=3, ny=1)</span>
+<span class="sd">    &gt;&gt;&gt; d = d.with_groups(egroups={"stiff": [1]})</span>
+<span class="sd">    &gt;&gt;&gt; E = eField(d, 10.0).at["stiff"].set(200.0)</span>
+<span class="sd">    &gt;&gt;&gt; print(E[:])</span>
+<span class="sd">    [ 10. 200.  10.]</span>
+<span class="sd">    """</span>
+
+    <span class="n">_nprefix</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_pshape</span><span class="p">(</span><span class="n">domain</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">domain</span><span class="o">.</span><span class="n">nelem</span><span class="p">,)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">onelems</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Field itself."""</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ongauss</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Values at the Gauss points, the same in each element."""</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span>
+                                <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">nelem</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">ngauss</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">vshape</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">gField</span><span class="o">.</span><span class="n">_make</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">onnodes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Values projected to the nodes, as by :attr:`gField.onnodes`: the</span>
+<span class="sd">        means over the elements at each node."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ongauss</span><span class="o">.</span><span class="n">onnodes</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_onfaces</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">faces</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">faces</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"domain of point elements has no faces"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">jindex</span><span class="p">(</span><span class="n">faces</span><span class="o">.</span><span class="n">pelem</span><span class="p">)])</span></div>
+
+
+
+<div class="viewcode-block" id="gField">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.gField">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">gField</span><span class="p">(</span><span class="n">Field</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Field of values at the Gauss points.</span>
+
+<span class="sd">    The gradients of nFields, the strains and the stresses are gFields.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    domain : Domain</span>
+<span class="sd">        Domain of the field.</span>
+<span class="sd">    value : array_like, default 0.0</span>
+<span class="sd">        Values at the Gauss points, ``(nelem, ngauss, *vshape)``, or the</span>
+<span class="sd">        value of one point, ``(*vshape)``, for all of them. An array</span>
+<span class="sd">        ``(nelem,)`` of one value per element would be taken as a vector at</span>
+<span class="sd">        each point. Such values are given as ``eField(domain,</span>
+<span class="sd">        value).ongauss``.</span>
+<span class="sd">    dtype : optional</span>
+<span class="sd">        Type of the values. Default is the type of ``value``.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    Field : The indexing, the operators, the reductions and the integrals.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The gradient of an nField is a gField:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy import grad, nField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">    &gt;&gt;&gt; g = grad(nField(d, 3.0 * d.x[:, 0]))</span>
+<span class="sd">    &gt;&gt;&gt; g</span>
+<span class="sd">    gField(vshape=(2,), Domain(quad4, nelem=2, ndime=2))</span>
+<span class="sd">    &gt;&gt;&gt; g.shape</span>
+<span class="sd">    (2, 4, 2)</span>
+<span class="sd">    """</span>
+
+    <span class="n">_nprefix</span> <span class="o">=</span> <span class="mi">2</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_pshape</span><span class="p">(</span><span class="n">domain</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">domain</span><span class="o">.</span><span class="n">nelem</span><span class="p">,</span> <span class="n">domain</span><span class="o">.</span><span class="n">ngauss</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ongauss</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Field itself."""</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">onelems</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Means over the elements, weighted by the volume with the measure of</span>
+<span class="sd">        the domain."""</span>
+        <span class="n">w</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">_align</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">_gvol</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">eField</span><span class="o">.</span><span class="n">_make</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">onnodes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Values projected to the nodes, such as those of a stress for a</span>
+<span class="sd">        plot.</span>
+
+<span class="sd">        The value at the node :math:`i` is a weighted mean of the values at the</span>
+<span class="sd">        Gauss points :math:`g` of its elements,</span>
+
+<span class="sd">        .. math::</span>
+
+<span class="sd">            f_i = \frac{\sum_g |N_i(\mathbf{x}_g)|\, w_g\, f_g}</span>
+<span class="sd">                       {\sum_g |N_i(\mathbf{x}_g)|\, w_g},</span>
+
+<span class="sd">        with the shape functions :math:`N_i` and the volumes :math:`w_g` of the</span>
+<span class="sd">        points in the mesh. For linear elements, this is the lumped projection</span>
+<span class="sd">        in :math:`L_2`. The mean has positive weights for all the elements, so</span>
+<span class="sd">        that the values stay between those at the Gauss points. The values are</span>
+<span class="sd">        smoothed, so a linear field is not reproduced at the boundary.</span>
+
+<span class="sd">        The nodes that the domain does not use are 0. At the interface of two</span>
+<span class="sd">        materials, the values of both are mixed. They are kept apart by a</span>
+<span class="sd">        projection for each material, such as ``f.subfield("steel").onnodes``.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        A field that is 1 and 3 in two elements is projected to the nodes, on</span>
+<span class="sd">        the whole domain and on the first element only:</span>
+
+<span class="sd">        &gt;&gt;&gt; from fempy import eField, shapes</span>
+<span class="sd">        &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">        &gt;&gt;&gt; d = d.with_groups(egroups={"a": [0], "b": [1]})</span>
+<span class="sd">        &gt;&gt;&gt; f = eField(d, [1.0, 3.0]).ongauss</span>
+<span class="sd">        &gt;&gt;&gt; print(f.onnodes[:])</span>
+<span class="sd">        [1. 1. 2. 2. 3. 3.]</span>
+<span class="sd">        &gt;&gt;&gt; print(f.subfield("a").onnodes[:])</span>
+<span class="sd">        [1. 1. 1. 1. 0. 0.]</span>
+<span class="sd">        """</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">etype</span><span class="o">.</span><span class="n">gshp</span><span class="p">)[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">d</span><span class="o">.</span><span class="n">_gvol0</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>  <span class="c1"># (e, g, n)</span>
+        <span class="n">en</span> <span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"egn,eg...-&gt;en..."</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">num</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">d</span><span class="o">.</span><span class="n">nnode</span><span class="p">,)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">vshape</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">jconec</span>
+        <span class="n">num</span> <span class="o">=</span> <span class="n">num</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">en</span><span class="p">)</span>
+        <span class="n">den</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">nnode</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+        <span class="n">den</span><span class="p">,</span> <span class="n">num</span> <span class="o">=</span> <span class="n">_align</span><span class="p">(</span><span class="n">den</span><span class="p">,</span> <span class="n">num</span><span class="p">)</span>
+        <span class="n">safe</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">den</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">den</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">nField</span><span class="o">.</span><span class="n">_make</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">den</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">num</span> <span class="o">/</span> <span class="n">safe</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_At</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">field</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">field</span> <span class="o">=</span> <span class="n">field</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_AtRef</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">field</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">_key</span><span class="p">(</span><span class="n">key</span><span class="p">))</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_AtRef</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">field</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">key</span> <span class="o">=</span> <span class="n">field</span><span class="p">,</span> <span class="n">key</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_apply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">_new</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">method</span><span class="p">)(</span><span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="s2">"set"</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="s2">"add"</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">multiply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="s2">"multiply"</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">divide</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="s2">"divide"</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">power</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="s2">"power"</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">min</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="s2">"min"</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="s2">"max"</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+
+<span class="c1"># ### Functions</span>
+<div class="viewcode-block" id="onnodes">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.onnodes">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">onnodes</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Project a field to the nodes, as ``f.onnodes``."""</span>
+    <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">onnodes</span></div>
+
+
+
+<div class="viewcode-block" id="onelems">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.onelems">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">onelems</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the means of a field over the elements, as ``f.onelems``."""</span>
+    <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">onelems</span></div>
+
+
+
+<div class="viewcode-block" id="ongauss">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.ongauss">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">ongauss</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the values of a field at the Gauss points, as ``f.ongauss``."""</span>
+    <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">ongauss</span></div>
+
+
+
+<div class="viewcode-block" id="onconec">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.onconec">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">onconec</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the values of a field at the nodes of each element, as</span>
+<span class="sd">    ``f.onconec``."""</span>
+    <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">onconec</span></div>
+
+
+
+<div class="viewcode-block" id="onfaces">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.onfaces">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">onfaces</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return a field on the faces of all the elements, as ``f.onfaces``."""</span>
+    <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">onfaces</span></div>
+
+
+
+<div class="viewcode-block" id="onboundary">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.onboundary">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">onboundary</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return a field on the boundary of its domain, as ``f.onboundary``."""</span>
+    <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">onboundary</span></div>
+
+
+
+<div class="viewcode-block" id="integrate">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.integrate">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">integrate</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Integrate a field over its domain, as ``f.integrate()``."""</span>
+    <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">integrate</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="grad">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.grad">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">grad</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Compute the gradient of an nField.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    f : nField</span>
+<span class="sd">        Field, with values of any shape.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    gField</span>
+<span class="sd">        Derivatives at the Gauss points, with the axis of the coordinates</span>
+<span class="sd">        last, ``(nelem, ngauss, *vshape, ndime)``. For a vector, they are</span>
+<span class="sd">        :math:`\partial u_i / \partial x_j`. On elements of fewer dimensions</span>
+<span class="sd">        than the space, such as on a boundary, the gradient is its part</span>
+<span class="sd">        tangent to the elements.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If the field is not an nField.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The displacement of a simple shear is ``u = (0.1 y, 0)``. Its gradient</span>
+<span class="sd">    at the first Gauss point is:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import grad, nField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">    &gt;&gt;&gt; u = nField(d, d.x[:] @ np.array([[0.0, 0.0], [0.1, 0.0]]))</span>
+<span class="sd">    &gt;&gt;&gt; print(grad(u)[0, 0].round(12))</span>
+<span class="sd">    [[0.  0.1]</span>
+<span class="sd">     [0.  0. ]]</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">nField</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"grad needs an nField (use onnodes first)"</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">domain</span>
+
+    <span class="k">return</span> <span class="n">gField</span><span class="o">.</span><span class="n">_make</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">etype</span><span class="o">.</span><span class="n">grad</span><span class="p">)(</span><span class="n">d</span><span class="o">.</span><span class="n">_ecoors</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">onconec</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="div">
+<a class="viewcode-back" href="../../api/generated/fempy.fields.html#fempy.fields.div">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">div</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Compute the divergence of an nField.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    f : nField</span>
+<span class="sd">        Field of vectors or of tensors, with the size ``ndime`` of the last</span>
+<span class="sd">        axis.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    gField</span>
+<span class="sd">        Divergence at the Gauss points. It is :math:`\partial u_i /</span>
+<span class="sd">        \partial x_i` for a vector, and :math:`\partial \sigma_{ij} /</span>
+<span class="sd">        \partial x_j` for a tensor.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the last axis of the values does not have the size ``ndime``.</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If the field is not an nField.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The divergence of the position vector in the plane is 2:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy import div, nField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=2, ny=1)</span>
+<span class="sd">    &gt;&gt;&gt; print(div(nField(d, d.x[:])).average.round(12))</span>
+<span class="sd">    2.0</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">f</span><span class="o">.</span><span class="n">vshape</span> <span class="ow">or</span> <span class="n">f</span><span class="o">.</span><span class="n">vshape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">f</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">ndime</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"div needs the last value axis of size ndime"</span><span class="p">)</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">grad</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">g</span><span class="o">.</span><span class="n">_new</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=-</span><span class="mi">2</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=-</span><span class="mi">1</span><span class="p">))</span></div>
+
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Field"</span><span class="p">,</span> <span class="s2">"nField"</span><span class="p">,</span> <span class="s2">"eField"</span><span class="p">,</span> <span class="s2">"gField"</span><span class="p">,</span> <span class="s2">"grad"</span><span class="p">,</span> <span class="s2">"div"</span><span class="p">,</span>
+           <span class="s2">"integrate"</span><span class="p">,</span> <span class="s2">"onnodes"</span><span class="p">,</span> <span class="s2">"onelems"</span><span class="p">,</span> <span class="s2">"ongauss"</span><span class="p">,</span> <span class="s2">"onconec"</span><span class="p">,</span>
+           <span class="s2">"onfaces"</span><span class="p">,</span> <span class="s2">"onboundary"</span><span class="p">]</span>
+</pre></div>
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

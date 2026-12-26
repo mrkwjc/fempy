@@ -1,0 +1,1272 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.io - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <h1>Source code for fempy.io</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Files: meshes and fields for other programs, and exact saves.</span>
+
+<span class="sd">Two kinds of files are kept apart:</span>
+
+<span class="sd">- Files for viewing and for other programs, such as ParaView, VisIt,</span>
+<span class="sd">  PyVista or gmsh. :func:`write` writes the mesh of a domain and fields to</span>
+<span class="sd">  such files. :func:`read` reads the meshes of other programs, by gmsh.</span>
+<span class="sd">  These files are views of the data. What they hold is converted to their</span>
+<span class="sd">  formats and does not come back exactly.</span>
+<span class="sd">- Exact saves. :func:`save` keeps a domain and fields exactly, in a NumPy</span>
+<span class="sd">  archive. :func:`load` gives them back. It also loads the files of</span>
+<span class="sd">  :meth:`Analysis.save`.</span>
+
+<span class="sd">The format of a written file follows from its extension:</span>
+
+<span class="sd">- ".vtu": the VTK XML format of an unstructured grid, for one step.</span>
+<span class="sd">- ".pvd": a series of steps. Each step is one ".vtu" file in a directory</span>
+<span class="sd">  next to the ".pvd" file, named as this file without the extension. The</span>
+<span class="sd">  ".pvd" file lists the steps with their times.</span>
+<span class="sd">- ".xdmf": a series in the XDMF format. The data are in an HDF5 file of</span>
+<span class="sd">  the same name with the extension ".h5". The mesh and what is the same in</span>
+<span class="sd">  all the steps are stored once. This format needs h5py (``pip install</span>
+<span class="sd">  "fempy[xdmf]"``) and does not take cubic elements.</span>
+<span class="sd">- ".msh": a file of gmsh. It needs gmsh (``pip install "fempy[mesh]"``)</span>
+<span class="sd">  and opens in the window of gmsh (see :mod:`fempy.mesh`).</span>
+
+<span class="sd">:func:`read` reads, by gmsh, the following files:</span>
+
+<span class="sd">- The ".msh" files of gmsh.</span>
+<span class="sd">- Geometry files, such as ".geo" and CAD files such as ".step". They are</span>
+<span class="sd">  meshed if they hold no mesh.</span>
+<span class="sd">- The meshes of other programs, such as ".unv", ".med", ".bdf", ".vtk"</span>
+<span class="sd">  and ".mesh".</span>
+
+<span class="sd">An analysis writes its recorded results in the same formats, by</span>
+<span class="sd">:meth:`Analysis.write`.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">xml.sax.saxutils</span><span class="w"> </span><span class="kn">import</span> <span class="n">quoteattr</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># VTK node k of an element is fempy node _PERM[k] (fempy order = gmsh's)</span>
+<span class="n">_HEXA20</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span>
+           <span class="mi">14</span><span class="p">,</span> <span class="mi">15</span><span class="p">]</span>
+<span class="n">_PERM</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"tetr10"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span>
+         <span class="s2">"tetr20"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span>
+                    <span class="mi">17</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">16</span><span class="p">],</span>
+         <span class="s2">"hexa20"</span><span class="p">:</span> <span class="n">_HEXA20</span><span class="p">,</span>
+         <span class="s2">"hexa27"</span><span class="p">:</span> <span class="n">_HEXA20</span> <span class="o">+</span> <span class="p">[</span><span class="mi">22</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">26</span><span class="p">]}</span>
+<span class="c1"># fempy element -&gt; VTK cell type (cubic: VTK_CUBIC_LINE and the Lagrange</span>
+<span class="c1"># cells, whose degree follows from the number of nodes)</span>
+<span class="n">_VTK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"point"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"line2"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"line3"</span><span class="p">:</span> <span class="mi">21</span><span class="p">,</span> <span class="s2">"line4"</span><span class="p">:</span> <span class="mi">35</span><span class="p">,</span>
+        <span class="s2">"tria3"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"tria6"</span><span class="p">:</span> <span class="mi">22</span><span class="p">,</span> <span class="s2">"tria10"</span><span class="p">:</span> <span class="mi">69</span><span class="p">,</span>
+        <span class="s2">"quad4"</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"quad8"</span><span class="p">:</span> <span class="mi">23</span><span class="p">,</span> <span class="s2">"quad9"</span><span class="p">:</span> <span class="mi">28</span><span class="p">,</span>
+        <span class="s2">"tetr4"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"tetr10"</span><span class="p">:</span> <span class="mi">24</span><span class="p">,</span> <span class="s2">"tetr20"</span><span class="p">:</span> <span class="mi">71</span><span class="p">,</span>
+        <span class="s2">"hexa8"</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"hexa20"</span><span class="p">:</span> <span class="mi">25</span><span class="p">,</span> <span class="s2">"hexa27"</span><span class="p">:</span> <span class="mi">29</span><span class="p">}</span>
+<span class="c1"># fempy element -&gt; XDMF topology and its NodesPerElement (node order: VTK's)</span>
+<span class="n">_XDMF</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"point"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Polyvertex"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"line2"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Polyline"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+         <span class="s2">"line3"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Edge_3"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"tria3"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Triangle"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+         <span class="s2">"tria6"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Triangle_6"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"quad4"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Quadrilateral"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+         <span class="s2">"quad8"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Quadrilateral_8"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+         <span class="s2">"quad9"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Quadrilateral_9"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+         <span class="s2">"tetr4"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Tetrahedron"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"tetr10"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Tetrahedron_10"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+         <span class="s2">"hexa8"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Hexahedron"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"hexa20"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Hexahedron_20"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+         <span class="s2">"hexa27"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Hexahedron_27"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)}</span>
+<span class="n">_FORMAT</span><span class="p">,</span> <span class="n">_VERSION</span> <span class="o">=</span> <span class="s2">"fempy.fields"</span><span class="p">,</span> <span class="mi">1</span>  <span class="c1"># of save / load</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_vtk_conec</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Connectivity of domain d in VTK node order and the VTK cell type."""</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_VTK</span><span class="p">:</span>  <span class="c1"># pragma: no cover (all fempy elements are)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no VTK cell for </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> elements"</span><span class="p">)</span>
+    <span class="n">conec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">conec</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_PERM</span><span class="p">:</span>
+        <span class="n">conec</span> <span class="o">=</span> <span class="n">conec</span><span class="p">[:,</span> <span class="n">_PERM</span><span class="p">[</span><span class="n">name</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">conec</span><span class="p">,</span> <span class="n">_VTK</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+
+
+<span class="c1"># ### Field data</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_check</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">general</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Whether field f is point data (an nField) or cell data (eField,</span>
+<span class="sd">    gField) of domain d; errors if it is not a field, does not fit d or</span>
+<span class="sd">    (not general: gmsh) its values are not scalars, vectors or tensors</span>
+<span class="sd">    up to 3D."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">nField</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">Field</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: need a field, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">point</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">nField</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">nnode</span> <span class="k">if</span> <span class="n">point</span> <span class="k">else</span> <span class="n">d</span><span class="o">.</span><span class="n">nelem</span>
+    <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">pshape</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="p">(</span><span class="n">n</span><span class="p">,):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> of shape </span><span class="si">{</span><span class="n">f</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> "</span>
+                         <span class="sa">f</span><span class="s2">"does not fit the domain (</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> "</span>
+                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'nodes'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">point</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'elements'</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="n">vs</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">vshape</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">general</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">vs</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">and</span> <span class="nb">sum</span><span class="p">(</span><span class="n">vs</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">3</span>
+            <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">vs</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="nb">max</span><span class="p">(</span><span class="n">vs</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">3</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: values of shape </span><span class="si">{</span><span class="n">vs</span><span class="si">}</span><span class="s2"> are not supported "</span>
+                         <span class="s2">"(scalars, vectors and tensors up to 3D)"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">point</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_values</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">general</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    (point, values): whether field f on domain d is point data (an</span>
+<span class="sd">    nField) or cell data (eField; gField: element means), and its values</span>
+<span class="sd">    (n, ncomp): scalars 1, vectors up to 3 components padded to 3,</span>
+<span class="sd">    tensors up to 3 x 3 padded to 9; other values flattened (general) or</span>
+<span class="sd">    an error (gmsh).</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">gField</span>
+    <span class="n">point</span> <span class="o">=</span> <span class="n">_check</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">general</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">gField</span><span class="p">):</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">onelems</span>  <span class="c1"># element means</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">vs</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="n">f</span><span class="o">.</span><span class="n">vshape</span>
+    <span class="k">if</span> <span class="n">vs</span> <span class="o">==</span> <span class="p">():</span>
+        <span class="k">return</span> <span class="n">point</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">vs</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">vs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">v</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[:,</span> <span class="p">:</span><span class="n">vs</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">=</span> <span class="n">v</span>
+        <span class="k">return</span> <span class="n">point</span><span class="p">,</span> <span class="n">out</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">vs</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="nb">max</span><span class="p">(</span><span class="n">vs</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">v</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[:,</span> <span class="p">:</span><span class="n">vs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">:</span><span class="n">vs</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">=</span> <span class="n">v</span>
+        <span class="k">return</span> <span class="n">point</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">point</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_groups</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The groups of d as 0/1 masks: (point data, cell data) lists of</span>
+<span class="sd">    (name, (n, 1) uint8)."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">masks</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">ids</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+            <span class="n">m</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ids</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="sa">f</span><span class="s2">"group:</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">m</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">out</span>
+    <span class="k">return</span> <span class="n">masks</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">ngroups</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">nnode</span><span class="p">),</span> <span class="n">masks</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">egroups</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">nelem</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_times</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">times</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The n times of field 'name' (default 0, 1, ...) as a 1D array."""</span>
+    <span class="n">ts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">times</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">ts</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> steps, </span><span class="si">{</span><span class="n">ts</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> times"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ts</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_steps</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="n">times</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    (times, steps, static): the times of the steps (None: no lists, one</span>
+<span class="sd">    step), for each a list of (name, field): the fields of the lists at</span>
+<span class="sd">    that step and the fields 'static', which are not lists and have no</span>
+<span class="sd">    time (in every step); see the module. Empty lists are left out.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">times</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"times must be a dict: field name -&gt; times"</span><span class="p">)</span>
+    <span class="n">times</span> <span class="o">=</span> <span class="n">times</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="n">fields</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">f</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">fields</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+              <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)}</span>
+    <span class="n">series</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># name -&gt; (times, fields)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">or</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">times</span><span class="p">:</span>
+            <span class="n">fs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="k">else</span> <span class="p">[</span><span class="n">f</span><span class="p">]</span>
+            <span class="n">series</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">_times</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fs</span><span class="p">),</span> <span class="n">times</span><span class="p">),</span> <span class="n">fs</span><span class="p">)</span>
+    <span class="n">static</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">fields</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">series</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">series</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">())],</span> <span class="n">static</span>
+    <span class="n">tss</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">series</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">tss</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tss</span><span class="p">):</span>
+        <span class="n">ts</span> <span class="o">=</span> <span class="n">tss</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>  <span class="c1"># by position (repeated times allowed)</span>
+        <span class="n">at</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">fs</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span> <span class="ow">in</span> <span class="n">series</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="n">series</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">t</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: repeated times (series of "</span>
+                                 <span class="s2">"different times are matched by time)"</span><span class="p">)</span>
+        <span class="n">ts</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">x</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tss</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">tolist</span><span class="p">()})</span>
+        <span class="n">at</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">fs</span><span class="p">))</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">ts</span><span class="p">]</span>
+              <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span> <span class="ow">in</span> <span class="n">series</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ts</span><span class="p">)):</span>
+        <span class="n">step</span> <span class="o">=</span> <span class="p">[(</span><span class="n">name</span><span class="p">,</span> <span class="n">at</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">at</span> <span class="k">else</span> <span class="n">f</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+        <span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">([(</span><span class="n">name</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">step</span> <span class="k">if</span> <span class="n">f</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">ts</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">static</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_data</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">groups</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Point and cell data of a step (list of (name, field)): lists of</span>
+<span class="sd">    (name, (n, ncomp))."""</span>
+    <span class="n">pdata</span><span class="p">,</span> <span class="n">cdata</span> <span class="o">=</span> <span class="n">_groups</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="k">if</span> <span class="n">groups</span> <span class="k">else</span> <span class="p">([],</span> <span class="p">[])</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">step</span><span class="p">:</span>
+        <span class="n">point</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">_values</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="p">(</span><span class="n">pdata</span> <span class="k">if</span> <span class="n">point</span> <span class="k">else</span> <span class="n">cdata</span><span class="p">)</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pdata</span><span class="p">,</span> <span class="n">cdata</span>
+
+
+<span class="c1"># ### VTU and PVD</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_vtk_type</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""VTK type name and the array as little-endian data VTK reads."""</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span>
+    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span> <span class="ow">and</span> <span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="s2">"fiu"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"data of type </span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2"> cannot be written"</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">newbyteorder</span><span class="p">(</span><span class="s2">"&lt;"</span><span class="p">))</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"f"</span><span class="p">:</span> <span class="s2">"Float"</span><span class="p">,</span> <span class="s2">"i"</span><span class="p">:</span> <span class="s2">"Int"</span><span class="p">,</span> <span class="s2">"u"</span><span class="p">:</span> <span class="s2">"UInt"</span><span class="p">}[</span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span><span class="p">]</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}{</span><span class="mi">8</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">a</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_VTU</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""XML of a VTK file with its data arrays: appended raw binary data</span>
+<span class="sd">    (binary) or text in the XML."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">binary</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">binary</span> <span class="o">=</span> <span class="n">binary</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">offset</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">array</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ncomp</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ntuples</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="n">typ</span><span class="p">,</span> <span class="n">a</span> <span class="o">=</span> <span class="n">_vtk_type</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+        <span class="n">attrs</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'type="</span><span class="si">{</span><span class="n">typ</span><span class="si">}</span><span class="s1">"'</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">attrs</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" Name=</span><span class="si">{</span><span class="n">quoteattr</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">if</span> <span class="n">ncomp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">attrs</span> <span class="o">+=</span> <span class="sa">f</span><span class="s1">' NumberOfComponents="</span><span class="si">{</span><span class="n">ncomp</span><span class="si">}</span><span class="s1">"'</span>
+        <span class="k">if</span> <span class="n">ntuples</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">attrs</span> <span class="o">+=</span> <span class="sa">f</span><span class="s1">' NumberOfTuples="</span><span class="si">{</span><span class="n">ntuples</span><span class="si">}</span><span class="s1">"'</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">binary</span><span class="p">:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="n">xml</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s1">'&lt;DataArray </span><span class="si">{</span><span class="n">attrs</span><span class="si">}</span><span class="s1"> format="appended" '</span>
+                   <span class="sa">f</span><span class="s1">'offset="</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">offset</span><span class="si">}</span><span class="s1">"/&gt;'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">offset</span> <span class="o">+=</span> <span class="mi">8</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>  <span class="c1"># UInt64 byte count + data</span>
+            <span class="k">return</span> <span class="n">xml</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">ndim</span> <span class="k">else</span> <span class="p">[[</span><span class="n">a</span><span class="o">.</span><span class="n">item</span><span class="p">()]]</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">r</span><span class="p">))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s1">'&lt;DataArray </span><span class="si">{</span><span class="n">attrs</span><span class="si">}</span><span class="s1"> format="ascii"&gt;</span><span class="se">\n</span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="se">\n</span><span class="s1">&lt;/DataArray&gt;'</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">xml</span><span class="p">):</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
+            <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">xml</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">binary</span><span class="p">:</span>
+                <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s1">'&lt;AppendedData encoding="raw"&gt;</span><span class="se">\n</span><span class="s1">_'</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span>
+                    <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint64</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"&lt;u8"</span><span class="p">)</span><span class="o">.</span><span class="n">tobytes</span><span class="p">())</span>
+                    <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+                <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\n</span><span class="s2">&lt;/AppendedData&gt;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"&lt;/VTKFile&gt;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_vtu</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">pdata</span><span class="p">,</span> <span class="n">cdata</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">binary</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One .vtu file: the mesh of d with point and cell data (lists of</span>
+<span class="sd">    (name, (n, ncomp))) and the time (as field data 'TimeValue')."""</span>
+    <span class="n">conec</span><span class="p">,</span> <span class="n">code</span> <span class="o">=</span> <span class="n">_vtk_conec</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">d</span><span class="o">.</span><span class="n">nnode</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">x</span><span class="p">[:,</span> <span class="p">:</span><span class="n">d</span><span class="o">.</span><span class="n">ndime</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">coors</span><span class="p">)</span>
+    <span class="n">nelem</span><span class="p">,</span> <span class="n">nenod</span> <span class="o">=</span> <span class="n">conec</span><span class="o">.</span><span class="n">shape</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">_VTU</span><span class="p">(</span><span class="n">binary</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">arrays</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">        </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span>
+                       <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">data</span><span class="p">)</span>
+
+    <span class="c1"># (the arrays in the order of the XML: appended offsets ascend)</span>
+    <span class="n">field</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">time</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">(</span>
+        <span class="s2">"</span><span class="se">\n</span><span class="s2">    &lt;FieldData&gt;</span><span class="se">\n</span><span class="s2">      "</span> <span class="o">+</span>
+        <span class="n">w</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">time</span><span class="p">)]),</span> <span class="s2">"TimeValue"</span><span class="p">,</span> <span class="n">ntuples</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span>
+        <span class="s2">"</span><span class="se">\n</span><span class="s2">    &lt;/FieldData&gt;"</span><span class="p">)</span>
+    <span class="n">pd</span><span class="p">,</span> <span class="n">cd</span> <span class="o">=</span> <span class="n">arrays</span><span class="p">(</span><span class="n">pdata</span><span class="p">),</span> <span class="n">arrays</span><span class="p">(</span><span class="n">cdata</span><span class="p">)</span>
+    <span class="n">xml</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s1">'&lt;?xml version="1.0"?&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'&lt;VTKFile type="UnstructuredGrid" version="1.0" '</span>
+        <span class="s1">'byte_order="LittleEndian" header_type="UInt64"&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="sa">f</span><span class="s1">'  &lt;UnstructuredGrid&gt;</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="sa">f</span><span class="s1">'    &lt;Piece NumberOfPoints="</span><span class="si">{</span><span class="n">d</span><span class="o">.</span><span class="n">nnode</span><span class="si">}</span><span class="s1">" NumberOfCells="</span><span class="si">{</span><span class="n">nelem</span><span class="si">}</span><span class="s1">"&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="sa">f</span><span class="s1">'      &lt;PointData&gt;</span><span class="si">{</span><span class="n">pd</span><span class="si">}</span><span class="se">\n</span><span class="s1">      &lt;/PointData&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="sa">f</span><span class="s1">'      &lt;CellData&gt;</span><span class="si">{</span><span class="n">cd</span><span class="si">}</span><span class="se">\n</span><span class="s1">      &lt;/CellData&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'      &lt;Points&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="sa">f</span><span class="s1">'        </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">ncomp</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'      &lt;/Points&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'      &lt;Cells&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="sa">f</span><span class="s1">'        </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">conec</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span><span class="w"> </span><span class="s2">"connectivity"</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="sa">f</span><span class="s1">'        </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">nelem</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">nenod</span><span class="p">,</span><span class="w"> </span><span class="s2">"offsets"</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="sa">f</span><span class="s1">'        </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">nelem</span><span class="p">,</span><span class="w"> </span><span class="n">code</span><span class="p">,</span><span class="w"> </span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">),</span><span class="w"> </span><span class="s2">"types"</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'      &lt;/Cells&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'    &lt;/Piece&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'  &lt;/UnstructuredGrid&gt;</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">w</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">xml</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_pvd</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">ts</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">binary</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A .pvd and its .vtu files in the directory &lt;stem&gt;/ next to it."""</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">folder</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">folder</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)))</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">ts</span><span class="p">,</span> <span class="n">steps</span><span class="p">)):</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">t</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">folder</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">0</span><span class="si">{</span><span class="n">width</span><span class="si">}</span><span class="s2">d</span><span class="si">}</span><span class="s2">.vtu"</span>
+        <span class="n">_write_vtu</span><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="o">*</span><span class="n">_data</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">groups</span><span class="p">),</span> <span class="n">time</span><span class="o">=</span><span class="n">t</span><span class="p">,</span>
+                   <span class="n">binary</span><span class="o">=</span><span class="n">binary</span><span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">'    &lt;DataSet timestep="</span><span class="si">{</span><span class="n">t</span><span class="si">!r}</span><span class="s1">" group="" part="0" '</span>
+                    <span class="sa">f</span><span class="s1">'file=</span><span class="si">{</span><span class="n">quoteattr</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">folder</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span><span class="si">}</span><span class="s1">/&gt;</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+        <span class="s1">'&lt;?xml version="1.0"?&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'&lt;VTKFile type="Collection" version="0.1" '</span>
+        <span class="s1">'byte_order="LittleEndian"&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'  &lt;Collection&gt;</span><span class="se">\n</span><span class="s1">'</span> <span class="o">+</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">+</span>
+        <span class="s1">'  &lt;/Collection&gt;</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'&lt;/VTKFile&gt;</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+
+
+<span class="c1"># ### XDMF</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_H5</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Arrays to an HDF5 file and their XDMF DataItems."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">h5</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">h5</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids</span> <span class="o">=</span> <span class="n">h5</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">item</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The DataItem of array a (n, ncomp), stored once per key."""</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">a</span> <span class="o">=</span> <span class="n">_vtk_type</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">a</span> <span class="o">=</span> <span class="n">a</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">ds</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"/a</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">h5</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">h5</span><span class="o">.</span><span class="n">create_dataset</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
+        <span class="n">typ</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"f"</span><span class="p">:</span> <span class="s2">"Float"</span><span class="p">,</span> <span class="s2">"i"</span><span class="p">:</span> <span class="s2">"Int"</span><span class="p">,</span> <span class="s2">"u"</span><span class="p">:</span> <span class="s2">"UInt"</span><span class="p">}[</span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span><span class="p">]</span>
+        <span class="n">dims</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+        <span class="n">xml</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s1">'&lt;DataItem DataType="</span><span class="si">{</span><span class="n">typ</span><span class="si">}</span><span class="s1">" Precision="</span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span><span class="si">}</span><span class="s1">" '</span>
+               <span class="sa">f</span><span class="s1">'Dimensions="</span><span class="si">{</span><span class="n">dims</span><span class="si">}</span><span class="s1">" Format="HDF"&gt;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">:</span><span class="si">{</span><span class="n">ds</span><span class="si">}</span><span class="s1">'</span>
+               <span class="s1">'&lt;/DataItem&gt;'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ids</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">xml</span>
+        <span class="k">return</span> <span class="n">xml</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_xdmf</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">ts</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">static</span><span class="p">,</span> <span class="n">groups</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""An XDMF file (a temporal collection of grids, or one grid) with the</span>
+<span class="sd">    data in &lt;stem&gt;.h5; the mesh, the groups and the fields 'static' (the</span>
+<span class="sd">    same in all steps) are stored once."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
+    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
+        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="s2">"writing .xdmf needs h5py: pip install h5py"</span><span class="p">)</span> \
+            <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_XDMF</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"XDMF has no </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> cells (write a .vtu or .pvd)"</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">conec</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_vtk_conec</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">d</span><span class="o">.</span><span class="n">nnode</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">x</span><span class="p">[:,</span> <span class="p">:</span><span class="n">d</span><span class="o">.</span><span class="n">ndime</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">coors</span><span class="p">)</span>
+    <span class="n">topo</span><span class="p">,</span> <span class="n">nodes</span> <span class="o">=</span> <span class="n">_XDMF</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">nodes</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">nodes</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s1">' NodesPerElement="</span><span class="si">{</span><span class="n">nodes</span><span class="si">}</span><span class="s1">"'</span>
+    <span class="n">kinds</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="s2">"Scalar"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"Vector"</span><span class="p">,</span> <span class="mi">9</span><span class="p">:</span> <span class="s2">"Tensor"</span><span class="p">}</span>
+    <span class="n">grids</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="c1"># (readable by HDF5 1.10 on, e.g. of older ParaView versions)</span>
+    <span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".h5"</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">,</span>
+                   <span class="n">libver</span><span class="o">=</span><span class="p">(</span><span class="s2">"earliest"</span><span class="p">,</span> <span class="s2">"v110"</span><span class="p">))</span> <span class="k">as</span> <span class="n">h5</span><span class="p">:</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">_H5</span><span class="p">(</span><span class="n">h5</span><span class="p">,</span> <span class="n">path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".h5"</span><span class="p">))</span>
+        <span class="n">mesh</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s1">'&lt;Geometry GeometryType="XYZ"&gt;</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">item</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">}</span><span class="s1">&lt;/Geometry&gt;'</span>
+                <span class="sa">f</span><span class="s1">'&lt;Topology TopologyType="</span><span class="si">{</span><span class="n">topo</span><span class="si">}</span><span class="s1">"</span><span class="si">{</span><span class="n">nodes</span><span class="si">}</span><span class="s1"> '</span>
+                <span class="sa">f</span><span class="s1">'NumberOfElements="</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">conec</span><span class="p">)</span><span class="si">}</span><span class="s1">"&gt;'</span>
+                <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">item</span><span class="p">(</span><span class="n">conec</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">))</span><span class="si">}</span><span class="s1">&lt;/Topology&gt;'</span><span class="p">)</span>
+        <span class="n">ng</span> <span class="o">=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">ngroups</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">egroups</span><span class="p">))</span> <span class="k">if</span> <span class="n">groups</span> <span class="k">else</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">ts</span><span class="p">,</span> <span class="n">steps</span><span class="p">)):</span>
+            <span class="n">pdata</span><span class="p">,</span> <span class="n">cdata</span> <span class="o">=</span> <span class="n">_data</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">groups</span><span class="p">)</span>  <span class="c1"># (groups first)</span>
+            <span class="n">attrs</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">center</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">ngc</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Node"</span><span class="p">,</span> <span class="n">pdata</span><span class="p">,</span> <span class="n">ng</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+                                      <span class="p">(</span><span class="s2">"Cell"</span><span class="p">,</span> <span class="n">cdata</span><span class="p">,</span> <span class="n">ng</span><span class="p">[</span><span class="mi">1</span><span class="p">])):</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+                    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">ngc</span> <span class="k">else</span> <span class="n">n</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">static</span> \
+                        <span class="k">else</span> <span class="kc">None</span>
+                    <span class="n">kind</span> <span class="o">=</span> <span class="n">kinds</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"Matrix"</span><span class="p">)</span>
+                    <span class="n">attrs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">'&lt;Attribute Name=</span><span class="si">{</span><span class="n">quoteattr</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="si">}</span><span class="s1"> '</span>
+                                 <span class="sa">f</span><span class="s1">'AttributeType="</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s1">" '</span>
+                                 <span class="sa">f</span><span class="s1">'Center="</span><span class="si">{</span><span class="n">center</span><span class="si">}</span><span class="s1">"&gt;</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">item</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span>
+                                 <span class="s1">'&lt;/Attribute&gt;'</span><span class="p">)</span>
+            <span class="n">time</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s1">'&lt;Time Value="</span><span class="si">{</span><span class="n">t</span><span class="si">!r}</span><span class="s1">"/&gt;'</span>
+            <span class="n">grids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">'&lt;Grid Name="step</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">" GridType="Uniform"&gt;</span><span class="si">{</span><span class="n">time</span><span class="si">}</span><span class="s1">'</span>
+                         <span class="o">+</span> <span class="n">mesh</span> <span class="o">+</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"&lt;/Grid&gt;"</span><span class="p">)</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">grids</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">ts</span> <span class="o">==</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="k">else</span> <span class="p">(</span>
+        <span class="s1">'&lt;Grid Name="series" GridType="Collection" '</span>
+        <span class="s1">'CollectionType="Temporal"&gt;'</span> <span class="o">+</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">grids</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"&lt;/Grid&gt;"</span><span class="p">)</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s1">'&lt;?xml version="1.0"?&gt;</span><span class="se">\n</span><span class="s1">&lt;Xdmf Version="3.0"&gt;&lt;Domain&gt;'</span>
+                    <span class="o">+</span> <span class="n">body</span> <span class="o">+</span> <span class="s2">"&lt;/Domain&gt;&lt;/Xdmf&gt;</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+
+
+<span class="c1"># ### Saving and loading (NPZ)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_numeric</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""x as a numeric NumPy array, or None."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="ow">in</span> <span class="s2">"biufc"</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pack</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A field of domain d or numeric data as plain data: {"kind": the</span>
+<span class="sd">    field's class or "array", "data": its array}."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">gField</span><span class="p">,</span> <span class="n">nField</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">Field</span><span class="p">):</span>
+        <span class="n">pshape</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">nelem</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">ngauss</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">gField</span><span class="p">)</span> \
+            <span class="k">else</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">nnode</span><span class="p">,)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">nField</span><span class="p">)</span> <span class="k">else</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">nelem</span><span class="p">,)</span>
+        <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">pshape</span> <span class="o">!=</span> <span class="n">pshape</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> of shape </span><span class="si">{</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> "</span>
+                             <span class="sa">f</span><span class="s2">"does not fit the domain (points </span><span class="si">{</span><span class="n">pshape</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="nb">type</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">data</span><span class="p">}</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">_numeric</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">a</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: need a field or numeric data, got "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"array"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="n">a</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_unpack</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">d</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Inverse of _pack: the field on domain d, or the array."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">eField</span><span class="p">,</span> <span class="n">gField</span><span class="p">,</span> <span class="n">nField</span>
+    <span class="bp">cls</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"nField"</span><span class="p">:</span> <span class="n">nField</span><span class="p">,</span> <span class="s2">"eField"</span><span class="p">:</span> <span class="n">eField</span><span class="p">,</span> <span class="s2">"gField"</span><span class="p">:</span> <span class="n">gField</span><span class="p">}</span>
+    <span class="k">return</span> <span class="bp">cls</span><span class="p">[</span><span class="n">s</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]](</span><span class="n">d</span><span class="p">,</span> <span class="n">s</span><span class="p">[</span><span class="s2">"data"</span><span class="p">])</span> <span class="k">if</span> <span class="n">s</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span> <span class="ow">in</span> <span class="bp">cls</span> <span class="k">else</span> <span class="n">s</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_domain_plain</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Domain d as plain data (exact: element type and quadrature</span>
+<span class="sd">    degrees, coordinates, connectivity, groups, measure)."""</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">etype</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"etype"</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"degree"</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">degree</span><span class="p">,</span> <span class="s2">"bdegree"</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">bdegree</span><span class="p">,</span>
+            <span class="s2">"coors"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">coors</span><span class="p">,</span> <span class="s2">"conec"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">conec</span><span class="p">,</span> <span class="s2">"ngroups"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">ngroups</span><span class="p">),</span>
+            <span class="s2">"egroups"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">egroups</span><span class="p">),</span> <span class="s2">"fgroups"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">fgroups</span><span class="p">),</span>
+            <span class="s2">"measure"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">_measure</span><span class="p">,</span> <span class="s2">"mkind"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">_mkind</span><span class="p">,</span> <span class="s2">"mform"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">_mform</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_domain_from</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Inverse of _domain_plain."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Domain</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.elements</span><span class="w"> </span><span class="kn">import</span> <span class="n">element</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">Domain</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"coors"</span><span class="p">],</span> <span class="n">m</span><span class="p">[</span><span class="s2">"conec"</span><span class="p">],</span>
+               <span class="n">element</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"etype"</span><span class="p">],</span> <span class="n">m</span><span class="p">[</span><span class="s2">"degree"</span><span class="p">],</span> <span class="n">m</span><span class="p">[</span><span class="s2">"bdegree"</span><span class="p">]),</span>
+               <span class="n">ngroups</span><span class="o">=</span><span class="n">m</span><span class="p">[</span><span class="s2">"ngroups"</span><span class="p">],</span> <span class="n">egroups</span><span class="o">=</span><span class="n">m</span><span class="p">[</span><span class="s2">"egroups"</span><span class="p">],</span>
+               <span class="n">fgroups</span><span class="o">=</span><span class="n">m</span><span class="p">[</span><span class="s2">"fgroups"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">m</span><span class="p">[</span><span class="s2">"mkind"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">_measure</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">m</span><span class="p">[</span><span class="s2">"measure"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span>
+                      <span class="k">else</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"measure"</span><span class="p">]),</span>
+                      <span class="n">_mkind</span><span class="o">=</span><span class="n">m</span><span class="p">[</span><span class="s2">"mkind"</span><span class="p">],</span> <span class="n">_mform</span><span class="o">=</span><span class="n">m</span><span class="p">[</span><span class="s2">"mform"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">d</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_domain_diff</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">d</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""What of domain d differs from the saved one m (of _domain_plain),</span>
+<span class="sd">    None if nothing."""</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">etype</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">same</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"etype"</span><span class="p">],</span> <span class="n">m</span><span class="p">[</span><span class="s2">"degree"</span><span class="p">],</span> <span class="n">m</span><span class="p">[</span><span class="s2">"bdegree"</span><span class="p">])</span> <span class="o">!=</span> \
+            <span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">degree</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">bdegree</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"another element (</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'etype'</span><span class="p">]</span><span class="si">}</span><span class="s2">, degrees </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'degree'</span><span class="p">]</span><span class="si">}</span><span class="s2">, "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'bdegree'</span><span class="p">]</span><span class="si">}</span><span class="s2">; here </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">degree</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">bdegree</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">same</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"conec"</span><span class="p">],</span> <span class="n">d</span><span class="o">.</span><span class="n">conec</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">same</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"coors"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">coors</span><span class="p">))):</span>
+        <span class="k">return</span> <span class="s2">"another mesh"</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ngroups"</span><span class="p">,</span> <span class="s2">"egroups"</span><span class="p">,</span> <span class="s2">"fgroups"</span><span class="p">):</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">list</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="o">!=</span> <span class="nb">list</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">same</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">n</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="n">n</span><span class="p">])</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">g</span><span class="p">):</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"other </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="n">k</span><span class="p">])</span><span class="si">}</span><span class="s2">; here </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"mkind"</span><span class="p">],</span> <span class="n">m</span><span class="p">[</span><span class="s2">"mform"</span><span class="p">])</span> <span class="o">!=</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">_mkind</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">_mform</span><span class="p">)</span> <span class="ow">or</span> \
+            <span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"measure"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">_measure</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> \
+            <span class="n">m</span><span class="p">[</span><span class="s2">"measure"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">same</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"measure"</span><span class="p">],</span>
+                                                  <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">_measure</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"another measure (</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'mkind'</span><span class="p">]</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'none'</span><span class="si">}</span><span class="s2">; here "</span> \
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">d</span><span class="o">.</span><span class="n">_mkind</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'none'</span><span class="si">}</span><span class="s2">)"</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<div class="viewcode-block" id="save">
+<a class="viewcode-back" href="../../api/generated/fempy.io.html#fempy.io.save">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Save a domain and fields exactly to a file.</span>
+
+<span class="sd">    The file is a NumPy archive. It keeps the domain as it is, that is, its</span>
+<span class="sd">    coordinates, connectivity, element with the degrees of its quadrature,</span>
+<span class="sd">    groups and measure. It keeps the fields as they are, also those at the</span>
+<span class="sd">    Gauss points, of any data type. It keeps numeric arrays too.</span>
+<span class="sd">    :func:`load` gives them back.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    path : str or path-like</span>
+<span class="sd">        Path of the file. A NumPy archive is written under the name given.</span>
+<span class="sd">    d : Domain</span>
+<span class="sd">        Domain of the fields.</span>
+<span class="sd">    fields : dict, optional</span>
+<span class="sd">        Fields by name. Each is a field of the domain or a numeric array, or</span>
+<span class="sd">        a list of them, one per step.</span>
+<span class="sd">    times : dict, optional</span>
+<span class="sd">        Times of the steps of the fields by name. Each is a list of times,</span>
+<span class="sd">        or a number for a field that is not a list. By default, the steps</span>
+<span class="sd">        are at 0, 1, ...</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If a field does not fit the domain, or if the number of its times</span>
+<span class="sd">        differs from that of its steps.</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If a field is neither a field nor numeric data, or if ``times`` is</span>
+<span class="sd">        not a dict.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    load : Load the domain and the fields from the file.</span>
+<span class="sd">    write : Write files for other programs.</span>
+<span class="sd">    fempy.analysis.Analysis.save : Save the state of an analysis, to resume</span>
+<span class="sd">        from it.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A temperature at the nodes of a plate is saved in two steps, together</span>
+<span class="sd">    with the height at the Gauss points:</span>
+
+<span class="sd">    &gt;&gt;&gt; import fempy.io</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import gField, nField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=4, ny=2)</span>
+<span class="sd">    &gt;&gt;&gt; T = nField(d, 20 + 10 * d.x[:, 0])</span>
+<span class="sd">    &gt;&gt;&gt; y = gField(d, d.xg[..., 1])</span>
+<span class="sd">    &gt;&gt;&gt; fempy.io.save("plate.npz", d, {"T": [T, 2 * T], "y": y},</span>
+<span class="sd">    ...               times={"T": [0.5, 1.0]})</span>
+
+<span class="sd">    The fields come back as they were, on the saved domain:</span>
+
+<span class="sd">    &gt;&gt;&gt; d2, fields, times = fempy.io.load("plate.npz", fields=True,</span>
+<span class="sd">    ...                                   times=True)</span>
+<span class="sd">    &gt;&gt;&gt; times</span>
+<span class="sd">    {'T': [0.5, 1.0], 'y': [0.0]}</span>
+<span class="sd">    &gt;&gt;&gt; type(fields["y"]).__name__, bool((fields["y"].data == y.data).all())</span>
+<span class="sd">    ('gField', True)</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">_archive</span>
+    <span class="k">if</span> <span class="n">times</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"times must be a dict: field name -&gt; times"</span><span class="p">)</span>
+    <span class="n">times</span> <span class="o">=</span> <span class="n">times</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">fields</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">many</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span>
+        <span class="n">fs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">if</span> <span class="n">many</span> <span class="k">else</span> <span class="p">[</span><span class="n">f</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"list"</span><span class="p">:</span> <span class="n">many</span><span class="p">,</span>
+                    <span class="s2">"steps"</span><span class="p">:</span> <span class="p">[</span><span class="n">_pack</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">fs</span><span class="p">],</span>
+                    <span class="s2">"times"</span><span class="p">:</span> <span class="n">_times</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fs</span><span class="p">),</span> <span class="n">times</span><span class="p">)})</span>
+    <span class="n">arrays</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">meta</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"domain"</span><span class="p">:</span> <span class="n">_archive</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">_domain_plain</span><span class="p">(</span><span class="n">d</span><span class="p">),</span> <span class="n">arrays</span><span class="p">),</span>
+            <span class="s2">"fields"</span><span class="p">:</span> <span class="n">_archive</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">arrays</span><span class="p">)}</span>
+    <span class="n">_archive</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">_FORMAT</span><span class="p">,</span> <span class="n">_VERSION</span><span class="p">,</span> <span class="n">meta</span><span class="p">,</span> <span class="n">arrays</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="load">
+<a class="viewcode-back" href="../../api/generated/fempy.io.html#fempy.io.load">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Load a domain and fields saved by :func:`save`.</span>
+
+<span class="sd">    The domain is the saved one, and the fields are on it. A file of</span>
+<span class="sd">    :meth:`Analysis.save` can be loaded as well, also one of a</span>
+<span class="sd">    :class:`~fempy.coupling.CoupledAnalysis`. It gives the domain of the</span>
+<span class="sd">    analysis and its recorded results, as lists at its times.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    path : str or path-like</span>
+<span class="sd">        Path of a file saved by :func:`save` or by :meth:`Analysis.save`.</span>
+<span class="sd">    fields : bool, default False</span>
+<span class="sd">        Whether the fields are returned too.</span>
+<span class="sd">    times : bool, default False</span>
+<span class="sd">        Whether the times of their steps are returned too. It applies only</span>
+<span class="sd">        together with ``fields``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Domain or tuple</span>
+<span class="sd">        Domain. With ``fields``, a dict of the fields by name is returned</span>
+<span class="sd">        too. Each is a field or an array, or a list of them, as saved. With</span>
+<span class="sd">        ``times``, a dict of the lists of their times by name is returned</span>
+<span class="sd">        as well.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the file is not one of :func:`save` or of an analysis, if it is</span>
+<span class="sd">        of a newer version of fempy, or if ``times`` is given without</span>
+<span class="sd">        ``fields``.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    save : Save a domain and fields, with an example.</span>
+<span class="sd">    read : Read the meshes of other programs.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The results of an analysis are read from its file, without the script:</span>
+
+<span class="sd">    &gt;&gt;&gt; import fempy.io</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import Analysis, Dirichlet, shapes</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import materials as M</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(1.0, 0.1, nx=10, ny=1)</span>
+<span class="sd">    &gt;&gt;&gt; an = Analysis(d, M.Elastic(M.isotropic(200e3, 0.3)), constraints=[</span>
+<span class="sd">    ...     Dirichlet("left", comps=0), Dirichlet("bottom", comps=1),</span>
+<span class="sd">    ...     Dirichlet("right", 0.001, comps=0, amplitude=lambda t: t)])</span>
+<span class="sd">    &gt;&gt;&gt; results = an.run([0.5, 1.0], record=["u", "stress"])</span>
+<span class="sd">    &gt;&gt;&gt; an.save("bar.npz")</span>
+<span class="sd">    &gt;&gt;&gt; d2, results, times = fempy.io.load("bar.npz", fields=True,</span>
+<span class="sd">    ...                                    times=True)</span>
+<span class="sd">    &gt;&gt;&gt; times["stress"], type(results["stress"][-1]).__name__</span>
+<span class="sd">    ([0.5, 1.0], 'gField')</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">_archive</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">Analysis</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.coupling</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoupledAnalysis</span>
+    <span class="k">if</span> <span class="n">times</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">fields</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"times=True needs fields=True"</span><span class="p">)</span>
+    <span class="n">arrays</span><span class="p">,</span> <span class="n">meta</span> <span class="o">=</span> <span class="n">_archive</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="p">{</span>
+        <span class="n">_FORMAT</span><span class="p">:</span> <span class="n">_VERSION</span><span class="p">,</span> <span class="n">Analysis</span><span class="o">.</span><span class="n">_FORMAT</span><span class="p">:</span> <span class="n">Analysis</span><span class="o">.</span><span class="n">_VERSION</span><span class="p">,</span>
+        <span class="n">CoupledAnalysis</span><span class="o">.</span><span class="n">_FORMAT</span><span class="p">:</span> <span class="n">CoupledAnalysis</span><span class="o">.</span><span class="n">_VERSION</span><span class="p">})</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">_domain_from</span><span class="p">(</span><span class="n">_archive</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="s2">"domain"</span><span class="p">],</span> <span class="n">arrays</span><span class="p">))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">fields</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">d</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">tout</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+    <span class="k">if</span> <span class="n">meta</span><span class="p">[</span><span class="s2">"format"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">_FORMAT</span><span class="p">:</span>       <span class="c1"># (a restart file)</span>
+        <span class="n">ts</span> <span class="o">=</span> <span class="n">_archive</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="s2">"times"</span><span class="p">],</span> <span class="n">arrays</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">_archive</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="s2">"results"</span><span class="p">],</span> <span class="n">arrays</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">tout</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">_unpack</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">v</span><span class="p">],</span> <span class="nb">list</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">_archive</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">],</span> <span class="n">arrays</span><span class="p">):</span>
+            <span class="n">fs</span> <span class="o">=</span> <span class="p">[</span><span class="n">_unpack</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">f</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">]]</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">f</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">fs</span> <span class="k">if</span> <span class="n">f</span><span class="p">[</span><span class="s2">"list"</span><span class="p">]</span> <span class="k">else</span> <span class="n">fs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">tout</span><span class="p">[</span><span class="n">f</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"times"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">tout</span><span class="p">)</span> <span class="k">if</span> <span class="n">times</span> <span class="k">else</span> <span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># ### Reading and writing</span>
+<span class="n">_WRITERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">".vtu"</span><span class="p">,</span> <span class="s2">".pvd"</span><span class="p">,</span> <span class="s2">".xdmf"</span><span class="p">,</span> <span class="s2">".msh"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="write">
+<a class="viewcode-back" href="../../api/generated/fempy.io.html#fempy.io.write">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">binary</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Write the mesh of a domain and fields to a file for other programs.</span>
+
+<span class="sd">    The format follows from the extension of ``path`` (see the module). The</span>
+<span class="sd">    file is meant for viewing and for other programs. To keep the fields</span>
+<span class="sd">    exactly, use :func:`save`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    path : str or path-like</span>
+<span class="sd">        Path of the file, ".vtu", ".pvd", ".xdmf" or ".msh".</span>
+<span class="sd">    d : Domain</span>
+<span class="sd">        Domain whose mesh is written.</span>
+<span class="sd">    fields : dict, optional</span>
+<span class="sd">        Fields by name. Each is a field of the domain, or a list of them,</span>
+<span class="sd">        one per step.</span>
+<span class="sd">    times : dict, optional</span>
+<span class="sd">        Times of the steps of the fields by name. Each is a list of times,</span>
+<span class="sd">        or a number for a field that is not a list. By default, the steps</span>
+<span class="sd">        are at 0, 1, ...</span>
+<span class="sd">    binary : bool, default True</span>
+<span class="sd">        Whether the data are written in binary rather than as text. It</span>
+<span class="sd">        applies to the ".vtu", ".pvd" and ".msh" formats.</span>
+<span class="sd">    groups : bool, default True</span>
+<span class="sd">        Whether the groups of the domain are written, as masks. It applies</span>
+<span class="sd">        to the ".vtu", ".pvd" and ".xdmf" formats.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the extension is not one of the above, if a field does not fit</span>
+<span class="sd">        the domain, if the number of the times of a field differs from that</span>
+<span class="sd">        of its steps, if a ".vtu" file is given more than one step, or if</span>
+<span class="sd">        XDMF has no cells of the element.</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If a field is not a field, or if ``times`` is not a dict.</span>
+<span class="sd">    ImportError</span>
+<span class="sd">        If h5py (".xdmf") or gmsh (".msh") is not installed.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    save : Keep the domain and the fields exactly.</span>
+<span class="sd">    fempy.analysis.Analysis.write : Write the results of an analysis.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The fields given as lists are series of steps. A field that is neither a</span>
+<span class="sd">    list nor has a time is the same in all the steps. If all the series have</span>
+<span class="sd">    the same times, their steps are matched by position. Otherwise, the</span>
+<span class="sd">    steps are at the distinct times of all the series, in order, and each</span>
+<span class="sd">    series is in the steps at its own times.</span>
+
+<span class="sd">    An nField is written as point data, and an eField as cell data. A gField</span>
+<span class="sd">    is written as cell data too, as its means over the elements, because the</span>
+<span class="sd">    formats have no data at the Gauss points. Vectors of up to 3 components</span>
+<span class="sd">    are padded to 3. Thus, for example, the displacements of a plane problem</span>
+<span class="sd">    warp the mesh in ParaView. Tensors of up to 3 x 3 are padded to 9</span>
+<span class="sd">    components, row by row. Other values are flattened.</span>
+
+<span class="sd">    With ``groups``, each group of the domain is written as a mask of 0 and</span>
+<span class="sd">    1 named "group:&lt;name&gt;". An element group is written as cell data, and a</span>
+<span class="sd">    node group as point data. All the nodes of the root domain are written.</span>
+<span class="sd">    The nodes of the elements are in the order of VTK. It differs from that</span>
+<span class="sd">    of fempy (and gmsh) for tetr10, tetr20, hexa20 and hexa27.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A temperature that grows along a plate is written for ParaView, first to</span>
+<span class="sd">    one file and then as a series of two steps:</span>
+
+<span class="sd">    &gt;&gt;&gt; import os</span>
+<span class="sd">    &gt;&gt;&gt; import fempy.io</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import nField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=4, ny=2)</span>
+<span class="sd">    &gt;&gt;&gt; T = nField(d, 20 + 10 * d.x[:, 0])</span>
+<span class="sd">    &gt;&gt;&gt; fempy.io.write("plate.vtu", d, {"T": T})</span>
+<span class="sd">    &gt;&gt;&gt; fempy.io.write("plate.pvd", d, {"T": [T, 2 * T]},</span>
+<span class="sd">    ...                times={"T": [0.5, 1.0]})</span>
+<span class="sd">    &gt;&gt;&gt; sorted(os.listdir("plate"))</span>
+<span class="sd">    ['plate_0000.vtu', 'plate_0001.vtu']</span>
+<span class="sd">    """</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">ext</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">ext</span> <span class="o">==</span> <span class="s2">".msh"</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">fempy.mesh</span>
+        <span class="k">return</span> <span class="n">fempy</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">binary</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ext</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_WRITERS</span><span class="p">:</span>
+        <span class="n">hint</span> <span class="o">=</span> <span class="s2">" (exactly: fempy.io.save)"</span> <span class="k">if</span> <span class="n">ext</span> <span class="o">==</span> <span class="s2">".npz"</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: unknown format, write one of "</span>
+                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_WRITERS</span><span class="p">)</span><span class="si">}{</span><span class="n">hint</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">ts</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">static</span> <span class="o">=</span> <span class="n">_steps</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="n">times</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>  <span class="c1"># all checked before anything is written</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">step</span><span class="p">:</span>
+            <span class="n">_check</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ext</span> <span class="o">==</span> <span class="s2">".vtu"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: a .vtu holds one step, the "</span>
+                             <span class="sa">f</span><span class="s2">"fields have </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span><span class="si">}</span><span class="s2"> (write a .pvd or "</span>
+                             <span class="s2">".xdmf)"</span><span class="p">)</span>
+        <span class="n">_write_vtu</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="o">*</span><span class="n">_data</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">steps</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">groups</span><span class="p">),</span> <span class="n">time</span><span class="o">=</span><span class="n">ts</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                   <span class="n">binary</span><span class="o">=</span><span class="n">binary</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">ext</span> <span class="o">==</span> <span class="s2">".pvd"</span><span class="p">:</span>
+        <span class="n">_write_pvd</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">ts</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">binary</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">_write_xdmf</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">ts</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">static</span><span class="p">,</span> <span class="n">groups</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="read">
+<a class="viewcode-back" href="../../api/generated/fempy.io.html#fempy.io.read">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ndime</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">entities</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+         <span class="n">times</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Read the mesh of a file of another program, by gmsh.</span>
+
+<span class="sd">    Gmsh reads its own ".msh" files, geometry files and the meshes of other</span>
+<span class="sd">    programs (see the module). It meshes a geometry file if the file holds</span>
+<span class="sd">    no mesh. The domain is made of the elements of the highest dimension,</span>
+<span class="sd">    which must be of one type. The physical groups of the file become groups</span>
+<span class="sd">    of the domain (see :mod:`fempy.mesh`). The files of fempy are read by</span>
+<span class="sd">    :func:`load`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    path : str or path-like</span>
+<span class="sd">        Path of the file.</span>
+<span class="sd">    etype : str or Element, optional</span>
+<span class="sd">        Element of the domain. It selects the elements of its type, such as</span>
+<span class="sd">        "quad4" of a mixed mesh. It may also set the degrees of the</span>
+<span class="sd">        quadrature, such as "quad4r". By default, the elements are those of</span>
+<span class="sd">        the one type of the highest dimension.</span>
+<span class="sd">    ndime : int, optional</span>
+<span class="sd">        Dimension of the space. By default, trailing coordinates that are</span>
+<span class="sd">        all zero, such as z of a plane mesh, are dropped, but not below the</span>
+<span class="sd">        dimension of the elements.</span>
+<span class="sd">    entities : bool, default False</span>
+<span class="sd">        Whether the elementary entities of gmsh give groups too. The groups</span>
+<span class="sd">        are named by the names of the entities in gmsh, if they have them,</span>
+<span class="sd">        or as "surface1", "curve5" and so on.</span>
+<span class="sd">    fields : bool, default False</span>
+<span class="sd">        Whether the fields stored in the file are returned too, such as</span>
+<span class="sd">        those of a ".msh" file written by :func:`write`.</span>
+<span class="sd">    times : bool, default False</span>
+<span class="sd">        Whether the times of their steps are returned too. It applies only</span>
+<span class="sd">        together with ``fields``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Domain or tuple</span>
+<span class="sd">        Domain. With ``fields``, a dict of the fields by name is returned</span>
+<span class="sd">        too. Each is a field or, for several steps, a list of fields. With</span>
+<span class="sd">        ``times``, a dict of the lists of their times by name is returned</span>
+<span class="sd">        as well.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the file is one of fempy, or if ``times`` is given without</span>
+<span class="sd">        ``fields``.</span>
+<span class="sd">    FileNotFoundError</span>
+<span class="sd">        If the file does not exist.</span>
+<span class="sd">    ImportError</span>
+<span class="sd">        If gmsh is not installed.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    load : Load the files of fempy.</span>
+<span class="sd">    fempy.mesh.from_gmsh : Domain of a model built by gmsh.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The node data of the file become nFields, and its element data become</span>
+<span class="sd">    eFields. Values of 3 and 9 components become vectors and tensors of the</span>
+<span class="sd">    dimension of the domain.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A temperature that grows along a plate is written to a file of gmsh and</span>
+<span class="sd">    read back with the mesh:</span>
+
+<span class="sd">    &gt;&gt;&gt; import fempy.io</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import nField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=4, ny=2)</span>
+<span class="sd">    &gt;&gt;&gt; T = nField(d, 20 + 10 * d.x[:, 0])</span>
+<span class="sd">    &gt;&gt;&gt; fempy.io.write("plate.msh", d, {"T": T})</span>
+<span class="sd">    &gt;&gt;&gt; d2, fields = fempy.io.read("plate.msh", fields=True)</span>
+<span class="sd">    &gt;&gt;&gt; d2.etype.name, d2.nnode, float(fields["T"].max())</span>
+<span class="sd">    ('quad4', 15, 40.0)</span>
+<span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">".npz"</span> <span class="ow">or</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">is_zipfile</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: a file of fempy (NPZ), read by "</span>
+                         <span class="s2">"fempy.io.load"</span><span class="p">)</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">fempy.mesh</span>
+    <span class="k">return</span> <span class="n">fempy</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="n">ndime</span><span class="p">,</span> <span class="n">entities</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">times</span><span class="p">)</span></div>
+
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"read"</span><span class="p">,</span> <span class="s2">"write"</span><span class="p">,</span> <span class="s2">"save"</span><span class="p">,</span> <span class="s2">"load"</span><span class="p">]</span>
+</pre></div>
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

@@ -1,0 +1,868 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="4. Plasticity" href="plasticity.html"><link rel="prev" title="2. Weak form and discretization" href="../methods/discretization.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>3. Elasticity - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">Theory</a><input aria-label="Toggle navigation of Theory" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/theory/laws/elasticity.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section class="tex2jax_ignore mathjax_ignore" id="elasticity">
+<h1><span class="section-number">3. </span>Elasticity<a class="headerlink" href="#elasticity" title="Link to this heading">¶</a></h1>
+<p>Linear elasticity at small strains is the simplest material law in
+fempy, and it is also a part of many other laws. It is implemented in
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Elastic" title="fempy.materials.Elastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Elastic</span></code></a>, which accepts a stiffness tensor of
+any symmetry. The stiffness tensors are built from the engineering
+constants by the functions of <a class="reference internal" href="../../api/generated/fempy.materials.html#module-fempy.materials" title="fempy.materials"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.materials</span></code></a>. Isotropic,
+orthotropic and transversely isotropic materials are covered, and the
+tensors can be rotated to the axes of the body. In what follows, the
+constitutive equation is given first. Then the stiffness tensors of the
+different symmetries are described. Finally, the elastic forms of the
+two-dimensional problems are presented. The notation follows <a class="reference internal" href="../notation.html"><span class="std std-doc">Notation
+and conventions</span></a>.</p>
+<section id="constitutive-equation">
+<h2>Constitutive equation<a class="headerlink" href="#constitutive-equation" title="Link to this heading">¶</a></h2>
+<p>The stress is a linear function of the strain, and the strain energy
+density <span class="math notranslate nohighlight">\(W\)</span> is a quadratic one:</p>
+<div class="math-wrapper docutils container" id="equation-el-stress">
+<div class="math notranslate nohighlight" id="equation-el-stress">
+<span class="eqno">(3.1)<a class="headerlink" href="#equation-el-stress" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \mathbb{C} : \boldsymbol{\varepsilon},
+\qquad
+W = \tfrac{1}{2} \, \boldsymbol{\varepsilon} : \mathbb{C} :
+\boldsymbol{\varepsilon}.\]</div>
+</div>
+<p>Owing to the major symmetry of <span class="math notranslate nohighlight">\(\mathbb{C}\)</span>, the stress is the
+derivative of the energy, i.e. <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \partial W /
+\partial \boldsymbol{\varepsilon}\)</span>. The stiffness is required to be
+positive definite, which means that <span class="math notranslate nohighlight">\(W &gt; 0\)</span> for every non-zero strain.
+This requirement imposes bounds on the elastic constants of each
+symmetry, as described below. It should be noted that fempy does not
+check these bounds.</p>
+<p>The law has no state, and its tangent is equal to the stiffness itself.
+Therefore the law is of the linearity “constant” (see
+<a class="reference internal" href="../../api/generated/fempy.linearity.html#module-fempy.linearity" title="fempy.linearity"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.linearity</span></code></a>). This means that a step of a model whose laws
+are all elastic requires a single linear solve, without Newton’s
+iterations. The stiffness may also vary in space. In this case it is
+given as a field of tensors, e.g. an <a class="reference internal" href="../../api/generated/fempy.fields.html#fempy.fields.eField" title="fempy.fields.eField"><code class="xref py py-class docutils literal notranslate"><span class="pre">eField</span></code></a> with
+one stiffness per element, or a <a class="reference internal" href="../../api/generated/fempy.fields.html#fempy.fields.gField" title="fempy.fields.gField"><code class="xref py py-class docutils literal notranslate"><span class="pre">gField</span></code></a> with one
+stiffness per Gauss point. Moreover, like any parameter of a law, the
+stiffness may be traced by JAX. Thus the derivatives of a solution with
+respect to the elastic constants, or with respect to the orientations of
+the material, are obtained by automatic differentiation. The symbol
+corresponds to the argument of the law as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C</span></code></p></td>
+<td><p>the stiffness tensor, or a field of them</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="stiffness-tensors">
+<h2>Stiffness tensors<a class="headerlink" href="#stiffness-tensors" title="Link to this heading">¶</a></h2>
+<section id="isotropy">
+<h3>Isotropy<a class="headerlink" href="#isotropy" title="Link to this heading">¶</a></h3>
+<p>The isotropic stiffness <a class="reference internal" href="../notation.html#equation-eq-isotropic">(1.1)</a>, defined in the notation
+page, is built by <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.isotropic" title="fempy.materials.isotropic"><code class="xref py py-func docutils literal notranslate"><span class="pre">isotropic()</span></code></a> from Young’s
+modulus <span class="math notranslate nohighlight">\(E\)</span> and Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>. The Lamé constants and the bulk
+modulus are then given by:</p>
+<div class="math-wrapper docutils container" id="equation-el-lame">
+<div class="math notranslate nohighlight" id="equation-el-lame">
+<span class="eqno">(3.2)<a class="headerlink" href="#equation-el-lame" title="Link to this equation">¶</a></span>\[\lambda = \frac{E \nu}{(1 + \nu)(1 - 2 \nu)}, \qquad
+\mu = G = \frac{E}{2 (1 + \nu)}, \qquad
+K = \frac{E}{3 (1 - 2 \nu)}.\]</div>
+</div>
+<p>The isotropic stiffness is positive definite if and only if <span class="math notranslate nohighlight">\(K &gt; 0\)</span> and
+<span class="math notranslate nohighlight">\(G &gt; 0\)</span>, i.e. for <span class="math notranslate nohighlight">\(E &gt; 0\)</span> and <span class="math notranslate nohighlight">\(-1 &lt; \nu &lt; \tfrac{1}{2}\)</span>. As <span class="math notranslate nohighlight">\(\nu\)</span>
+approaches <span class="math notranslate nohighlight">\(\tfrac{1}{2}\)</span>, the bulk modulus grows without bound and the
+material becomes incompressible.</p>
+<p>The two parts of Eq. <a class="reference internal" href="../notation.html#equation-eq-isotropic">(1.1)</a> can also be built separately, by
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.bulk" title="fempy.materials.bulk"><code class="xref py py-func docutils literal notranslate"><span class="pre">bulk()</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.shear" title="fempy.materials.shear"><code class="xref py py-func docutils literal notranslate"><span class="pre">shear()</span></code></a>. The
+first part acts on the volume and the second one on the shape, as
+follows:</p>
+<div class="math-wrapper docutils container" id="equation-el-split">
+<div class="math notranslate nohighlight" id="equation-el-split">
+<span class="eqno">(3.3)<a class="headerlink" href="#equation-el-split" title="Link to this equation">¶</a></span>\[\mathbb{C} = 3 K \, \mathbb{P}_{vol} + 2 G \, \mathbb{P}_{dev},
+\qquad
+3 K \, \mathbb{P}_{vol} : \boldsymbol{\varepsilon}
+= K \operatorname{tr} \boldsymbol{\varepsilon} \, \mathbf{I},
+\qquad
+2 G \, \mathbb{P}_{dev} : \boldsymbol{\varepsilon}
+= 2 G \operatorname{dev} \boldsymbol{\varepsilon}.\]</div>
+</div>
+<p>This split is used, for example, to describe different relaxations of
+the volume and the shape in <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Viscoelastic" title="fempy.materials.Viscoelastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Viscoelastic</span></code></a>.
+Conversely, the bulk modulus of any stiffness in <span class="math notranslate nohighlight">\(d\)</span> dimensions is
+defined as the mean stress per unit volumetric strain. It is computed by
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.bulk_modulus" title="fempy.materials.bulk_modulus"><code class="xref py py-func docutils literal notranslate"><span class="pre">bulk_modulus()</span></code></a> as:</p>
+<div class="math-wrapper docutils container" id="equation-el-bulk-modulus">
+<div class="math notranslate nohighlight" id="equation-el-bulk-modulus">
+<span class="eqno">(3.4)<a class="headerlink" href="#equation-el-bulk-modulus" title="Link to this equation">¶</a></span>\[K_d = \frac{1}{d^2} \sum_{i, j \le d} C_{iijj}.\]</div>
+</div>
+<p>In three dimensions it is equal to <span class="math notranslate nohighlight">\(K\)</span> of Eq. <a class="reference internal" href="../notation.html#equation-eq-isotropic-part">(1.2)</a>.
+For an isotropic stiffness in plane strain, where <span class="math notranslate nohighlight">\(d = 2\)</span>, it is equal
+to <span class="math notranslate nohighlight">\(\lambda + \mu\)</span>.</p>
+</section>
+<section id="orthotropy">
+<h3>Orthotropy<a class="headerlink" href="#orthotropy" title="Link to this heading">¶</a></h3>
+<p>An orthotropic material has three planes of symmetry, which are normal
+to its material axes 1, 2 and 3. Its stiffness is built by
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.orthotropic" title="fempy.materials.orthotropic"><code class="xref py py-func docutils literal notranslate"><span class="pre">orthotropic()</span></code></a>. In the material axes, the
+stiffness is given by the inverse of the compliance matrix, written in
+the Voigt order of the notation page<a class="footnote-reference brackets" href="#footcite-jones1999" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>:</p>
+<div class="math-wrapper docutils container" id="equation-el-orthotropic">
+<div class="math notranslate nohighlight" id="equation-el-orthotropic">
+<span class="eqno">(3.5)<a class="headerlink" href="#equation-el-orthotropic" title="Link to this equation">¶</a></span>\[\begin{split}\mathbf{C}_v = \mathbf{S}^{-1}, \qquad
+\mathbf{S} =
+\begin{bmatrix}
+1 / E_1 &amp; -\nu_{12} / E_1 &amp; -\nu_{13} / E_1 &amp; 0 &amp; 0 &amp; 0 \\
+-\nu_{12} / E_1 &amp; 1 / E_2 &amp; -\nu_{23} / E_2 &amp; 0 &amp; 0 &amp; 0 \\
+-\nu_{13} / E_1 &amp; -\nu_{23} / E_2 &amp; 1 / E_3 &amp; 0 &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 1 / G_{23} &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 / G_{13} &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 / G_{12}
+\end{bmatrix}.\end{split}\]</div>
+</div>
+<p>The matrix contains nine constants. These are Young’s moduli <span class="math notranslate nohighlight">\(E_i\)</span> along
+the axes, the shear moduli <span class="math notranslate nohighlight">\(G_{ij}\)</span> in the planes of the axes, and
+Poisson’s ratios <span class="math notranslate nohighlight">\(\nu_{ij}\)</span>, <span class="math notranslate nohighlight">\(i &lt; j\)</span>. The ratio <span class="math notranslate nohighlight">\(\nu_{ij}\)</span> describes the
+contraction along the axis <span class="math notranslate nohighlight">\(j\)</span> under a stress along the axis <span class="math notranslate nohighlight">\(i\)</span>. The
+other three ratios follow from the symmetry of <span class="math notranslate nohighlight">\(\mathbf{S}\)</span>, i.e.
+<span class="math notranslate nohighlight">\(\nu_{ji} = \nu_{ij} E_j / E_i\)</span>. The stiffness is positive definite if
+and only if the moduli are positive and the following conditions
+hold<a class="footnote-reference brackets" href="#footcite-lempriere1968" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>:</p>
+<div class="math-wrapper docutils container" id="equation-el-orthotropic-bounds">
+<div class="math notranslate nohighlight" id="equation-el-orthotropic-bounds">
+<span class="eqno">(3.6)<a class="headerlink" href="#equation-el-orthotropic-bounds" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+&amp;|\nu_{ij}| &lt; \sqrt{E_i / E_j}, \quad i &lt; j, \\
+&amp;1 - \nu_{12}^2 \frac{E_2}{E_1} - \nu_{13}^2 \frac{E_3}{E_1}
+- \nu_{23}^2 \frac{E_3}{E_2}
+- 2 \nu_{12} \nu_{13} \nu_{23} \frac{E_3}{E_1} &gt; 0.
+\end{aligned}\end{split}\]</div>
+</div>
+<p>Thus, unlike in an isotropic material, Poisson’s ratios may exceed
+<span class="math notranslate nohighlight">\(\tfrac{1}{2}\)</span> when the moduli differ enough.</p>
+</section>
+<section id="transverse-isotropy">
+<h3>Transverse isotropy<a class="headerlink" href="#transverse-isotropy" title="Link to this heading">¶</a></h3>
+<p>A transversely isotropic material, e.g. a composite with parallel
+fibres, is isotropic in the planes normal to its axis of symmetry. In
+fempy, this is the axis 1
+(<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.transversely_isotropic" title="fempy.materials.transversely_isotropic"><code class="xref py py-func docutils literal notranslate"><span class="pre">transversely_isotropic()</span></code></a>). Such a material is a
+special case of the orthotropic material <a class="reference internal" href="#equation-el-orthotropic">(3.5)</a>, with:</p>
+<div class="math-wrapper docutils container" id="equation-el-transverse">
+<div class="math notranslate nohighlight" id="equation-el-transverse">
+<span class="eqno">(3.7)<a class="headerlink" href="#equation-el-transverse" title="Link to this equation">¶</a></span>\[E_3 = E_2, \qquad \nu_{13} = \nu_{12}, \qquad G_{13} = G_{12},
+\qquad G_{23} = \frac{E_2}{2 (1 + \nu_{23})}.\]</div>
+</div>
+<p>It is thus described by five constants, <span class="math notranslate nohighlight">\(E_1\)</span>, <span class="math notranslate nohighlight">\(E_2\)</span>, <span class="math notranslate nohighlight">\(\nu_{12}\)</span>,
+<span class="math notranslate nohighlight">\(\nu_{23}\)</span> and <span class="math notranslate nohighlight">\(G_{12}\)</span>. The last relation in Eq. <a class="reference internal" href="#equation-el-transverse">(3.7)</a>
+expresses the isotropy in the plane <span class="math notranslate nohighlight">\((2, 3)\)</span>.</p>
+</section>
+<section id="other-symmetries">
+<h3>Other symmetries<a class="headerlink" href="#other-symmetries" title="Link to this heading">¶</a></h3>
+<p>A stiffness of any other symmetry, e.g. a monoclinic one with 13
+constants or a general one with 21, is given by its Voigt matrix. This
+matrix must be symmetric and positive definite, and it is converted into
+the tensor by <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.from_voigt" title="fempy.materials.from_voigt"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_voigt()</span></code></a>. Conversely,
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.voigt" title="fempy.materials.voigt"><code class="xref py py-func docutils literal notranslate"><span class="pre">voigt()</span></code></a> gives the matrix of a tensor, e.g. in
+order to display it.</p>
+</section>
+<section id="orientation">
+<h3>Orientation<a class="headerlink" href="#orientation" title="Link to this heading">¶</a></h3>
+<p>The stiffness tensors described above are written in the material axes.
+Let the rotation <span class="math notranslate nohighlight">\(\mathbf{Q}\)</span> have the material axis <span class="math notranslate nohighlight">\(i\)</span> as its column
+<span class="math notranslate nohighlight">\(i\)</span>. Then the stiffness in the axes of the body is given by
+(<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.rotate" title="fempy.materials.rotate"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotate()</span></code></a>):</p>
+<div class="math-wrapper docutils container" id="equation-el-rotate">
+<div class="math notranslate nohighlight" id="equation-el-rotate">
+<span class="eqno">(3.8)<a class="headerlink" href="#equation-el-rotate" title="Link to this equation">¶</a></span>\[C'_{ijkl} = Q_{ia} Q_{jb} Q_{kc} Q_{ld} \, C_{abcd}.\]</div>
+</div>
+<p>The rotation by the angle <span class="math notranslate nohighlight">\(a\)</span> about the unit vector <span class="math notranslate nohighlight">\(\mathbf{n}\)</span>,
+according to the right-hand rule, follows from Rodrigues’ formula
+(<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.rotation" title="fempy.materials.rotation"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotation()</span></code></a>):</p>
+<div class="math-wrapper docutils container" id="equation-el-rodrigues">
+<div class="math notranslate nohighlight" id="equation-el-rodrigues">
+<span class="eqno">(3.9)<a class="headerlink" href="#equation-el-rodrigues" title="Link to this equation">¶</a></span>\[\mathbf{Q} = \cos a \, \mathbf{I} + \sin a \, [\mathbf{n}]_\times
++ (1 - \cos a) \, \mathbf{n} \otimes \mathbf{n},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\([\mathbf{n}]_\times\)</span> is the skew matrix of the cross product,
+i.e. <span class="math notranslate nohighlight">\([\mathbf{n}]_\times \mathbf{v} = \mathbf{n} \times \mathbf{v}\)</span>. By
+default, <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> is the <span class="math notranslate nohighlight">\(z\)</span> axis, about which the material of a
+two-dimensional domain is rotated in its plane. An array of angles, e.g.
+the angles of the fibres in each element, gives an array of rotations,
+and thus a field of stiffness tensors.</p>
+</section>
+</section>
+<section id="two-dimensional-problems">
+<h2>Two-dimensional problems<a class="headerlink" href="#two-dimensional-problems" title="Link to this heading">¶</a></h2>
+<p>The assumptions about the third direction were introduced in the
+notation page. Let us now consider the forms they take for an elastic
+law.</p>
+<p>In <em>plane strain</em>, the out-of-plane stress does not vanish. It follows
+from the in-plane strain and, in an isotropic material, also from the
+in-plane stresses:</p>
+<div class="math-wrapper docutils container" id="equation-el-plane-strain">
+<div class="math notranslate nohighlight" id="equation-el-plane-strain">
+<span class="eqno">(3.10)<a class="headerlink" href="#equation-el-plane-strain" title="Link to this equation">¶</a></span>\[\sigma_{zz} = C_{zzkl} \, \varepsilon_{kl} = \nu \left( \sigma_{xx}
++ \sigma_{yy} \right).\]</div>
+</div>
+<p>In <em>plane stress</em>, the out-of-plane strains <span class="math notranslate nohighlight">\(\mathbf{e} =
+(\varepsilon_{zz}, \varepsilon_{yz}, \varepsilon_{xz})\)</span> are those for
+which <span class="math notranslate nohighlight">\(\sigma_{zz} = \sigma_{yz} = \sigma_{xz} = 0\)</span>. Since the stress of
+an elastic law is linear in these strains, they are found in one step,
+without local iterations. Let the Voigt components be split into the
+in-plane ones, <span class="math notranslate nohighlight">\(p = (xx, yy, xy)\)</span>, and the out-of-plane ones, <span class="math notranslate nohighlight">\(o = (zz,
+yz, xz)\)</span>. The in-plane stress is then given by the condensed stiffness:</p>
+<div class="math-wrapper docutils container" id="equation-el-plane-stress">
+<div class="math notranslate nohighlight" id="equation-el-plane-stress">
+<span class="eqno">(3.11)<a class="headerlink" href="#equation-el-plane-stress" title="Link to this equation">¶</a></span>\[\bar{\mathbf{C}} = \mathbf{C}_{pp} - \mathbf{C}_{po} \,
+\mathbf{C}_{oo}^{-1} \, \mathbf{C}_{op} = \mathbf{S}_{pp}^{-1},\]</div>
+</div>
+<p>which is the inverse of the in-plane part of the compliance, for any
+anisotropy. The tangent of the condensed law, obtained by automatic
+differentiation, is equal to this matrix. In particular, for an
+isotropic material the thickness strain is given by:</p>
+<div class="math-wrapper docutils container" id="equation-el-thickness-strain">
+<div class="math notranslate nohighlight" id="equation-el-thickness-strain">
+<span class="eqno">(3.12)<a class="headerlink" href="#equation-el-thickness-strain" title="Link to this equation">¶</a></span>\[\varepsilon_{zz} = -\frac{\nu}{1 - \nu} \left( \varepsilon_{xx}
++ \varepsilon_{yy} \right) = -\frac{\nu}{E} \left( \sigma_{xx}
++ \sigma_{yy} \right),\]</div>
+</div>
+<p>and the in-plane stress is that of Eq. <a class="reference internal" href="../notation.html#equation-eq-isotropic">(1.1)</a>, with
+<span class="math notranslate nohighlight">\(\lambda\)</span> replaced by <span class="math notranslate nohighlight">\(\lambda^* = 2 \lambda \mu / (\lambda + 2 \mu) = E
+\nu / (1 - \nu^2)\)</span>. An analysis gives the out-of-plane strains as the
+field <code class="docutils literal notranslate"><span class="pre">&quot;out_of_plane_strain&quot;</span></code>.</p>
+<p>In <em>generalized plane strain</em> (<a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.OutOfPlane" title="fempy.model.OutOfPlane"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutOfPlane</span></code></a>), the
+strain <span class="math notranslate nohighlight">\(\varepsilon_{zz}\)</span> varies linearly over the section. Its three
+coefficients are conjugate to the axial force and to the two bending
+moments of <span class="math notranslate nohighlight">\(\sigma_{zz}\)</span> over the section. Thus a long elastic prism
+under an axial force <span class="math notranslate nohighlight">\(N\)</span> has <span class="math notranslate nohighlight">\(\varepsilon_{zz} = N / (E A)\)</span> and no
+in-plane stress. Similarly, under a bending moment it has the stress
+<span class="math notranslate nohighlight">\(\sigma_{zz}\)</span> of the beam theory.</p>
+</section>
+<section id="related-laws">
+<h2>Related laws<a class="headerlink" href="#related-laws" title="Link to this heading">¶</a></h2>
+<p>The elastic stiffness is a part of several other laws.
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage" title="fempy.materials.Damage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Damage</span></code></a>
+take it as their argument <code class="docutils literal notranslate"><span class="pre">C</span></code>, and
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Viscoelastic" title="fempy.materials.Viscoelastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Viscoelastic</span></code></a> takes it as its long-term
+stiffness <code class="docutils literal notranslate"><span class="pre">C_inf</span></code>. Moreover, <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.KelvinVoigt" title="fempy.materials.KelvinVoigt"><code class="xref py py-class docutils literal notranslate"><span class="pre">KelvinVoigt</span></code></a> adds
+a viscous dashpot in parallel to a stiffness or to another law. Its
+viscosity tensor has one of the forms given above, e.g. that of Eq.
+<a class="reference internal" href="#equation-el-split">(3.3)</a>.</p>
+<p>Strains of other origins are treated as <em>eigenstrains</em>
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}^*\)</span>, which are subtracted from the total
+strain, i.e. <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbb{C} :
+(\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}^*)\)</span>. They are added
+by the effects of <a class="reference internal" href="../../api/generated/fempy.coupling.html#module-fempy.coupling" title="fempy.coupling"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.coupling</span></code></a>. In particular,
+<a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.ThermalExpansion" title="fempy.coupling.ThermalExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">ThermalExpansion</span></code></a> and
+<a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.HygroExpansion" title="fempy.coupling.HygroExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">HygroExpansion</span></code></a> add the thermal and the hygral
+strains, while <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.InitialStress" title="fempy.coupling.InitialStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">InitialStress</span></code></a> adds the initial
+stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_0\)</span> as the eigenstrain <span class="math notranslate nohighlight">\(-\mathbb{C}^{-1} :
+\boldsymbol{\sigma}_0\)</span>. Finally, a nonlinear elastic law can be written
+as a subclass of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Solid" title="fempy.materials.Solid"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solid</span></code></a>. The example given
+there is a shear modulus that decreases with the strain.</p>
+</section>
+<section id="symbols">
+<h2>Symbols<a class="headerlink" href="#symbols" title="Link to this heading">¶</a></h2>
+<p>The symbols of this page, in addition to the <a class="reference internal" href="../notation.html#common-symbols"><span class="std std-ref">common
+symbols</span></a>, are as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>meaning</p></th>
+<th class="head"><p>fempy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(W\)</span></p></td>
+<td><p>strain energy density</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(d\)</span></p></td>
+<td><p>dimension of a stiffness</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">d</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.bulk_modulus" title="fempy.materials.bulk_modulus"><code class="xref py py-func docutils literal notranslate"><span class="pre">bulk_modulus()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(K_d\)</span></p></td>
+<td><p>bulk modulus in <span class="math notranslate nohighlight">\(d\)</span> dimensions, Eq. <a class="reference internal" href="#equation-el-bulk-modulus">(3.4)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.bulk_modulus" title="fempy.materials.bulk_modulus"><code class="xref py py-func docutils literal notranslate"><span class="pre">bulk_modulus()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(E_i\)</span>, <span class="math notranslate nohighlight">\(G_{ij}\)</span>, <span class="math notranslate nohighlight">\(\nu_{ij}\)</span></p></td>
+<td><p>Young’s moduli, shear moduli and Poisson’s ratios in the material axes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">E1</span></code>, <code class="docutils literal notranslate"><span class="pre">G12</span></code>, <code class="docutils literal notranslate"><span class="pre">nu12</span></code>, … of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.orthotropic" title="fempy.materials.orthotropic"><code class="xref py py-func docutils literal notranslate"><span class="pre">orthotropic()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{C}_v\)</span></p></td>
+<td><p>Voigt matrix of a stiffness</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.voigt" title="fempy.materials.voigt"><code class="xref py py-func docutils literal notranslate"><span class="pre">voigt()</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.from_voigt" title="fempy.materials.from_voigt"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_voigt()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{S}\)</span></p></td>
+<td><p>compliance matrix, <span class="math notranslate nohighlight">\(\mathbf{C}_v^{-1}\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{Q}\)</span></p></td>
+<td><p>rotation, with the material axes as its columns</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Q</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.rotate" title="fempy.materials.rotate"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotate()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(C'_{ijkl}\)</span></p></td>
+<td><p>stiffness in the axes of the body</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.rotate" title="fempy.materials.rotate"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotate()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(a\)</span></p></td>
+<td><p>angle of a rotation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">angle</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.rotation" title="fempy.materials.rotation"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotation()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{n}\)</span></p></td>
+<td><p>unit vector of the axis of a rotation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">axis</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.rotation" title="fempy.materials.rotation"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotation()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\([\mathbf{n}]_\times\)</span></p></td>
+<td><p>skew matrix of the cross product with <span class="math notranslate nohighlight">\(\mathbf{n}\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{e}\)</span></p></td>
+<td><p>out-of-plane strains in plane stress</p></td>
+<td><p>field <code class="docutils literal notranslate"><span class="pre">&quot;out_of_plane_strain&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(p\)</span>, <span class="math notranslate nohighlight">\(o\)</span></p></td>
+<td><p>in-plane and out-of-plane Voigt components, as subscripts</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\bar{\mathbf{C}}\)</span></p></td>
+<td><p>condensed stiffness of plane stress</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\lambda^*\)</span></p></td>
+<td><p>Lamé constant of plane stress</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(N\)</span>, <span class="math notranslate nohighlight">\(A\)</span></p></td>
+<td><p>axial force and area of a section</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">force</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.OutOfPlane" title="fempy.model.OutOfPlane"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutOfPlane</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}^*\)</span></p></td>
+<td><p>eigenstrain</p></td>
+<td><p>effects of <a class="reference internal" href="../../api/generated/fempy.coupling.html#module-fempy.coupling" title="fempy.coupling"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.coupling</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_0\)</span></p></td>
+<td><p>initial stress</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sigma0</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.InitialStress" title="fempy.coupling.InitialStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">InitialStress</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading">¶</a></h2>
+<p>The law and the stiffness tensors are verified by the following tests:</p>
+<ul class="simple">
+<li><p>In <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_materials.py</span></code>, the engineering constants are
+recovered from the compliance, and a transversely isotropic stiffness
+is shown to be invariant under rotations about its axis. Moreover, the
+solution is compared with the one obtained from the strain energy, and
+its derivative with respect to <span class="math notranslate nohighlight">\(E\)</span> is checked.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_plane_stress.py</span></code>, a plate under biaxial tractions
+is compared with Eq. <a class="reference internal" href="#equation-el-thickness-strain">(3.12)</a>, and a rotated
+orthotropic material with Eq. <a class="reference internal" href="#equation-el-plane-stress">(3.11)</a>. In addition, the
+condensed tangent is compared with finite differences.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_generalized_plane.py</span></code>, an axial force, pure
+bending and a linear temperature distribution are considered.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_analysis.py</span></code>, Lamé’s thick cylinder is solved as
+an axisymmetric problem.</p></li>
+</ul>
+<p>The law is also used in the following examples:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../examples/cantilever.html"><span class="doc">Cantilever beam</span></a> presents a cantilever beam in plane
+stress. Its deflection is compared with Timoshenko’s beam theory, and
+its bending stress with the closed-form solution.</p></li>
+<li><p><a class="reference internal" href="../../examples/rve_homogenization.html"><span class="doc">Apparent stiffness of a composite cell</span></a> computes the apparent stiffness of
+a composite cell under four kinds of boundary conditions. The results
+lie between the bounds of Reuss and Voigt.</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id3">
+</div>
+</section>
+</section>
+<hr class="footnotes docutils" />
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-jones1999" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>Robert M. Jones. <em>Mechanics of Composite Materials</em>. Taylor &amp; Francis, Philadelphia, 2 edition, 1999. <a class="reference external" href="https://doi.org/10.1201/9781498711067">doi:10.1201/9781498711067</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-lempriere1968" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<p>B. M. Lempriere. Poisson’s ratio in orthotropic materials. <em>AIAA Journal</em>, 6(11):2226–2227, 1968. <a class="reference external" href="https://doi.org/10.2514/3.4974">doi:10.2514/3.4974</a>.</p>
+</aside>
+</aside>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="plasticity.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"><span class="section-number">4. </span>Plasticity</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../methods/discretization.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">2. </span>Weak form and discretization</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">3. Elasticity</a><ul>
+<li><a class="reference internal" href="#constitutive-equation">Constitutive equation</a></li>
+<li><a class="reference internal" href="#stiffness-tensors">Stiffness tensors</a><ul>
+<li><a class="reference internal" href="#isotropy">Isotropy</a></li>
+<li><a class="reference internal" href="#orthotropy">Orthotropy</a></li>
+<li><a class="reference internal" href="#transverse-isotropy">Transverse isotropy</a></li>
+<li><a class="reference internal" href="#other-symmetries">Other symmetries</a></li>
+<li><a class="reference internal" href="#orientation">Orientation</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#two-dimensional-problems">Two-dimensional problems</a></li>
+<li><a class="reference internal" href="#related-laws">Related laws</a></li>
+<li><a class="reference internal" href="#symbols">Symbols</a></li>
+<li><a class="reference internal" href="#verification">Verification</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

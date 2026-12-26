@@ -1,0 +1,21 @@
+﻿fempy.mesh
+==========
+
+.. automodule:: fempy.mesh
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      model
+      from_gmsh
+      preview
+      live
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Live
+   

@@ -1,0 +1,32 @@
+﻿fempy.model
+===========
+
+.. automodule:: fempy.model
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      absorbing
+      amplitude
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Model
+      Mechanics
+      Heat
+      Flow
+      Diffusion
+      Load
+      Acceleration
+      Gravity
+      Dashpot
+      Convection
+      Radiation
+      Springs
+      Reaction
+      OutOfPlane
+   

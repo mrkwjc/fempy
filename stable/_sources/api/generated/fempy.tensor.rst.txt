@@ -1,0 +1,40 @@
+﻿fempy.tensor
+============
+
+.. automodule:: fempy.tensor
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      pointwise
+      dot
+      outer
+      cross
+      norm
+      transpose
+      sym
+      skw
+      tr
+      dev
+      vol
+      det
+      inv
+      ddot
+      invariants
+      J2
+      mises
+      eigh
+      sym_function
+      positive_part
+      eye
+      I4
+      I4sym
+      P_vol
+      P_dev
+      isotropic
+      acoustic
+      to3d
+      to2d
+   

@@ -1,0 +1,963 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.freezing - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <h1>Source code for fempy.freezing</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Freezing of water in porous media.</span>
+
+<span class="sd">The module offers the following:</span>
+
+<span class="sd">- :class:`Freezing` is the law of heat conduction with the latent heat of pore</span>
+<span class="sd">  ice. It keeps the ice saturation as its state.</span>
+<span class="sd">- :class:`FreezingStorage` is the water content of freezing pores after Coussy,</span>
+<span class="sd">  a coupling effect of the liquid pressure.</span>
+<span class="sd">- :func:`ice_pressure` gives the pressure of pore ice (Clapeyron), such as for</span>
+<span class="sd">  an :class:`~fempy.coupling.EffectiveStress`.</span>
+<span class="sd">- :func:`water_density` and :func:`water_expansion` give the properties of</span>
+<span class="sd">  liquid water, also supercooled.</span>
+
+<span class="sd">The constants are those of water and ice at 0 C and the atmospheric pressure.</span>
+<span class="sd">They are the defaults of FreezingStorage and ice_pressure.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">materials</span> <span class="k">as</span> <span class="n">_M</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.coupling</span><span class="w"> </span><span class="kn">import</span> <span class="n">BiotStorage</span><span class="p">,</span> <span class="n">_biot_of</span><span class="p">,</span> <span class="n">_diffusion</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.materials</span><span class="w"> </span><span class="kn">import</span> <span class="n">Diffusive</span><span class="p">,</span> <span class="n">_linear_flux</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Freezing"</span><span class="p">,</span> <span class="s2">"FreezingStorage"</span><span class="p">,</span> <span class="s2">"ice_pressure"</span><span class="p">,</span> <span class="s2">"water_density"</span><span class="p">,</span>
+           <span class="s2">"water_expansion"</span><span class="p">,</span> <span class="s2">"RHO_WATER"</span><span class="p">,</span> <span class="s2">"RHO_ICE"</span><span class="p">,</span> <span class="s2">"K_WATER"</span><span class="p">,</span> <span class="s2">"K_ICE"</span><span class="p">,</span>
+           <span class="s2">"BETA_ICE"</span><span class="p">,</span> <span class="s2">"MU_WATER"</span><span class="p">,</span> <span class="s2">"L_ICE"</span><span class="p">,</span> <span class="s2">"T_MELT"</span><span class="p">,</span> <span class="s2">"DS_ICE"</span><span class="p">]</span>
+
+<span class="c1">#: Density of water at 0 C, kg/m^3 (``water_density(0)``).</span>
+<span class="n">RHO_WATER</span> <span class="o">=</span> <span class="mf">999.84</span>
+<span class="c1">#: Density of ice Ih, kg/m^3.</span>
+<span class="n">RHO_ICE</span> <span class="o">=</span> <span class="mf">916.7</span>
+<span class="c1">#: Bulk modulus of water, Pa.</span>
+<span class="n">K_WATER</span> <span class="o">=</span> <span class="mf">1.97e9</span>
+<span class="c1">#: Bulk modulus of ice Ih, Pa.</span>
+<span class="n">K_ICE</span> <span class="o">=</span> <span class="mf">8.8e9</span>
+<span class="c1">#: Volumetric thermal expansion of ice, 1/K.</span>
+<span class="n">BETA_ICE</span> <span class="o">=</span> <span class="mf">1.6e-4</span>
+<span class="c1">#: Dynamic viscosity of water at 0 C, Pa s.</span>
+<span class="n">MU_WATER</span> <span class="o">=</span> <span class="mf">1.79e-3</span>
+<span class="c1">#: Latent heat of fusion of ice, J/kg.</span>
+<span class="n">L_ICE</span> <span class="o">=</span> <span class="mf">333.55e3</span>
+<span class="c1">#: Melting point of ice, K.</span>
+<span class="n">T_MELT</span> <span class="o">=</span> <span class="mf">273.15</span>
+<span class="c1">#: Clapeyron's ``rho_i L_i / T_m``, with the absolute melting point ``T_m =</span>
+<span class="c1">#: T_MELT``: the rise of the pressure of pore ice per kelvin of</span>
+<span class="c1">#: undercooling, Pa/K (about 1.12 MPa/K).</span>
+<span class="n">DS_ICE</span> <span class="o">=</span> <span class="n">RHO_ICE</span> <span class="o">*</span> <span class="n">L_ICE</span> <span class="o">/</span> <span class="n">T_MELT</span>
+
+
+<div class="viewcode-block" id="ice_pressure">
+<a class="viewcode-back" href="../../api/generated/fempy.freezing.html#fempy.freezing.ice_pressure">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">ice_pressure</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">Tf</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">ds</span><span class="o">=</span><span class="n">DS_ICE</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the pressure of pore ice.</span>
+
+<span class="sd">    Pore ice is in equilibrium with the liquid at the pressure ``p`` and the</span>
+<span class="sd">    temperature ``T`` below the melting point. Its pressure is then ``p_C = p +</span>
+<span class="sd">    ds &lt;Tf - T&gt;`` (Clapeyron). The difference is the capillary pressure of the</span>
+<span class="sd">    curved interfaces of ice and liquid in small pores.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    p : float or array_like</span>
+<span class="sd">        Pressure of the liquid.</span>
+<span class="sd">    T : float or array_like</span>
+<span class="sd">        Temperature.</span>
+<span class="sd">    Tf : float, default 0.0</span>
+<span class="sd">        Melting point, in the units of ``T``.</span>
+<span class="sd">    ds : float, default DS_ICE</span>
+<span class="sd">        Ratio ``rho_i L_i / T_m``, with the absolute melting point ``T_m =</span>
+<span class="sd">        T_MELT``, about 1.12 MPa/K.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array</span>
+<span class="sd">        Pressure of the ice.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The pressure of the ice of an :class:`~fempy.coupling.EffectiveStress` is</span>
+<span class="sd">    ``of(("p", "T"), ice_pressure)``. It is evaluated one kelvin below the</span>
+<span class="sd">    melting point:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy.freezing import ice_pressure</span>
+<span class="sd">    &gt;&gt;&gt; round(float(ice_pressure(0.0, -1.0)) / 1e6, 4)</span>
+<span class="sd">    1.1194</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">p</span> <span class="o">+</span> <span class="n">ds</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">Tf</span> <span class="o">-</span> <span class="n">T</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="water_density">
+<a class="viewcode-back" href="../../api/generated/fempy.freezing.html#fempy.freezing.water_density">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">water_density</span><span class="p">(</span><span class="n">T</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the density of liquid water.</span>
+
+<span class="sd">    The density at the atmospheric pressure follows Kell's formula (1975), also</span>
+<span class="sd">    for supercooled water. It is within 0.005 kg/m^3 of the tabulated values</span>
+<span class="sd">    from -30 to 40 C, with the maximum at 4 C.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    T : float or array_like</span>
+<span class="sd">        Temperature, C.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    jax.Array</span>
+<span class="sd">        Density, kg/m^3.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The density is evaluated for supercooled water, at the melting point and at</span>
+<span class="sd">    its maximum:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy.freezing import water_density</span>
+<span class="sd">    &gt;&gt;&gt; [round(float(water_density(T)), 2) for T in (-20.0, 0.0, 4.0)]</span>
+<span class="sd">    [993.55, 999.84, 999.97]</span>
+<span class="sd">    """</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mf">999.83952</span> <span class="o">+</span> <span class="n">T</span> <span class="o">*</span> <span class="p">(</span><span class="mf">16.945176</span> <span class="o">+</span> <span class="n">T</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">7.9870401e-3</span> <span class="o">+</span> <span class="n">T</span> <span class="o">*</span> <span class="p">(</span>
+        <span class="o">-</span><span class="mf">46.170461e-6</span> <span class="o">+</span> <span class="n">T</span> <span class="o">*</span> <span class="p">(</span><span class="mf">105.56302e-9</span> <span class="o">-</span> <span class="mf">280.54253e-12</span> <span class="o">*</span> <span class="n">T</span><span class="p">)))))</span> <span class="o">/</span> <span class="p">(</span>
+        <span class="mf">1.0</span> <span class="o">+</span> <span class="mf">16.879850e-3</span> <span class="o">*</span> <span class="n">T</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="water_expansion">
+<a class="viewcode-back" href="../../api/generated/fempy.freezing.html#fempy.freezing.water_expansion">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">water_expansion</span><span class="p">(</span><span class="n">T</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the volumetric thermal expansion of liquid water.</span>
+
+<span class="sd">    The coefficient is ``-d ln(rho) / dT`` of :func:`water_density`. It is</span>
+<span class="sd">    negative below 4 C, where water is anomalous, also supercooled.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    T : float or array_like</span>
+<span class="sd">        Temperature, C.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    jax.Array</span>
+<span class="sd">        Coefficient, 1/K.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The coefficient is negative for supercooled water and at the melting point:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy.freezing import water_expansion</span>
+<span class="sd">    &gt;&gt;&gt; [float(f"{float(water_expansion(T)):.1e}") for T in (-20.0, 0.0, 20.0)]</span>
+<span class="sd">    [-0.00066, -6.8e-05, 0.00021]</span>
+<span class="sd">    """</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">rho</span><span class="p">,</span> <span class="n">drho</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jvp</span><span class="p">(</span><span class="n">water_density</span><span class="p">,</span> <span class="p">(</span><span class="n">T</span><span class="p">,),</span> <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">T</span><span class="p">),))</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">drho</span> <span class="o">/</span> <span class="n">rho</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_smoothstep</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">s</span> <span class="o">*</span> <span class="n">s</span> <span class="o">*</span> <span class="p">(</span><span class="mf">3.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">s</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="Freezing">
+<a class="viewcode-back" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Freezing</span><span class="p">(</span><span class="n">Diffusive</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Heat conduction with the freezing of pore water.</span>
+
+<span class="sd">    The law is that of :class:`~fempy.model.Heat` with the latent heat of pore</span>
+<span class="sd">    ice. The heat content is the enthalpy ``H = C (T - Tf) - L S``. Here ``S``</span>
+<span class="sd">    is the ice saturation, the fraction of the pore volume filled with ice. In</span>
+<span class="sd">    saturated pores, the liquid saturation is ``1 - S``. The flux is ``q = -k</span>
+<span class="sd">    grad T``. The capacity and the conductivity vary with ``S`` between the</span>
+<span class="sd">    unfrozen values and the frozen ones.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    k : float or array_like</span>
+<span class="sd">        Conductivity of the unfrozen material, W/m/K, a number or a tensor.</span>
+<span class="sd">    C : float</span>
+<span class="sd">        Volumetric heat capacity ``rho c`` of the unfrozen material, J/m^3/K.</span>
+<span class="sd">    L : float</span>
+<span class="sd">        Latent heat per volume of pores full of ice, J/m^3. It is ``L_ICE *</span>
+<span class="sd">        RHO_ICE * phi``, with the porosity ``phi``.</span>
+<span class="sd">    Tf : float, default 0.0</span>
+<span class="sd">        Melting point.</span>
+<span class="sd">    dT : float, default 1.0</span>
+<span class="sd">        Freezing range. ``S`` grows smoothly from 0 at ``Tf`` to 1 at ``Tf -</span>
+<span class="sd">        dT``, as smaller pores freeze at lower temperatures.</span>
+<span class="sd">    k_f : float or array_like, optional</span>
+<span class="sd">        Conductivity of the frozen material. By default, that of the unfrozen</span>
+<span class="sd">        one.</span>
+<span class="sd">    C_f : float, optional</span>
+<span class="sd">        Heat capacity of the frozen material. By default, that of the unfrozen</span>
+<span class="sd">        one.</span>
+<span class="sd">    supercool : float, default 0.0</span>
+<span class="sd">        Undercooling of the nucleation of ice. Water freezes on the curve</span>
+<span class="sd">        shifted to ``Tf - supercool``, and ice melts on the curve at ``Tf``.</span>
+<span class="sd">        Between them, ``S`` keeps its value (hysteresis).</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    state_names : tuple of str</span>
+<span class="sd">        Names of the state, ``("ice",)``. The state is the ice saturation,</span>
+<span class="sd">        which other physics read as "T.ice" (see</span>
+<span class="sd">        :class:`~fempy.coupling.Coupled`). It is zero at the start, unless an</span>
+<span class="sd">        analysis is given another value (``state={"ice": S_init}``).</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    FreezingStorage : Water content of freezing pores.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    A freezing curve may be measured as the frozen fraction ``f`` of the pore</span>
+<span class="sd">    water, by mass. It gives the ice saturation ``S = rho_w f / (rho_w f +</span>
+<span class="sd">    rho_i (1 - f))``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    Half the pores are ice halfway through the freezing range, and the content</span>
+<span class="sd">    there is ``C (T - Tf) - L S``:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy.freezing import Freezing</span>
+<span class="sd">    &gt;&gt;&gt; law = Freezing(2.0, 2e6, 1e8, dT=1.0)</span>
+<span class="sd">    &gt;&gt;&gt; float(law.ice(-0.5, 0.0))</span>
+<span class="sd">    0.5</span>
+<span class="sd">    &gt;&gt;&gt; H, (S,) = law.content(-0.5, (0.0,))</span>
+<span class="sd">    &gt;&gt;&gt; float(H)</span>
+<span class="sd">    -51000000.0</span>
+
+<span class="sd">    With an undercooling of 2, water stays liquid at -1, and ice melts on the</span>
+<span class="sd">    curve at the melting point:</span>
+
+<span class="sd">    &gt;&gt;&gt; law = Freezing(2.0, 2e6, 1e8, dT=1.0, supercool=2.0)</span>
+<span class="sd">    &gt;&gt;&gt; float(law.ice(-1.0, 0.0)), float(law.ice(-0.5, 1.0))</span>
+<span class="sd">    (0.0, 0.5)</span>
+<span class="sd">    """</span>
+
+    <span class="n">state_shapes</span> <span class="o">=</span> <span class="p">((),)</span>
+    <span class="n">state_names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"ice"</span><span class="p">,)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">Tf</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">dT</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">k_f</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">C_f</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">supercool</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">C</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">L</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Tf</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dT</span> <span class="o">=</span> <span class="n">k</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">Tf</span><span class="p">,</span> <span class="n">dT</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k_f</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">C_f</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">supercool</span> <span class="o">=</span> <span class="n">k_f</span><span class="p">,</span> <span class="n">C_f</span><span class="p">,</span> <span class="n">supercool</span>
+
+<div class="viewcode-block" id="Freezing.ice">
+<a class="viewcode-back" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing.ice">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ice</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">S_old</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the ice saturation at a temperature.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        T : float or array_like</span>
+<span class="sd">            Temperature.</span>
+<span class="sd">        S_old : float or array_like</span>
+<span class="sd">            Ice saturation before. The hysteresis band between the freezing and</span>
+<span class="sd">            the melting curves starts from it.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        jax.Array</span>
+<span class="sd">            Ice saturation.</span>
+<span class="sd">        """</span>
+        <span class="n">melt</span> <span class="o">=</span> <span class="n">_smoothstep</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">Tf</span> <span class="o">-</span> <span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">dT</span><span class="p">)</span>
+        <span class="n">freeze</span> <span class="o">=</span> <span class="n">_smoothstep</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">Tf</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">supercool</span> <span class="o">-</span> <span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">dT</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">S_old</span><span class="p">,</span> <span class="n">freeze</span><span class="p">),</span> <span class="n">melt</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_mix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">af</span><span class="p">,</span> <span class="n">S</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">a</span> <span class="k">if</span> <span class="n">af</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">a</span> <span class="o">+</span> <span class="p">(</span><span class="n">af</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span>
+
+<div class="viewcode-block" id="Freezing.content">
+<a class="viewcode-back" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing.content">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">content</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+        <span class="n">S</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ice</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">state</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">C</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">C</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">C_f</span><span class="p">,</span> <span class="n">S</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">C</span> <span class="o">*</span> <span class="p">(</span><span class="n">phi</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">Tf</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">L</span> <span class="o">*</span> <span class="n">S</span><span class="p">,</span> <span class="p">(</span><span class="n">S</span><span class="p">,)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">flux</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_f</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_mix_tensor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_f</span><span class="p">,</span>
+                                                        <span class="n">state</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">_linear_flux</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">g</span><span class="p">),</span> <span class="n">state</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_mix_tensor</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">S</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">b</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>          <span class="c1"># (a number and a tensor)</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">broadcast_arrays</span><span class="p">(</span><span class="n">_tensor3</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">_tensor3</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_tensor3</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">k</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">k</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">at</span><span class="p">[:</span><span class="mi">2</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">k</span>
+
+
+<span class="nd">@functools</span><span class="o">.</span><span class="n">lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_freezing_content</span><span class="p">(</span><span class="n">water</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Coussy's water content of a freezing pore space (see</span>
+<span class="sd">    fempy.coupling.FreezingStorage), 'water' the liquid's density as a</span>
+<span class="sd">    function of T (None: constant)."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">freezing_content</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">iN</span><span class="p">,</span> <span class="n">iKw</span><span class="p">,</span> <span class="n">iKi</span><span class="p">,</span> <span class="n">rho_w</span><span class="p">,</span> <span class="n">rho_i</span><span class="p">,</span>
+                         <span class="n">a_phi</span><span class="p">,</span> <span class="n">a_i</span><span class="p">,</span> <span class="n">T0</span><span class="p">,</span> <span class="n">Tf</span><span class="p">,</span> <span class="n">ds</span><span class="p">):</span>
+        <span class="n">pi</span> <span class="o">=</span> <span class="n">ice_pressure</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">Tf</span><span class="p">,</span> <span class="n">ds</span><span class="p">)</span>
+        <span class="n">dphi</span> <span class="o">=</span> <span class="n">b</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span> <span class="o">+</span> <span class="p">((</span><span class="mi">1</span> <span class="o">-</span> <span class="n">S</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span> <span class="o">+</span> <span class="n">S</span> <span class="o">*</span> <span class="n">pi</span><span class="p">)</span> <span class="o">*</span> <span class="n">iN</span> <span class="o">-</span> \
+            <span class="n">a_phi</span> <span class="o">*</span> <span class="p">(</span><span class="n">T</span> <span class="o">-</span> <span class="n">T0</span><span class="p">)</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">rho_i</span> <span class="o">/</span> <span class="n">rho_w</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">water</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">water</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="n">rho_w</span> <span class="o">-</span> <span class="mf">1.0</span>
+        <span class="k">return</span> <span class="n">phi</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">-</span> <span class="n">S</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span> <span class="o">*</span> <span class="n">iKw</span> <span class="o">+</span> <span class="n">w</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">r</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span> <span class="o">+</span>   <span class="c1"># (- phi)</span>
+                      <span class="n">r</span> <span class="o">*</span> <span class="n">S</span> <span class="o">*</span> <span class="p">(</span><span class="n">pi</span> <span class="o">*</span> <span class="n">iKi</span> <span class="o">-</span> <span class="n">a_i</span> <span class="o">*</span> <span class="p">(</span><span class="n">T</span> <span class="o">-</span> <span class="n">Tf</span><span class="p">)))</span> <span class="o">+</span> \
+            <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">S</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">S</span><span class="p">)</span> <span class="o">*</span> <span class="n">dphi</span>
+    <span class="k">return</span> <span class="n">freezing_content</span>
+
+
+<div class="viewcode-block" id="FreezingStorage">
+<a class="viewcode-back" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FreezingStorage</span><span class="p">(</span><span class="n">BiotStorage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Water content of saturated, freezing pores.</span>
+
+<span class="sd">    The content is a coupling effect of the fluid balance of the liquid</span>
+<span class="sd">    pressure ``p`` (a :class:`~fempy.model.Flow`). It follows Coussy's</span>
+<span class="sd">    linearized poromechanics of freezing (Coussy 2005, Coussy and Monteiro</span>
+<span class="sd">    2008). The pores hold the liquid ``L`` and the ice ``C``, and the mass of</span>
+<span class="sd">    the water is conserved, since the ice does not flow. Per volume and divided</span>
+<span class="sd">    by ``rho_L0``, the content is given by the following relations:</span>
+
+<span class="sd">    - ``m = phi_L rho_L / rho_L0 + phi_C rho_C / rho_L0``, linearized.</span>
+<span class="sd">    - ``phi_J = phi S_J + S_J (b tr eps + p* / N - a_phi (T - T0))``.</span>
+<span class="sd">    - ``rho_L = rho_w(T) (1 + p / K_w)`` and ``rho_C = rho_i (1 + p_C / K_i -</span>
+<span class="sd">      beta_i (T - Tf))``.</span>
+<span class="sd">    - ``p* = S_L p + S_C p_C``, with the ice pressure ``p_C = p + ds &lt;Tf - T&gt;``</span>
+<span class="sd">      (:func:`ice_pressure`).</span>
+<span class="sd">    - ``1 / N = (b - phi) / K_s`` and ``a_phi = 3 alpha (b - phi)``.</span>
+
+<span class="sd">    Here ``S_C`` is the ice saturation "T.ice" of :class:`Freezing`, and</span>
+<span class="sd">    ``rho_L0 = rho_w(T0)``. The liquid saturation is ``S_L = 1 - S_C``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    p : str, default "p"</span>
+<span class="sd">        Name of the liquid pressure, the field of the balance.</span>
+<span class="sd">    T : str, default "T"</span>
+<span class="sd">        Name of the temperature, of a :class:`Freezing` law.</span>
+<span class="sd">    u : str, default "u"</span>
+<span class="sd">        Name of the displacement.</span>
+<span class="sd">    biot : float, optional</span>
+<span class="sd">        Biot coefficient ``b``.</span>
+<span class="sd">    porosity : float, optional</span>
+<span class="sd">        Porosity ``phi``.</span>
+<span class="sd">    K_s : float, optional</span>
+<span class="sd">        Bulk modulus of the solid grains. By default, ``K / (1 - b)``, with</span>
+<span class="sd">        ``K`` the drained bulk modulus of the material or of its elastic law.</span>
+<span class="sd">        ``np.inf`` makes the grains incompressible.</span>
+<span class="sd">    K_water : float, default K_WATER</span>
+<span class="sd">        Bulk modulus of the water.</span>
+<span class="sd">    K_ice : float, default K_ICE</span>
+<span class="sd">        Bulk modulus of the ice.</span>
+<span class="sd">    rho_water : float or callable, default water_density</span>
+<span class="sd">        Density of the water, a number or a function of ``T``.</span>
+<span class="sd">    rho_ice : float, default RHO_ICE</span>
+<span class="sd">        Density of the ice.</span>
+<span class="sd">    beta_ice : float, default BETA_ICE</span>
+<span class="sd">        Volumetric thermal expansion of the ice.</span>
+<span class="sd">    alpha : float or array_like, optional</span>
+<span class="sd">        Linear thermal expansion of the skeleton, a number or a tensor ``(3,</span>
+<span class="sd">        3)``.</span>
+<span class="sd">    T0 : float, optional</span>
+<span class="sd">        Stress-free temperature, as of</span>
+<span class="sd">        :class:`~fempy.coupling.ThermalExpansion`.</span>
+<span class="sd">    Tf : float, default 0.0</span>
+<span class="sd">        Melting point of the ice pressure.</span>
+<span class="sd">    ds : float, default DS_ICE</span>
+<span class="sd">        Clapeyron's ``rho_i L_i / T_m`` of the ice pressure, with the absolute</span>
+<span class="sd">        melting point ``T_m = T_MELT``.</span>
+<span class="sd">    thermal : bool, default True</span>
+<span class="sd">        Whether the thermal terms are included. Without them, ``alpha`` and</span>
+<span class="sd">        ``T0`` are not needed, and the water has its density at ``Tf``.</span>
+<span class="sd">    fixed_stress : bool, optional</span>
+<span class="sd">        As of :class:`~fempy.coupling.BiotStorage`, for staggered schemes.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        When the effect is given to a model, if a parameter is neither given</span>
+<span class="sd">        nor in the material, or if the material has a ``storage`` of its own.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    Freezing : Heat law with the ice saturation.</span>
+<span class="sd">    fempy.coupling.EffectiveStress : Matching stress of the liquid and the</span>
+<span class="sd">        ice pressures.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The parameters other than the names are taken from the materials of the</span>
+<span class="sd">    element groups, and those given here are the defaults.</span>
+
+<span class="sd">    The content holds the following terms:</span>
+
+<span class="sd">    - The Biot term ``b tr eps``.</span>
+<span class="sd">    - The water expelled by freezing, ``(1 - rho_i / rho_w) phi S_C``.</span>
+<span class="sd">    - The storage ``1 / M = (b - phi) / K_s + phi / K_w`` of the unfrozen</span>
+<span class="sd">      pores.</span>
+
+<span class="sd">    It adds the following effects:</span>
+
+<span class="sd">    - The compressibility of the pores under both pressures. The ice pressure</span>
+<span class="sd">      squeezes the pores of the liquid.</span>
+<span class="sd">    - The compressibility of the liquid and of the ice.</span>
+<span class="sd">    - The thermal expansions of the liquid (anomalous below 4 C, also</span>
+<span class="sd">      supercooled), of the ice and of the pores.</span>
+<span class="sd">    - The share of the ice in the change of the pore volume.</span>
+
+<span class="sd">    With ``K_water = K_ice = K_s = np.inf`` and ``thermal=False``, only the</span>
+<span class="sd">    Biot term, the expulsion and the share of the ice, ``-(1 - rho_i / rho_w) b</span>
+<span class="sd">    S_C tr eps``, remain.</span>
+
+<span class="sd">    The effect replaces :class:`~fempy.coupling.BiotStorage`, a content of the</span>
+<span class="sd">    expulsion and the material's ``storage``. It is an error to give it with</span>
+<span class="sd">    the first or the last. The matching stress is an EffectiveStress with the</span>
+<span class="sd">    weights ``S_L`` and ``S_C`` of the liquid and the ice pressures, with</span>
+<span class="sd">    :class:`~fempy.coupling.ThermalExpansion`. Air voids and unsaturated pores,</span>
+<span class="sd">    a capillary freezing curve ``S_C(p_C - p)`` and finite changes of the</span>
+<span class="sd">    porosity are not in it.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A stiff, undrained specimen is frozen from 5 to -5 C, through half its</span>
+<span class="sd">    freezing range. The ice expels the water, whose pressure rises:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import (Analysis, Coupled, Dirichlet, EffectiveStress,</span>
+<span class="sd">    ...                    Flow, Heat, Material, Mechanics, nField, of,</span>
+<span class="sd">    ...                    shapes)</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import materials as M</span>
+<span class="sd">    &gt;&gt;&gt; from fempy.freezing import Freezing, FreezingStorage, ice_pressure</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(1.0, 1.0, 2, 2)</span>
+<span class="sd">    &gt;&gt;&gt; heat = Heat(d, Freezing(2.0, 2e6, 1e8, dT=10.0), constraints=[</span>
+<span class="sd">    ...     Dirichlet(np.arange(d.nnode), 1.0,</span>
+<span class="sd">    ...               amplitude=lambda t: 5.0 - 10.0 * t)])</span>
+<span class="sd">    &gt;&gt;&gt; m = Material(biot=0.6, flow=M.Darcy(1e-12),</span>
+<span class="sd">    ...              solid=M.Elastic(M.isotropic(30e9, 0.2)))</span>
+<span class="sd">    &gt;&gt;&gt; mech = Mechanics(d, m, constraints=[Dirichlet("left", comps=0),</span>
+<span class="sd">    ...                                     Dirichlet("bottom", comps=1)])</span>
+<span class="sd">    &gt;&gt;&gt; stress = EffectiveStress(p=[</span>
+<span class="sd">    ...     ("p", of("T.ice", lambda s: 1 - s)),</span>
+<span class="sd">    ...     (of(("p", "T"), ice_pressure), of("T.ice", lambda s: s))])</span>
+<span class="sd">    &gt;&gt;&gt; model = Coupled({"T": heat, "p": Flow(d, m), "u": mech},</span>
+<span class="sd">    ...                 effects=[FreezingStorage(porosity=0.12,</span>
+<span class="sd">    ...                                          thermal=False), stress],</span>
+<span class="sd">    ...                 scheme="monolithic")</span>
+<span class="sd">    &gt;&gt;&gt; a = Analysis(model, u={"T": nField(d, 5.0)})</span>
+<span class="sd">    &gt;&gt;&gt; results = a.run([1.0])</span>
+<span class="sd">    &gt;&gt;&gt; float(a.field("T.ice")[:].mean()), bool(a.field("p")[:].min() &gt; 0)</span>
+<span class="sd">    (0.5, True)</span>
+<span class="sd">    """</span>
+
+    <span class="n">holds_biot</span> <span class="o">=</span> <span class="kc">True</span>       <span class="c1"># (no BiotStorage on its field: Coupled)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="s2">"T"</span><span class="p">,</span> <span class="n">u</span><span class="o">=</span><span class="s2">"u"</span><span class="p">,</span> <span class="n">biot</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">porosity</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">K_s</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">K_water</span><span class="o">=</span><span class="n">K_WATER</span><span class="p">,</span> <span class="n">K_ice</span><span class="o">=</span><span class="n">K_ICE</span><span class="p">,</span>
+                 <span class="n">rho_water</span><span class="o">=</span><span class="n">water_density</span><span class="p">,</span> <span class="n">rho_ice</span><span class="o">=</span><span class="n">RHO_ICE</span><span class="p">,</span>
+                 <span class="n">beta_ice</span><span class="o">=</span><span class="n">BETA_ICE</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">T0</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">Tf</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+                 <span class="n">ds</span><span class="o">=</span><span class="n">DS_ICE</span><span class="p">,</span> <span class="n">thermal</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fixed_stress</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">biot</span><span class="p">,</span> <span class="n">fixed_stress</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">T</span> <span class="o">=</span> <span class="n">T</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fields</span> <span class="o">=</span> <span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">defaults</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">porosity</span><span class="o">=</span><span class="n">porosity</span><span class="p">,</span> <span class="n">K_s</span><span class="o">=</span><span class="n">K_s</span><span class="p">,</span> <span class="n">K_water</span><span class="o">=</span><span class="n">K_water</span><span class="p">,</span>
+                             <span class="n">K_ice</span><span class="o">=</span><span class="n">K_ice</span><span class="p">,</span> <span class="n">rho_water</span><span class="o">=</span><span class="n">rho_water</span><span class="p">,</span>
+                             <span class="n">rho_ice</span><span class="o">=</span><span class="n">rho_ice</span><span class="p">,</span> <span class="n">beta_ice</span><span class="o">=</span><span class="n">beta_ice</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">alpha</span><span class="p">,</span>
+                             <span class="n">T0</span><span class="o">=</span><span class="n">T0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Tf</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ds</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">thermal</span> <span class="o">=</span> <span class="n">Tf</span><span class="p">,</span> <span class="n">ds</span><span class="p">,</span> <span class="n">thermal</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"FreezingStorage(p=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="si">!r}</span><span class="s2">, T=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">T</span><span class="si">!r}</span><span class="s2">, "</span>
+                <span class="sa">f</span><span class="s2">"u=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">field</span><span class="si">!r}</span><span class="s2">)"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">material</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">hint</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">material</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">material</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">defaults</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">v</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">grp</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">" of group </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"FreezingStorage: no </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> (the material"</span>
+                             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">grp</span><span class="si">}</span><span class="s2"> or FreezingStorage(</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">=...))</span><span class="si">{</span><span class="n">hint</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_K_s</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">material</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">material</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">material</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"K_s"</span><span class="p">)</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">defaults</span><span class="p">[</span><span class="s2">"K_s"</span><span class="p">]</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">v</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">v</span>
+        <span class="n">K</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">material</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">material</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"K"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">K</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">C</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="kc">None</span> <span class="k">if</span> <span class="n">material</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">material</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"solid"</span><span class="p">),</span>
+                        <span class="s2">"C"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="n">K</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">C</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_M</span><span class="o">.</span><span class="n">bulk_modulus</span><span class="p">(</span><span class="n">C</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">K</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">grp</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">" of group </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"FreezingStorage: no K_s (the material</span><span class="si">{</span><span class="n">grp</span><span class="si">}</span><span class="s2">: K_s=..., or "</span>
+                <span class="s2">"K=... or an Elastic solid law with biot: K_s = K / (1 - "</span>
+                <span class="s2">"biot); np.inf: incompressible grains)"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">b</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">K</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">bind</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">material</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+        <span class="n">_diffusion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">material</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">material</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"storage"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">grp</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">" of group </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"FreezingStorage gives the storage: the "</span>
+                             <span class="sa">f</span><span class="s2">"material</span><span class="si">{</span><span class="n">grp</span><span class="si">}</span><span class="s2"> has storage= (remove it)"</span><span class="p">)</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">_biot_of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">material</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+        <span class="n">phi</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">(</span><span class="n">material</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="s2">"porosity"</span><span class="p">)</span>
+        <span class="n">K_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_K_s</span><span class="p">(</span><span class="n">material</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+        <span class="n">get</span> <span class="o">=</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">,</span> <span class="n">material</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+        <span class="n">rho_w</span><span class="p">,</span> <span class="n">Tf</span> <span class="o">=</span> <span class="n">get</span><span class="p">(</span><span class="s2">"rho_water"</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">Tf</span>
+        <span class="n">water</span> <span class="o">=</span> <span class="n">rho_w</span> <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">rho_w</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">thermal</span><span class="p">:</span>
+            <span class="n">hint</span> <span class="o">=</span> <span class="s2">" (or thermal=False)"</span>
+            <span class="n">alpha</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="s2">"alpha"</span><span class="p">,</span> <span class="n">hint</span><span class="p">))</span>
+            <span class="n">alpha</span> <span class="o">=</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">alpha</span> <span class="k">if</span> <span class="n">alpha</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span>
+            <span class="n">T0</span> <span class="o">=</span> <span class="n">get</span><span class="p">(</span><span class="s2">"T0"</span><span class="p">,</span> <span class="n">hint</span><span class="p">)</span>
+            <span class="n">a_phi</span><span class="p">,</span> <span class="n">a_i</span> <span class="o">=</span> <span class="n">alpha</span> <span class="o">*</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">phi</span><span class="p">),</span> <span class="n">get</span><span class="p">(</span><span class="s2">"beta_ice"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">water</span><span class="p">,</span> <span class="n">T0</span><span class="p">,</span> <span class="n">a_phi</span><span class="p">,</span> <span class="n">a_i</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Tf</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
+        <span class="n">rho0</span> <span class="o">=</span> <span class="n">rho_w</span><span class="p">(</span><span class="n">T0</span><span class="p">)</span> <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">rho_w</span><span class="p">)</span> <span class="k">else</span> <span class="n">rho_w</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">_freezing_content</span><span class="p">(</span><span class="n">water</span><span class="p">)</span>
+        <span class="n">T</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">name</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="n">_M</span><span class="o">.</span><span class="n">of</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">T</span><span class="si">}</span><span class="s2">.ice"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">field</span><span class="si">}</span><span class="s2">.strain"</span><span class="p">),</span> <span class="n">f</span><span class="p">,</span>
+                        <span class="n">b</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">phi</span><span class="p">)</span> <span class="o">/</span> <span class="n">K_s</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">get</span><span class="p">(</span><span class="s2">"K_water"</span><span class="p">),</span>
+                        <span class="mi">1</span> <span class="o">/</span> <span class="n">get</span><span class="p">(</span><span class="s2">"K_ice"</span><span class="p">),</span> <span class="n">rho0</span><span class="p">,</span> <span class="n">get</span><span class="p">(</span><span class="s2">"rho_ice"</span><span class="p">),</span> <span class="n">a_phi</span><span class="p">,</span> <span class="n">a_i</span><span class="p">,</span>
+                        <span class="n">T0</span><span class="p">,</span> <span class="n">Tf</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ds</span><span class="p">)</span>
+        <span class="n">terms</span> <span class="o">=</span> <span class="p">[</span><span class="n">_M</span><span class="o">.</span><span class="n">ContentTerm</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="s2">"freezing"</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">terms</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fixed_stress_terms</span><span class="p">(</span><span class="n">material</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span>
+                                                      <span class="n">model</span><span class="p">))</span></div>
+
+</pre></div>
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

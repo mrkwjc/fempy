@@ -1,0 +1,17 @@
+﻿fempy.analysis
+==============
+
+.. automodule:: fempy.analysis
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Analysis
+      Static
+      BDF
+      Newmark
+      GeneralizedAlpha
+      Collapse
+   

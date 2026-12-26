@@ -1,0 +1,25 @@
+﻿fempy.quadrature
+================
+
+.. automodule:: fempy.quadrature
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      point
+      line
+      quad
+      hexa
+      tria
+      tetr
+      gauss_tensor
+      collapsed
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Rule
+   

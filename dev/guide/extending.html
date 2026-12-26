@@ -1,0 +1,1021 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Examples" href="../examples/index.html"><link rel="prev" title="Batched runs and GPU workers" href="batches.html">
+        <link rel="prefetch" href="../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Extending fempy - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/guide/extending.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section class="tex2jax_ignore mathjax_ignore" id="extending-fempy">
+<h1>Extending fempy<a class="headerlink" href="#extending-fempy" title="Link to this heading">¶</a></h1>
+<p>The built-in laws and physics of fempy cover the common cases. Other
+ones are added by the user, without changes to fempy itself. A new law
+is a class with a single method, which gives the stress of the strain or
+the flux of the gradient. A new yield surface gives only its equivalent
+stress, and a new problem of a continuous field only its energy density
+or its weak form. Everything else is derived by fempy. In particular,
+the consistent tangents and the derivatives with respect to the
+parameters are obtained by automatic differentiation. The new parts are
+also compiled, batched and run on a GPU in the same way as the built-in
+ones. In what follows, a solid law is written first, without and then
+with internal variables, and its linearity is declared and checked. Then
+a diffusion law, a yield surface and a weak form of the user’s own are
+added. Finally, the rules for such objects are summarized. Each example
+is checked against a closed-form solution, which is the first test of
+any new part.</p>
+<section id="a-solid-law">
+<h2>A solid law<a class="headerlink" href="#a-solid-law" title="Link to this heading">¶</a></h2>
+<p>A solid law is a subclass of <a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.Solid" title="fempy.materials.Solid"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solid</span></code></a>. Its method
+<code class="docutils literal notranslate"><span class="pre">stress(eps,</span> <span class="pre">state)</span></code> takes the strain, a 3 × 3 tensor, and the state of
+the point before the step. It returns the stress and the new state. Let
+us consider a nonlinear elastic law, whose shear modulus decreases with
+the shear strain:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} = K \operatorname{tr}(\boldsymbol{\varepsilon}) \, \mathbf{I} + 2 G \, \mathbf{e}, \qquad G = \frac{G_0}{1 + 2 \, \mathbf{e} : \mathbf{e} / \gamma_r^2},\]</div>
+</div>
+<p>with the bulk modulus <span class="math notranslate nohighlight">\(K\)</span>, the deviator <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> of the strain, the
+initial shear modulus <span class="math notranslate nohighlight">\(G_0\)</span> and the reference shear strain <span class="math notranslate nohighlight">\(\gamma_r\)</span>.
+The law is written as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">materials</span> <span class="k">as</span> <span class="n">M</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Softening</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">Solid</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Elasticity with a shear modulus that decreases with the strain."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">G0</span><span class="p">,</span> <span class="n">gr</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">K</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">G0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gr</span> <span class="o">=</span> <span class="n">K</span><span class="p">,</span> <span class="n">G0</span><span class="p">,</span> <span class="n">gr</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">stress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">eps</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">G0</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">e</span> <span class="o">*</span> <span class="n">e</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">gr</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">K</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">G</span> <span class="o">*</span> <span class="n">e</span><span class="p">,</span> <span class="n">state</span>
+</pre></div>
+</div>
+<p>The parameters of the law are its attributes. The law has no state, so
+it returns the state as it was given. Its tangent, the derivative of the
+stress with respect to the strain, is not written. It is derived by
+automatic differentiation wherever it is needed, i.e. in the Newton
+iterations and in the derivatives of the results. The law is
+three-dimensional, and plane strain, plane stress and axisymmetry are
+taken care of by the model.</p>
+<p>Let us shear a square uniformly, by prescribing the displacement <span class="math notranslate nohighlight">\(u_x =
+\gamma y\)</span> on its whole boundary. The strain is then uniform, with
+<span class="math notranslate nohighlight">\(\mathbf{e} : \mathbf{e} = \gamma^2 / 2\)</span>, so that the shear stress is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\tau = G \gamma = \frac{G_0 \gamma}{1 + (\gamma / \gamma_r)^2}.\]</div>
+</div>
+<p>It is the largest at <span class="math notranslate nohighlight">\(\gamma = \gamma_r\)</span>, and it decreases beyond. The
+shear strain is increased to <span class="math notranslate nohighlight">\(2 \gamma_r\)</span> in four steps, and the mean
+shear stress over the Gauss points is recorded:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Analysis</span><span class="p">,</span> <span class="n">Dirichlet</span><span class="p">,</span> <span class="n">shapes</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simple_shear</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+
+<span class="n">gamma</span> <span class="o">=</span> <span class="mf">2e-3</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="s2">"quad8"</span><span class="p">)</span>
+<span class="n">law</span> <span class="o">=</span> <span class="n">Softening</span><span class="p">(</span><span class="n">K</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">G0</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span> <span class="n">gr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+<span class="n">shear</span> <span class="o">=</span> <span class="n">Dirichlet</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">boundary</span><span class="p">,</span> <span class="n">simple_shear</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">gamma</span><span class="p">]))</span>
+<span class="n">an</span> <span class="o">=</span> <span class="n">Analysis</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">law</span><span class="p">,</span> <span class="n">constraints</span><span class="o">=</span><span class="p">[</span><span class="n">shear</span><span class="p">])</span>
+<span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">an</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="p">{</span><span class="s2">"tau"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">an</span><span class="p">:</span> <span class="n">an</span><span class="o">.</span><span class="n">stress</span><span class="o">.</span><span class="n">mean</span><span class="p">()[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]})</span>
+<span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">tau</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">res</span><span class="p">[</span><span class="s2">"tau"</span><span class="p">]):</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">t</span>
+    <span class="n">exact</span> <span class="o">=</span> <span class="n">law</span><span class="o">.</span><span class="n">G0</span> <span class="o">*</span> <span class="n">g</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="n">g</span> <span class="o">/</span> <span class="n">law</span><span class="o">.</span><span class="n">gr</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"gamma </span><span class="si">{</span><span class="n">g</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">: tau </span><span class="si">{</span><span class="n">tau</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, closed form </span><span class="si">{</span><span class="n">exact</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gamma 5.0e-04: tau 0.020000, closed form 0.020000
+gamma 1.0e-03: tau 0.025000, closed form 0.025000
+gamma 1.5e-03: tau 0.023077, closed form 0.023077
+gamma 2.0e-03: tau 0.020000, closed form 0.020000
+</pre></div>
+</div>
+<p>The function <code class="docutils literal notranslate"><span class="pre">simple_shear</span></code> gives the shape of the prescribed
+displacements, and the amplitude, a table of times and values, scales it
+by <span class="math notranslate nohighlight">\(\gamma t\)</span>. The computed stresses agree with the closed form. The
+mean of a field over its points is given by <a class="reference internal" href="../api/generated/fempy.fields.html#fempy.fields.Field.mean" title="fempy.fields.Field.mean"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Field.mean</span></code></a>, here a 3 × 3 tensor, whose entry <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> is
+the shear stress.</p>
+</section>
+<section id="internal-variables">
+<h2>Internal variables<a class="headerlink" href="#internal-variables" title="Link to this heading">¶</a></h2>
+<p>A law with a history keeps its internal variables in its state. The
+class attributes <code class="docutils literal notranslate"><span class="pre">state_shapes</span></code> and <code class="docutils literal notranslate"><span class="pre">state_names</span></code> give the shapes of the
+entries at a point and their names. The state is zero at the start,
+unless the analysis is given other values (<code class="docutils literal notranslate"><span class="pre">state=</span></code>), and the law
+returns its new value at each step. The analysis keeps the state of the
+last converged step, and gives its entries as results by their names.
+Let us consider an isotropic damage with an exponential softening:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} = (1 - d) \, \mathbb{C} : \boldsymbol{\varepsilon}, \qquad d = 1 - \frac{\kappa_0}{\kappa} \exp\left(-\frac{\kappa - \kappa_0}{\kappa_f}\right) \quad \text{for } \kappa &gt; \kappa_0,\]</div>
+</div>
+<p>and <span class="math notranslate nohighlight">\(d = 0\)</span> otherwise. The internal variable <span class="math notranslate nohighlight">\(\kappa\)</span> is the largest
+equivalent strain <span class="math notranslate nohighlight">\(\sqrt{\boldsymbol{\varepsilon} :
+\boldsymbol{\varepsilon}}\)</span> reached so far, <span class="math notranslate nohighlight">\(\kappa_0\)</span> is the strain at
+the onset of damage and <span class="math notranslate nohighlight">\(\kappa_f\)</span> controls the softening:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ExpDamage</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">Solid</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Isotropic damage with an exponential softening."""</span>
+
+    <span class="n">state_shapes</span> <span class="o">=</span> <span class="p">((),)</span>
+    <span class="n">state_names</span> <span class="o">=</span> <span class="n">internal</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"kappa"</span><span class="p">,)</span>
+    <span class="n">linearity</span> <span class="o">=</span> <span class="s2">"affine"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">k0</span><span class="p">,</span> <span class="n">kf</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">C</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">k0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">kf</span> <span class="o">=</span> <span class="n">C</span><span class="p">,</span> <span class="n">k0</span><span class="p">,</span> <span class="n">kf</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">damage</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kappa</span><span class="p">):</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">kappa</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">k0</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">k0</span> <span class="o">/</span> <span class="n">k</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">k0</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">kf</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">stress_at</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+        <span class="n">sig</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"ijkl,kl-&gt;ij"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">C</span><span class="p">,</span> <span class="n">eps</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">damage</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">*</span> <span class="n">sig</span><span class="p">,</span> <span class="n">state</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">stress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+        <span class="p">(</span><span class="n">kappa</span><span class="p">,)</span> <span class="o">=</span> <span class="n">state</span>                        <span class="c1"># of the last converged step</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">eps</span> <span class="o">*</span> <span class="n">eps</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1e-30</span><span class="p">)</span>
+        <span class="n">kappa</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">kappa</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>           <span class="c1"># its new value</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stress_at</span><span class="p">(</span><span class="n">eps</span><span class="p">,</span> <span class="p">(</span><span class="n">kappa</span><span class="p">,))</span>    <span class="c1"># the stress, the new state</span>
+</pre></div>
+</div>
+<p>The state is a tuple with one entry, a number at each point, which the
+name <code class="docutils literal notranslate"><span class="pre">&quot;kappa&quot;</span></code> refers to. It is zero at the start. The method <code class="docutils literal notranslate"><span class="pre">stress</span></code>
+receives the state of the last converged step, computes the new value of
+<span class="math notranslate nohighlight">\(\kappa\)</span> from it, and returns it as the new state, the second value of
+its result. Within a step, every Newton iteration starts from the state
+of the last converged step, never from that of the previous iteration.
+Only when the step has converged does the analysis evaluate the law once
+more, at the converged strain, and keep the state that it returns. Thus
+<span class="math notranslate nohighlight">\(\kappa\)</span> is updated once per step, as in the backward Euler method.</p>
+<p>Besides <code class="docutils literal notranslate"><span class="pre">stress</span></code>, the law gives <code class="docutils literal notranslate"><span class="pre">stress_at(eps,</span> <span class="pre">state)</span></code>, the stress at
+the given internal variables, which do not evolve. The attribute
+<code class="docutils literal notranslate"><span class="pre">internal</span></code> names the entries that are internal variables. Both are
+optional. They are needed by the regularizations in time,
+<a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.Implex" title="fempy.materials.Implex"><code class="xref py py-class docutils literal notranslate"><span class="pre">Implex</span></code></a> and <a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.Delayed" title="fempy.materials.Delayed"><code class="xref py py-class docutils literal notranslate"><span class="pre">Delayed</span></code></a>,
+which wrap a law through these two only (see <a class="reference internal" href="../theory/laws/regularization.html"><span class="std std-doc">Regularizations in
+time</span></a>). The small number under the
+square root keeps the derivative of the equivalent strain finite at zero
+strain. Without it, the derivative of the square root at zero, which is
+infinite, is multiplied by zero, and the tangent of the first step is
+NaN.</p>
+<p>Let us stretch the square in uniaxial strain, <span class="math notranslate nohighlight">\(u_x = \varepsilon_x x\)</span>
+and <span class="math notranslate nohighlight">\(u_y = 0\)</span> on its boundary, then unload it to half of the strain, and
+reload it beyond. The stress is then <span class="math notranslate nohighlight">\(\sigma_{xx} = (1 - d) (\lambda + 2
+\mu) \varepsilon_x\)</span>, with the Lamé constants <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(\mu\)</span>, and
+with <span class="math notranslate nohighlight">\(d\)</span> of the largest strain so far:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">stretch</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">x</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+
+<span class="n">C</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">isotropic</span><span class="p">(</span><span class="mf">30e3</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)</span>
+<span class="n">law</span> <span class="o">=</span> <span class="n">ExpDamage</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">k0</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">kf</span><span class="o">=</span><span class="mf">5e-4</span><span class="p">)</span>
+<span class="n">path</span> <span class="o">=</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">3e-4</span><span class="p">,</span> <span class="mf">1.5e-4</span><span class="p">,</span> <span class="mf">6e-4</span><span class="p">])</span>     <span class="c1"># the strain</span>
+<span class="n">pull</span> <span class="o">=</span> <span class="n">Dirichlet</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">boundary</span><span class="p">,</span> <span class="n">stretch</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="n">path</span><span class="p">)</span>
+<span class="n">an</span> <span class="o">=</span> <span class="n">Analysis</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">law</span><span class="p">,</span> <span class="n">constraints</span><span class="o">=</span><span class="p">[</span><span class="n">pull</span><span class="p">])</span>
+<span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">an</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="p">{</span><span class="s2">"sxx"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">an</span><span class="p">:</span> <span class="n">an</span><span class="o">.</span><span class="n">stress</span><span class="o">.</span><span class="n">mean</span><span class="p">()[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                            <span class="s2">"kappa"</span><span class="p">:</span> <span class="kc">None</span><span class="p">})</span>
+<span class="n">E</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="mf">30e3</span><span class="p">,</span> <span class="mf">0.2</span>
+<span class="n">lam2mu</span> <span class="o">=</span> <span class="n">E</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">nu</span><span class="p">)</span> <span class="o">/</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">nu</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">nu</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">sxx</span><span class="p">,</span> <span class="n">kappa</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">res</span><span class="p">[</span><span class="s2">"sxx"</span><span class="p">],</span> <span class="n">res</span><span class="p">[</span><span class="s2">"kappa"</span><span class="p">]):</span>
+    <span class="n">eps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="o">*</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">largest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="mi">301</span><span class="p">),</span> <span class="o">*</span><span class="n">path</span><span class="p">))</span>
+    <span class="n">exact</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">law</span><span class="o">.</span><span class="n">damage</span><span class="p">(</span><span class="n">largest</span><span class="p">))</span> <span class="o">*</span> <span class="n">lam2mu</span> <span class="o">*</span> <span class="n">eps</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"t </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">: kappa </span><span class="si">{</span><span class="n">kappa</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">, sxx </span><span class="si">{</span><span class="n">sxx</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, "</span>
+          <span class="sa">f</span><span class="s2">"closed form </span><span class="si">{</span><span class="n">exact</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>t 0.5: kappa 1.50e-04, sxx 3.0161, closed form 3.0161
+t 1.0: kappa 3.00e-04, sxx 2.2344, closed form 2.2344
+t 1.5: kappa 3.00e-04, sxx 1.6758, closed form 1.6758
+t 2.0: kappa 3.00e-04, sxx 1.1172, closed form 1.1172
+t 2.5: kappa 3.75e-04, sxx 1.9232, closed form 1.9232
+t 3.0: kappa 6.00e-04, sxx 1.2263, closed form 1.2263
+</pre></div>
+</div>
+<p>The damage grows while the strain increases. In unloading and in the
+reloading up to the largest strain so far, <span class="math notranslate nohighlight">\(\kappa\)</span> stays, and the
+stress follows the secant to the origin. The record <code class="docutils literal notranslate"><span class="pre">&quot;kappa&quot;</span></code> is the
+field of the state entry of that name. The law is wrapped by
+<a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.Implex" title="fempy.materials.Implex"><code class="xref py py-class docutils literal notranslate"><span class="pre">Implex</span></code></a> without further code:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">an</span> <span class="o">=</span> <span class="n">Analysis</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">M</span><span class="o">.</span><span class="n">Implex</span><span class="p">(</span><span class="n">law</span><span class="p">),</span> <span class="n">constraints</span><span class="o">=</span><span class="p">[</span><span class="n">pull</span><span class="p">])</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">an</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span>
+             <span class="n">record</span><span class="o">=</span><span class="p">{</span><span class="s2">"sxx"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">an</span><span class="p">:</span> <span class="n">an</span><span class="o">.</span><span class="n">stress</span><span class="o">.</span><span class="n">mean</span><span class="p">()[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]})</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sxx </span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="s1">'sxx'</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, newton iterations </span><span class="si">{</span><span class="n">an</span><span class="o">.</span><span class="n">iterations</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sxx 1.2263, newton iterations 1
+</pre></div>
+</div>
+<p>The IMPL-EX steps are linear, and each of them takes a single solve.</p>
+</section>
+<section id="linearity">
+<h2>Linearity<a class="headerlink" href="#linearity" title="Link to this heading">¶</a></h2>
+<p>The class attribute <code class="docutils literal notranslate"><span class="pre">linearity</span></code> tells an analysis how the stress depends
+on the strain. The default, <code class="docutils literal notranslate"><span class="pre">&quot;nonlinear&quot;</span></code>, is always correct. A law that
+is <code class="docutils literal notranslate"><span class="pre">&quot;affine&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;constant&quot;</span></code> with a constant tangent, is solved with
+fewer assemblies and solves (see <a class="reference internal" href="../api/generated/fempy.linearity.html#module-fempy.linearity" title="fempy.linearity"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.linearity</span></code></a>). For a law with
+internal variables, the linearity is that of <code class="docutils literal notranslate"><span class="pre">stress_at</span></code>. Thus
+<code class="docutils literal notranslate"><span class="pre">ExpDamage</span></code> is affine, and so is its IMPL-EX, which is why the steps
+above took a single solve. A wrong declaration gives wrong results, and
+an analysis does not detect it. For this reason a declared linearity is
+checked by <a class="reference internal" href="../api/generated/fempy.linearity.html#fempy.linearity.check" title="fempy.linearity.check"><code class="xref py py-func docutils literal notranslate"><span class="pre">fempy.linearity.check()</span></code></a> at random strains and states:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.linearity</span><span class="w"> </span><span class="kn">import</span> <span class="n">check</span>
+
+<span class="n">check</span><span class="p">(</span><span class="n">law</span><span class="p">)</span>                      <span class="c1"># passes</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">AffineSoftening</span><span class="p">(</span><span class="n">Softening</span><span class="p">):</span>
+    <span class="n">linearity</span> <span class="o">=</span> <span class="s2">"affine"</span>        <span class="c1"># wrong</span>
+
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">check</span><span class="p">(</span><span class="n">AffineSoftening</span><span class="p">(</span><span class="n">K</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">G0</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span> <span class="n">gr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">))</span>
+<span class="k">except</span> <span class="ne">AssertionError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">err</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>AffineSoftening: declared 'affine', but its stress (flux) at a fixed state is not affine in the strain (gradient, value)
+</pre></div>
+</div>
+<p>The check tests the points only, so a law that is affine in a part of
+its domain may pass. A declared linearity is therefore also worth
+comparing on a run, with an analysis whose <code class="docutils literal notranslate"><span class="pre">fastest=&quot;nonlinear&quot;</span></code> ignores
+it.</p>
+</section>
+<section id="a-diffusion-law">
+<h2>A diffusion law<a class="headerlink" href="#a-diffusion-law" title="Link to this heading">¶</a></h2>
+<p>A diffusion law is a subclass of <a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.Diffusive" title="fempy.materials.Diffusive"><code class="xref py py-class docutils literal notranslate"><span class="pre">Diffusive</span></code></a>.
+Its method <code class="docutils literal notranslate"><span class="pre">flux(g,</span> <span class="pre">phi,</span> <span class="pre">state)</span></code> takes the gradient <code class="docutils literal notranslate"><span class="pre">g</span></code> of the
+potential, a 3-vector, the potential <code class="docutils literal notranslate"><span class="pre">phi</span></code> itself and the state. It
+returns the flux and the new state. Let us consider a heat conduction
+with a conductivity linear in the temperature, <span class="math notranslate nohighlight">\(k = k_0 (1 + b T)\)</span>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">LinearK</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">Diffusive</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Fourier's law, the conductivity linear in the temperature."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k0</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">b</span> <span class="o">=</span> <span class="n">k0</span><span class="p">,</span> <span class="n">b</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">flux</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+        <span class="k">return</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">k0</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">b</span> <span class="o">*</span> <span class="n">T</span><span class="p">)</span> <span class="o">*</span> <span class="n">g</span><span class="p">,</span> <span class="n">state</span>
+</pre></div>
+</div>
+<p>In steady conduction along a bar of length <span class="math notranslate nohighlight">\(L\)</span>, with <span class="math notranslate nohighlight">\(T = 0\)</span> at one end
+and <span class="math notranslate nohighlight">\(T = T_1\)</span> at the other, Kirchhoff’s transformation gives the
+temperature in closed form. The integral <span class="math notranslate nohighlight">\(k_0 (T + b T^2 / 2)\)</span> of the
+conductivity is linear in <span class="math notranslate nohighlight">\(x\)</span>, hence</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[T(x) = \frac{\sqrt{1 + 2 b c x} - 1}{b}, \qquad c = \frac{T_1 + b T_1^2 / 2}{L}.\]</div>
+</div>
+<p>Let us compute the temperature at the middle of the bar, and its
+derivative with respect to <span class="math notranslate nohighlight">\(b\)</span>, by fempy and by the closed form:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Heat</span>
+
+<span class="n">L</span><span class="p">,</span> <span class="n">T1</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">100.0</span>
+<span class="n">bar</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="s2">"quad8"</span><span class="p">)</span>
+<span class="n">ends</span> <span class="o">=</span> <span class="p">[</span><span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"left"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"right"</span><span class="p">,</span> <span class="n">T1</span><span class="p">)]</span>
+<span class="n">middle</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">bar</span><span class="o">.</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">L</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-9</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">temperature</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="n">Heat</span><span class="p">(</span><span class="n">bar</span><span class="p">,</span> <span class="n">LinearK</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="n">constraints</span><span class="o">=</span><span class="n">ends</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">T</span><span class="p">[</span><span class="n">middle</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">closed_form</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">L</span> <span class="o">/</span> <span class="mi">2</span><span class="p">):</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="p">(</span><span class="n">T1</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="n">T1</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="n">L</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">b</span> <span class="o">*</span> <span class="n">c</span> <span class="o">*</span> <span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">b</span>
+
+
+<span class="n">b</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"T: </span><span class="si">{</span><span class="n">temperature</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, closed form </span><span class="si">{</span><span class="n">closed_form</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dT/db: </span><span class="si">{</span><span class="n">jax</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">temperature</span><span class="p">)(</span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, "</span>
+      <span class="sa">f</span><span class="s2">"closed form </span><span class="si">{</span><span class="n">jax</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">closed_form</span><span class="p">)(</span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>T: 58.113883, closed form 58.113883
+dT/db: 513.1670, closed form 513.1670
+</pre></div>
+</div>
+<p>The parameter <code class="docutils literal notranslate"><span class="pre">b</span></code> is an attribute of the law, so it is traced, and the
+derivative with respect to it is obtained by <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.grad.html#jax.grad" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.grad()</span></code></a> without
+further code. The same conductivity can also be given by an
+<a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.of" title="fempy.materials.of"><code class="xref py py-class docutils literal notranslate"><span class="pre">of</span></code></a>, <code class="docutils literal notranslate"><span class="pre">M.of(&quot;T&quot;,</span> <span class="pre">lambda</span> <span class="pre">T:</span> <span class="pre">M.Fourier(k0</span> <span class="pre">*</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">b</span> <span class="pre">*</span> <span class="pre">T)))</span></code>, which gives the same temperatures. A class of the user’s own
+is preferable when the law has a state of its own, or when it is used in
+many models.</p>
+</section>
+<section id="a-yield-surface">
+<h2>A yield surface<a class="headerlink" href="#a-yield-surface" title="Link to this heading">¶</a></h2>
+<p>The law <a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a> takes any yield surface that
+has a <code class="docutils literal notranslate"><span class="pre">strength</span></code> and an equivalent stress <code class="docutils literal notranslate"><span class="pre">equivalent(sig)</span></code>. Its return
+mapping is then a local Newton iteration, and its consistent tangent
+follows by implicit differentiation. A plastic potential needs only
+<code class="docutils literal notranslate"><span class="pre">equivalent</span></code>. Let us consider the yield surface of Drucker (1949), a
+function of both deviatoric invariants:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\sigma_e = k \, \left( J_2^3 - c J_3^2 \right)^{1/6}, \qquad k = \left( \frac{729}{27 - 4 c} \right)^{1/6},\]</div>
+</div>
+<p>with the second and third invariants <span class="math notranslate nohighlight">\(J_2\)</span> and <span class="math notranslate nohighlight">\(J_3\)</span> of the deviatoric
+stress. The factor <span class="math notranslate nohighlight">\(k\)</span> makes <span class="math notranslate nohighlight">\(\sigma_e\)</span> the uniaxial stress, and <span class="math notranslate nohighlight">\(c = 0\)</span>
+gives the surface of von Mises. A positive <span class="math notranslate nohighlight">\(c\)</span> flattens the surface
+towards that of Tresca. A yield surface is a
+<a class="reference internal" href="../api/generated/fempy.pytree.html#fempy.pytree.Pytree" title="fempy.pytree.Pytree"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pytree</span></code></a> with the strength as a property:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.pytree</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pytree</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Drucker</span><span class="p">(</span><span class="n">Pytree</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Drucker's yield surface, of J2 and J3."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sy</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sy</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">c</span> <span class="o">=</span> <span class="n">sy</span><span class="p">,</span> <span class="n">c</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">strength</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">sy</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">equivalent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sig</span><span class="p">):</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">sig</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">sig</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="n">J2</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="n">s</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1e-30</span>
+        <span class="n">J3</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="mi">729</span> <span class="o">/</span> <span class="p">(</span><span class="mi">27</span> <span class="o">-</span> <span class="mi">4</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">c</span><span class="p">))</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">k</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">J2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">c</span> <span class="o">*</span> <span class="n">J3</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">J2</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The equivalent stress is written with the ratio <span class="math notranslate nohighlight">\(J_3^2 / J_2^3\)</span>, which
+is bounded, and with a small number added to <span class="math notranslate nohighlight">\(J_2\)</span>. In this way it stays
+smooth at zero stress, where the local iteration evaluates it at the
+elastic points too. In pure shear <span class="math notranslate nohighlight">\(J_3 = 0\)</span>, so that the shear yield
+stress is <span class="math notranslate nohighlight">\(\tau_y = \sigma_y \left( (27 - 4 c) / 729 \right)^{1/6}\)</span>. Let
+us shear the square of steel to <span class="math notranslate nohighlight">\(\gamma = 0.006\)</span>, in perfect plasticity,
+beyond the yield, and compare the stress with <span class="math notranslate nohighlight">\(\tau_y\)</span>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sy</span> <span class="o">=</span> <span class="mf">250.0</span>
+<span class="n">C</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">isotropic</span><span class="p">(</span><span class="mf">200e3</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">)</span>
+<span class="n">shear</span> <span class="o">=</span> <span class="n">Dirichlet</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">boundary</span><span class="p">,</span> <span class="n">simple_shear</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">6e-3</span><span class="p">]))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">plateau</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+    <span class="n">an</span> <span class="o">=</span> <span class="n">Analysis</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">M</span><span class="o">.</span><span class="n">Plastic</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">f</span><span class="p">),</span> <span class="n">constraints</span><span class="o">=</span><span class="p">[</span><span class="n">shear</span><span class="p">])</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">an</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span>
+                 <span class="n">record</span><span class="o">=</span><span class="p">{</span><span class="s2">"tau"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">an</span><span class="p">:</span> <span class="n">an</span><span class="o">.</span><span class="n">stress</span><span class="o">.</span><span class="n">mean</span><span class="p">()[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]})</span>
+    <span class="k">return</span> <span class="n">res</span><span class="p">[</span><span class="s2">"tau"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]:</span>
+    <span class="n">tau_y</span> <span class="o">=</span> <span class="n">sy</span> <span class="o">*</span> <span class="p">((</span><span class="mi">27</span> <span class="o">-</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">c</span><span class="p">)</span> <span class="o">/</span> <span class="mi">729</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"c = </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">: tau </span><span class="si">{</span><span class="n">plateau</span><span class="p">(</span><span class="n">Drucker</span><span class="p">(</span><span class="n">sy</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">))</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, "</span>
+          <span class="sa">f</span><span class="s2">"closed form </span><span class="si">{</span><span class="n">tau_y</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"von Mises: tau </span><span class="si">{</span><span class="n">plateau</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">Mises</span><span class="p">(</span><span class="n">sy</span><span class="p">))</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">dtau</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">plateau</span><span class="p">(</span><span class="n">Drucker</span><span class="p">(</span><span class="n">sy</span><span class="p">,</span> <span class="n">c</span><span class="p">)))(</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"d tau / dc at c = 1: </span><span class="si">{</span><span class="n">dtau</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>c = 0.0: tau 144.3376, closed form 144.3376
+c = 1.0: tau 140.5314, closed form 140.5314
+c = 2.0: tau 136.1270, closed form 136.1270
+von Mises: tau 144.3376
+d tau / dc at c = 1: -4.0734
+</pre></div>
+</div>
+<p>The stresses agree with <span class="math notranslate nohighlight">\(\tau_y\)</span>, and at <span class="math notranslate nohighlight">\(c = 0\)</span> with the built-in
+surface of von Mises. The derivative with respect to <span class="math notranslate nohighlight">\(c\)</span> is that of the
+closed form, <span class="math notranslate nohighlight">\(-4.0734\)</span>. The built-in surfaces add a return in closed
+form (<code class="docutils literal notranslate"><span class="pre">return_map</span></code>), which replaces the local iteration, but a surface
+of the user’s own does not need one.</p>
+</section>
+<section id="a-weak-form-of-the-user-s-own">
+<span id="a-weak-form-of-the-users-own"></span><h2>A weak form of the user’s own<a class="headerlink" href="#a-weak-form-of-the-user-s-own" title="Link to this heading">¶</a></h2>
+<p>Problems outside the built-in physics are given to a
+<a class="reference internal" href="../api/generated/fempy.model.html#fempy.model.Model" title="fempy.model.Model"><code class="xref py py-class docutils literal notranslate"><span class="pre">Model</span></code></a> as a <em>kernel</em>, i.e. the function of the
+unknown at a Gauss point that is integrated.
+<a class="reference internal" href="../api/generated/fempy.assembly.html#fempy.assembly.energy" title="fempy.assembly.energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">energy()</span></code></a> takes an energy density <code class="docutils literal notranslate"><span class="pre">psi(u,</span> <span class="pre">gu,</span> <span class="pre">x,</span> <span class="pre">*params)</span></code> of the value <code class="docutils literal notranslate"><span class="pre">u</span></code> and the gradient <code class="docutils literal notranslate"><span class="pre">gu</span></code> of the unknown, the
+coordinates <code class="docutils literal notranslate"><span class="pre">x</span></code> of the point and the parameters. The residual and the
+tangent are its first and second derivatives with respect to the values
+at the nodes. Let us consider a neo-Hookean solid at large strains, in
+plane strain:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\psi = \frac{\mu}{2} (I_1 - 3) - \mu \ln J + \frac{\lambda}{2} (\ln J)^2, \qquad \mathbf{F} = \mathbf{I} + \nabla \mathbf{u}, \quad J = \det \mathbf{F}, \quad I_1 = \mathbf{F} : \mathbf{F} + 1.\]</div>
+</div>
+<p>The term <span class="math notranslate nohighlight">\(1\)</span> in <span class="math notranslate nohighlight">\(I_1\)</span> is the out-of-plane stretch squared. In uniaxial
+strain of the stretch <span class="math notranslate nohighlight">\(s\)</span>, the nominal stress is <span class="math notranslate nohighlight">\(P = \mu (s - 1/s) +
+\lambda \ln s / s\)</span>. Let us stretch the square to <span class="math notranslate nohighlight">\(s = 1.5\)</span> with its
+sides on rollers:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.assembly</span><span class="w"> </span><span class="kn">import</span> <span class="n">energy</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">neo_hooke</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">gu</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">lam</span><span class="p">):</span>
+    <span class="n">F</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">gu</span>
+    <span class="n">J</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">F</span><span class="p">)</span>
+    <span class="n">I1</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">F</span> <span class="o">*</span> <span class="n">F</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.0</span>
+    <span class="k">return</span> <span class="n">mu</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">I1</span> <span class="o">-</span> <span class="mi">3</span><span class="p">)</span> <span class="o">-</span> <span class="n">mu</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">J</span><span class="p">)</span> <span class="o">+</span> <span class="n">lam</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">J</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+
+<span class="n">mu</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">1.5</span>
+<span class="n">pull</span> <span class="o">=</span> <span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"right"</span><span class="p">,</span> <span class="n">s</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="p">)</span>
+<span class="n">rollers</span> <span class="o">=</span> <span class="p">[</span><span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"bottom"</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+           <span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">energy</span><span class="p">(</span><span class="n">neo_hooke</span><span class="p">),</span> <span class="n">params</span><span class="o">=</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">lam</span><span class="p">),</span> <span class="n">vshape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,),</span>
+          <span class="n">constraints</span><span class="o">=</span><span class="n">rollers</span> <span class="o">+</span> <span class="p">[</span><span class="n">pull</span><span class="p">])</span>
+<span class="n">an</span> <span class="o">=</span> <span class="n">Analysis</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+<span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">an</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="p">{</span><span class="s2">"F"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">an</span><span class="p">:</span> <span class="n">pull</span><span class="o">.</span><span class="n">reaction</span><span class="o">.</span><span class="n">sum</span><span class="p">()})</span>
+<span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">F</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">res</span><span class="p">[</span><span class="s2">"F"</span><span class="p">]):</span>
+    <span class="n">st</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="n">s</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">t</span>
+    <span class="n">exact</span> <span class="o">=</span> <span class="n">mu</span> <span class="o">*</span> <span class="p">(</span><span class="n">st</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">st</span><span class="p">)</span> <span class="o">+</span> <span class="n">lam</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">st</span><span class="p">)</span> <span class="o">/</span> <span class="n">st</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stretch </span><span class="si">{</span><span class="n">st</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">: force </span><span class="si">{</span><span class="n">F</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, closed form </span><span class="si">{</span><span class="n">exact</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>stretch 1.125: force 0.654895, closed form 0.654895
+stretch 1.250: force 1.164059, closed form 1.164059
+stretch 1.375: force 1.574138, closed form 1.574138
+stretch 1.500: force 1.914574, closed form 1.914574
+</pre></div>
+</div>
+<p>The reaction of the right side, of height 1, is the nominal stress. The
+kernel replaces the materials, so that <code class="docutils literal notranslate"><span class="pre">vshape</span></code>, the shape of the
+unknown at a node, is given to the model. A kernel has no state and no
+results by name, such as the stress. Its parameters <code class="docutils literal notranslate"><span class="pre">params</span></code> are traced,
+and the derivatives with respect to them are obtained as those of the
+parameters of a law.</p>
+<p>A weak form that is not the derivative of an energy is given by
+<a class="reference internal" href="../api/generated/fempy.assembly.html#fempy.assembly.weak" title="fempy.assembly.weak"><code class="xref py py-func docutils literal notranslate"><span class="pre">weak()</span></code></a>. Its function <code class="docutils literal notranslate"><span class="pre">f(v,</span> <span class="pre">gv,</span> <span class="pre">u,</span> <span class="pre">gu,</span> <span class="pre">x,</span> <span class="pre">*params)</span></code>
+is the integrand of the weak form, with the value <code class="docutils literal notranslate"><span class="pre">v</span></code> and the gradient
+<code class="docutils literal notranslate"><span class="pre">gv</span></code> of the test function, and it must be linear in them. The residual
+is its integral with each shape function as the test function, and the
+tangent is the derivative of the residual. Let us consider the steady
+convection and diffusion along the bar, <span class="math notranslate nohighlight">\(-k u'' + a u' = 0\)</span>, with <span class="math notranslate nohighlight">\(u =
+0\)</span> at <span class="math notranslate nohighlight">\(x = 0\)</span> and <span class="math notranslate nohighlight">\(u = 1\)</span> at <span class="math notranslate nohighlight">\(x = L\)</span>. Its weak form is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\int_\Omega \left( k \, \nabla v \cdot \nabla u + v \, a \frac{\partial u}{\partial x} \right) dV = 0.\]</div>
+</div>
+<p>The convection term makes the tangent unsymmetric, so that the form is
+not the derivative of any energy. The solution is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[u(x) = \frac{\exp(\mathrm{Pe} \, x / L) - 1}{\exp(\mathrm{Pe}) - 1},\]</div>
+</div>
+<p>with the Péclet number <span class="math notranslate nohighlight">\(\mathrm{Pe} = a L / k\)</span>. Let us compare it with
+fempy at two Péclet numbers, together with the derivative with respect
+to the velocity <span class="math notranslate nohighlight">\(a\)</span>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.assembly</span><span class="w"> </span><span class="kn">import</span> <span class="n">weak</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">convection_diffusion</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">gv</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">gu</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">k</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">gv</span><span class="p">,</span> <span class="n">gu</span><span class="p">)</span> <span class="o">+</span> <span class="n">v</span> <span class="o">*</span> <span class="n">a</span> <span class="o">*</span> <span class="n">gu</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="n">ends</span> <span class="o">=</span> <span class="p">[</span><span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"left"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"right"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)]</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">bar</span><span class="o">.</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">solution</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">bar</span><span class="p">,</span> <span class="n">weak</span><span class="p">(</span><span class="n">convection_diffusion</span><span class="p">),</span> <span class="n">params</span><span class="o">=</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">a</span><span class="p">),</span> <span class="n">vshape</span><span class="o">=</span><span class="p">(),</span>
+              <span class="n">constraints</span><span class="o">=</span><span class="n">ends</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">m</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">profile</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+    <span class="n">Pe</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">L</span> <span class="o">/</span> <span class="n">k</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">Pe</span> <span class="o">*</span> <span class="n">x</span> <span class="o">/</span> <span class="n">L</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">Pe</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">]:</span>
+    <span class="n">error</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">solution</span><span class="p">(</span><span class="n">a</span><span class="p">)[:]</span> <span class="o">-</span> <span class="n">profile</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">x</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Pe = </span><span class="si">{</span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">L</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">: largest error </span><span class="si">{</span><span class="n">error</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">near_end</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mf">0.9</span> <span class="o">*</span> <span class="n">L</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-9</span>
+<span class="n">du</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">solution</span><span class="p">(</span><span class="n">a</span><span class="p">)[</span><span class="n">near_end</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())(</span><span class="mf">10.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"du/da at x = 0.9 L: </span><span class="si">{</span><span class="n">du</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, "</span>
+      <span class="sa">f</span><span class="s2">"closed form </span><span class="si">{</span><span class="n">jax</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">profile</span><span class="p">)(</span><span class="mf">10.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.9</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">L</span><span class="p">)</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Pe = 1: largest error 2.5e-08
+Pe = 10: largest error 1.1e-04
+du/da at x = 0.9 L: -0.036748, closed form -0.036761
+</pre></div>
+</div>
+<p>Here <code class="docutils literal notranslate"><span class="pre">vshape=()</span></code> makes the unknown a scalar. At the larger Péclet number
+the solution has a boundary layer at the outflow end, which the mesh
+resolves less accurately. The linear solver detects the unsymmetric
+tangent by itself, so that nothing has to be declared. The derivative
+with respect to the velocity agrees with that of the closed form to
+within the error of the mesh.</p>
+</section>
+<section id="rules-for-the-objects-of-the-user-s-own">
+<span id="rules-for-the-objects-of-the-users-own"></span><h2>Rules for the objects of the user’s own<a class="headerlink" href="#rules-for-the-objects-of-the-user-s-own" title="Link to this heading">¶</a></h2>
+<p>The laws, the yield surfaces and the models are pytrees, i.e. objects
+whose arrays JAX traces (see <a class="reference internal" href="../api/generated/fempy.pytree.html#fempy.pytree.Pytree" title="fempy.pytree.Pytree"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pytree</span></code></a>). Their
+attributes are traced, except those named in the class attribute
+<code class="docutils literal notranslate"><span class="pre">_static</span></code>. This is why the parameters of the laws above were
+differentiated without further code. The leaves of a law are its
+attributes, in the order of their names:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_leaves</span><span class="p">(</span><span class="n">Softening</span><span class="p">(</span><span class="n">K</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">G0</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span> <span class="n">gr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[50.0, 100.0, 0.001]
+</pre></div>
+</div>
+<p>The following rules then apply to the classes of the user’s own:</p>
+<ul class="simple">
+<li><p>The numerical parameters are attributes, so that they are traced. The
+options that change the computation itself, e.g. a string or a number
+of terms, are named in <code class="docutils literal notranslate"><span class="pre">_static</span></code>, as <code class="docutils literal notranslate"><span class="pre">_static</span> <span class="pre">=</span> <span class="pre">(&quot;mode&quot;,)</span></code>. Their
+change compiles the model again.</p></li>
+<li><p>The constants are class attributes, which are not traced, e.g. the
+tables of a law.</p></li>
+<li><p>The methods are traced as well. Python’s <code class="docutils literal notranslate"><span class="pre">if</span></code> on a traced value is not
+allowed, and <code class="docutils literal notranslate"><span class="pre">jnp.where</span></code> chooses between the branches instead.</p></li>
+<li><p>All the branches of a <code class="docutils literal notranslate"><span class="pre">jnp.where</span></code> are computed, together with their
+derivatives. They must therefore be finite everywhere, also where they
+are not chosen. A square root, a logarithm or a power below one is
+kept away from zero, as in <code class="docutils literal notranslate"><span class="pre">ExpDamage</span></code> and <code class="docutils literal notranslate"><span class="pre">Drucker</span></code> above.</p></li>
+<li><p>The methods do not change the object. The new state is returned, not
+stored.</p></li>
+</ul>
+<p>The rules of the functions that are differentiated, e.g. the parameters
+that reach the model through the arguments of its parts, are given in
+<a class="reference internal" href="derivatives.html#writing-differentiable-functions"><span class="std std-ref">Writing differentiable
+functions</span></a>.</p>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.Solid" title="fempy.materials.Solid"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solid</span></code></a>, <a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.Diffusive" title="fempy.materials.Diffusive"><code class="xref py py-class docutils literal notranslate"><span class="pre">Diffusive</span></code></a>,
+<a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a>, <a class="reference internal" href="../api/generated/fempy.linearity.html#module-fempy.linearity" title="fempy.linearity"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.linearity</span></code></a>,
+<a class="reference internal" href="../api/generated/fempy.assembly.html#fempy.assembly.energy" title="fempy.assembly.energy"><code class="xref py py-func docutils literal notranslate"><span class="pre">energy()</span></code></a>, <a class="reference internal" href="../api/generated/fempy.assembly.html#fempy.assembly.weak" title="fempy.assembly.weak"><code class="xref py py-func docutils literal notranslate"><span class="pre">weak()</span></code></a> and
+<a class="reference internal" href="../api/generated/fempy.pytree.html#fempy.pytree.Pytree" title="fempy.pytree.Pytree"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pytree</span></code></a> in the API reference.</p></li>
+<li><p><a class="reference internal" href="../theory/laws/plasticity.html"><span class="std std-doc">Plasticity</span></a> and <a class="reference internal" href="../theory/laws/regularization.html"><span class="std std-doc">Regularizations in
+time</span></a> on the theory pages: the
+return mapping, its tangent, IMPL-EX and the delayed laws.</p></li>
+<li><p>The built-in laws in the source of <a class="reference internal" href="../api/generated/fempy.materials.html#module-fempy.materials" title="fempy.materials"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.materials</span></code></a>, which are
+written in the same way.</p></li>
+</ul>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../examples/index.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Examples</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="batches.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Batched runs and GPU workers</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Extending fempy</a><ul>
+<li><a class="reference internal" href="#a-solid-law">A solid law</a></li>
+<li><a class="reference internal" href="#internal-variables">Internal variables</a></li>
+<li><a class="reference internal" href="#linearity">Linearity</a></li>
+<li><a class="reference internal" href="#a-diffusion-law">A diffusion law</a></li>
+<li><a class="reference internal" href="#a-yield-surface">A yield surface</a></li>
+<li><a class="reference internal" href="#a-weak-form-of-the-user-s-own">A weak form of the user’s own</a></li>
+<li><a class="reference internal" href="#rules-for-the-objects-of-the-user-s-own">Rules for the objects of the user’s own</a></li>
+<li><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

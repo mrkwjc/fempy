@@ -1,0 +1,13 @@
+﻿fempy.homogenization
+====================
+
+.. automodule:: fempy.homogenization
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      apparent
+      self_consistent
+   

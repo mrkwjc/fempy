@@ -1,0 +1,66 @@
+﻿fempy.materials
+===============
+
+.. automodule:: fempy.materials
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      isotropic
+      orthotropic
+      transversely_isotropic
+      bulk
+      shear
+      bulk_modulus
+      rotation
+      rotate
+      from_voigt
+      voigt
+      equivalent_strain
+      tensile_strain
+      initial_state
+      residual
+      tangent
+      storage
+      content
+      update
+      stress
+      flux
+      moduli
+      strain
+      gradient
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Law
+      Solid
+      Diffusive
+      Fourier
+      Darcy
+      Fick
+      VanGenuchten
+      of
+      Material
+      Elastic
+      Mises
+      Hill48
+      Cone
+      DruckerPrager
+      MohrCoulomb
+      Plastic
+      Fatigue
+      SemiLog
+      Power
+      Damage
+      AnisotropicDamage
+      Viscoelastic
+      Burgers
+      Maxwell
+      KelvinVoigt
+      Delayed
+      Implex
+   

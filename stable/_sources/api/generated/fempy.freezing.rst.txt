@@ -1,0 +1,35 @@
+﻿fempy.freezing
+==============
+
+.. automodule:: fempy.freezing
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      RHO_WATER
+      RHO_ICE
+      K_WATER
+      K_ICE
+      BETA_ICE
+      MU_WATER
+      L_ICE
+      T_MELT
+      DS_ICE
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      ice_pressure
+      water_density
+      water_expansion
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Freezing
+      FreezingStorage
+   

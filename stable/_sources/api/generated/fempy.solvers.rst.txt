@@ -1,0 +1,31 @@
+﻿fempy.solvers
+=============
+
+.. automodule:: fempy.solvers
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      solve
+      newton
+      dofs
+      free_shared
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Pardiso
+      SuperLU
+      CuDSS
+      AMG
+      CG
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      ConvergenceError
+   

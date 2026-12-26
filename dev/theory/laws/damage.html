@@ -1,0 +1,1086 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="6. Viscoelasticity" href="viscoelasticity.html"><link rel="prev" title="4. Plasticity" href="plasticity.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>5. Damage and fatigue - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">Theory</a><input aria-label="Toggle navigation of Theory" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/theory/laws/damage.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section class="tex2jax_ignore mathjax_ignore" id="damage-and-fatigue">
+<h1><span class="section-number">5. </span>Damage and fatigue<a class="headerlink" href="#damage-and-fatigue" title="Link to this heading">¶</a></h1>
+<p>Quasi-brittle materials, such as concrete or rock, gradually lose their
+stiffness and strength as microcracks grow in them. This process is
+described in fempy by the laws <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage" title="fempy.materials.Damage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Damage</span></code></a> and
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.AnisotropicDamage" title="fempy.materials.AnisotropicDamage"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnisotropicDamage</span></code></a>. In the former the damage is
+a scalar, and in the latter it is a tensor. In both laws the damage is
+driven by an equivalent strain, which may be local or nonlocal. It grows
+by softening when the strength is exceeded and, if a fatigue law is
+given, also under repeated loadings below the strength. In what follows,
+the isotropic law is presented first. Then the equivalent strains, the
+softening and its regularization are discussed. Next, the anisotropic
+law is described, and finally the fatigue is considered. The notation
+follows <a class="reference internal" href="../notation.html"><span class="std std-doc">Notation and conventions</span></a>.</p>
+<section id="isotropic-damage">
+<h2>Isotropic damage<a class="headerlink" href="#isotropic-damage" title="Link to this heading">¶</a></h2>
+<p>Let <span class="math notranslate nohighlight">\(d\)</span> denote the scalar damage. It reduces the stiffness uniformly, so
+that the stress is given by:</p>
+<div class="math-wrapper docutils container" id="equation-dm-stress">
+<div class="math notranslate nohighlight" id="equation-dm-stress">
+<span class="eqno">(5.1)<a class="headerlink" href="#equation-dm-stress" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = (1 - d) \, \mathbb{C} : \boldsymbol{\varepsilon}.\]</div>
+</div>
+<p>The damage is driven by an equivalent strain <span class="math notranslate nohighlight">\(e\)</span>, which is a scalar
+measure of the strain (see <a class="reference internal" href="#equivalent-strains"><span class="std std-ref">Equivalent strains</span></a>). More precisely, it
+depends on the history of the equivalent strain:</p>
+<div class="math-wrapper docutils container" id="equation-dm-history">
+<div class="math notranslate nohighlight" id="equation-dm-history">
+<span class="eqno">(5.2)<a class="headerlink" href="#equation-dm-history" title="Link to this equation">¶</a></span>\[\kappa = \max_{\xi \le t} e(\xi),\]</div>
+</div>
+<p>i.e. on the largest equivalent strain reached so far. In a step, this
+means that <span class="math notranslate nohighlight">\(\kappa = \max(\kappa_n, e)\)</span>. The damage combines the damage
+of softening, <span class="math notranslate nohighlight">\(d_s(\kappa)\)</span> (see <a class="reference internal" href="#softening"><span class="std std-ref">Softening</span></a>), and the damage of
+fatigue, <span class="math notranslate nohighlight">\(d_f\)</span> (see <a class="reference internal" href="#fatigue"><span class="std std-ref">Fatigue</span></a>), as follows:</p>
+<div class="math-wrapper docutils container" id="equation-dm-combined">
+<div class="math notranslate nohighlight" id="equation-dm-combined">
+<span class="eqno">(5.3)<a class="headerlink" href="#equation-dm-combined" title="Link to this equation">¶</a></span>\[d = 1 - (1 - d_s)(1 - d_f), \qquad d \le d_{max},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(d_{max}\)</span>, which is slightly below one, keeps a residual
+stiffness. The damage is secant. This means that on unloading the stress
+returns to zero together with the strain, and the cracks close. The
+volume opened by the cracks is the positive part of the inelastic
+strain:</p>
+<div class="math-wrapper docutils container" id="equation-dm-crack">
+<div class="math notranslate nohighlight" id="equation-dm-crack">
+<span class="eqno">(5.4)<a class="headerlink" href="#equation-dm-crack" title="Link to this equation">¶</a></span>\[v_c = \operatorname{tr} \langle \boldsymbol{\varepsilon}
+- \mathbb{C}^{-1} : \boldsymbol{\sigma} \rangle
+= d \operatorname{tr} \langle \boldsymbol{\varepsilon} \rangle,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\langle \cdot \rangle\)</span> denotes the positive part of a tensor,
+i.e. of its principal values. This crack volume is kept in the state.
+Other physics can read it as <code class="docutils literal notranslate"><span class="pre">&quot;u.crack&quot;</span></code>, and the damage as
+<code class="docutils literal notranslate"><span class="pre">&quot;u.damage&quot;</span></code>, e.g. to describe a permeability that grows with the
+cracks. The symbols correspond to the arguments and the state of the law
+as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C</span></code></p></td>
+<td><p>the stiffness of the undamaged material</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\kappa_0\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kappa0</span></code></p></td>
+<td><p>the equivalent strain at the strength</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\alpha\)</span>, <span class="math notranslate nohighlight">\(\beta\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>, <code class="docutils literal notranslate"><span class="pre">beta</span></code></p></td>
+<td><p>the share of the strength lost and the rate of the softening</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(e\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">e</span></code></p></td>
+<td><p>the nonlocal equivalent strain, by default local</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(k\)</span>, <span class="math notranslate nohighlight">\(\nu\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">k</span></code>, <code class="docutils literal notranslate"><span class="pre">nu</span></code></p></td>
+<td><p>the parameters of the local equivalent strain</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fatigue</span></code></p></td>
+<td><p>the fatigue law, by default none</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(d_{max}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dmax</span></code></p></td>
+<td><p>the largest damage</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\kappa\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;kappa&quot;</span></code></p></td>
+<td><p>the history of <span class="math notranslate nohighlight">\(e\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(e_n\)</span>, <span class="math notranslate nohighlight">\(e_{rev}\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;e_old&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;e_rev&quot;</span></code></p></td>
+<td><p>the equivalent strain at the last step and at the last reversal</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(d_f\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;fatigue&quot;</span></code></p></td>
+<td><p>the fatigue damage</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(d\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;damage&quot;</span></code></p></td>
+<td><p>the damage</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(v_c\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;crack&quot;</span></code></p></td>
+<td><p>the crack volume</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>At a fixed damage, the stress <a class="reference internal" href="#equation-dm-stress">(5.1)</a> is linear in the strain.
+Thus the damage is the internal variable of the law, and the law is of
+the linearity “affine” (see <a class="reference internal" href="../../api/generated/fempy.linearity.html#module-fempy.linearity" title="fempy.linearity"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.linearity</span></code></a>). This property is
+used by the regularizations in time (see <a class="reference internal" href="#related-laws"><span class="std std-ref">Related laws</span></a>).</p>
+</section>
+<section id="equivalent-strains">
+<h2>Equivalent strains<a class="headerlink" href="#equivalent-strains" title="Link to this heading">¶</a></h2>
+<p>The local equivalent strain of the law is the modified von Mises strain
+of de Vree et al.<a class="footnote-reference brackets" href="#footcite-devree1995" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>
+(<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.equivalent_strain" title="fempy.materials.equivalent_strain"><code class="xref py py-func docutils literal notranslate"><span class="pre">equivalent_strain()</span></code></a>). It is given by:</p>
+<div class="math-wrapper docutils container" id="equation-dm-devree">
+<div class="math notranslate nohighlight" id="equation-dm-devree">
+<span class="eqno">(5.5)<a class="headerlink" href="#equation-dm-devree" title="Link to this equation">¶</a></span>\[e = \frac{k - 1}{2 k (1 - 2 \nu)} I_1 + \frac{1}{2 k}
+\sqrt{\left( \frac{k - 1}{1 - 2 \nu} I_1 \right)^2
++ \frac{12 k}{(1 + \nu)^2} J_2},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(I_1 = \operatorname{tr} \boldsymbol{\varepsilon}\)</span> is the trace of
+the strain and <span class="math notranslate nohighlight">\(J_2\)</span> is the second invariant of its deviator. The
+parameter <span class="math notranslate nohighlight">\(k\)</span> is the ratio of the compressive to the tensile strength.
+When <span class="math notranslate nohighlight">\(\nu\)</span> is equal to Poisson’s ratio of the material, a uniaxial
+stress gives <span class="math notranslate nohighlight">\(e\)</span> equal to the strain along the stress in tension, and to
+<span class="math notranslate nohighlight">\(1/k\)</span> of this strain in compression. For <span class="math notranslate nohighlight">\(k = 1\)</span> the measure is
+symmetric, i.e. <span class="math notranslate nohighlight">\(e = \sqrt{3 J_2} / (1 + \nu)\)</span>.</p>
+<p>The equivalent strain of Mazars<a class="footnote-reference brackets" href="#footcite-mazars1986" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>
+(<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.tensile_strain" title="fempy.materials.tensile_strain"><code class="xref py py-func docutils literal notranslate"><span class="pre">tensile_strain()</span></code></a>) takes into account only the
+tensile principal strains:</p>
+<div class="math-wrapper docutils container" id="equation-dm-mazars">
+<div class="math notranslate nohighlight" id="equation-dm-mazars">
+<span class="eqno">(5.6)<a class="headerlink" href="#equation-dm-mazars" title="Link to this equation">¶</a></span>\[e = \sqrt{\textstyle\sum_i \langle \varepsilon_i \rangle^2}.\]</div>
+</div>
+<p>Thus a compression damages the material through its lateral tension.
+Unlike in Eq. <a class="reference internal" href="#equation-dm-devree">(5.5)</a>, this damage is not offset by the
+compression of the volume. Both measures have a finite derivative at
+zero strain, and either of them can be used as the source of the
+nonlocal strain described below.</p>
+</section>
+<section id="softening">
+<h2>Softening<a class="headerlink" href="#softening" title="Link to this heading">¶</a></h2>
+<p>When the strength is exceeded, i.e. for <span class="math notranslate nohighlight">\(\kappa &gt; \kappa_0\)</span>, the damage
+follows the exponential softening of Peerlings et
+al.<a class="footnote-reference brackets" href="#footcite-peerlings1996" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>
+(<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage.softening" title="fempy.materials.Damage.softening"><code class="xref py py-meth docutils literal notranslate"><span class="pre">softening()</span></code></a>):</p>
+<div class="math-wrapper docutils container" id="equation-dm-softening">
+<div class="math notranslate nohighlight" id="equation-dm-softening">
+<span class="eqno">(5.7)<a class="headerlink" href="#equation-dm-softening" title="Link to this equation">¶</a></span>\[d_s = 1 - \frac{\kappa_0}{\kappa} \left( 1 - \alpha
++ \alpha \, \mathrm{e}^{-\beta (\kappa - \kappa_0)} \right).\]</div>
+</div>
+<p>Below the strength, <span class="math notranslate nohighlight">\(d_s = 0\)</span>. In uniaxial tension, on the envelope
+where <span class="math notranslate nohighlight">\(e = \kappa\)</span>, the stress is thus given by:</p>
+<div class="math-wrapper docutils container" id="equation-dm-envelope">
+<div class="math notranslate nohighlight" id="equation-dm-envelope">
+<span class="eqno">(5.8)<a class="headerlink" href="#equation-dm-envelope" title="Link to this equation">¶</a></span>\[\sigma = E \kappa_0 \left( 1 - \alpha + \alpha \,
+\mathrm{e}^{-\beta (\kappa - \kappa_0)} \right).\]</div>
+</div>
+<p>The stress falls from the tensile strength <span class="math notranslate nohighlight">\(f_t = E \kappa_0\)</span> to the
+residual value <span class="math notranslate nohighlight">\((1 - \alpha) f_t\)</span>, at a rate controlled by <span class="math notranslate nohighlight">\(\beta\)</span>.
+However, a local softening law is mesh dependent. The strain localizes
+in a single row of elements, and the energy dissipated by the fracture
+vanishes as the elements become smaller.</p>
+</section>
+<section id="gradient-damage">
+<h2>Gradient damage<a class="headerlink" href="#gradient-damage" title="Link to this heading">¶</a></h2>
+<p>The mesh dependence is removed by a nonlocal equivalent strain. In the
+gradient formulation of Peerlings et al.<a class="footnote-reference brackets" href="#footcite-peerlings1996" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, the
+nonlocal equivalent strain is the field <span class="math notranslate nohighlight">\(e\)</span> that solves the following
+problem:</p>
+<div class="math-wrapper docutils container" id="equation-dm-gradient">
+<div class="math notranslate nohighlight" id="equation-dm-gradient">
+<span class="eqno">(5.9)<a class="headerlink" href="#equation-dm-gradient" title="Link to this equation">¶</a></span>\[e - \ell^2 \nabla^2 e = \tilde{e}(\boldsymbol{\varepsilon})
+\quad \text{in } \Omega, \qquad
+\nabla e \cdot \mathbf{n} = 0 \quad \text{on } \partial\Omega,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\tilde{e}\)</span> is a local equivalent strain, given by Eq.
+<a class="reference internal" href="#equation-dm-devree">(5.5)</a> or <a class="reference internal" href="#equation-dm-mazars">(5.6)</a>, and <span class="math notranslate nohighlight">\(\ell\)</span> is the internal length,
+which controls the width of the damage zone. In fempy, <span class="math notranslate nohighlight">\(e\)</span> is a separate
+field. It is the unknown of a <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Diffusion" title="fempy.model.Diffusion"><code class="xref py py-class docutils literal notranslate"><span class="pre">Diffusion</span></code></a> model with
+the law <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Fick" title="fempy.materials.Fick"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fick(ℓ²)</span></code></a> and a
+<a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Reaction" title="fempy.model.Reaction"><code class="xref py py-class docutils literal notranslate"><span class="pre">Reaction</span></code></a> with the coefficient equal to one. This
+reaction drives <span class="math notranslate nohighlight">\(e\)</span> towards <span class="math notranslate nohighlight">\(\tilde{e}\)</span>, which is read from the strain
+of the solid by an <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.of" title="fempy.materials.of"><code class="xref py py-class docutils literal notranslate"><span class="pre">of</span></code></a>. The weak form of the
+problem, with a test function <span class="math notranslate nohighlight">\(v\)</span>, is:</p>
+<div class="math-wrapper docutils container" id="equation-dm-gradient-weak">
+<div class="math notranslate nohighlight" id="equation-dm-gradient-weak">
+<span class="eqno">(5.10)<a class="headerlink" href="#equation-dm-gradient-weak" title="Link to this equation">¶</a></span>\[\int_\Omega \left( \ell^2 \nabla e \cdot \nabla v
++ (e - \tilde{e}) \, v \right) dV = 0,\]</div>
+</div>
+<p>and its natural boundary condition is that of Eq. <a class="reference internal" href="#equation-dm-gradient">(5.9)</a>. The
+damage law, in turn, reads the field through its argument <code class="docutils literal notranslate"><span class="pre">e</span></code>, and the
+two fields are solved together by <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.Coupled" title="fempy.coupling.Coupled"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coupled</span></code></a>. Past
+the peak of the load, the staggered iterations converge too slowly. The
+monolithic scheme described in <a class="reference internal" href="../methods/coupling.html#monolithic-scheme"><span class="std std-ref">Coupled
+fields</span></a> is then used.</p>
+</section>
+<section id="anisotropic-damage">
+<h2>Anisotropic damage<a class="headerlink" href="#anisotropic-damage" title="Link to this heading">¶</a></h2>
+<p>In <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.AnisotropicDamage" title="fempy.materials.AnisotropicDamage"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnisotropicDamage</span></code></a>, the damage is a
+symmetric tensor <span class="math notranslate nohighlight">\(\mathbf{D}\)</span>. Its eigenvalues are the damage across its
+principal planes. The stress is given by:</p>
+<div class="math-wrapper docutils container" id="equation-dm-aniso">
+<div class="math notranslate nohighlight" id="equation-dm-aniso">
+<span class="eqno">(5.11)<a class="headerlink" href="#equation-dm-aniso" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \boldsymbol{\Phi} \left( \mathbb{C} :
+(\boldsymbol{\Phi} \boldsymbol{\varepsilon} \boldsymbol{\Phi}) \right)
+\boldsymbol{\Phi}, \qquad
+\boldsymbol{\Phi} = (\mathbf{I} - \mathbf{D})^{1/4}.\]</div>
+</div>
+<p>At a fixed damage, this stress is the derivative of the energy <span class="math notranslate nohighlight">\(W =
+\tfrac{1}{2} \tilde{\boldsymbol{\varepsilon}} : \mathbb{C} :
+\tilde{\boldsymbol{\varepsilon}}\)</span>, where
+<span class="math notranslate nohighlight">\(\tilde{\boldsymbol{\varepsilon}} = \boldsymbol{\Phi}
+\boldsymbol{\varepsilon} \boldsymbol{\Phi}\)</span> is the effective strain.
+Therefore the secant stiffness is symmetric. A damage <span class="math notranslate nohighlight">\(\mathbf{D} = d
+\mathbf{I}\)</span> gives <span class="math notranslate nohighlight">\(\boldsymbol{\Phi} = (1 - d)^{1/4} \mathbf{I}\)</span>, and
+thus Eq. <a class="reference internal" href="#equation-dm-stress">(5.1)</a> is recovered.</p>
+<p>The damage grows along the tensile principal strains. Their directions
+are described by the tensor:</p>
+<div class="math-wrapper docutils container" id="equation-dm-directions">
+<div class="math notranslate nohighlight" id="equation-dm-directions">
+<span class="eqno">(5.12)<a class="headerlink" href="#equation-dm-directions" title="Link to this equation">¶</a></span>\[\mathbf{M} = \sum_i \frac{\langle \varepsilon_i \rangle}
+{\varepsilon_{max}} \, \mathbf{m}_i \otimes \mathbf{m}_i,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\varepsilon_i\)</span> are the principal strains, <span class="math notranslate nohighlight">\(\mathbf{m}_i\)</span> are
+their directions and <span class="math notranslate nohighlight">\(\varepsilon_{max}\)</span> is the largest of them. Thus
+the equivalent strain <span class="math notranslate nohighlight">\(e\)</span> acts in full along the most stretched
+direction, and in proportion to their strains along the other tensile
+ones. The history of the loading is a tensor as well, denoted by
+<span class="math notranslate nohighlight">\(\mathbf{K}\)</span>, which takes the place of <span class="math notranslate nohighlight">\(\kappa\)</span> of Eq. <a class="reference internal" href="#equation-dm-history">(5.2)</a>.
+In each step it grows by the part of <span class="math notranslate nohighlight">\(e \mathbf{M}\)</span> that exceeds it:</p>
+<div class="math-wrapper docutils container" id="equation-dm-aniso-history">
+<div class="math notranslate nohighlight" id="equation-dm-aniso-history">
+<span class="eqno">(5.13)<a class="headerlink" href="#equation-dm-aniso-history" title="Link to this equation">¶</a></span>\[\mathbf{K} \leftarrow \mathbf{K} + \langle e \mathbf{M} - \mathbf{K}
+\rangle.\]</div>
+</div>
+<p>If the principal directions do not rotate, <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{M}\)</span>
+are coaxial, and Eq. <a class="reference internal" href="#equation-dm-aniso-history">(5.13)</a> keeps the largest strain of
+each direction separately, i.e. <span class="math notranslate nohighlight">\(K_i = \max(K_i, e M_i)\)</span>, where <span class="math notranslate nohighlight">\(K_i\)</span>
+and <span class="math notranslate nohighlight">\(M_i\)</span> are the principal values of <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{M}\)</span>.
+Otherwise the new history bounds both the old one and <span class="math notranslate nohighlight">\(e \mathbf{M}\)</span>
+from above, in the sense that the differences are positive semidefinite.
+In either case, a direction stretched for the first time starts from the
+undamaged material. The damage of the softening, <span class="math notranslate nohighlight">\(\mathbf{D}_s\)</span>, is the
+tensor of the same principal directions as <span class="math notranslate nohighlight">\(\mathbf{K}\)</span>, with the
+principal values <span class="math notranslate nohighlight">\(d_s(K_i)\)</span> of Eq. <a class="reference internal" href="#equation-dm-softening">(5.7)</a>. The fatigue
+damage <span class="math notranslate nohighlight">\(\mathbf{F}\)</span> is also a tensor. Its increments, given by the
+fatigue law (see <a class="reference internal" href="#fatigue"><span class="std std-ref">Fatigue</span></a>), are added along the current tension,
+i.e. <span class="math notranslate nohighlight">\(\mathbf{F} \leftarrow \mathbf{F} + \Delta d_f \, \mathbf{M}\)</span>. The
+two are combined as in Eq. <a class="reference internal" href="#equation-dm-combined">(5.3)</a>:</p>
+<div class="math-wrapper docutils container" id="equation-dm-aniso-combined">
+<div class="math notranslate nohighlight" id="equation-dm-aniso-combined">
+<span class="eqno">(5.14)<a class="headerlink" href="#equation-dm-aniso-combined" title="Link to this equation">¶</a></span>\[\mathbf{D} = \mathbf{I} - (\mathbf{I} - \mathbf{D}_s)^{1/2}
+(\mathbf{I} - \mathbf{F}) (\mathbf{I} - \mathbf{D}_s)^{1/2}.\]</div>
+</div>
+<p>This tensor is symmetric, and along the common principal directions of
+<span class="math notranslate nohighlight">\(\mathbf{D}_s\)</span> and <span class="math notranslate nohighlight">\(\mathbf{F}\)</span> it reduces to Eq. <a class="reference internal" href="#equation-dm-combined">(5.3)</a>. The
+eigenvalues of <span class="math notranslate nohighlight">\(\mathbf{F}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> are capped at <span class="math notranslate nohighlight">\(d_{max}\)</span>.
+Thus a uniaxial tension damages only its own axis, by the damage of the
+isotropic law. A uniaxial compression, on the other hand, damages the
+lateral directions, i.e. the cracks open parallel to the load. As a
+result, an isotropic material becomes anisotropic as it is damaged. A
+tension turned to another direction later finds this direction
+undamaged, so that its stiffness and its strength are those of the
+virgin material. The crack volume is given by Eq. <a class="reference internal" href="#equation-dm-crack">(5.4)</a> with
+the stress <a class="reference internal" href="#equation-dm-aniso">(5.11)</a>. The damage tensor is the internal variable of
+the law, with the state entry <code class="docutils literal notranslate"><span class="pre">&quot;damage&quot;</span></code>. It is computed in each step
+from the records <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{F}\)</span>, with the entries
+<code class="docutils literal notranslate"><span class="pre">&quot;kappa&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;fatigue&quot;</span></code>. The other state entries are the same as in
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage" title="fempy.materials.Damage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Damage</span></code></a>.</p>
+</section>
+<section id="fatigue">
+<h2>Fatigue<a class="headerlink" href="#fatigue" title="Link to this heading">¶</a></h2>
+<p>A fatigue law (<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Fatigue" title="fempy.materials.Fatigue"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fatigue</span></code></a>) gives the damage <span class="math notranslate nohighlight">\(d_f\)</span>
+that grows under repeated loadings below the envelope. It is driven by
+the nominal ratio of the stress to the strength and by the ratio of the
+reloading, defined as:</p>
+<div class="math-wrapper docutils container" id="equation-dm-ratios">
+<div class="math notranslate nohighlight" id="equation-dm-ratios">
+<span class="eqno">(5.15)<a class="headerlink" href="#equation-dm-ratios" title="Link to this equation">¶</a></span>\[S = \frac{(1 - d) \, e}{\kappa_0}, \qquad
+R = \frac{e_{rev}}{e} \in [0, 1],\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(d\)</span> is the damage at the start of the step and <span class="math notranslate nohighlight">\(e_{rev}\)</span> is the
+equivalent strain at the last reversal of the loading. In uniaxial
+tension <span class="math notranslate nohighlight">\(S = \sigma / f_t\)</span>, which is the applied ratio under load
+control. For the anisotropic law, <span class="math notranslate nohighlight">\(d\)</span> is the damage along the tensile
+directions, i.e. <span class="math notranslate nohighlight">\(\mathbf{D} : \mathbf{M} / \operatorname{tr}
+\mathbf{M}\)</span>. It should be noted that <span class="math notranslate nohighlight">\(S \le 1\)</span> also on and beyond the
+peak, since the stress on the softening envelope is at most <span class="math notranslate nohighlight">\(f_t\)</span>.</p>
+<p>Fatigue damage is accumulated only on reloading below the previous
+maximum, i.e. for <span class="math notranslate nohighlight">\(e \le \kappa\)</span>. The first loading and the new maxima
+belong to the softening, so that no damage is counted twice. In the
+anisotropic law, <span class="math notranslate nohighlight">\(\kappa\)</span> is replaced by the history along the current
+tension, <span class="math notranslate nohighlight">\(\mathbf{K} : \mathbf{M} / \mathbf{M} : \mathbf{M}\)</span>. A fatigue
+law is defined by a function <span class="math notranslate nohighlight">\(G(S, R)\)</span>, and each step of a reloading
+adds the following increment:</p>
+<div class="math-wrapper docutils container" id="equation-dm-fatigue-step">
+<div class="math notranslate nohighlight" id="equation-dm-fatigue-step">
+<span class="eqno">(5.16)<a class="headerlink" href="#equation-dm-fatigue-step" title="Link to this equation">¶</a></span>\[\Delta d_f = G \big|_{\eta = \min(e, \kappa_n)}
+- G \big|_{\eta = \max(e_n, e_{rev})},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(G\)</span> is evaluated at <span class="math notranslate nohighlight">\(S\)</span> and <span class="math notranslate nohighlight">\(R\)</span> of Eq. <a class="reference internal" href="#equation-dm-ratios">(5.15)</a>, with
+<span class="math notranslate nohighlight">\(\eta\)</span> in place of <span class="math notranslate nohighlight">\(e\)</span>. At a constant damage, the increments of a
+reloading form a telescoping sum. Thus a reloading from <span class="math notranslate nohighlight">\(e_{rev}\)</span> to
+<span class="math notranslate nohighlight">\(e_{max}\)</span> adds <span class="math notranslate nohighlight">\(G(S_{max}, R) - G(S_{rev}, 1)\)</span>. In the anisotropic law,
+the increment is added to the tensor of the fatigue damage along the
+current tension, <span class="math notranslate nohighlight">\(\mathbf{F} \leftarrow \mathbf{F} + \Delta d_f \,
+\mathbf{M}\)</span>, and enters the damage by Eq. <a class="reference internal" href="#equation-dm-aniso-combined">(5.14)</a>.</p>
+<p>The semi-logarithmic S-N line of concrete
+(<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.SemiLog" title="fempy.materials.SemiLog"><code class="xref py py-class docutils literal notranslate"><span class="pre">SemiLog</span></code></a>), after Aas-Jakobsen and after
+Tepfers and Kutti<a class="footnote-reference brackets" href="#footcite-tepfers1979" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, is given by:</p>
+<div class="math-wrapper docutils container" id="equation-dm-sn">
+<div class="math notranslate nohighlight" id="equation-dm-sn">
+<span class="eqno">(5.17)<a class="headerlink" href="#equation-dm-sn" title="Link to this equation">¶</a></span>\[S = 1 - \beta_f \, (1 - R) \log_{10} N.\]</div>
+</div>
+<p>It gives the life of <span class="math notranslate nohighlight">\(N\)</span> cycles between the stresses <span class="math notranslate nohighlight">\(R \sigma_{max}\)</span>
+and <span class="math notranslate nohighlight">\(\sigma_{max} = S f_t\)</span>. The slope of the line is <span class="math notranslate nohighlight">\(\beta_f = 0.064\)</span>
+after Aas-Jakobsen, for compression, and <span class="math notranslate nohighlight">\(0.0685\)</span> after Tepfers and
+Kutti, which also holds in tension<a class="footnote-reference brackets" href="#footcite-tepfers1979b" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. In fempy,
+the line is interpreted as a linear decline of the residual strength.
+This means that each cycle adds <span class="math notranslate nohighlight">\((1 - S) / N\)</span> to the damage, so that
+under a constant amplitude the strength <span class="math notranslate nohighlight">\((1 - d) f_t\)</span> falls to the
+stress <span class="math notranslate nohighlight">\(\sigma_{max}\)</span> after <span class="math notranslate nohighlight">\(N\)</span> cycles. This behaviour follows from the
+function:</p>
+<div class="math-wrapper docutils container" id="equation-dm-semilog">
+<div class="math notranslate nohighlight" id="equation-dm-semilog">
+<span class="eqno">(5.18)<a class="headerlink" href="#equation-dm-semilog" title="Link to this equation">¶</a></span>\[G = (1 - S) \, 10^{-(1 - S) / (\beta_f (1 - R))},\]</div>
+</div>
+<p>which vanishes at <span class="math notranslate nohighlight">\(R = 1\)</span>, so that a cycle adds <span class="math notranslate nohighlight">\(G(S_{max}, R) = (1 - S)
+/ N\)</span>. Thus a point fails when its damage reaches <span class="math notranslate nohighlight">\(1 - S\)</span>, and not one,
+since the damage reduces the stiffness and the strength together. Under
+a constant amplitude this happens after <span class="math notranslate nohighlight">\(N\)</span> cycles, as in the linear
+rule of Palmgren and Miner<a class="footnote-reference brackets" href="#footcite-miner1945" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. However, under
+variable amplitudes the sum <span class="math notranslate nohighlight">\(\sum n_i / N_i\)</span> at failure depends on the
+order of the loadings. Here <span class="math notranslate nohighlight">\(n_i\)</span> is the number of cycles of the <span class="math notranslate nohighlight">\(i\)</span>-th
+amplitude, and <span class="math notranslate nohighlight">\(N_i\)</span> is the life under this amplitude. The function <span class="math notranslate nohighlight">\(G\)</span>
+grows with <span class="math notranslate nohighlight">\(S\)</span> up to <span class="math notranslate nohighlight">\(S = 1 - \beta_f (1 - R) / \ln 10\)</span>, which
+corresponds to <span class="math notranslate nohighlight">\(N = \mathrm{e} \approx 2.7\)</span> cycles, i.e. to a static
+loading. The ratio <span class="math notranslate nohighlight">\(S\)</span> is capped at this value, so that the increments
+remain non-negative. Under load control the life is equal to <span class="math notranslate nohighlight">\(N\)</span>, since
+the S-N lines are obtained from load-controlled tests. Under strain
+control, on the other hand, the life is longer, since the damage lowers
+<span class="math notranslate nohighlight">\(\sigma / f_t\)</span>.</p>
+<p>The power law (<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Power" title="fempy.materials.Power"><code class="xref py py-class docutils literal notranslate"><span class="pre">Power</span></code></a>) is given by:</p>
+<div class="math-wrapper docutils container" id="equation-dm-power">
+<div class="math notranslate nohighlight" id="equation-dm-power">
+<span class="eqno">(5.19)<a class="headerlink" href="#equation-dm-power" title="Link to this equation">¶</a></span>\[\frac{\mathrm{d} d_f}{\mathrm{d} S} = c \, S^m, \qquad
+G = \frac{c \, S^{m + 1}}{m + 1},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(c\)</span> is the rate of the damage at the strength, i.e. at <span class="math notranslate nohighlight">\(S = 1\)</span>,
+and <span class="math notranslate nohighlight">\(m\)</span> is an exponent. Thus a cycle from <span class="math notranslate nohighlight">\(S_{min}\)</span> to <span class="math notranslate nohighlight">\(S_{max}\)</span> adds <span class="math notranslate nohighlight">\(c
+\, (S_{max}^{m+1} - S_{min}^{m+1}) / (m + 1)\)</span>.</p>
+<p>Two simplifications of the fatigue laws should be noted. First, <span class="math notranslate nohighlight">\(R \ge
+0\)</span>, so that a compressive minimum of the cycle is counted as <span class="math notranslate nohighlight">\(R = 0\)</span>,
+which overestimates the life. Second, under variable amplitudes <span class="math notranslate nohighlight">\(G\)</span> is
+added per reloading, without counting the cycles.</p>
+</section>
+<section id="related-laws">
+<h2>Related laws<a class="headerlink" href="#related-laws" title="Link to this heading">¶</a></h2>
+<p>Both laws give the stress at a fixed damage,
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage.stress_at" title="fempy.materials.Damage.stress_at"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stress_at()</span></code></a>, which is used by the
+regularizations in time that wrap them (see <a class="reference internal" href="regularization.html"><span class="std std-doc">Regularizations in
+time</span></a>). <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Delayed" title="fempy.materials.Delayed"><code class="xref py py-class docutils literal notranslate"><span class="pre">Delayed</span></code></a> lets the
+damage lag behind its rate-independent value and relax to it within a
+time <span class="math notranslate nohighlight">\(\tau\)</span>. This is a linear form of the delay damage model of Ladevèze
+et al.<a class="footnote-reference brackets" href="#footcite-ladeveze2000" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>. <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Implex" title="fempy.materials.Implex"><code class="xref py py-class docutils literal notranslate"><span class="pre">Implex</span></code></a>
+extrapolates the damage from the last step, so that each step requires a
+single linear solve. Both regularizations make the steps beyond the peak
+solvable, where the tangent of the softening is no longer positive
+definite. However, neither of them introduces a length scale. Therefore
+the mesh dependence is removed only by the gradient formulation.</p>
+</section>
+<section id="symbols">
+<h2>Symbols<a class="headerlink" href="#symbols" title="Link to this heading">¶</a></h2>
+<p>The symbols of this page, in addition to the <a class="reference internal" href="../notation.html#common-symbols"><span class="std std-ref">common
+symbols</span></a>, are as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>meaning</p></th>
+<th class="head"><p>fempy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(d\)</span></p></td>
+<td><p>damage</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;damage&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage" title="fempy.materials.Damage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Damage</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(e\)</span></p></td>
+<td><p>equivalent strain</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">e</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage" title="fempy.materials.Damage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Damage</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\kappa\)</span></p></td>
+<td><p>history of the equivalent strain, Eq. <a class="reference internal" href="#equation-dm-history">(5.2)</a></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;kappa&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(d_s\)</span></p></td>
+<td><p>damage of the softening, Eq. <a class="reference internal" href="#equation-dm-softening">(5.7)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage.softening" title="fempy.materials.Damage.softening"><code class="xref py py-meth docutils literal notranslate"><span class="pre">softening()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(d_f\)</span></p></td>
+<td><p>damage of the fatigue</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;fatigue&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(d_{max}\)</span></p></td>
+<td><p>largest damage</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dmax</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(v_c\)</span></p></td>
+<td><p>crack volume, Eq. <a class="reference internal" href="#equation-dm-crack">(5.4)</a></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;crack&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\kappa_0\)</span></p></td>
+<td><p>equivalent strain at the strength</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kappa0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\alpha\)</span>, <span class="math notranslate nohighlight">\(\beta\)</span></p></td>
+<td><p>share of the strength lost and rate of the softening</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>, <code class="docutils literal notranslate"><span class="pre">beta</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage" title="fempy.materials.Damage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Damage</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(k\)</span></p></td>
+<td><p>ratio of the compressive to the tensile strength</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">k</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage" title="fempy.materials.Damage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Damage</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.equivalent_strain" title="fempy.materials.equivalent_strain"><code class="xref py py-func docutils literal notranslate"><span class="pre">equivalent_strain()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\nu\)</span></p></td>
+<td><p>Poisson’s ratio in the equivalent strain, Eq. <a class="reference internal" href="#equation-dm-devree">(5.5)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nu</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage" title="fempy.materials.Damage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Damage</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.equivalent_strain" title="fempy.materials.equivalent_strain"><code class="xref py py-func docutils literal notranslate"><span class="pre">equivalent_strain()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(e_n\)</span>, <span class="math notranslate nohighlight">\(e_{rev}\)</span></p></td>
+<td><p>equivalent strain at the last step and at the last reversal</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;e_old&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;e_rev&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(I_1\)</span>, <span class="math notranslate nohighlight">\(J_2\)</span></p></td>
+<td><p>trace of the strain and second invariant of its deviator</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\varepsilon_i\)</span>, <span class="math notranslate nohighlight">\(\varepsilon_{max}\)</span></p></td>
+<td><p>principal strains and the largest of them</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sigma\)</span></p></td>
+<td><p>uniaxial stress</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(f_t\)</span></p></td>
+<td><p>tensile strength, <span class="math notranslate nohighlight">\(E \kappa_0\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\ell\)</span></p></td>
+<td><p>internal length</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">D</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Fick" title="fempy.materials.Fick"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fick</span></code></a>, equal to <span class="math notranslate nohighlight">\(\ell^2\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\tilde{e}\)</span></p></td>
+<td><p>local equivalent strain, Eqs. <a class="reference internal" href="#equation-dm-devree">(5.5)</a> and <a class="reference internal" href="#equation-dm-mazars">(5.6)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.equivalent_strain" title="fempy.materials.equivalent_strain"><code class="xref py py-func docutils literal notranslate"><span class="pre">equivalent_strain()</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.tensile_strain" title="fempy.materials.tensile_strain"><code class="xref py py-func docutils literal notranslate"><span class="pre">tensile_strain()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(v\)</span></p></td>
+<td><p>test function</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{D}\)</span></p></td>
+<td><p>damage tensor</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;damage&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.AnisotropicDamage" title="fempy.materials.AnisotropicDamage"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnisotropicDamage</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\Phi}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\((\mathbf{I} - \mathbf{D})^{1/4}\)</span>, Eq. <a class="reference internal" href="#equation-dm-aniso">(5.11)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(W\)</span></p></td>
+<td><p>strain energy at a fixed damage</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\tilde{\boldsymbol{\varepsilon}}\)</span></p></td>
+<td><p>effective strain</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{M}\)</span>, <span class="math notranslate nohighlight">\(M_i\)</span></p></td>
+<td><p>tensor of the tensile directions, Eq. <a class="reference internal" href="#equation-dm-directions">(5.12)</a>, and its principal values</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{m}_i\)</span></p></td>
+<td><p>principal directions of the strain</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{K}\)</span>, <span class="math notranslate nohighlight">\(K_i\)</span></p></td>
+<td><p>history tensor, Eq. <a class="reference internal" href="#equation-dm-aniso-history">(5.13)</a>, and its principal values</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;kappa&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.AnisotropicDamage" title="fempy.materials.AnisotropicDamage"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnisotropicDamage</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{D}_s\)</span></p></td>
+<td><p>damage tensor of the softening</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{F}\)</span></p></td>
+<td><p>fatigue damage tensor</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;fatigue&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.AnisotropicDamage" title="fempy.materials.AnisotropicDamage"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnisotropicDamage</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(S\)</span>, <span class="math notranslate nohighlight">\(R\)</span></p></td>
+<td><p>ratio of the stress to the strength and ratio of the reloading, Eq. <a class="reference internal" href="#equation-dm-ratios">(5.15)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S</span></code>, <code class="docutils literal notranslate"><span class="pre">R</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.SemiLog.life" title="fempy.materials.SemiLog.life"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SemiLog.life</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(G\)</span></p></td>
+<td><p>function of a fatigue law</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">G</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Fatigue" title="fempy.materials.Fatigue"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fatigue</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\beta_f\)</span></p></td>
+<td><p>slope of the S-N line, Eq. <a class="reference internal" href="#equation-dm-sn">(5.17)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">beta</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.SemiLog" title="fempy.materials.SemiLog"><code class="xref py py-class docutils literal notranslate"><span class="pre">SemiLog</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p>life, i.e. the number of cycles to failure</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.SemiLog.life" title="fempy.materials.SemiLog.life"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SemiLog.life</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(n_i\)</span>, <span class="math notranslate nohighlight">\(N_i\)</span></p></td>
+<td><p>number of cycles of the <span class="math notranslate nohighlight">\(i\)</span>-th amplitude and life under it</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(c\)</span>, <span class="math notranslate nohighlight">\(m\)</span></p></td>
+<td><p>rate at the strength and exponent of the power law</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">c</span></code>, <code class="docutils literal notranslate"><span class="pre">m</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Power" title="fempy.materials.Power"><code class="xref py py-class docutils literal notranslate"><span class="pre">Power</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\tau\)</span></p></td>
+<td><p>relaxation time of the delayed damage</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tau</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Delayed" title="fempy.materials.Delayed"><code class="xref py py-class docutils literal notranslate"><span class="pre">Delayed</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\omega\)</span></p></td>
+<td><p>wavenumber of a source of Eq. <a class="reference internal" href="#equation-dm-gradient">(5.9)</a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading">¶</a></h2>
+<p>The laws are verified by the tests in <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_damage.py</span></code> and
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_anisotropic.py</span></code>. The following problems are
+considered:</p>
+<ul class="simple">
+<li><p>The equivalent strains are checked in uniaxial tension and
+compression, together with their finite derivatives at zero strain.</p></li>
+<li><p>The gradient equation <a class="reference internal" href="#equation-dm-gradient">(5.9)</a> is compared with the
+closed-form solution <span class="math notranslate nohighlight">\(e = \cos(\omega x) / (1 + \ell^2 \omega^2)\)</span> for
+the source <span class="math notranslate nohighlight">\(\cos(\omega x)\)</span> with the wavenumber <span class="math notranslate nohighlight">\(\omega\)</span>.</p></li>
+<li><p>The softening <a class="reference internal" href="#equation-dm-envelope">(5.8)</a> is checked in uniaxial strain.</p></li>
+<li><p>A bar with a weak element is pulled beyond the peak. With the local
+law the strain localizes in one element and the force depends on the
+mesh, while with the gradient law it does not.</p></li>
+<li><p>The fatigue under strain cycles is compared with Eq.
+<a class="reference internal" href="#equation-dm-fatigue-step">(5.16)</a>, and the life under load control with Eq.
+<a class="reference internal" href="#equation-dm-sn">(5.17)</a>. Moreover, the counting only on reloading below the
+envelope, the power law and the anisotropic law are checked. The
+derivative of the fatigue damage with respect to <span class="math notranslate nohighlight">\(\beta_f\)</span> is compared
+with finite differences.</p></li>
+<li><p>For the anisotropic law, the isotropic limit is checked first, i.e. an
+isotropic history gives the isotropic law. Then a uniaxial tension is
+shown to damage only its own axis, by the damage of the isotropic law,
+also with the softening and the fatigue acting together. A tension
+turned through a right angle is shown to start from the undamaged
+material, with and without fatigue, while the isotropic law is
+weakened from the start. The history is shown to keep the largest
+strain of each direction for coaxial steps, and to bound the old
+history and <span class="math notranslate nohighlight">\(e \mathbf{M}\)</span> otherwise. The tangent at a history turned
+against the strain is compared with finite differences. Finally, a
+compression is shown to cause cracks parallel to the load.</p></li>
+<li><p><a class="reference internal" href="../../examples/anisotropic_damage.html"><span class="doc">Damage under a load turned through a right angle</span></a> pulls a material along <span class="math notranslate nohighlight">\(x\)</span> beyond
+its strength and then along <span class="math notranslate nohighlight">\(y\)</span>. The stresses of both laws are
+compared with the closed-form solution, and the stiffness left in each
+direction is shown.</p></li>
+<li><p>The relaxation of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Delayed" title="fempy.materials.Delayed"><code class="xref py py-class docutils literal notranslate"><span class="pre">Delayed</span></code></a> and the steps of
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Implex" title="fempy.materials.Implex"><code class="xref py py-class docutils literal notranslate"><span class="pre">Implex</span></code></a> are checked (see <a class="reference internal" href="regularization.html#verification"><span class="std std-ref">Regularizations in
+time</span></a>).</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id9">
+</div>
+</section>
+</section>
+<hr class="footnotes docutils" />
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-devree1995" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>J. H. P. de Vree, W. A. M. Brekelmans, and M. A. J. van Gils. Comparison of nonlocal approaches in continuum damage mechanics. <em>Computers &amp; Structures</em>, 55(4):581–588, 1995. <a class="reference external" href="https://doi.org/10.1016/0045-7949(94)00501-S">doi:10.1016/0045-7949(94)00501-S</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-mazars1986" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<p>Jacky Mazars. A description of micro- and macroscale damage of concrete structures. <em>Engineering Fracture Mechanics</em>, 25(5–6):729–737, 1986. <a class="reference external" href="https://doi.org/10.1016/0013-7944(86)90036-6">doi:10.1016/0013-7944(86)90036-6</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-peerlings1996" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id4">2</a>)</span>
+<p>Ron H. J. Peerlings, René de Borst, W. A. M. Brekelmans, and J. H. P. de Vree. Gradient enhanced damage for quasi-brittle materials. <em>International Journal for Numerical Methods in Engineering</em>, 39(19):3391–3403, 1996. <a class="reference external" href="https://doi.org/10.1002/(SICI)1097-0207(19961015)39:19&lt;3391::AID-NME7&gt;3.0.CO;2-D">doi:10.1002/(SICI)1097-0207(19961015)39:19&lt;3391::AID-NME7&gt;3.0.CO;2-D</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-tepfers1979" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">4</a><span class="fn-bracket">]</span></span>
+<p>Ralejs Tepfers and T. Kutti. Fatigue strength of plain, ordinary, and lightweight concrete. <em>ACI Journal Proceedings</em>, 76(5):635–652, 1979. <a class="reference external" href="https://doi.org/10.14359/6962">doi:10.14359/6962</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-tepfers1979b" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">5</a><span class="fn-bracket">]</span></span>
+<p>Ralejs Tepfers. Tensile fatigue strength of plain concrete. <em>ACI Journal Proceedings</em>, 76(8):919–934, 1979. <a class="reference external" href="https://doi.org/10.14359/6969">doi:10.14359/6969</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-miner1945" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">6</a><span class="fn-bracket">]</span></span>
+<p>Milton A. Miner. Cumulative damage in fatigue. <em>Journal of Applied Mechanics</em>, 12(3):A159–A164, 1945. <a class="reference external" href="https://doi.org/10.1115/1.4009458">doi:10.1115/1.4009458</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-ladeveze2000" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">7</a><span class="fn-bracket">]</span></span>
+<p>Pierre Ladevèze, Olivier Allix, Jean-François Deü, and David Lévêque. A mesomodel for localisation and damage computation in laminates. <em>Computer Methods in Applied Mechanics and Engineering</em>, 183(1–2):105–122, 2000. <a class="reference external" href="https://doi.org/10.1016/S0045-7825(99)00214-5">doi:10.1016/S0045-7825(99)00214-5</a>.</p>
+</aside>
+</aside>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="viscoelasticity.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"><span class="section-number">6. </span>Viscoelasticity</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="plasticity.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">4. </span>Plasticity</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">5. Damage and fatigue</a><ul>
+<li><a class="reference internal" href="#isotropic-damage">Isotropic damage</a></li>
+<li><a class="reference internal" href="#equivalent-strains">Equivalent strains</a></li>
+<li><a class="reference internal" href="#softening">Softening</a></li>
+<li><a class="reference internal" href="#gradient-damage">Gradient damage</a></li>
+<li><a class="reference internal" href="#anisotropic-damage">Anisotropic damage</a></li>
+<li><a class="reference internal" href="#fatigue">Fatigue</a></li>
+<li><a class="reference internal" href="#related-laws">Related laws</a></li>
+<li><a class="reference internal" href="#symbols">Symbols</a></li>
+<li><a class="reference internal" href="#verification">Verification</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

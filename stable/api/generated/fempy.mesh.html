@@ -1,0 +1,878 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="fempy.fields" href="fempy.fields.html"><link rel="prev" title="fempy.shapes" href="fempy.shapes.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.mesh - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/api/generated/fempy.mesh.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="module-fempy.mesh">
+<span id="fempy-mesh"></span><h1>fempy.mesh<a class="headerlink" href="#module-fempy.mesh" title="Link to this heading">¶</a></h1>
+<p>Meshes made by gmsh, and its window for the results.</p>
+<p>The shapes that <a class="reference internal" href="fempy.shapes.html#module-fempy.shapes" title="fempy.shapes"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.shapes</span></code></a> does not make are built and meshed by gmsh,
+through its Python API, inside <a class="reference internal" href="#fempy.mesh.model" title="fempy.mesh.model"><code class="xref py py-func docutils literal notranslate"><span class="pre">model()</span></code></a>. The mesh then becomes a domain by
+<a class="reference internal" href="#fempy.mesh.from_gmsh" title="fempy.mesh.from_gmsh"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_gmsh()</span></code></a>. The files of gmsh and of other programs are read by
+<a class="reference internal" href="fempy.io.html#fempy.io.read" title="fempy.io.read"><code class="xref py py-func docutils literal notranslate"><span class="pre">fempy.io.read()</span></code></a>, by gmsh too, and written by <a class="reference internal" href="fempy.io.html#fempy.io.write" title="fempy.io.write"><code class="xref py py-func docutils literal notranslate"><span class="pre">fempy.io.write()</span></code></a>.
+Fields are shown in the window of gmsh by <a class="reference internal" href="#fempy.mesh.preview" title="fempy.mesh.preview"><code class="xref py py-func docutils literal notranslate"><span class="pre">preview()</span></code></a>, and while they are
+computed by <a class="reference internal" href="#fempy.mesh.live" title="fempy.mesh.live"><code class="xref py py-func docutils literal notranslate"><span class="pre">live()</span></code></a>. The module needs gmsh (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span>
+<span class="pre">&quot;fempy[mesh]&quot;</span></code>), and the window needs a display.</p>
+<p>A domain is made of the elements of the highest dimension of the mesh, which
+are of one type, unless one type is chosen. Its nodes are all the nodes of the
+mesh, numbered from 0 in the order of their tags in gmsh. The nodes of an
+element are in the order of gmsh, which is that of fempy.</p>
+<p>The physical groups of the mesh become groups of the domain:</p>
+<ul class="simple">
+<li><p>A group of the highest dimension, such as of the surfaces of a plane mesh, is
+a group of elements, such as <code class="docutils literal notranslate"><span class="pre">d[&quot;steel&quot;]</span></code>.</p></li>
+<li><p>A group of a lower dimension, such as of curves, is a group of nodes, as for
+<code class="docutils literal notranslate"><span class="pre">Dirichlet(&quot;left&quot;)</span></code>. It is also a group of faces, whose elements are those
+of the group, such as <code class="docutils literal notranslate"><span class="pre">d.boundary[&quot;left&quot;]</span></code>.</p></li>
+</ul>
+<p>A group without a name is named by its dimension and its tag, such as
+<code class="docutils literal notranslate"><span class="pre">&quot;physical1_3&quot;</span></code>. One name is not given to groups of two dimensions. With
+<code class="docutils literal notranslate"><span class="pre">entities=True</span></code>, the elementary entities give groups too (see
+<a class="reference internal" href="#fempy.mesh.from_gmsh" title="fempy.mesh.from_gmsh"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_gmsh()</span></code></a>).</p>
+<p>In three dimensions, the elements of a group of curves are edges, that is,
+faces of the faces of the elements. Such a group gives the nodes along an edge,
+for example to fix them. Its segments are the elements of
+<code class="docutils literal notranslate"><span class="pre">d.boundary.faces[name]</span></code> as well. Each of them, however, is there twice, once
+for each face of the boundary that has it (see <a class="reference internal" href="fempy.domain.html#fempy.domain.Domain.faces" title="fempy.domain.Domain.faces"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Domain.faces</span></code></a>). An
+integral over them is thus doubled.</p>
+<p>Gmsh has one state for the whole program. The functions that build or read a
+mesh work in a temporary model, which they remove at the end. They leave gmsh
+as they found it: not initialized, or initialized by the caller, with the
+caller’s model current.</p>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.mesh.model" title="fempy.mesh.model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">model</span></code></a>([verbose])</p></td>
+<td><p>Return a temporary model of gmsh, to build a mesh in.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.mesh.from_gmsh" title="fempy.mesh.from_gmsh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_gmsh</span></code></a>([etype, ndime, entities])</p></td>
+<td><p>Return the domain of the mesh of the current model of gmsh.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.mesh.preview" title="fempy.mesh.preview"><code class="xref py py-obj docutils literal notranslate"><span class="pre">preview</span></code></a>(d[, fields, times])</p></td>
+<td><p>Show a domain and fields in the window of gmsh.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.mesh.live" title="fempy.mesh.live"><code class="xref py py-obj docutils literal notranslate"><span class="pre">live</span></code></a>(d[, keep, hold, interval])</p></td>
+<td><p>Return a view of fields in the window of gmsh, updated as they change.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.mesh.Live" title="fempy.mesh.Live"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Live</span></code></a>(d[, keep, hold, interval])</p></td>
+<td><p>View of fields in the window of gmsh, made by <a class="reference internal" href="#fempy.mesh.live" title="fempy.mesh.live"><code class="xref py py-func docutils literal notranslate"><span class="pre">live()</span></code></a>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.mesh.model">
+<span class="sig-name descname"><span class="pre">model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/mesh.html#model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.mesh.model" title="Link to this definition">¶</a></dt>
+<dd><p>Return a temporary model of gmsh, to build a mesh in.</p>
+<p>In a <code class="docutils literal notranslate"><span class="pre">with</span></code> statement, it gives the module <code class="docutils literal notranslate"><span class="pre">gmsh</span></code>, initialized, with a
+new model current. At the end, also after an error, the model is removed
+and gmsh is left as it was. It is finalized if it was not initialized
+before. Otherwise, the caller’s model is current again.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>verbose</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether gmsh prints its information too, besides the errors and the
+warnings.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">context</span> <span class="pre">manager</span></code> – Context, which gives the module <code class="docutils literal notranslate"><span class="pre">gmsh</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If gmsh is not installed. It is raised at the start of the <code class="docutils literal notranslate"><span class="pre">with</span></code>
+    statement.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.mesh.from_gmsh" title="fempy.mesh.from_gmsh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_gmsh</span></code></a></dt><dd><p>Return the domain of the mesh.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<p>A disk of the radius 1 is meshed by linear triangles:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">fempy.mesh</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">fempy</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">model</span><span class="p">()</span> <span class="k">as</span> <span class="n">gmsh</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">_</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">addDisk</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
+<span class="gp">... </span>    <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="s2">"Mesh.MeshSizeMax"</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">d</span> <span class="o">=</span> <span class="n">fempy</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">from_gmsh</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span><span class="o">.</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span>
+<span class="go">'tria3'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">vol</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.mesh.from_gmsh">
+<span class="sig-name descname"><span class="pre">from_gmsh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">etype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ndime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entities</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/mesh.html#from_gmsh"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.mesh.from_gmsh" title="Link to this definition">¶</a></dt>
+<dd><p>Return the domain of the mesh of the current model of gmsh.</p>
+<p>The mesh is made by the API of gmsh, usually inside <a class="reference internal" href="#fempy.mesh.model" title="fempy.mesh.model"><code class="xref py py-func docutils literal notranslate"><span class="pre">model()</span></code></a>. The
+physical groups become groups of the domain (see the module).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>etype</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or <a class="reference internal" href="fempy.elements.html#fempy.elements.Element" title="fempy.elements.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a>, <em>optional</em>) – Element of the domain. It selects the elements of its type, such as
+“quad4” of a mesh of triangles and quadrilaterals. It may also set the
+degrees of the quadrature, such as “quad4r”. By default, the elements
+are those of the one type of the highest dimension.</p></li>
+<li><p><strong>ndime</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Dimension of the space. By default, the trailing coordinates that are
+all zero, such as z of a plane mesh, are dropped, but not below the
+dimension of the elements.</p></li>
+<li><p><strong>entities</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether the elementary entities of gmsh give groups too, as the
+physical groups do. A group is named as its entity in gmsh, if the
+entity has a name that no physical group has taken. Otherwise, it is
+named by its dimension and its tag, such as “point3”, “curve5”,
+“surface1” or “volume2”.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="fempy.domain.html#fempy.domain.Domain" title="fempy.domain.Domain"><code class="xref py py-class docutils literal notranslate"><span class="pre">Domain</span></code></a> – Domain of the mesh.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If gmsh is not initialized.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – In the following cases:
+    
+    - The model has no mesh.
+    - The elements of the highest dimension are of several types, and none
+      is chosen.
+    - There are no elements of the chosen type.
+    - One name is given to groups of two dimensions.
+    - A group of a lower dimension has elements of several types.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">etype</span></code> is neither the name of an element nor an
+    <a class="reference internal" href="fempy.elements.html#fempy.elements.Element" title="fempy.elements.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a>.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.mesh.model" title="fempy.mesh.model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">model</span></code></a></dt><dd><p>Return a temporary model of gmsh to build the mesh in.</p>
+</dd>
+<dt><a class="reference internal" href="fempy.io.html#fempy.io.read" title="fempy.io.read"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fempy.io.read</span></code></a></dt><dd><p>Read the mesh of a file.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>Of a mesh of several types, the nodes of the other types stay in the
+domain, unused. A group of elements holds those of the chosen type only. A
+plane mesh off the plane <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">0</span></code> keeps its three coordinates, unless
+<code class="docutils literal notranslate"><span class="pre">ndime=2</span></code>.</p>
+<p class="rubric">Examples</p>
+<p>A plate with a hole is meshed by quadratic triangles, with its left side a
+group:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">fempy.mesh</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">fempy</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">model</span><span class="p">()</span> <span class="k">as</span> <span class="n">gmsh</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">occ</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span>
+<span class="gp">... </span>    <span class="n">plate</span> <span class="o">=</span> <span class="n">occ</span><span class="o">.</span><span class="n">addRectangle</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">hole</span> <span class="o">=</span> <span class="n">occ</span><span class="o">.</span><span class="n">addDisk</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">_</span> <span class="o">=</span> <span class="n">occ</span><span class="o">.</span><span class="n">cut</span><span class="p">([(</span><span class="mi">2</span><span class="p">,</span> <span class="n">plate</span><span class="p">)],</span> <span class="p">[(</span><span class="mi">2</span><span class="p">,</span> <span class="n">hole</span><span class="p">)])</span>
+<span class="gp">... </span>    <span class="n">occ</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
+<span class="gp">... </span>    <span class="n">left</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getEntitiesInBoundingBox</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">2.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">_</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">addPhysicalGroup</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="mi">1</span><span class="p">,</span> <span class="p">[</span><span class="n">tag</span> <span class="k">for</span> <span class="n">dim</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">left</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="s2">"Mesh.MeshSizeMax"</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">setOrder</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">d</span> <span class="o">=</span> <span class="n">fempy</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">from_gmsh</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span><span class="o">.</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">ndime</span>
+<span class="go">('tria6', 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">vol</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="mi">8</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="go">(7.215, 7.215)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">boundary</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span><span class="o">.</span><span class="n">vol</span><span class="p">),</span> <span class="mi">6</span><span class="p">)</span>
+<span class="go">2.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.mesh.preview">
+<span class="sig-name descname"><span class="pre">preview</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fields</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">times</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/mesh.html#preview"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.mesh.preview" title="Link to this definition">¶</a></dt>
+<dd><p>Show a domain and fields in the window of gmsh.</p>
+<p>The window opens with the mesh and the fields, and the call returns when
+the user closes it. It needs gmsh with its graphical interface, and a
+display.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>d</strong> (<a class="reference internal" href="fempy.domain.html#fempy.domain.Domain" title="fempy.domain.Domain"><code class="xref py py-class docutils literal notranslate"><span class="pre">Domain</span></code></a>) – Domain whose mesh is shown.</p></li>
+<li><p><strong>fields</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>, <em>optional</em>) – Fields, by name. Each is a field of the domain, or a list of them, one
+per step.</p></li>
+<li><p><strong>times</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>, <em>optional</em>) – Times of the steps of the fields, by name. Each is a list of times, or
+a number for a field that is not a list. By default, the steps are at
+0, 1, …</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a field does not fit the domain, or the number of its times differs
+    from that of its steps.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If a field is not a field, or <code class="docutils literal notranslate"><span class="pre">times</span></code> is not a dict.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If gmsh is not installed.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.mesh.live" title="fempy.mesh.live"><code class="xref py py-obj docutils literal notranslate"><span class="pre">live</span></code></a></dt><dd><p>Show fields while they are computed.</p>
+</dd>
+<dt><a class="reference internal" href="fempy.io.html#fempy.io.write" title="fempy.io.write"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fempy.io.write</span></code></a></dt><dd><p>Write the same to a “.msh” file, which gmsh opens.</p>
+</dd>
+<dt><a class="reference internal" href="fempy.analysis.html#fempy.analysis.Analysis.preview" title="fempy.analysis.Analysis.preview"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fempy.analysis.Analysis.preview</span></code></a></dt><dd><p>Show the results of an analysis.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>The fields are shown as <a class="reference internal" href="fempy.io.html#fempy.io.write" title="fempy.io.write"><code class="xref py py-func docutils literal notranslate"><span class="pre">fempy.io.write()</span></code></a> writes them to a file of
+gmsh:</p>
+<ul class="simple">
+<li><p>An nField at the nodes.</p></li>
+<li><p>An eField per element.</p></li>
+<li><p>A gField by its means over the elements.</p></li>
+</ul>
+<p>The vectors and the tensors are padded to three dimensions. Domains, fields
+and models have their own <code class="docutils literal notranslate"><span class="pre">preview</span></code> too, such as <a class="reference internal" href="fempy.domain.html#fempy.domain.Domain.preview" title="fempy.domain.Domain.preview"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Domain.preview</span></code></a>.</p>
+<p class="rubric">Examples</p>
+<p>A temperature growing along a plate is shown:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">fempy.mesh</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">nField</span><span class="p">,</span> <span class="n">shapes</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">fempy</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">preview</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="p">{</span><span class="s2">"T"</span><span class="p">:</span> <span class="n">nField</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="mi">20</span> <span class="o">+</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">d</span><span class="o">.</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])})</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.mesh.live">
+<span class="sig-name descname"><span class="pre">live</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/mesh.html#live"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.mesh.live" title="Link to this definition">¶</a></dt>
+<dd><p>Return a view of fields in the window of gmsh, updated as they change.</p>
+<p>It needs gmsh with its graphical interface, and a display.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>d</strong> (<a class="reference internal" href="fempy.domain.html#fempy.domain.Domain" title="fempy.domain.Domain"><code class="xref py py-class docutils literal notranslate"><span class="pre">Domain</span></code></a>) – Domain of the fields.</p></li>
+<li><p><strong>keep</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether each update is kept as a step, to be replayed in gmsh, instead
+of replacing the data shown.</p></li>
+<li><p><strong>hold</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#True" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">True</span></code></a>) – Whether the end of the view waits until the user closes the window.
+After an exception in a <code class="docutils literal notranslate"><span class="pre">with</span></code> statement, it does not.</p></li>
+<li><p><strong>interval</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">0.2</span></code>) – Least number of seconds between the frames shown. The updates between
+them are held back, and only the latest fields are shown. With 0, each
+update is shown.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#fempy.mesh.Live" title="fempy.mesh.Live"><code class="xref py py-class docutils literal notranslate"><span class="pre">Live</span></code></a> – View, open. It is updated by <a class="reference internal" href="#fempy.mesh.Live.update" title="fempy.mesh.Live.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Live.update()</span></code></a> and ended by
+<a class="reference internal" href="#fempy.mesh.Live.close" title="fempy.mesh.Live.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Live.close()</span></code></a> or at the end of a <code class="docutils literal notranslate"><span class="pre">with</span></code> statement.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">interval</span></code> is negative.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If gmsh is not installed.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.mesh.preview" title="fempy.mesh.preview"><code class="xref py py-obj docutils literal notranslate"><span class="pre">preview</span></code></a></dt><dd><p>Show fields that are already computed.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>The window responds to the user only during the updates, and while it is
+held at the end. A view is therefore updated regularly, for example at each
+step. The interval keeps the cost of the frames to a part of the
+computation. A frame copies the fields to the host, and gmsh draws them
+(see <a class="reference internal" href="#fempy.mesh.Live.update" title="fempy.mesh.Live.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Live.update()</span></code></a>).</p>
+<p class="rubric">Examples</p>
+<p>A loop stops when the user closes the window:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">fempy</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">live</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="k">as</span> <span class="n">view</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">times</span><span class="p">:</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="o">...</span>                       <span class="c1"># the field at the time t</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">view</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"u"</span><span class="p">:</span> <span class="n">u</span><span class="p">},</span> <span class="n">time</span><span class="o">=</span><span class="n">t</span><span class="p">):</span>
+            <span class="k">break</span>
+</pre></div>
+</div>
+<p>An analysis is shown after each of its steps, at most twice a second:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">fempy</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">live</span><span class="p">(</span><span class="n">an</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span> <span class="k">as</span> <span class="n">view</span><span class="p">:</span>
+    <span class="n">an</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">callback</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"u"</span><span class="p">:</span> <span class="n">a</span><span class="o">.</span><span class="n">u</span><span class="p">},</span>
+                                                 <span class="n">time</span><span class="o">=</span><span class="n">a</span><span class="o">.</span><span class="n">t</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>The example <a class="reference internal" href="../../examples/live_wave.html#sphx-glr-examples-live-wave-py"><span class="std std-ref">A live view in gmsh</span></a> shows a travelling wave
+in this way.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fempy.mesh.Live">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Live</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/mesh.html#Live"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.mesh.Live" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>View of fields in the window of gmsh, made by <a class="reference internal" href="#fempy.mesh.live" title="fempy.mesh.live"><code class="xref py py-func docutils literal notranslate"><span class="pre">live()</span></code></a>.</p>
+<p>The window opens when the view is made. It responds to the user only during
+<a class="reference internal" href="#fempy.mesh.Live.update" title="fempy.mesh.Live.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>, and while <a class="reference internal" href="#fempy.mesh.Live.close" title="fempy.mesh.Live.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> holds it. In a <code class="docutils literal notranslate"><span class="pre">with</span></code> statement,
+the view is closed at the end.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>d</strong> (<a class="reference internal" href="fempy.domain.html#fempy.domain.Domain" title="fempy.domain.Domain"><code class="xref py py-class docutils literal notranslate"><span class="pre">Domain</span></code></a>) – Domain of the fields.</p></li>
+<li><p><strong>keep</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether each update is kept as a step, to be replayed in gmsh, instead
+of replacing the data shown.</p></li>
+<li><p><strong>hold</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#True" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">True</span></code></a>) – Whether <a class="reference internal" href="#fempy.mesh.Live.close" title="fempy.mesh.Live.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> waits by default until the user closes the
+window.</p></li>
+<li><p><strong>interval</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">0.2</span></code>) – Least number of seconds between the frames shown (see <a class="reference internal" href="#fempy.mesh.Live.update" title="fempy.mesh.Live.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>).
+With 0, each update is shown.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>domain</strong> (<a class="reference internal" href="fempy.domain.html#fempy.domain.Domain" title="fempy.domain.Domain"><code class="xref py py-class docutils literal notranslate"><span class="pre">Domain</span></code></a>) – Domain of the fields.</p></li>
+<li><p><strong>keep</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>) – Whether the frames are kept as steps.</p></li>
+<li><p><strong>hold</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>) – Whether <a class="reference internal" href="#fempy.mesh.Live.close" title="fempy.mesh.Live.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> waits for the user by default.</p></li>
+<li><p><strong>interval</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – Least number of seconds between the frames.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">interval</span></code> is negative.</p>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="fempy.mesh.Live.open">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">open</span></span><a class="headerlink" href="#fempy.mesh.Live.open" title="Link to this definition">¶</a></dt>
+<dd><p>Whether the window is open, that is, closed neither by the user
+nor by <a class="reference internal" href="#fempy.mesh.Live.close" title="fempy.mesh.Live.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.mesh.Live.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fields</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/mesh.html#Live.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.mesh.Live.update" title="Link to this definition">¶</a></dt>
+<dd><p>Show fields, and let the window respond to the user.</p>
+<p>The fields are shown at once if the last frame was shown at least
+<code class="docutils literal notranslate"><span class="pre">interval</span></code> seconds ago. Otherwise, they are held back, without any
+work. The latest fields are then shown by an update after the interval,
+or by <a class="reference internal" href="#fempy.mesh.Live.close" title="fempy.mesh.Live.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fields</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>) – Fields, by name, each a field of the domain. A name that is new is
+shown in a view of its own. For the other names, the data shown are
+replaced or, with <code class="docutils literal notranslate"><span class="pre">keep</span></code>, a step is added.</p></li>
+<li><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Time of the fields. By default, the number of the update of the
+field: 0, 1, …</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a> – Whether the window is still open. Once it is closed, the update
+does nothing and returns False, which can be used, for example, to
+stop the computation.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a field does not fit the domain.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If a field is not a field.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>A frame copies the fields to the host, and gmsh draws them. For a large
+mesh, or for fast steps, this takes longer than the steps. The interval
+keeps it to a part of the computation. The interval runs from the end
+of the drawing, so that at least <code class="docutils literal notranslate"><span class="pre">interval</span></code> seconds of the
+computation pass between the frames.</p>
+<p>The fields held back are kept as they are, not copied, and the latest
+of each name is shown. The colours of a view span the values of the
+step shown.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.mesh.Live.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/mesh.html#Live.close"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.mesh.Live.close" title="Link to this definition">¶</a></dt>
+<dd><p>End the view.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>hold</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Whether to wait first until the user closes the window. By default,
+<code class="docutils literal notranslate"><span class="pre">hold</span></code>. At the end of a <code class="docutils literal notranslate"><span class="pre">with</span></code> statement after an exception,
+False.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>If it waits for the user, it first shows the fields held back by the
+interval, so that the window ends with the last ones. The views of the
+fields are then removed, and gmsh is left as it was before the view was
+made. Closing a closed view does nothing.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="fempy.fields.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">fempy.fields</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="fempy.shapes.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">fempy.shapes</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">fempy.mesh</a><ul>
+<li><a class="reference internal" href="#fempy.mesh.model"><code class="docutils literal notranslate"><span class="pre">model()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.mesh.from_gmsh"><code class="docutils literal notranslate"><span class="pre">from_gmsh()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.mesh.preview"><code class="docutils literal notranslate"><span class="pre">preview()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.mesh.live"><code class="docutils literal notranslate"><span class="pre">live()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.mesh.Live"><code class="docutils literal notranslate"><span class="pre">Live</span></code></a><ul>
+<li><a class="reference internal" href="#fempy.mesh.Live.open"><code class="docutils literal notranslate"><span class="pre">Live.open</span></code></a></li>
+<li><a class="reference internal" href="#fempy.mesh.Live.update"><code class="docutils literal notranslate"><span class="pre">Live.update()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.mesh.Live.close"><code class="docutils literal notranslate"><span class="pre">Live.close()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

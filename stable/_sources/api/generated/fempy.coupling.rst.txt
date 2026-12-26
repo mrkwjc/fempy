@@ -1,0 +1,19 @@
+﻿fempy.coupling
+==============
+
+.. automodule:: fempy.coupling
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      ThermalExpansion
+      HygroExpansion
+      BiotStorage
+      Content
+      EffectiveStress
+      InitialStress
+      Coupled
+      CoupledAnalysis
+   

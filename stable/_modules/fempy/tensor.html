@@ -1,0 +1,1638 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.tensor - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <h1>Source code for fempy.tensor</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Vector and tensor algebra of one point, in any dimension.</span>
+
+<span class="sd">The functions are written for the values of one point in :mod:`jax.numpy`. They</span>
+<span class="sd">are thus used directly in integrands and material laws, such as ``T.dev(A)`` of</span>
+<span class="sd">a tensor ``A`` of the shape ``(d, d)``.</span>
+
+<span class="sd">They take fields too. They are then applied at all the points of the field (see</span>
+<span class="sd">:func:`pointwise`). The other field arguments are taken at the same points, and</span>
+<span class="sd">the remaining ones as constants. For example, ``T.mises(sigma)`` of a gField of</span>
+<span class="sd">stresses is a gField of numbers. ``T.ddot(C, eps)`` of a constant ``C`` and a</span>
+<span class="sd">gField ``eps`` is a gField of tensors.</span>
+
+<span class="sd">Fields hold full tensors:</span>
+
+<span class="sd">- A vector is of the shape ``(d,)``.</span>
+<span class="sd">- A second-order tensor is of the shape ``(d, d)``.</span>
+<span class="sd">- A fourth-order tensor is of the shape ``(d, d, d, d)``.</span>
+
+<span class="sd">The dimension ``d`` is read from the shapes, so that the functions work in 1D,</span>
+<span class="sd">2D and 3D alike. They do not know about plane strain or plane stress. For</span>
+<span class="sd">example, the deviator of a 2 x 2 stress is taken in two dimensions. Its von</span>
+<span class="sd">Mises equivalent is thus not that of the 3D stress with ``s_zz = 0``. Such a</span>
+<span class="sd">tensor is embedded in 3D with :func:`to3d`, which supplies its ``zz``</span>
+<span class="sd">component. It is computed with there, and projected back with :func:`to2d` when</span>
+<span class="sd">needed.</span>
+
+<span class="sd">Examples</span>
+<span class="sd">--------</span>
+<span class="sd">The von Mises equivalent of a plane stress is computed in 3D:</span>
+
+<span class="sd">&gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">&gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">&gt;&gt;&gt; s = jnp.array([[100.0, 30.0], [30.0, 0.0]])</span>
+<span class="sd">&gt;&gt;&gt; round(float(T.mises(T.to3d(s))), 6)       # sqrt(s^2 + 3 t^2)</span>
+<span class="sd">112.694277</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">_linalg</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"pointwise"</span><span class="p">,</span>
+    <span class="s2">"dot"</span><span class="p">,</span> <span class="s2">"outer"</span><span class="p">,</span> <span class="s2">"cross"</span><span class="p">,</span> <span class="s2">"norm"</span><span class="p">,</span>
+    <span class="s2">"transpose"</span><span class="p">,</span> <span class="s2">"sym"</span><span class="p">,</span> <span class="s2">"skw"</span><span class="p">,</span> <span class="s2">"tr"</span><span class="p">,</span> <span class="s2">"dev"</span><span class="p">,</span> <span class="s2">"vol"</span><span class="p">,</span> <span class="s2">"det"</span><span class="p">,</span> <span class="s2">"inv"</span><span class="p">,</span> <span class="s2">"ddot"</span><span class="p">,</span>
+    <span class="s2">"invariants"</span><span class="p">,</span> <span class="s2">"J2"</span><span class="p">,</span> <span class="s2">"mises"</span><span class="p">,</span> <span class="s2">"eigh"</span><span class="p">,</span> <span class="s2">"sym_function"</span><span class="p">,</span> <span class="s2">"positive_part"</span><span class="p">,</span>
+    <span class="s2">"eye"</span><span class="p">,</span> <span class="s2">"I4"</span><span class="p">,</span> <span class="s2">"I4sym"</span><span class="p">,</span> <span class="s2">"P_vol"</span><span class="p">,</span> <span class="s2">"P_dev"</span><span class="p">,</span> <span class="s2">"isotropic"</span><span class="p">,</span> <span class="s2">"acoustic"</span><span class="p">,</span>
+    <span class="s2">"to3d"</span><span class="p">,</span> <span class="s2">"to2d"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<div class="viewcode-block" id="pointwise">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.pointwise">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pointwise</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Make a function of one point accept fields.</span>
+
+<span class="sd">    The function is written for the values of one point. The wrapped function</span>
+<span class="sd">    applies it to all the points of a field (by :meth:`Field.map</span>
+<span class="sd">    &lt;fempy.fields.Field.map&gt;`) when one of its arguments is a field. The other</span>
+<span class="sd">    fields are then mapped together, and the other arguments are taken as</span>
+<span class="sd">    constants. Without fields, the wrapped function calls the function as it</span>
+<span class="sd">    is. All the functions of :mod:`fempy.tensor` are wrapped in this way.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fn : callable</span>
+<span class="sd">        Function of one point.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    callable</span>
+<span class="sd">        Function of points and of fields.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A function of the pressure is applied to a gField of stresses:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import gField, shapes, tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; @T.pointwise</span>
+<span class="sd">    ... def pressure(s):</span>
+<span class="sd">    ...     return -jnp.trace(s) / 3</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(1.0, 1.0, nx=2, ny=2)</span>
+<span class="sd">    &gt;&gt;&gt; p = pressure(gField(d, -2.0 * jnp.eye(3)))</span>
+<span class="sd">    &gt;&gt;&gt; p</span>
+<span class="sd">    gField(vshape=(), Domain(quad4, nelem=4, ndime=2))</span>
+<span class="sd">    &gt;&gt;&gt; float(p[:].max())</span>
+<span class="sd">    2.0</span>
+<span class="sd">    """</span>
+    <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">Field</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">value</span><span class="p">,</span> <span class="o">*</span><span class="n">other</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">:</span> <span class="n">fn</span><span class="p">(</span>
+                    <span class="o">*</span><span class="n">other</span><span class="p">[:</span><span class="n">i</span><span class="p">],</span> <span class="n">value</span><span class="p">,</span> <span class="o">*</span><span class="n">other</span><span class="p">[</span><span class="n">i</span><span class="p">:],</span> <span class="o">**</span><span class="n">kw</span><span class="p">),</span>
+                    <span class="o">*</span><span class="n">args</span><span class="p">[:</span><span class="n">i</span><span class="p">],</span> <span class="o">*</span><span class="n">args</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:],</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">Field</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">value</span><span class="p">,</span> <span class="o">*</span><span class="n">other</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">:</span> <span class="n">fn</span><span class="p">(</span>
+                    <span class="o">*</span><span class="n">other</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">value</span><span class="p">},</span> <span class="o">**</span><span class="n">kw</span><span class="p">),</span>
+                    <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">n</span> <span class="o">!=</span> <span class="n">k</span><span class="p">})</span>
+        <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">wrapper</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_vector</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: expected a vector, got shape </span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_square</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">A</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: expected a square second-order tensor, "</span>
+                         <span class="sa">f</span><span class="s2">"got shape </span><span class="si">{</span><span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="c1"># ### Vectors and general products</span>
+<div class="viewcode-block" id="dot">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.dot">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">dot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the single contraction of two tensors.</span>
+
+<span class="sd">    The last axis of ``a`` is contracted with the first axis of ``b``, ``a .</span>
+<span class="sd">    b``. The result is one of the following:</span>
+
+<span class="sd">    - The scalar product of vectors.</span>
+<span class="sd">    - A tensor applied to a vector.</span>
+<span class="sd">    - The product of second-order tensors.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    a, b : array_like or Field</span>
+<span class="sd">        Factors.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Contraction.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A tensor is applied to a vector:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; A = jnp.array([[2.0, 1.0], [1.0, 3.0]])</span>
+<span class="sd">    &gt;&gt;&gt; print(T.dot(A, jnp.array([1.0, 1.0])))</span>
+<span class="sd">    [3. 4.]</span>
+<span class="sd">    """</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">tensordot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="ddot">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.ddot">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">ddot</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the double contraction ``A : B``.</span>
+
+<span class="sd">    The last two axes of ``A`` are contracted with the first two of ``B``. The</span>
+<span class="sd">    result is the scalar product of second-order tensors, or a fourth-order</span>
+<span class="sd">    tensor applied to a second-order one, such as ``C : eps``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A, B : array_like or Field</span>
+<span class="sd">        Factors.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Contraction.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The scalar product of the identity and a diagonal tensor is the trace of</span>
+<span class="sd">    the latter:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; float(T.ddot(jnp.eye(3), jnp.diag(jnp.array([1.0, 2.0, 3.0]))))</span>
+<span class="sd">    6.0</span>
+<span class="sd">    """</span>
+    <span class="n">A</span><span class="p">,</span> <span class="n">B</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">tensordot</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="outer">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.outer">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">outer</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the tensor product ``a x b``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    a, b : array_like or Field</span>
+<span class="sd">        Factors, of any orders.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Product, of the order of ``a`` and ``b`` together.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The product of two vectors is a second-order tensor:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.outer(jnp.array([1.0, 2.0]), jnp.array([3.0, 4.0])))</span>
+<span class="sd">    [[3. 4.]</span>
+<span class="sd">     [6. 8.]]</span>
+<span class="sd">    """</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">multiply</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="cross">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.cross">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">cross</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the cross product of two vectors.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    a, b : array_like or Field</span>
+<span class="sd">        Vectors, both of 2 or both of 3 components.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Vector ``a x b`` in 3D. In 2D, the scalar ``a_x b_y - a_y b_x``, its</span>
+<span class="sd">        out-of-plane component.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the arguments are not vectors of 2 or 3 components of the same</span>
+<span class="sd">        length.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The product of the first two base vectors is computed in 3D and in 2D:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.cross(jnp.array([1.0, 0.0, 0.0]), jnp.array([0.0, 1.0, 0.0])))</span>
+<span class="sd">    [0. 0. 1.]</span>
+<span class="sd">    &gt;&gt;&gt; float(T.cross(jnp.array([1.0, 0.0]), jnp.array([0.0, 1.0])))</span>
+<span class="sd">    1.0</span>
+<span class="sd">    """</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="n">_vector</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s2">"cross"</span><span class="p">)</span>
+    <span class="n">_vector</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="s2">"cross"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">b</span><span class="o">.</span><span class="n">shape</span> <span class="ow">or</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cross: shapes </span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">b</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="norm">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.norm">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">norm</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the Euclidean norm of a vector or the Frobenius norm of a tensor.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    a : array_like or Field</span>
+<span class="sd">        Vector or tensor.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Norm, ``sqrt(sum a^2)`` over all the components.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The norm of a vector is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; float(T.norm(jnp.array([3.0, 4.0])))</span>
+<span class="sd">    5.0</span>
+<span class="sd">    """</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">a</span><span class="p">))</span></div>
+
+
+
+<span class="c1"># ### Second order tensors</span>
+<div class="viewcode-block" id="transpose">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.transpose">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">transpose</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the transpose of a second-order tensor.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, ``(d, d)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Transpose ``A^T``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not of the second order.</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">A</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"transpose: expected a second-order tensor, "</span>
+                         <span class="sa">f</span><span class="s2">"got shape </span><span class="si">{</span><span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">A</span><span class="o">.</span><span class="n">T</span></div>
+
+
+
+<div class="viewcode-block" id="sym">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.sym">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sym</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the symmetric part of a tensor, ``(A + A^T) / 2``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, square, ``(d, d)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Symmetric part, such as the small strain of a displacement gradient.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not a square second-order tensor.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The symmetric part of a displacement gradient is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.sym(jnp.array([[1.0, 2.0], [0.0, 1.0]])))</span>
+<span class="sd">    [[1. 1.]</span>
+<span class="sd">     [1. 1.]]</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">_square</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="s2">"sym"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">A</span> <span class="o">+</span> <span class="n">A</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="skw">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.skw">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">skw</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the skew part of a tensor, ``(A - A^T) / 2``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, square, ``(d, d)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Skew part, such as the small rotation of a displacement gradient.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not a square second-order tensor.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The skew part of a displacement gradient is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.skw(jnp.array([[1.0, 2.0], [0.0, 1.0]])))</span>
+<span class="sd">    [[ 0.  1.]</span>
+<span class="sd">     [-1.  0.]]</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">_square</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="s2">"skw"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">A</span> <span class="o">-</span> <span class="n">A</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="tr">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.tr">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">tr</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the trace of a tensor.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, square, ``(d, d)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Trace, a scalar.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not a square second-order tensor.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The trace of a diagonal tensor is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; float(T.tr(jnp.diag(jnp.array([1.0, 2.0, 3.0]))))</span>
+<span class="sd">    6.0</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">_square</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="s2">"tr"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">A</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="vol">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.vol">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">vol</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the volumetric part of a tensor, ``tr(A) / d I``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, square, ``(d, d)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Volumetric part, with the dimension ``d`` of ``A``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not a square second-order tensor.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The volumetric part of a diagonal tensor is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.vol(jnp.diag(jnp.array([1.0, 2.0, 3.0]))))</span>
+<span class="sd">    [[2. 0. 0.]</span>
+<span class="sd">     [0. 2. 0.]</span>
+<span class="sd">     [0. 0. 2.]]</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">_square</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="s2">"vol"</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">A</span><span class="p">)</span> <span class="o">/</span> <span class="n">d</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">A</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="dev">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.dev">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">dev</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the deviatoric part of a tensor, ``A - tr(A) / d I``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, square, ``(d, d)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Deviator, with the dimension ``d`` of ``A``. That of a 2 x 2 tensor is</span>
+<span class="sd">        not the in-plane part of the 3D deviator (see :mod:`fempy.tensor`).</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not a square second-order tensor.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The deviator of a uniaxial stress is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.dev(jnp.diag(jnp.array([3.0, 0.0, 0.0]))))</span>
+<span class="sd">    [[ 2.  0.  0.]</span>
+<span class="sd">     [ 0. -1.  0.]</span>
+<span class="sd">     [ 0.  0. -1.]]</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">A</span> <span class="o">-</span> <span class="n">vol</span><span class="p">(</span><span class="n">A</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="det">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.det">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">det</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the determinant of a tensor.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, square, ``(d, d)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Determinant. It is computed in closed form up to ``d = 3`` and by JAX's</span>
+<span class="sd">        LU factorization above.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not a square second-order tensor.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The determinant of a 2 x 2 tensor is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; float(T.det(jnp.array([[2.0, 1.0], [1.0, 3.0]])))</span>
+<span class="sd">    5.0</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">_square</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="s2">"det"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">A</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="inv">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.inv">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">inv</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the inverse of a tensor.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, square and regular, ``(d, d)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Inverse. It is computed in closed form (the adjugate over the</span>
+<span class="sd">        determinant) up to ``d = 3`` and by JAX's LU factorization above.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not a square second-order tensor.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The inverse of a 2 x 2 tensor is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.inv(jnp.array([[2.0, 1.0], [1.0, 1.0]])))</span>
+<span class="sd">    [[ 1. -1.]</span>
+<span class="sd">     [-1.  2.]]</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">_square</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="s2">"inv"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">A</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="invariants">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.invariants">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">invariants</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the principal invariants of a tensor.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, square, ``(d, d)``, usually 3 x 3.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple</span>
+<span class="sd">        ``(I1, I2, I3)``, that is, the trace, ``(I1^2 - tr(A A)) / 2`` and the</span>
+<span class="sd">        determinant. For a 2 x 2 tensor, ``I2`` and ``I3`` are both its</span>
+<span class="sd">        determinant.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not a square second-order tensor.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The invariants of a diagonal tensor are computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; [float(I) for I in T.invariants(jnp.diag(jnp.array([2.0, 3.0, 4.0])))]</span>
+<span class="sd">    [9.0, 26.0, 24.0]</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">_square</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="s2">"invariants"</span><span class="p">)</span>
+    <span class="n">I1</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">I2</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">I1</span> <span class="o">*</span> <span class="n">I1</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">A</span> <span class="o">@</span> <span class="n">A</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">I1</span><span class="p">,</span> <span class="n">I2</span><span class="p">,</span> <span class="n">det</span><span class="p">(</span><span class="n">A</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="J2">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.J2">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">J2</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the second invariant of the deviator, ``s : s / 2``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, square, ``(d, d)``, usually a 3 x 3 stress.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        ``J2``, with the deviator ``s`` of the dimension of ``A`` (see</span>
+<span class="sd">        :func:`dev`).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    ``J2`` of a uniaxial stress is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; float(T.J2(jnp.diag(jnp.array([3.0, 0.0, 0.0]))))</span>
+<span class="sd">    3.0</span>
+<span class="sd">    """</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">dev</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="n">s</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="mises">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.mises">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mises</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the von Mises equivalent of a tensor, ``sqrt(3 J2)``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, square, ``(d, d)``, usually a 3 x 3 stress.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Equivalent, such as ``|s|`` of a uniaxial stress ``s`` in 3D. A 2 x 2</span>
+<span class="sd">        stress gives the value of its 2D deviator, not of the 3D stress with</span>
+<span class="sd">        ``s_zz = 0``. To get the latter, the stress is first embedded by to3d.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The equivalent of a uniaxial stress is computed in 3D and in 2D:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; s = jnp.diag(jnp.array([100.0, 0.0]))</span>
+<span class="sd">    &gt;&gt;&gt; round(float(T.mises(T.to3d(s))), 6), round(float(T.mises(s)), 6)</span>
+<span class="sd">    (100.0, 86.60254)</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">3.0</span> <span class="o">*</span> <span class="n">J2</span><span class="p">(</span><span class="n">A</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="eigh">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.eigh">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">eigh</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the eigenvalues and the eigenvectors of a symmetric tensor.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, symmetric, ``(d, d)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple</span>
+<span class="sd">        ``(lam, Q)``, that is, the eigenvalues in ascending order and the</span>
+<span class="sd">        eigenvectors as the columns of ``Q``, as of</span>
+<span class="sd">        :func:`jax.numpy.linalg.eigh`.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not a square second-order tensor.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    sym_function : Functions of the eigenvalues, with finite derivatives at</span>
+<span class="sd">        equal eigenvalues.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The eigenvalues of a 2 x 2 tensor are computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; lam, Q = T.eigh(jnp.array([[2.0, 1.0], [1.0, 2.0]]))</span>
+<span class="sd">    &gt;&gt;&gt; print(lam)</span>
+<span class="sd">    [1. 3.]</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">_square</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="s2">"eigh"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">A</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_eigh_descending</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Eigenvalues lam_1 &gt;= lam_2 &gt;= ... and eigenvectors (columns) of a</span>
+<span class="sd">    symmetric tensor."""</span>
+    <span class="n">lam</span><span class="p">,</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">lam</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">Q</span><span class="p">[:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="sym_function">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.sym_function">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sym_function</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="o">*</span><span class="n">params</span><span class="p">,</span> <span class="n">has_aux</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return an isotropic function of a symmetric tensor.</span>
+
+<span class="sd">    With ``A = Q diag(lam) Q^T``, the result is ``Q diag(f(lam)) Q^T``. The</span>
+<span class="sd">    function thus maps the eigenvalues to new principal values on the same</span>
+<span class="sd">    eigenvectors. Examples are the logarithm of a stretch and a return mapping</span>
+<span class="sd">    in the principal stresses.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, symmetric, ``(d, d)``. Its symmetric part is used.</span>
+<span class="sd">    f : callable</span>
+<span class="sd">        Function ``f(lam, *params)``, which gives the new principal values from</span>
+<span class="sd">        the eigenvalues in descending order, ``lam_1 &gt;= lam_2 &gt;= ...``. It is</span>
+<span class="sd">        of one of the following kinds:</span>
+
+<span class="sd">        - Elementwise, such as :func:`jax.numpy.exp`.</span>
+<span class="sd">        - Coupling the eigenvalues, each value a function of all of them. Such</span>
+<span class="sd">          a function must commute with their permutations, as the principal</span>
+<span class="sd">          values of an isotropic function do.</span>
+<span class="sd">    *params : array_like</span>
+<span class="sd">        Further arguments of ``f``, with respect to which the result is</span>
+<span class="sd">        differentiable too. Values traced by JAX are passed here, not closed</span>
+<span class="sd">        over in ``f``. The derivative rule may run in another trace, such as</span>
+<span class="sd">        that of a function jitted and differentiated later.</span>
+<span class="sd">    has_aux : bool, default False</span>
+<span class="sd">        Whether ``f`` returns ``(values, aux)``, with ``aux`` a function of the</span>
+<span class="sd">        eigenvalues, such as an invariant or a plastic multiplier.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field or tuple</span>
+<span class="sd">        Tensor ``Q diag(f(lam)) Q^T``. With ``has_aux``, ``(tensor, aux)``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``A`` is not a square second-order tensor.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The derivative follows its own rule (Daleckii-Krein). Let ``dA' = Q^T dA</span>
+<span class="sd">    Q``. The change of the result is then as follows:</span>
+
+<span class="sd">    - Its diagonal is the Jacobian of ``f`` applied to the diagonal of ``dA'``,</span>
+<span class="sd">      with the tangents of the parameters.</span>
+<span class="sd">    - Its off-diagonal entries are the divided differences ``(f_i - f_j) /</span>
+<span class="sd">      (lam_i - lam_j)`` times ``dA'_ij``. At equal eigenvalues, these are</span>
+<span class="sd">      replaced by their limit ``J_ii - J_ij``, the mean over ``i`` and ``j``.</span>
+
+<span class="sd">    The first derivative is thus finite and right at equal eigenvalues, where</span>
+<span class="sd">    the derivative of the eigenvectors is not (differentiating eigh gives NaN).</span>
+<span class="sd">    Second derivatives at equal eigenvalues are not, since the rule's own</span>
+<span class="sd">    derivative goes through eigh.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The exponential of a tensor is computed, and its derivative at the</span>
+<span class="sd">    identity, where the eigenvalues are equal. The derivative is ``e`` on the</span>
+<span class="sd">    diagonal and ``e / 2`` for the symmetric shear:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax</span>
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; def expm(A):</span>
+<span class="sd">    ...     return T.sym_function(A, jnp.exp)</span>
+<span class="sd">    &gt;&gt;&gt; print(expm(jnp.diag(jnp.array([0.0, 1.0]))))</span>
+<span class="sd">    [[1.         0.        ]</span>
+<span class="sd">     [0.         2.71828183]]</span>
+<span class="sd">    &gt;&gt;&gt; dA = jnp.array([[0.0, 1.0], [1.0, 0.0]])</span>
+<span class="sd">    &gt;&gt;&gt; print(jax.jvp(expm, (jnp.eye(2),), (dA,))[1])</span>
+<span class="sd">    [[0.         2.71828183]</span>
+<span class="sd">     [2.71828183 0.        ]]</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">_square</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="s2">"sym_function"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">g</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="o">*</span><span class="n">p</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">f</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="o">*</span><span class="n">p</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span> <span class="k">if</span> <span class="n">has_aux</span> <span class="k">else</span> <span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+    <span class="nd">@jax</span><span class="o">.</span><span class="n">custom_jvp</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">F</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="o">*</span><span class="n">p</span><span class="p">):</span>
+        <span class="n">lam</span><span class="p">,</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">_eigh_descending</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+        <span class="n">v</span><span class="p">,</span> <span class="n">aux</span> <span class="o">=</span> <span class="n">g</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="o">*</span><span class="n">p</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">Q</span> <span class="o">*</span> <span class="n">v</span><span class="p">)</span> <span class="o">@</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">aux</span>
+
+    <span class="nd">@F</span><span class="o">.</span><span class="n">defjvp</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">F_jvp</span><span class="p">(</span><span class="n">primals</span><span class="p">,</span> <span class="n">tangents</span><span class="p">):</span>
+        <span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="o">*</span><span class="n">p</span><span class="p">),</span> <span class="p">(</span><span class="n">dA</span><span class="p">,</span> <span class="o">*</span><span class="n">dp</span><span class="p">)</span> <span class="o">=</span> <span class="n">primals</span><span class="p">,</span> <span class="n">tangents</span>
+        <span class="n">lam</span><span class="p">,</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">_eigh_descending</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+        <span class="n">Ad</span> <span class="o">=</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">dA</span> <span class="o">@</span> <span class="n">Q</span>
+        <span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">aux</span><span class="p">),</span> <span class="p">(</span><span class="n">dv</span><span class="p">,</span> <span class="n">daux</span><span class="p">)</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jvp</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="o">*</span><span class="n">p</span><span class="p">),</span>
+                                       <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="n">Ad</span><span class="p">),</span> <span class="o">*</span><span class="n">dp</span><span class="p">))</span>
+        <span class="n">J</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jacfwd</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">g</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">*</span><span class="n">p</span><span class="p">)[</span><span class="mi">0</span><span class="p">])(</span><span class="n">lam</span><span class="p">)</span>
+        <span class="n">lim</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="n">J</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">J</span>
+        <span class="n">diff</span> <span class="o">=</span> <span class="n">lam</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">lam</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+        <span class="n">tol</span> <span class="o">=</span> <span class="mf">1e-10</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">lam</span><span class="p">)))</span>
+        <span class="n">same</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tol</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">same</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">lim</span> <span class="o">+</span> <span class="n">lim</span><span class="o">.</span><span class="n">T</span><span class="p">),</span>
+                      <span class="p">(</span><span class="n">v</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">v</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:])</span> <span class="o">/</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">same</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">diff</span><span class="p">))</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">G</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">lam</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">G</span><span class="o">.</span><span class="n">dtype</span><span class="p">))</span>
+        <span class="n">dB</span> <span class="o">=</span> <span class="n">Q</span> <span class="o">@</span> <span class="p">(</span><span class="n">G</span> <span class="o">*</span> <span class="n">Ad</span> <span class="o">+</span> <span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">dv</span><span class="p">))</span> <span class="o">@</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span>
+        <span class="k">return</span> <span class="p">((</span><span class="n">Q</span> <span class="o">*</span> <span class="n">v</span><span class="p">)</span> <span class="o">@</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">aux</span><span class="p">),</span> <span class="p">(</span><span class="n">dB</span><span class="p">,</span> <span class="n">daux</span><span class="p">)</span>
+    <span class="n">B</span><span class="p">,</span> <span class="n">aux</span> <span class="o">=</span> <span class="n">F</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">A</span> <span class="o">+</span> <span class="n">A</span><span class="o">.</span><span class="n">T</span><span class="p">),</span> <span class="o">*</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">params</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">aux</span><span class="p">)</span> <span class="k">if</span> <span class="n">has_aux</span> <span class="k">else</span> <span class="n">B</span></div>
+
+
+
+<div class="viewcode-block" id="positive_part">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.positive_part">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">positive_part</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the tensile part of a symmetric tensor.</span>
+
+<span class="sd">    The part is ``sum &lt;lam_i&gt; n_i n_i``, of the positive eigenvalues ``lam_i``</span>
+<span class="sd">    and their eigenvectors ``n_i``. An example is the part of a strain that</span>
+<span class="sd">    opens cracks in damage.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    A : array_like or Field</span>
+<span class="sd">        Tensor, symmetric, ``(d, d)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Tensile part (see :func:`sym_function`).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The tensile part of a diagonal tensor is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.positive_part(jnp.diag(jnp.array([1.0, -2.0]))))</span>
+<span class="sd">    [[1. 0.]</span>
+<span class="sd">     [0. 0.]]</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">sym_function</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">lam</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span></div>
+
+
+
+<span class="c1"># ### Constant tensors (of shape (d, d) and (d, d, d, d))</span>
+<div class="viewcode-block" id="eye">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.eye">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">eye</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the second-order identity.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    d : int</span>
+<span class="sd">        Dimension.</span>
+<span class="sd">    dtype : dtype, default float</span>
+<span class="sd">        Type of the values.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    jax.Array</span>
+<span class="sd">        Identity, ``(d, d)``.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="I4">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.I4">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">I4</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the fourth-order identity, ``I4 : A = A``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    d : int</span>
+<span class="sd">        Dimension.</span>
+<span class="sd">    dtype : dtype, default float</span>
+<span class="sd">        Type of the values.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    jax.Array</span>
+<span class="sd">        Identity, ``(d, d, d, d)``.</span>
+<span class="sd">    """</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"ik,jl-&gt;ijkl"</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="I4sym">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.I4sym">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">I4sym</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the symmetric fourth-order identity, ``I4sym : A = sym(A)``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    d : int</span>
+<span class="sd">        Dimension.</span>
+<span class="sd">    dtype : dtype, default float</span>
+<span class="sd">        Type of the values.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    jax.Array</span>
+<span class="sd">        Identity on symmetric tensors, ``(d, d, d, d)``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The identity applied to a tensor gives its symmetric part:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.ddot(T.I4sym(2), jnp.array([[1.0, 2.0], [0.0, 1.0]])))</span>
+<span class="sd">    [[1. 1.]</span>
+<span class="sd">     [1. 1.]]</span>
+<span class="sd">    """</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"ik,jl-&gt;ijkl"</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+                  <span class="o">+</span> <span class="n">jnp</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"il,jk-&gt;ijkl"</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="P_vol">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.P_vol">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">P_vol</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the volumetric projector, ``P_vol : A = vol(A)``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    d : int</span>
+<span class="sd">        Dimension.</span>
+<span class="sd">    dtype : dtype, default float</span>
+<span class="sd">        Type of the values.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    jax.Array</span>
+<span class="sd">        Projector ``I x I / d``, ``(d, d, d, d)``.</span>
+<span class="sd">    """</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">multiply</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="o">/</span> <span class="n">d</span></div>
+
+
+
+<div class="viewcode-block" id="P_dev">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.P_dev">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">P_dev</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the deviatoric projector on symmetric tensors.</span>
+
+<span class="sd">    The projector gives ``P_dev : A = dev(sym(A))``, that is, ``P_dev = I4sym -</span>
+<span class="sd">    P_vol``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    d : int</span>
+<span class="sd">        Dimension.</span>
+<span class="sd">    dtype : dtype, default float</span>
+<span class="sd">        Type of the values.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    jax.Array</span>
+<span class="sd">        Projector, ``(d, d, d, d)``.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">I4sym</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span> <span class="o">-</span> <span class="n">P_vol</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span></div>
+
+
+
+<span class="nd">@functools</span><span class="o">.</span><span class="n">lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_isotropic_basis</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""(I x I, I4sym) of dimension d, read-only NumPy constants."""</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="n">ii</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">multiply</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+    <span class="n">i4</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"ik,jl-&gt;ijkl"</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+                <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"il,jk-&gt;ijkl"</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ii</span><span class="p">,</span> <span class="n">i4</span><span class="p">):</span>
+        <span class="n">a</span><span class="o">.</span><span class="n">setflags</span><span class="p">(</span><span class="n">write</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ii</span><span class="p">,</span> <span class="n">i4</span>
+
+
+<div class="viewcode-block" id="isotropic">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.isotropic">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">isotropic</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">d</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the isotropic elasticity tensor, ``lam I x I + 2 mu I4sym``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    lam, mu : float or Field</span>
+<span class="sd">        Lamé constants, numbers or fields.</span>
+<span class="sd">    d : int</span>
+<span class="sd">        Dimension.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Tensor, ``(d, d, d, d)``. It is a field if ``lam`` or ``mu`` is one.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The stress of a uniaxial strain, ``lam tr(eps) I + 2 mu eps``, is computed:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; C = T.isotropic(2.0, 1.0, 2)</span>
+<span class="sd">    &gt;&gt;&gt; print(T.ddot(C, jnp.array([[1e-3, 0.0], [0.0, 0.0]])))</span>
+<span class="sd">    [[0.004 0.   ]</span>
+<span class="sd">     [0.    0.002]]</span>
+<span class="sd">    """</span>
+    <span class="n">ii</span><span class="p">,</span> <span class="n">i4</span> <span class="o">=</span> <span class="n">_isotropic_basis</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">))</span>
+           <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">)):</span>         <span class="c1"># (on the host: no eager jax ops)</span>
+        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lam</span> <span class="o">*</span> <span class="n">ii</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">mu</span> <span class="o">*</span> <span class="n">i4</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">lam</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ii</span><span class="p">)</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">mu</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">i4</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="acoustic">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.acoustic">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">acoustic</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the acoustic tensor of a stiffness for a direction.</span>
+
+<span class="sd">    The tensor is the stiffness against a field that varies along the direction</span>
+<span class="sd">    ``n``. It depends on the order of the stiffness ``C`` as follows:</span>
+
+<span class="sd">    - For a fourth-order ``C``, it is the tensor ``Q_ik = C_ijkl n_j n_l``.</span>
+<span class="sd">    - For a second-order ``C``, such as a conductivity, it is the number ``n .</span>
+<span class="sd">      C . n``.</span>
+<span class="sd">    - For a number, it is the number as it is.</span>
+
+<span class="sd">    It gives, for example, the springs of generalized boundary conditions</span>
+<span class="sd">    (:class:`~fempy.constraints.Generalized`) and the localization condition</span>
+<span class="sd">    ``det Q = 0`` of a softening law.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    C : array_like or Field</span>
+<span class="sd">        Stiffness, of the fourth, the second or the zeroth order.</span>
+<span class="sd">    n : array_like or Field</span>
+<span class="sd">        Direction, a unit vector ``(d,)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        ``Q``, ``(d, d)`` for a fourth-order ``C``, a number otherwise.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``C`` is of another order.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    For isotropic elasticity, the tensor is ``lam + 2 mu`` along ``n`` and</span>
+<span class="sd">    ``mu`` across it:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.acoustic(T.isotropic(2.0, 1.0, 2), jnp.array([1.0, 0.0])))</span>
+<span class="sd">    [[4. 0.]</span>
+<span class="sd">     [0. 1.]]</span>
+<span class="sd">    """</span>
+    <span class="n">C</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">C</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">C</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"ijkl,j,l-&gt;ik"</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">C</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">n</span> <span class="o">@</span> <span class="n">C</span> <span class="o">@</span> <span class="n">n</span>
+    <span class="k">if</span> <span class="n">C</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">C</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"acoustic: C of order 4, 2 or 0, got shape </span><span class="si">{</span><span class="n">C</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># ### 2D &lt;-&gt; 3D</span>
+<div class="viewcode-block" id="to3d">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.to3d">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">to3d</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">zz</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Embed a 2D vector or tensor in 3D.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    a : array_like or Field</span>
+<span class="sd">        Vector ``(2,)`` or tensor ``(2, 2)``.</span>
+<span class="sd">    zz : float or array_like or Field, default 0.0</span>
+<span class="sd">        Third component of a vector, or the ``[2, 2]`` entry of a tensor, such</span>
+<span class="sd">        as the out-of-plane stress or strain.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Vector ``(3,)`` or tensor ``(3, 3)``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``a`` is not of the shape ``(2,)`` or ``(2, 2)``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A 2 x 2 tensor is embedded with a given ``zz`` entry:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import tensor as T</span>
+<span class="sd">    &gt;&gt;&gt; print(T.to3d(jnp.array([[1.0, 2.0], [2.0, 1.0]]), zz=5.0))</span>
+<span class="sd">    [[1. 2. 0.]</span>
+<span class="sd">     [2. 1. 0.]</span>
+<span class="sd">     [0. 0. 5.]]</span>
+<span class="sd">    """</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,):</span>
+        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">zz</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="p">)])</span>
+    <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">at</span><span class="p">[:</span><span class="mi">2</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">zz</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"to3d: expected shape (2,) or (2, 2), got </span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="to2d">
+<a class="viewcode-back" href="../../api/generated/fempy.tensor.html#fempy.tensor.to2d">[docs]</a>
+<span class="nd">@pointwise</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">to2d</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the in-plane part of a 3D vector or tensor.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    a : array_like or Field</span>
+<span class="sd">        Vector ``(3,)`` or tensor ``(3, 3)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    array or Field</span>
+<span class="sd">        Vector ``(2,)`` or tensor ``(2, 2)``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``a`` is not of the shape ``(3,)`` or ``(3, 3)``.</span>
+<span class="sd">    """</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,):</span>
+        <span class="k">return</span> <span class="n">a</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">a</span><span class="p">[:</span><span class="mi">2</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"to2d: expected shape (3,) or (3, 3), got </span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+</pre></div>
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

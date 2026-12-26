@@ -1,0 +1,1017 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.homogenization - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <h1>Source code for fempy.homogenization</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Homogenization of cells: apparent tensors under any conditions.</span>
+
+<span class="sd">A *cell* (a representative or a statistical volume element) is a model with</span>
+<span class="sd">conditions on its boundary. The conditions drive one</span>
+<span class="sd">:class:`~fempy.constraints.Macro`, the macroscopic gradient of the cell. They</span>
+<span class="sd">are one of the following:</span>
+
+<span class="sd">- :class:`~fempy.constraints.Affine` (kinematic, KUBC) conditions.</span>
+<span class="sd">- :class:`~fempy.constraints.Periodic` conditions.</span>
+<span class="sd">- :class:`~fempy.constraints.Minimal` (MKBC, SUBC) conditions.</span>
+<span class="sd">- :class:`~fempy.constraints.Generalized` conditions.</span>
+<span class="sd">- :class:`~fempy.constraints.Lagrange` conditions.</span>
+
+<span class="sd">:func:`apparent` gives the *apparent* tensor of the cell. This is the</span>
+<span class="sd">derivative of the flux of the Macro by its gradient, such as the stiffness of</span>
+<span class="sd">an elastic cell or the conductivity of a heat cell. The apparent tensor depends</span>
+<span class="sd">on the conditions and on the size of the cell. Only a representative cell gives</span>
+<span class="sd">the effective tensor. The affine conditions give the stiffest tensor and the</span>
+<span class="sd">minimal ones the softest. The periodic and the generalized conditions lie in</span>
+<span class="sd">between.</span>
+
+<span class="sd">A list of cells, such as an ensemble of random material fields, gives the stack</span>
+<span class="sd">of their tensors. Their statistics are those of the array, such as its mean,</span>
+<span class="sd">deviation or quantiles. :func:`self_consistent` makes the springs of</span>
+<span class="sd">generalized conditions of the apparent tensor of the cells themselves. A study</span>
+<span class="sd">of an ensemble with material parameters and its derivatives is an application</span>
+<span class="sd">(:mod:`fempy.application`).</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.constraints</span><span class="w"> </span><span class="kn">import</span> <span class="n">Generalized</span><span class="p">,</span> <span class="n">_find_macros</span><span class="p">,</span> <span class="n">_in_plane</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConvergenceError</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"apparent"</span><span class="p">,</span> <span class="s2">"self_consistent"</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="apparent">
+<a class="viewcode-back" href="../../api/generated/fempy.homogenization.html#fempy.homogenization.apparent">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">apparent</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">u</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">batch</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the apparent tensor of a cell.</span>
+
+<span class="sd">    The apparent tensor is the derivative of the flux of the cell's Macro by</span>
+<span class="sd">    its gradient, ``C_app = d flux / d grad``. It is, for example, the</span>
+<span class="sd">    stiffness of an elastic cell or the conductivity of a heat cell.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    cells : Model or list of Model</span>
+<span class="sd">        Cell, a model with its conditions (see :meth:`Model.with_constraints</span>
+<span class="sd">        &lt;fempy.model.Model.with_constraints&gt;`). The conditions drive one Macro:</span>
+<span class="sd">        they are Affine, Periodic, Minimal, Generalized or Lagrange conditions.</span>
+<span class="sd">        A Macro under stress or mixed control is switched to strain control for</span>
+<span class="sd">        this and then restored. A list of cells gives the stack of their</span>
+<span class="sd">        tensors.</span>
+<span class="sd">    u : nField, optional</span>
+<span class="sd">        Start of the solve. By default, the zero of the model.</span>
+<span class="sd">    state : tuple, optional</span>
+<span class="sd">        Material state. By default, the initial one.</span>
+<span class="sd">    t : float, default 0.0</span>
+<span class="sd">        Time of the solve.</span>
+<span class="sd">    batch : bool, default True</span>
+<span class="sd">        Whether a list of cells of one structure is solved as one batch (see</span>
+<span class="sd">        Notes).</span>
+<span class="sd">    **options</span>
+<span class="sd">        Options of :func:`~fempy.solvers.newton`, such as ``solver`` or</span>
+<span class="sd">        ``tol``. A cell under minimal conditions needs a direct solver, since</span>
+<span class="sd">        its stiffness matrix is singular.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    jax.Array</span>
+<span class="sd">        Tensor, of the shape of the Macro twice. Its shape is as follows:</span>
+
+<span class="sd">        - ``C[i, j, k, l] = d sigma_ij / d eps_kl`` for a symmetric strain. It</span>
+<span class="sd">          is minor and major symmetric, and of a 2D cell it holds the in-plane</span>
+<span class="sd">          components.</span>
+<span class="sd">        - ``(ndime, ndime)`` for a scalar gradient.</span>
+<span class="sd">        - ``(k, ndime, k, ndime)`` for a Macro with ``sym=False``.</span>
+
+<span class="sd">        A list of cells gives ``(n, ...)``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If a cell is not a model.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If there are no cells, or if a cell has not one Macro among its</span>
+<span class="sd">        constraints.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    self_consistent : Generalized conditions made of the apparent tensor.</span>
+<span class="sd">    fempy.constraints.Macro : Macroscopic gradient and flux.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The tensor is the derivative of the flux by :func:`jax.jacfwd` through</span>
+<span class="sd">    :func:`~fempy.solvers.newton`, at the current gradient of the Macro. There</span>
+<span class="sd">    is a direction per independent component of the Macro, and all of them take</span>
+<span class="sd">    one solve. The tangent of a linear cell is its stiffness. That of a</span>
+<span class="sd">    nonlinear one is taken at ``u``, ``state`` and the gradient of the Macro.</span>
+<span class="sd">    The tensor is differentiable with respect to the material parameters of the</span>
+<span class="sd">    cells, in the forward and the reverse mode, such as by an application.</span>
+
+<span class="sd">    A list of cells of one structure is solved as one batch, from the default</span>
+<span class="sd">    ``u`` and ``state``. One structure means one mesh and the same conditions,</span>
+<span class="sd">    such as random material fields on one mesh. The tensors of the cells must</span>
+<span class="sd">    also not depend on the state: every law has a constant tangent, and the</span>
+<span class="sd">    conditions are affine (Periodic, Affine, Minimal or Generalized). The batch</span>
+<span class="sd">    takes one compiled function for all the cells, with one call of the linear</span>
+<span class="sd">    solver for all of them. Otherwise, or with ``batch=False``, the cells are</span>
+<span class="sd">    solved in turn.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A periodic cell is made of two layers of the conductivities 1 and ``k2``.</span>
+<span class="sd">    Along the layers, its conductivity is their mean, and across them the</span>
+<span class="sd">    harmonic mean. These are 2 and 1.5 for ``k2 = 3``:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax</span>
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import Dirichlet, Heat, Macro, Periodic, eField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import materials as M</span>
+<span class="sd">    &gt;&gt;&gt; from fempy.homogenization import apparent</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(1.0, 1.0, nx=4, ny=4)</span>
+<span class="sd">    &gt;&gt;&gt; def cell(k2):</span>
+<span class="sd">    ...     k = eField(d, jnp.where(d.xe[:, 1] &lt; 0.5, 1.0, k2))</span>
+<span class="sd">    ...     H = Macro(grad=np.zeros(2), sym=False)</span>
+<span class="sd">    ...     return Heat(d, M.Fourier(k), constraints=[</span>
+<span class="sd">    ...         Periodic("left", "right", macro=H),</span>
+<span class="sd">    ...         Periodic("bottom", "top", macro=H), Dirichlet([0])])</span>
+<span class="sd">    &gt;&gt;&gt; print(np.round(apparent(cell(3.0)), 10) + 0.0)</span>
+<span class="sd">    [[2.  0. ]</span>
+<span class="sd">     [0.  1.5]]</span>
+
+<span class="sd">    An ensemble of two cells is solved as one batch. The derivative by ``k2``</span>
+<span class="sd">    is ``1 / 2`` along the layers and ``2 / (1 + k2)^2`` across them:</span>
+
+<span class="sd">    &gt;&gt;&gt; print(np.round(apparent([cell(3.0), cell(5.0)])[:, 1, 1], 6))</span>
+<span class="sd">    [1.5      1.666667]</span>
+<span class="sd">    &gt;&gt;&gt; C = jax.jacfwd(lambda k2: apparent(cell(k2)))(3.0)</span>
+<span class="sd">    &gt;&gt;&gt; print(np.round(C, 10) + 0.0)</span>
+<span class="sd">    [[0.5   0.   ]</span>
+<span class="sd">     [0.    0.125]]</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">cells</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"apparent: no cells"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">batch</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">u</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">state</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">C</span> <span class="o">=</span> <span class="n">_apparent_batch</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">C</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">C</span>
+        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">apparent</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+                          <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cells</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">_apparent</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_macro</span><span class="p">(</span><span class="n">cell</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="s2">"constraints"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="s2">"solve"</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"apparent: a cell is a Model with its conditions "</span>
+                        <span class="sa">f</span><span class="s2">"(Model.with_constraints), got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="n">_find_macros</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">constraints</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"apparent: a cell needs one Macro among its "</span>
+                         <span class="sa">f</span><span class="s2">"constraints, found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">found</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_apparent</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">options</span><span class="p">):</span>
+    <span class="n">E</span> <span class="o">=</span> <span class="n">_macro</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">zero</span><span class="p">()</span> <span class="k">if</span> <span class="n">u</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">u</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">initial_state</span><span class="p">()</span> <span class="k">if</span> <span class="n">state</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">state</span>
+    <span class="n">basis</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">_basis</span><span class="p">)</span>                   <span class="c1"># (ncomp, *shape)</span>
+    <span class="n">h0</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">_components</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">grad</span><span class="p">,</span> <span class="n">jnp</span><span class="p">))</span>    <span class="c1"># NaN -&gt; 0</span>
+    <span class="n">saved</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">_saved</span><span class="p">()</span>
+    <span class="n">nan</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">flux</span><span class="p">(</span><span class="n">h</span><span class="p">):</span>
+        <span class="n">E</span><span class="o">.</span><span class="n">grad</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">tensordot</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">E</span><span class="o">.</span><span class="n">flux</span> <span class="o">=</span> <span class="n">nan</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">out</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">return_macro</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span><span class="p">[</span><span class="n">E</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">E</span><span class="o">.</span><span class="n">_fixed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ncomp</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+        <span class="n">dc</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jacfwd</span><span class="p">(</span><span class="n">flux</span><span class="p">)(</span><span class="n">h0</span><span class="p">)</span>                   <span class="c1"># (*shape, ncomp)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">E</span><span class="o">.</span><span class="n">_restore</span><span class="p">(</span><span class="n">saved</span><span class="p">)</span>
+    <span class="c1"># d flux / d grad_kl: a component's derivative split over its</span>
+    <span class="c1"># symmetric pair (minor symmetric)</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">basis</span> <span class="o">/</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">_mult</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="o">-</span><span class="mi">1</span><span class="p">,)</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">tensordot</span><span class="p">(</span><span class="n">dc</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+
+<span class="c1"># ### Batched cells</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_state_free</span><span class="p">(</span><span class="n">cell</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Why the apparent tensor of the cell may depend on its state (the</span>
+<span class="sd">    batch needs it not to), or None: every law "constant" (the tier of</span>
+<span class="sd">    the cell without its multipliers and macro unknowns), the</span>
+<span class="sd">    constraints affine (ties, Dirichlet, Macro, the averages and springs</span>
+<span class="sd">    of Minimal and Generalized: their 'affine'), no out-of-plane</span>
+<span class="sd">    unknowns."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">linearity</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.constraints</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">Dirichlet</span><span class="p">,</span> <span class="n">Lagrange</span><span class="p">,</span> <span class="n">Macro</span><span class="p">,</span> <span class="n">MacroEnergy</span><span class="p">,</span>
+                                   <span class="n">Tie</span><span class="p">,</span> <span class="n">_expand</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">_Static</span>
+    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="s2">"generalized"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="ow">and</span> \
+            <span class="nb">any</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">out_of_plane</span><span class="o">.</span><span class="n">free</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"out-of-plane unknowns"</span>
+    <span class="n">cons</span> <span class="o">=</span> <span class="n">_expand</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">constraints</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cons</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="p">(</span><span class="n">Lagrange</span><span class="p">,</span> <span class="n">MacroEnergy</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">c</span><span class="o">.</span><span class="n">affine</span><span class="p">:</span>
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> not affine"</span>
+        <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="p">(</span><span class="n">Dirichlet</span><span class="p">,</span> <span class="n">Tie</span><span class="p">,</span> <span class="n">Macro</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"the constraint </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">kw</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">cell</span><span class="o">.</span><span class="n">_s</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">"_key"</span><span class="p">}</span>
+    <span class="n">kw</span><span class="p">[</span><span class="s2">"constraints"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cons</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span>
+        <span class="n">c</span><span class="p">,</span> <span class="p">(</span><span class="n">Lagrange</span><span class="p">,</span> <span class="n">Macro</span><span class="p">,</span> <span class="n">MacroEnergy</span><span class="p">)))</span>
+    <span class="n">level</span><span class="p">,</span> <span class="n">why</span> <span class="o">=</span> <span class="n">linearity</span><span class="o">.</span><span class="n">tier</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">_s</span><span class="o">=</span><span class="n">_Static</span><span class="p">(</span><span class="o">**</span><span class="n">kw</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">level</span> <span class="o">==</span> <span class="s2">"constant"</span> <span class="k">else</span> <span class="n">why</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_concrete_cell</span><span class="p">(</span><span class="n">cell</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The cell with its traced leaves replaced by their concrete values</span>
+<span class="sd">    (the primal of a jvp: e.g. coordinates among the leaves an outer</span>
+<span class="sd">    derivative traces), None if one has none (batched)."""</span>
+    <span class="n">leaves</span><span class="p">,</span> <span class="n">treedef</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_flatten</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">leaves</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">jax</span><span class="o">.</span><span class="n">core</span><span class="o">.</span><span class="n">Tracer</span><span class="p">):</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">v</span><span class="o">.</span><span class="n">to_concrete_value</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_unflatten</span><span class="p">(</span><span class="n">treedef</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_apparent_batch</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">options</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""apparent of cells of one structure as one batch (see apparent),</span>
+<span class="sd">    None if they are not (then in turn)."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy._stack</span><span class="w"> </span><span class="kn">import</span> <span class="n">stack</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">_system</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">_newton_setup</span><span class="p">,</span> <span class="n">_Spec</span>
+    <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">options</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"solver"</span><span class="p">,</span> <span class="s2">"verbose"</span><span class="p">}:</span>     <span class="c1"># (newton's iterations:</span>
+        <span class="k">return</span> <span class="kc">None</span>                             <span class="c1"># not used here)</span>
+    <span class="n">st</span> <span class="o">=</span> <span class="n">stack</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">st</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">_state_free</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">template</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">_concrete_cell</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">template</span><span class="p">)</span>      <span class="c1"># (the setup: concrete)</span>
+    <span class="k">if</span> <span class="n">cell</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">E</span> <span class="o">=</span> <span class="n">_macro</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+    <span class="n">saved</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">_saved</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>                        <span class="c1"># gradient control (the template's Macro;</span>
+        <span class="n">E</span><span class="o">.</span><span class="n">_fixed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ncomp</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>     <span class="c1"># state-free: at 0)</span>
+        <span class="n">E</span><span class="o">.</span><span class="n">grad</span><span class="p">,</span> <span class="n">E</span><span class="o">.</span><span class="n">flux</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">shape</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+        <span class="n">E</span><span class="o">.</span><span class="n">_z</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">_override</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">at_time</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+        <span class="n">S</span> <span class="o">=</span> <span class="n">_newton_setup</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">zero</span><span class="p">(),</span> <span class="n">cell</span><span class="o">.</span><span class="n">_s</span><span class="o">.</span><span class="n">fixed</span><span class="p">,</span> <span class="n">cell</span><span class="o">.</span><span class="n">constraints</span><span class="p">,</span>
+                          <span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="p">(),</span> <span class="kc">None</span><span class="p">),</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">S</span><span class="p">[</span><span class="s2">"gl"</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">spec_st</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">fixed</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"fixed"</span><span class="p">],</span> <span class="n">tie</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"tie"</span><span class="p">],</span> <span class="n">user</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"user"</span><span class="p">],</span>
+                       <span class="n">Z</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">],</span> <span class="n">z</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"z"</span><span class="p">],</span> <span class="n">lam</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"lam"</span><span class="p">],</span> <span class="n">Dall</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"Dall"</span><span class="p">],</span>
+                       <span class="n">Bz</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"Bz"</span><span class="p">],</span> <span class="n">lags</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"lags"</span><span class="p">],</span> <span class="n">jit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sym</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                       <span class="n">gl</span><span class="o">=</span><span class="p">(),</span> <span class="n">nzm</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"nzm"</span><span class="p">],</span> <span class="n">es</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"es"</span><span class="p">],</span> <span class="n">ps</span><span class="o">=</span><span class="n">S</span><span class="p">[</span><span class="s2">"ps"</span><span class="p">],</span>
+                       <span class="n">coors</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">coors</span><span class="p">))</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="n">_Spec</span><span class="p">(</span><span class="n">_system</span><span class="p">,</span> <span class="n">spec_st</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"solver"</span><span class="p">,</span> <span class="s2">"auto"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">_APPARENT</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">st</span><span class="o">.</span><span class="n">treedef</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">axes</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">),</span>
+                         <span class="n">S</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">]</span><span class="o">.</span><span class="n">macros</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">E</span><span class="p">),</span> <span class="n">st</span><span class="o">.</span><span class="n">leaves</span><span class="p">,</span> <span class="n">S</span><span class="p">[</span><span class="s2">"u"</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">,</span>
+                         <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">S</span><span class="p">[</span><span class="s2">"z"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+                         <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">S</span><span class="p">[</span><span class="s2">"lam"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
+    <span class="k">finally</span><span class="p">:</span>                    <span class="c1"># (the controls read when traced: restored</span>
+        <span class="n">E</span><span class="o">.</span><span class="n">_restore</span><span class="p">(</span><span class="n">saved</span><span class="p">)</span>       <span class="c1"># after)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_apparent_core</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">treedef</span><span class="p">,</span> <span class="n">axes</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">leaves</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="n">z0</span><span class="p">,</span> <span class="n">lam0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The apparent tensors of the batch (spec: the structure, the</span>
+<span class="sd">    template's; k: the place of the cell's Macro): per cell the tangent</span>
+<span class="sd">    of the newton state in each direction of the Macro's components</span>
+<span class="sd">    (_border_tangent: state-free, at the template's start), the flux's</span>
+<span class="sd">    tangent from it."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">_border_tangent</span><span class="p">,</span> <span class="n">_state_out</span><span class="p">,</span> <span class="n">_zero_tangent</span>
+    <span class="n">st</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">st</span>
+    <span class="n">E</span> <span class="o">=</span> <span class="n">st</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">]</span><span class="o">.</span><span class="n">macros</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+    <span class="n">basis</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">_basis</span><span class="p">)</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">basis</span> <span class="o">/</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">_mult</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="o">-</span><span class="mi">1</span><span class="p">,)</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">one</span><span class="p">(</span><span class="n">lv</span><span class="p">):</span>
+        <span class="n">cell</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">pv</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_unflatten</span><span class="p">(</span><span class="n">treedef</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">lv</span><span class="p">))</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">at_time</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+        <span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">initial_state</span><span class="p">(),</span> <span class="n">m</span><span class="o">.</span><span class="n">external</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>
+        <span class="n">ps</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">pv</span><span class="p">)</span>
+        <span class="n">dps</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_map</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">,</span> <span class="n">ps</span><span class="p">)</span>
+        <span class="n">dargs</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_map</span><span class="p">(</span><span class="n">_zero_tangent</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">zero</span><span class="p">()</span><span class="o">.</span><span class="n">_new</span><span class="p">(</span><span class="n">x0</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">direction</span><span class="p">(</span><span class="n">e</span><span class="p">):</span>
+            <span class="n">dvals</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">k</span> <span class="k">else</span> <span class="kc">None</span>
+                     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">st</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">]</span><span class="o">.</span><span class="n">macros</span><span class="p">))]</span>
+            <span class="n">du</span><span class="p">,</span> <span class="n">dz</span><span class="p">,</span> <span class="n">dlam</span> <span class="o">=</span> <span class="n">_border_tangent</span><span class="p">(</span>
+                <span class="n">spec</span><span class="o">.</span><span class="n">system</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">z0</span><span class="p">,</span> <span class="n">lam0</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">dargs</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">dvals</span><span class="p">,</span>
+                <span class="n">st</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">solver</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">ps</span><span class="p">,</span> <span class="n">dps</span><span class="p">,</span> <span class="n">together</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+            <span class="k">def</span><span class="w"> </span><span class="nf">flux</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">lam</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">_state_out</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">system</span><span class="p">,</span> <span class="n">u</span><span class="o">.</span><span class="n">_new</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">z</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">st</span><span class="p">,</span>
+                                  <span class="n">ps</span><span class="p">)[</span><span class="mi">1</span><span class="p">][</span><span class="n">E</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">return</span> <span class="n">jax</span><span class="o">.</span><span class="n">jvp</span><span class="p">(</span><span class="n">flux</span><span class="p">,</span> <span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">z0</span><span class="p">,</span> <span class="n">lam0</span><span class="p">),</span> <span class="p">(</span><span class="n">du</span><span class="p">,</span> <span class="n">dz</span><span class="p">,</span> <span class="n">dlam</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">dc</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="n">direction</span><span class="p">,</span> <span class="n">out_axes</span><span class="o">=-</span><span class="mi">1</span><span class="p">)(</span><span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ncomp</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">tensordot</span><span class="p">(</span><span class="n">dc</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="n">one</span><span class="p">,</span> <span class="n">in_axes</span><span class="o">=</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">axes</span><span class="p">),))(</span><span class="nb">list</span><span class="p">(</span><span class="n">leaves</span><span class="p">))</span>
+
+
+<span class="n">_APPARENT</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">_apparent_core</span><span class="p">,</span> <span class="n">static_argnums</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+
+
+<span class="c1"># ### Self-consistent conditions</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_mean</span><span class="p">(</span><span class="n">C</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_generalized</span><span class="p">(</span><span class="n">cell</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The Generalized among the cell's constraints (one, with ell)."""</span>
+    <span class="n">_macro</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cell</span><span class="o">.</span><span class="n">constraints</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">Generalized</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"self_consistent: a cell needs one Generalized "</span>
+                         <span class="sa">f</span><span class="s2">"among its constraints, found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">found</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">ell</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"self_consistent: the Generalized needs C and "</span>
+                         <span class="s2">"ell (D is made from C_s and ell), not D"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">found</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_Components</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The independent components c of a tensor C with the symmetries of</span>
+<span class="sd">    an apparent one (the Macro's shape twice; minor symmetric with the</span>
+<span class="sd">    Macro's, major symmetric): M_ab = b_a : C : b_b over the Macro's</span>
+<span class="sd">    basis b, c its upper triangle; back by the dual basis b_a / mult_a</span>
+<span class="sd">    (exact for such C)."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">E</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">shape</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">*</span> <span class="mi">2</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">_basis</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ncomp</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">b</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">_mult</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">ncomp</span>
+        <span class="n">iu</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">triu_indices</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+        <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">m</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">iu</span><span class="p">[</span><span class="mi">0</span><span class="p">])))</span>        <span class="c1"># c -&gt; M (symmetric)</span>
+        <span class="n">T</span><span class="p">[</span><span class="n">iu</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">iu</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">iu</span><span class="p">[</span><span class="mi">0</span><span class="p">]))]</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="n">T</span><span class="p">[</span><span class="n">iu</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">iu</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">iu</span><span class="p">[</span><span class="mi">0</span><span class="p">]))]</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="c1"># (linear maps as matrices: transposable, reverse mode)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"ai,abk,bj-&gt;ijk"</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">T</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"ai,bj-&gt;abij"</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="p">)[</span><span class="n">iu</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">iu</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">size</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">C</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q</span> <span class="o">@</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">C</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">tensor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">@</span> <span class="n">c</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_concrete</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">jax</span><span class="o">.</span><span class="n">core</span><span class="o">.</span><span class="n">Tracer</span><span class="p">)</span>
+                   <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_leaves</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="self_consistent">
+<a class="viewcode-back" href="../../api/generated/fempy.homogenization.html#fempy.homogenization.self_consistent">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">self_consistent</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">reduce</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+                    <span class="n">method</span><span class="o">=</span><span class="s2">"newton"</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Solve for the self-consistent generalized conditions of cells.</span>
+
+<span class="sd">    The springs of the generalized conditions of each cell are made of the</span>
+<span class="sd">    apparent tensor of the cells themselves. Their stiffness is ``D =</span>
+<span class="sd">    acoustic(C_s, n) / ell`` (see :func:`fempy.tensor.acoustic`), with ``C_s =</span>
+<span class="sd">    reduce(C_app)`` of the cells. Each cell keeps its own ``ell``. The fixed</span>
+<span class="sd">    point ``C_s = reduce(C_app(C_s))`` is solved for.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    cells : Model or list of Model</span>
+<span class="sd">        Cells, models with their conditions. Among them is one</span>
+<span class="sd">        :class:`~fempy.constraints.Generalized` made of ``C`` and ``ell``, such</span>
+<span class="sd">        as ``Generalized(d.boundary, H, C=model, ell=ell)``. Its own springs</span>
+<span class="sd">        start the iteration only if the moduli of the cells are not known</span>
+<span class="sd">        (see Notes).</span>
+<span class="sd">    reduce : callable, optional</span>
+<span class="sd">        Function ``reduce(C)``, in :mod:`jax.numpy`, which gives the tensor</span>
+<span class="sd">        ``C_s`` of the stack ``(n, ...)`` of the apparent tensors of the cells.</span>
+<span class="sd">        By default, their mean.</span>
+<span class="sd">    tol : float, default 1e-10</span>
+<span class="sd">        Tolerance. The iteration stops at ``|F| &lt;= tol |c|``, with ``F =</span>
+<span class="sd">        reduce(C_app(c)) - c`` and ``c`` the independent components of ``C_s``.</span>
+<span class="sd">    maxiter : int, default 20</span>
+<span class="sd">        Largest number of iterations.</span>
+<span class="sd">    method : {"newton", "fixed"}, default "newton"</span>
+<span class="sd">        Method of the iteration:</span>
+
+<span class="sd">        - "newton": Newton's method on ``F(c)``, with its Jacobian by forward</span>
+<span class="sd">          derivatives through the cells. It takes a few iterations.</span>
+<span class="sd">        - "fixed": the fixed-point iteration ``c = reduce(C_app(c))``, which</span>
+<span class="sd">          converges linearly.</span>
+<span class="sd">    info : dict, optional</span>
+<span class="sd">        Dict that gets the entries "iterations", "residuals" (``|F| / |c|`` at</span>
+<span class="sd">        each) and "method".</span>
+<span class="sd">    **options</span>
+<span class="sd">        Options of :func:`~fempy.solvers.newton` (see :func:`apparent`).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple</span>
+<span class="sd">        Pair ``(C_app, C_s)`` at the fixed point. ``C_app`` is the apparent</span>
+<span class="sd">        tensor of the cell, or the stack ``(n, ...)`` of a list of cells. Of</span>
+<span class="sd">        one cell, ``C_s = C_app``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        In the following cases:</span>
+
+<span class="sd">        - The method is not known.</span>
+<span class="sd">        - There are no cells.</span>
+<span class="sd">        - A cell has not one Macro and one Generalized among its constraints.</span>
+<span class="sd">        - A Generalized has no ``C`` and ``ell``.</span>
+<span class="sd">        - The Macros of the cells differ in shape or symmetry.</span>
+<span class="sd">        - The iteration is traced by :func:`jax.jit` or a second derivative.</span>
+<span class="sd">    ConvergenceError</span>
+<span class="sd">        If the iteration does not converge in ``maxiter``.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    apparent : Return the apparent tensor under given conditions.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The iteration starts from the Voigt mean of the moduli of the cells, also</span>
+<span class="sd">    of heterogeneous ones. For homogeneous cells, this is their tensor itself.</span>
+<span class="sd">    If the moduli of the cells are not known, for example for laws without</span>
+<span class="sd">    them, the iteration starts from their apparent tensor with their own</span>
+<span class="sd">    springs.</span>
+
+<span class="sd">    The result is differentiable, in the forward and the reverse mode, by the</span>
+<span class="sd">    implicit function theorem at the fixed point. It is differentiable with</span>
+<span class="sd">    respect to the material parameters of the cells (their floating-point</span>
+<span class="sd">    leaves) and to ``ell``. The derivatives are ``dc = (I - dG/dc)^-1</span>
+<span class="sd">    dG/dtheta`` and ``dC_app = dC_app/dtheta + dC_app/dc dc``. The iteration</span>
+<span class="sd">    itself runs on concrete values, hence not under :func:`jax.jit` and not for</span>
+<span class="sd">    second derivatives.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A homogeneous cell of the conductivity 2 is its own effective medium,</span>
+<span class="sd">    reached at the start. The layered cell of :func:`apparent`, of the</span>
+<span class="sd">    conductivities 1 and 3, lies between its harmonic and its arithmetic means</span>
+<span class="sd">    in both directions:</span>
+
+<span class="sd">    &gt;&gt;&gt; import jax.numpy as jnp</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import Heat, Macro, eField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import materials as M</span>
+<span class="sd">    &gt;&gt;&gt; from fempy.constraints import Generalized</span>
+<span class="sd">    &gt;&gt;&gt; from fempy.homogenization import self_consistent</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(1.0, 1.0, nx=4, ny=4)</span>
+<span class="sd">    &gt;&gt;&gt; def cell(k):</span>
+<span class="sd">    ...     m = Heat(d, M.Fourier(k))</span>
+<span class="sd">    ...     H = Macro(grad=np.zeros(2), sym=False)</span>
+<span class="sd">    ...     return m.with_constraints(</span>
+<span class="sd">    ...         [Generalized(d.boundary, H, C=m, ell=0.3)])</span>
+<span class="sd">    &gt;&gt;&gt; info = {}</span>
+<span class="sd">    &gt;&gt;&gt; C, Cs = self_consistent(cell(2.0), info=info)</span>
+<span class="sd">    &gt;&gt;&gt; print(np.round(Cs, 10) + 0.0, info["iterations"])</span>
+<span class="sd">    [[2. 0.]</span>
+<span class="sd">     [0. 2.]] 0</span>
+<span class="sd">    &gt;&gt;&gt; k = eField(d, jnp.where(d.xe[:, 1] &lt; 0.5, 1.0, 3.0))</span>
+<span class="sd">    &gt;&gt;&gt; C, Cs = self_consistent(cell(k), info=info)</span>
+<span class="sd">    &gt;&gt;&gt; bool(1.5 &lt; Cs[1, 1] &lt; Cs[0, 0] &lt; 2.0), info["iterations"]</span>
+<span class="sd">    (True, 3)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"newton"</span><span class="p">,</span> <span class="s2">"fixed"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"self_consistent: method 'newton' or 'fixed', "</span>
+                         <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="n">method</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">one</span> <span class="o">=</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span>
+    <span class="n">cells</span> <span class="o">=</span> <span class="p">[</span><span class="n">cells</span><span class="p">]</span> <span class="k">if</span> <span class="n">one</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">cells</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"self_consistent: no cells"</span><span class="p">)</span>
+    <span class="n">gens</span> <span class="o">=</span> <span class="p">[</span><span class="n">_generalized</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cells</span><span class="p">]</span>
+    <span class="n">macros</span> <span class="o">=</span> <span class="p">[</span><span class="n">_macro</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cells</span><span class="p">]</span>
+    <span class="n">E</span> <span class="o">=</span> <span class="n">macros</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="ow">or</span> <span class="n">m</span><span class="o">.</span><span class="n">sym</span> <span class="o">!=</span> <span class="n">E</span><span class="o">.</span><span class="n">sym</span>
+           <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">macros</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"self_consistent: the cells' Macros differ in "</span>
+                         <span class="s2">"shape or symmetry"</span><span class="p">)</span>
+    <span class="n">reduce</span> <span class="o">=</span> <span class="n">_mean</span> <span class="k">if</span> <span class="n">reduce</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">reduce</span>
+    <span class="n">K</span> <span class="o">=</span> <span class="n">_Components</span><span class="p">(</span><span class="n">E</span><span class="p">)</span>
+    <span class="n">leaves</span><span class="p">,</span> <span class="n">treedef</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_flatten</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span>
+    <span class="n">fl</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">leaves</span><span class="p">)</span>
+          <span class="k">if</span> <span class="n">jnp</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">result_type</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">floating</span><span class="p">)]</span>
+    <span class="n">x0</span> <span class="o">=</span> <span class="p">[</span><span class="n">leaves</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">fl</span><span class="p">]</span>
+    <span class="n">ells0</span> <span class="o">=</span> <span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">ell</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">gens</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">built</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+        <span class="n">lv</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">leaves</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">fl</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+            <span class="n">lv</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
+        <span class="k">return</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_unflatten</span><span class="p">(</span><span class="n">treedef</span><span class="p">,</span> <span class="n">lv</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""c of the Voigt mean of the cells' moduli (reduced as C_app):</span>
+<span class="sd">        C itself for homogeneous cells; else C_app with their own D."""</span>
+        <span class="n">cs</span> <span class="o">=</span> <span class="n">built</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">Cv</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">_in_plane</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">moduli</span><span class="p">()</span><span class="o">.</span><span class="n">average</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">ndime</span><span class="p">)</span>
+                            <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span><span class="p">])</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">Cv</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">Cv</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">Cv</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">!=</span> <span class="n">K</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
+            <span class="n">Cv</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">apparent</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">K</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">reduce</span><span class="p">(</span><span class="n">Cv</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">capp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""C_app of the cells (n, ...), their springs from C_s(c)."""</span>
+        <span class="n">cs</span> <span class="o">=</span> <span class="n">built</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">Cs</span> <span class="o">=</span> <span class="n">K</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+        <span class="n">saved</span> <span class="o">=</span> <span class="p">[(</span><span class="n">g</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">springs</span><span class="o">.</span><span class="n">params</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">gens</span><span class="p">]</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">ell</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">gens</span><span class="p">,</span> <span class="n">ells</span><span class="p">):</span>
+                <span class="n">g</span><span class="o">.</span><span class="n">_set_D</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">_springs_D</span><span class="p">(</span><span class="n">Cs</span><span class="p">,</span> <span class="n">ell</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">apparent</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">cs</span><span class="p">),</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>    <span class="c1"># (a batch if they</span>
+        <span class="k">finally</span><span class="p">:</span>                                    <span class="c1"># stack)</span>
+            <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">gens</span><span class="p">,</span> <span class="n">saved</span><span class="p">):</span>
+                <span class="n">g</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">springs</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="n">D</span><span class="p">,</span> <span class="n">params</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">G</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+        <span class="n">C</span> <span class="o">=</span> <span class="n">capp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">K</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">reduce</span><span class="p">(</span><span class="n">C</span><span class="p">)),</span> <span class="n">C</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">jac</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""((G(c), C_app), dG/dc (k, k)): a jvp per component."""</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">push</span><span class="p">(</span><span class="n">e</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">jax</span><span class="o">.</span><span class="n">jvp</span><span class="p">(</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">G</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="p">(</span><span class="n">c</span><span class="p">,),</span> <span class="p">(</span><span class="n">e</span><span class="p">,))</span>
+        <span class="n">eye</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">K</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">c</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="n">val</span><span class="p">,</span> <span class="p">(</span><span class="n">dG</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="n">push</span><span class="p">,</span> <span class="n">out_axes</span><span class="o">=</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="mi">0</span><span class="p">))(</span><span class="n">eye</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">val</span><span class="p">,</span> <span class="n">dG</span><span class="o">.</span><span class="n">T</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">fixed_point</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""(c, C_app at c, dG/dc at c or None), primal values."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">_concrete</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"self_consistent: the iteration runs on concrete values "</span>
+                <span class="s2">"(not under jax.jit, no second derivatives)"</span><span class="p">)</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">start</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">maxiter</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"newton"</span><span class="p">:</span>
+                <span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">C</span><span class="p">),</span> <span class="n">J</span> <span class="o">=</span> <span class="n">jac</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">C</span><span class="p">),</span> <span class="n">J</span> <span class="o">=</span> <span class="n">G</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="kc">None</span>
+            <span class="n">F</span> <span class="o">=</span> <span class="n">g</span> <span class="o">-</span> <span class="n">c</span>
+            <span class="n">r</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">F</span><span class="p">)</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">c</span><span class="p">)),</span>
+                                               <span class="mf">1e-300</span><span class="p">))</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">r</span> <span class="o">&lt;=</span> <span class="n">tol</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="k">if</span> <span class="n">it</span> <span class="o">==</span> <span class="n">maxiter</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">ConvergenceError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"self_consistent: no convergence in </span><span class="si">{</span><span class="n">maxiter</span><span class="si">}</span><span class="s2"> "</span>
+                    <span class="sa">f</span><span class="s2">"iterations (</span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2">; |F|/|c| = </span><span class="si">{</span><span class="n">r</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="n">c</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">J</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">K</span><span class="o">.</span><span class="n">size</span><span class="p">),</span> <span class="n">F</span><span class="p">)</span> \
+                <span class="k">if</span> <span class="n">J</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">g</span>
+        <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">info</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">residuals</span><span class="o">=</span><span class="n">res</span><span class="p">,</span>
+                        <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">c</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">J</span>
+
+    <span class="nd">@jax</span><span class="o">.</span><span class="n">custom_jvp</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">):</span>
+        <span class="n">c</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">fixed_point</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">C</span><span class="p">,</span> <span class="n">K</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">rule</span><span class="p">(</span><span class="n">primals</span><span class="p">,</span> <span class="n">tangents</span><span class="p">):</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">ells</span> <span class="o">=</span> <span class="n">primals</span>
+        <span class="n">dx</span><span class="p">,</span> <span class="n">dells</span> <span class="o">=</span> <span class="n">tangents</span>
+        <span class="n">c</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">J</span> <span class="o">=</span> <span class="n">fixed_point</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">J</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">J</span> <span class="o">=</span> <span class="n">jac</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+        <span class="n">dG</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jvp</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">:</span> <span class="n">G</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">,</span> <span class="n">c</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">),</span>
+                     <span class="p">(</span><span class="n">dx</span><span class="p">,</span> <span class="n">dells</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">dc</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">K</span><span class="o">.</span><span class="n">size</span><span class="p">)</span> <span class="o">-</span> <span class="n">J</span><span class="p">,</span> <span class="n">dG</span><span class="p">)</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">dC</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jvp</span><span class="p">(</span><span class="n">capp</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ells</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="p">(</span><span class="n">dx</span><span class="p">,</span> <span class="n">dells</span><span class="p">,</span> <span class="n">dc</span><span class="p">))</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">K</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">c</span><span class="p">)),</span> <span class="p">(</span><span class="n">dC</span><span class="p">,</span> <span class="n">K</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">dc</span><span class="p">))</span>
+
+    <span class="n">solve</span><span class="o">.</span><span class="n">defjvp</span><span class="p">(</span><span class="n">rule</span><span class="p">)</span>
+    <span class="n">C</span><span class="p">,</span> <span class="n">Cs</span> <span class="o">=</span> <span class="n">solve</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">ells0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">C</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">one</span> <span class="k">else</span> <span class="n">C</span><span class="p">),</span> <span class="n">Cs</span></div>
+
+</pre></div>
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

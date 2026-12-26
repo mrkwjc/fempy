@@ -1,0 +1,15 @@
+﻿fempy.io
+========
+
+.. automodule:: fempy.io
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      read
+      write
+      save
+      load
+   

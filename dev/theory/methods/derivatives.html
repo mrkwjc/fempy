@@ -1,0 +1,1425 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="Verification studies" href="../verification.html"><link rel="prev" title="14. Constraints" href="constraints.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>15. Derivatives of analyses - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">Theory</a><input aria-label="Toggle navigation of Theory" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constraints.html">14. Constraints</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/theory/methods/derivatives.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section class="tex2jax_ignore mathjax_ignore" id="derivatives-of-analyses">
+<h1><span class="section-number">15. </span>Derivatives of analyses<a class="headerlink" href="#derivatives-of-analyses" title="Link to this heading">¶</a></h1>
+<p>The results of an analysis are differentiable with respect to the values
+from which its model is built, i.e. the parameters of the laws, the
+loads, the prescribed values, the coefficients of the damping and the
+coordinates of the nodes. The derivatives are those of the discrete
+problem, i.e. of the results which fempy computes, and they are exact to
+the tolerance of Newton’s method. They are obtained through all the
+steps of an analysis, including the state of the materials, which each
+step passes on to the next one. Thus a function which builds an analysis
+from its parameters, runs it and returns a result can be differentiated
+by the transformations of JAX<a class="footnote-reference brackets" href="#footcite-jax2018" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Moreover, the
+outputs of an <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application" title="fempy.application.Application"><code class="xref py py-class docutils literal notranslate"><span class="pre">Application</span></code></a> are differentiated
+by its methods, which also fit the parameters to data:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Function</p></th>
+<th class="head"><p>Derivatives</p></th>
+<th class="head"><p>Mode</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jvp.html#jax.jvp" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jvp()</span></code></a>, <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jacfwd.html#jax.jacfwd" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jacfwd()</span></code></a></p></td>
+<td><p>of all the results, along the given directions of the parameters</p></td>
+<td><p>forward</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.vjp.html#jax.vjp" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.vjp()</span></code></a>, <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.grad.html#jax.grad" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.grad()</span></code></a>, <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jacrev.html#jax.jacrev" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jacrev()</span></code></a></p></td>
+<td><p>of a result, with respect to all the parameters</p></td>
+<td><p>reverse</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.jacobian" title="fempy.application.Application.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.jacobian</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.grad" title="fempy.application.Application.grad"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.grad</span></code></a></p></td>
+<td><p>of an output at a point</p></td>
+<td><p>forward or reverse</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.jacobian_batch" title="fempy.application.Application.jacobian_batch"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.jacobian_batch</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Study.jacobians" title="fempy.application.Study.jacobians"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Study.jacobians</span></code></a></p></td>
+<td><p>of an output at many points at once</p></td>
+<td><p>forward or reverse</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.objective" title="fempy.application.Application.objective"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.objective</span></code></a></p></td>
+<td><p>of a scalar output, in the unit coordinates of the parameters</p></td>
+<td><p>forward or reverse</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.fit" title="fempy.application.Application.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.fit_batch" title="fempy.application.Application.fit_batch"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit_batch</span></code></a></p></td>
+<td><p>of the residuals of a least squares fit</p></td>
+<td><p>forward or reverse</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In what follows, the derivatives of a single step are derived first.
+Then they are carried through the history of an analysis, in the forward
+and in the reverse mode, and the costs of both modes are compared. Next,
+the smoothness of the results with respect to the parameters is
+discussed, followed by the derivatives with respect to the geometry and
+by those at many points at once. Finally, the derivatives are applied to
+the fits of the parameters to data. The steps are those of <a class="reference internal" href="time-integration.html#steps"><span class="std std-ref">Time
+integration</span></a>, solved as described in
+<a class="reference internal" href="nonlinear-solution.html"><span class="std std-doc">Nonlinear solution</span></a>, and the notation follows
+<a class="reference internal" href="../notation.html"><span class="std std-doc">Notation and conventions</span></a>.</p>
+<section id="derivatives-of-a-step">
+<h2>Derivatives of a step<a class="headerlink" href="#derivatives-of-a-step" title="Link to this heading">¶</a></h2>
+<p>Let <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span> denote the vector of the parameters, and let
+<span class="math notranslate nohighlight">\(\mathbf{h}_n\)</span> collect all that an analysis keeps after the step to
+<span class="math notranslate nohighlight">\(t_n\)</span>, i.e. the solution <span class="math notranslate nohighlight">\(\mathbf{u}_n\)</span>, its velocity and acceleration,
+the internal variables of the laws at the Gauss points and the values
+which the integrator needs in the next step. A step to <span class="math notranslate nohighlight">\(t_{n+1}\)</span> then
+solves the system of Eq. <a class="reference internal" href="time-integration.html#equation-ti-step">(11.2)</a> and updates the history:</p>
+<div class="math-wrapper docutils container" id="equation-dr-step">
+<div class="math notranslate nohighlight" id="equation-dr-step">
+<span class="eqno">(15.1)<a class="headerlink" href="#equation-dr-step" title="Link to this equation">¶</a></span>\[\mathbf{r}(\mathbf{u}_{n+1}, \mathbf{h}_n, \boldsymbol{\theta}) = \mathbf{0},
+\qquad
+\mathbf{h}_{n+1} = \mathcal{H}(\mathbf{u}_{n+1}, \mathbf{h}_n, \boldsymbol{\theta}),\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{r}\)</span> is the residual of the step, and the update
+<span class="math notranslate nohighlight">\(\mathcal{H}\)</span> comprises the state update of the laws and the formulas of
+the integrator for the rates. The prescribed values <span class="math notranslate nohighlight">\(\bar{\mathbf{u}}_p\)</span>
+at <span class="math notranslate nohighlight">\(t_{n+1}\)</span> may depend on <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span> as well. The residual
+is solved by Newton’s method, whose iterations depend on the start, on
+the line search and on the step halvings. The derivative of the
+solution, however, does not depend on the way in which the solution has
+been found. By the implicit function theorem, the tangent
+<span class="math notranslate nohighlight">\(\mathrm{d}\mathbf{u}_{n+1}\)</span> of the solution along a direction
+<span class="math notranslate nohighlight">\(\mathrm{d}\boldsymbol{\theta}\)</span> of the parameters follows from the
+derivative of Eq. <a class="reference internal" href="#equation-dr-step">(15.1)</a> at the solution:</p>
+<div class="math-wrapper docutils container" id="equation-dr-tangent">
+<div class="math notranslate nohighlight" id="equation-dr-tangent">
+<span class="eqno">(15.2)<a class="headerlink" href="#equation-dr-tangent" title="Link to this equation">¶</a></span>\[\mathbf{K} \, \mathrm{d}\mathbf{u}_{n+1} = -\frac{\partial \mathbf{r}}{\partial \mathbf{h}_n} \, \mathrm{d}\mathbf{h}_n - \frac{\partial \mathbf{r}}{\partial \boldsymbol{\theta}} \, \mathrm{d}\boldsymbol{\theta},
+\qquad
+\mathrm{d}\mathbf{u}_p = \frac{\partial \bar{\mathbf{u}}_p}{\partial \boldsymbol{\theta}} \, \mathrm{d}\boldsymbol{\theta},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{K} = \partial \mathbf{r} / \partial \mathbf{u}_{n+1}\)</span> is
+the step matrix and <span class="math notranslate nohighlight">\(\mathrm{d}\mathbf{h}_n\)</span> is the tangent of the
+history, discussed in the next section. The system is solved for the
+free degrees of freedom, as in Eq. <a class="reference internal" href="linear-solvers.html#equation-ls-system">(13.1)</a>, so that the tangents
+<span class="math notranslate nohighlight">\(\mathrm{d}\mathbf{u}_p\)</span> of the prescribed values enter its right-hand
+side. Thus the tangent of a step costs a single linear solve, whatever
+the number of the iterations. In fempy, this rule is declared to JAX as
+the derivative of <a class="reference internal" href="../../api/generated/fempy.solvers.html#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> (<code class="docutils literal notranslate"><span class="pre">jax.custom_jvp</span></code>), and
+the iterations themselves are never differentiated. The products on the
+right-hand side are the tangents of the residual, which JAX evaluates in
+the forward mode through the assembly and the laws, without forming the
+matrices <span class="math notranslate nohighlight">\(\partial \mathbf{r} / \partial \mathbf{h}_n\)</span> and <span class="math notranslate nohighlight">\(\partial
+\mathbf{r} / \partial \boldsymbol{\theta}\)</span>. The solve reuses the
+factorization of the last iteration, refined by Eq. <a class="reference internal" href="linear-solvers.html#equation-ls-refine">(13.8)</a>, as
+described in <a class="reference internal" href="linear-solvers.html#derivatives-of-the-solution"><span class="std std-ref">Derivatives of the
+solution</span></a>. The
+iterations, on the other hand, run on concrete values, outside the
+transformations. Therefore a function which takes nonlinear steps is
+differentiated as it is, and not within <code class="docutils literal notranslate"><span class="pre">jax.jit</span></code>.</p>
+<p>It should be noted that Eq. <a class="reference internal" href="#equation-dr-tangent">(15.2)</a> needs the exact derivative
+of the residual. Newton’s method with an approximate matrix would still
+converge to the same solution, but the same matrix in Eq.
+<a class="reference internal" href="#equation-dr-tangent">(15.2)</a> would give wrong derivatives. In fempy, <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> is
+always the exact derivative, obtained by automatic differentiation
+together with the consistent tangents of the laws (see <a class="reference internal" href="discretization.html#residual-and-tangent"><span class="std std-ref">Residual and
+tangent</span></a>). Moreover, the
+constraints which border the system, i.e. the Lagrange multipliers, the
+macroscopic gradient and the global unknowns, add their unknowns to
+<span class="math notranslate nohighlight">\(\mathbf{u}_{n+1}\)</span> and their equations to <span class="math notranslate nohighlight">\(\mathbf{r}\)</span>. Equation
+<a class="reference internal" href="#equation-dr-tangent">(15.2)</a> then becomes the bordered system of Eq.
+<a class="reference internal" href="constraints.html#equation-ct-macro-border">(14.17)</a>, which is solved by its Schur complement, as
+described in <a class="reference internal" href="constraints.html#derivatives-of-the-solution"><span class="std std-ref">Derivatives of the
+solution</span></a>. The given
+components of a Macro and of a Global are then parameters of the step,
+like the prescribed values.</p>
+<p>The rule of Eq. <a class="reference internal" href="#equation-dr-tangent">(15.2)</a> is itself written in the operations of
+JAX, the solve included. Therefore it can be differentiated in turn, and
+the second derivatives are obtained by nesting the transformations, e.g.
+<code class="docutils literal notranslate"><span class="pre">jax.jacfwd(jax.grad(f))</span></code>. This gives, for instance, the derivatives of
+an apparent stiffness of a cell, which is itself a derivative of the
+stress with respect to the strain, with respect to the parameters of the
+cell. Each further order takes further solves with the same matrix.</p>
+<p>The derivatives are exact for the solution of <span class="math notranslate nohighlight">\(\mathbf{r} = \mathbf{0}\)</span>.
+Newton’s method, however, satisfies this equation only to the tolerance
+of its test of convergence (see <a class="reference internal" href="nonlinear-solution.html#test-of-convergence"><span class="std std-ref">Test of
+convergence</span></a>), and Eq.
+<a class="reference internal" href="#equation-dr-tangent">(15.2)</a> is evaluated at the last iterate. The error of the
+derivatives is therefore of the order of that of the solution. As an
+example, let us consider the necked bar of Mises material described in
+the next section, which is loaded and unloaded in ten steps. The
+derivatives of its reaction with respect to <span class="math notranslate nohighlight">\(E\)</span>, the yield stress
+<span class="math notranslate nohighlight">\(\sigma_y\)</span> and the hardening modulus <span class="math notranslate nohighlight">\(H\)</span> at all the steps, obtained with
+several tolerances, differ from those obtained with the default
+tolerance <span class="math notranslate nohighlight">\(10^{-10}\)</span> as follows (the largest difference, relative to the
+largest derivative with respect to the same parameter):</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>tolerance</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(10^{-4}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(10^{-6}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(10^{-8}\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>difference</p></td>
+<td><p><span class="math notranslate nohighlight">\(5.8 \cdot 10^{-5}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1.5 \cdot 10^{-7}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(6.3 \cdot 10^{-14}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Thus the derivatives have about as many correct digits as the solution.
+Moreover, owing to the quadratic convergence, the last iterate is
+usually much more accurate than the tolerance. Here, the tolerance
+<span class="math notranslate nohighlight">\(10^{-8}\)</span> already gives the derivatives to round-off. With an iterative
+solver, the tangent solves are converged to the tolerance of the solver
+as well.</p>
+</section>
+<section id="derivatives-through-the-history">
+<h2>Derivatives through the history<a class="headerlink" href="#derivatives-through-the-history" title="Link to this heading">¶</a></h2>
+<p>After the step, the tangent of the history follows from the derivative
+of the update in Eq. <a class="reference internal" href="#equation-dr-step">(15.1)</a>:</p>
+<div class="math-wrapper docutils container" id="equation-dr-update">
+<div class="math notranslate nohighlight" id="equation-dr-update">
+<span class="eqno">(15.3)<a class="headerlink" href="#equation-dr-update" title="Link to this equation">¶</a></span>\[\mathrm{d}\mathbf{h}_{n+1} = \frac{\partial \mathcal{H}}{\partial \mathbf{u}_{n+1}} \, \mathrm{d}\mathbf{u}_{n+1} + \frac{\partial \mathcal{H}}{\partial \mathbf{h}_n} \, \mathrm{d}\mathbf{h}_n + \frac{\partial \mathcal{H}}{\partial \boldsymbol{\theta}} \, \mathrm{d}\boldsymbol{\theta}.\]</div>
+</div>
+<p>The state update of a law is a function of JAX, and its tangent is
+evaluated in the forward mode. Where the update solves a local problem,
+e.g. the return mapping of a plastic law, it is differentiated by the
+implicit function theorem as well, at the converged solution of the
+local iterations (<code class="docutils literal notranslate"><span class="pre">jax.lax.custom_root</span></code>, see <a class="reference internal" href="../laws/plasticity.html#consistent-tangent-and-derivatives"><span class="std std-ref">Consistent tangent and
+derivatives</span></a>).
+Likewise, the rates of the integrators are affine in <span class="math notranslate nohighlight">\(\mathbf{u}_{n+1}\)</span>
+and in the kept values, so that their tangents are exact. Equations
+<a class="reference internal" href="#equation-dr-tangent">(15.2)</a> and <a class="reference internal" href="#equation-dr-update">(15.3)</a>, applied step by step from the
+tangent <span class="math notranslate nohighlight">\(\mathrm{d}\mathbf{h}_0\)</span> of the initial state, carry the
+tangents through the whole analysis. This is the direct differentiation
+method of the sensitivity analysis in nonlinear
+mechanics<a class="footnote-reference brackets" href="#footcite-kleiber1995" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-michaleris1994" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. In fempy, it is the
+forward mode of automatic differentiation<a class="footnote-reference brackets" href="#footcite-griewank2008" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>,
+applied to the run of the analysis with the rule of Eq. <a class="reference internal" href="#equation-dr-tangent">(15.2)</a>
+in each step. Several directions, e.g. the columns of a Jacobian, are
+carried together. Equation <a class="reference internal" href="#equation-dr-tangent">(15.2)</a> then has a right-hand side
+for each direction, and all of them are solved with one factorization.
+The runs of steps which are compiled as one loop (see
+<a class="reference internal" href="time-integration.html#steps"><span class="std std-ref">Steps</span></a>) are differentiated in the same way,
+inside the loop, with the kept factorization of their step matrix.</p>
+<p>As an example, let us consider a strip of <span class="math notranslate nohighlight">\(10 \times 1\)</span> with a neck at
+its middle, where its height is reduced by 20 %. It is held on rollers
+at its left end and at its bottom, which is a plane of symmetry, and it
+is meshed by <span class="math notranslate nohighlight">\(40 \times 4\)</span> quad8 elements in plane strain (1138 degrees
+of freedom). The material follows the criterion of von Mises with linear
+isotropic hardening, with <span class="math notranslate nohighlight">\(E = 200000\)</span>, <span class="math notranslate nohighlight">\(\nu = 0.3\)</span>, <span class="math notranslate nohighlight">\(\sigma_y = 250\)</span>
+and <span class="math notranslate nohighlight">\(H = 2000\)</span>. The right end is pulled by the prescribed displacement
+<span class="math notranslate nohighlight">\(\bar{u}(t)\)</span>, which is raised to 0.02, brought back to zero and then
+raised to 0.03, in ten steps. The reaction <span class="math notranslate nohighlight">\(R\)</span> of the right end and its
+derivatives, multiplied by the values of the parameters, are as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(t\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\bar{u} / 0.02\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(R\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(E \, \partial R / \partial E\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\sigma_y \, \partial R / \partial \sigma_y\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(H \, \partial R / \partial H\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0.25</p></td>
+<td><p>0.25</p></td>
+<td><p>105.1</p></td>
+<td><p>105.1</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.50</p></td>
+<td><p>0.50</p></td>
+<td><p>210.1</p></td>
+<td><p>206.2</p></td>
+<td><p>3.9</p></td>
+<td><p>0.003</p></td>
+</tr>
+<tr class="row-even"><td><p>0.75</p></td>
+<td><p>0.75</p></td>
+<td><p>257.0</p></td>
+<td><p>20.9</p></td>
+<td><p>233.9</p></td>
+<td><p>2.3</p></td>
+</tr>
+<tr class="row-odd"><td><p>1.00</p></td>
+<td><p>1.00</p></td>
+<td><p>262.8</p></td>
+<td><p>12.1</p></td>
+<td><p>245.1</p></td>
+<td><p>5.5</p></td>
+</tr>
+<tr class="row-even"><td><p>1.25</p></td>
+<td><p>0.75</p></td>
+<td><p>157.7</p></td>
+<td><p>-93.0</p></td>
+<td><p>245.1</p></td>
+<td><p>5.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>1.50</p></td>
+<td><p>0.50</p></td>
+<td><p>52.6</p></td>
+<td><p>-198.1</p></td>
+<td><p>245.1</p></td>
+<td><p>5.5</p></td>
+</tr>
+<tr class="row-even"><td><p>1.75</p></td>
+<td><p>0.25</p></td>
+<td><p>-52.6</p></td>
+<td><p>-303.3</p></td>
+<td><p>245.1</p></td>
+<td><p>5.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>2.00</p></td>
+<td><p>0</p></td>
+<td><p>-157.6</p></td>
+<td><p>-405.6</p></td>
+<td><p>242.6</p></td>
+<td><p>5.4</p></td>
+</tr>
+<tr class="row-even"><td><p>2.50</p></td>
+<td><p>0.75</p></td>
+<td><p>157.8</p></td>
+<td><p>-90.2</p></td>
+<td><p>242.6</p></td>
+<td><p>5.4</p></td>
+</tr>
+<tr class="row-odd"><td><p>3.00</p></td>
+<td><p>1.50</p></td>
+<td><p>270.3</p></td>
+<td><p>9.2</p></td>
+<td><p>250.1</p></td>
+<td><p>10.9</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>While the bar is elastic, the reaction is proportional to <span class="math notranslate nohighlight">\(E\)</span>, and its
+derivatives with respect to <span class="math notranslate nohighlight">\(\sigma_y\)</span> and <span class="math notranslate nohighlight">\(H\)</span> vanish. Once the neck
+yields, the reaction is governed by <span class="math notranslate nohighlight">\(\sigma_y\)</span>. During the unloading,
+which is elastic, the reaction changes by the elastic stiffness only.
+Its derivatives with respect to <span class="math notranslate nohighlight">\(\sigma_y\)</span> and <span class="math notranslate nohighlight">\(H\)</span> therefore keep their
+values from the end of the loading, which the internal variables carry
+over, while that with respect to <span class="math notranslate nohighlight">\(E\)</span> follows the elastic change. At <span class="math notranslate nohighlight">\(t =
+2\)</span>, the plastic elongation of the neck makes the bar compressed, and the
+neck yields again, this time in compression. Moreover, the reaction is
+homogeneous of the first degree in <span class="math notranslate nohighlight">\((E, \sigma_y, H)\)</span>, since at a given
+displacement all the stresses scale with these three parameters
+together. By Euler’s theorem, the last three columns thus sum to <span class="math notranslate nohighlight">\(R\)</span>:</p>
+<div class="math-wrapper docutils container" id="equation-dr-euler">
+<div class="math notranslate nohighlight" id="equation-dr-euler">
+<span class="eqno">(15.4)<a class="headerlink" href="#equation-dr-euler" title="Link to this equation">¶</a></span>\[E \, \frac{\partial R}{\partial E} + \sigma_y \, \frac{\partial R}{\partial \sigma_y} + H \, \frac{\partial R}{\partial H} = R,\]</div>
+</div>
+<p>which they do at every step to <span class="math notranslate nohighlight">\(2 \cdot 10^{-11}\)</span> of the largest
+reaction. This identity holds only if the derivatives are carried
+exactly through the whole history, the yielding in compression included.</p>
+<section id="reverse-mode">
+<h3>Reverse mode<a class="headerlink" href="#reverse-mode" title="Link to this heading">¶</a></h3>
+<p>In the reverse mode, the derivatives of a scalar result <span class="math notranslate nohighlight">\(y\)</span> with respect
+to all the parameters are obtained by a single pass backwards over the
+steps. Let the star denote, as in Eq. <a class="reference internal" href="linear-solvers.html#equation-ls-derivatives">(13.18)</a>, the
+derivative of <span class="math notranslate nohighlight">\(y\)</span> with respect to a quantity. The pass starts from
+<span class="math notranslate nohighlight">\(\mathbf{h}^*_N = \partial y / \partial \mathbf{h}_N\)</span> and
+<span class="math notranslate nohighlight">\(\boldsymbol{\theta}^* = \partial y / \partial \boldsymbol{\theta}\)</span>,
+where <span class="math notranslate nohighlight">\(N\)</span> is the last step, and for <span class="math notranslate nohighlight">\(n = N-1, \dots, 0\)</span> it solves the
+<em>adjoint</em> problem of each step:</p>
+<div class="math-wrapper docutils container" id="equation-dr-adjoint">
+<div class="math notranslate nohighlight" id="equation-dr-adjoint">
+<span class="eqno">(15.5)<a class="headerlink" href="#equation-dr-adjoint" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+\mathbf{K}^T \boldsymbol{\psi}_{n+1} &amp;= \left( \frac{\partial \mathcal{H}}{\partial \mathbf{u}_{n+1}} \right)^T \mathbf{h}^*_{n+1}, \\
+\mathbf{h}^*_n &amp;\leftarrow \mathbf{h}^*_n + \left( \frac{\partial \mathcal{H}}{\partial \mathbf{h}_n} \right)^T \mathbf{h}^*_{n+1} - \left( \frac{\partial \mathbf{r}}{\partial \mathbf{h}_n} \right)^T \boldsymbol{\psi}_{n+1}, \\
+\boldsymbol{\theta}^* &amp;\leftarrow \boldsymbol{\theta}^* + \left( \frac{\partial \mathcal{H}}{\partial \boldsymbol{\theta}} \right)^T \mathbf{h}^*_{n+1} - \left( \frac{\partial \mathbf{r}}{\partial \boldsymbol{\theta}} \right)^T \boldsymbol{\psi}_{n+1},
+\end{aligned}\end{split}\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol{\psi}_{n+1}\)</span> is the adjoint solution of the step, and
+<span class="math notranslate nohighlight">\(\mathbf{h}^*_n\)</span> starts from the derivative of <span class="math notranslate nohighlight">\(y\)</span> with respect to the
+results of the step to <span class="math notranslate nohighlight">\(t_n\)</span>, if <span class="math notranslate nohighlight">\(y\)</span> depends on them. This is the
+adjoint method of the sensitivity
+analysis<a class="footnote-reference brackets" href="#footcite-michaleris1994" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-tortorelli1994" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. In fempy, JAX
+obtains Eq. <a class="reference internal" href="#equation-dr-adjoint">(15.5)</a> by transposing the rules of the forward
+mode. The solve of Eq. <a class="reference internal" href="#equation-dr-tangent">(15.2)</a> becomes a solve with
+<span class="math notranslate nohighlight">\(\mathbf{K}^T\)</span>, which reuses the factorization of the step as well, and
+the products become their transposes. However, these products need the
+linearization of every step at its solution, and they are needed in the
+backward order. Therefore the forward run keeps what they need, for all
+its steps, until the backward pass. The memory of the reverse mode thus
+grows with the number of the steps, while that of the forward mode does
+not. For instance, in the FWD test described below, with 5916 degrees of
+freedom, the reverse mode keeps 0.38 MB per step, mostly vectors of the
+size of <span class="math notranslate nohighlight">\(\mathbf{u}\)</span> and the state of the viscoelastic layer, besides 42
+MB for the run as a whole.</p>
+<p>A result with several components, e.g. an output at all the steps, needs
+a backward pass for each component. In fempy, the passes of all the
+components are made together (<code class="docutils literal notranslate"><span class="pre">jax.vmap</span></code> of the pullback), so that the
+transposed solves of a step have a right-hand side for each component.</p>
+</section>
+</section>
+<section id="cost-of-the-derivatives">
+<h2>Cost of the derivatives<a class="headerlink" href="#cost-of-the-derivatives" title="Link to this heading">¶</a></h2>
+<p>The costs of the derivatives, as multiples of the time of a plain run,
+are given in the table below for two analyses. The first one is the
+necked bar of the previous section, with ten nonlinear steps, each
+taking about five iterations. The second one is the FWD test of
+<a class="reference internal" href="../../examples/fwd.html"><span class="doc">Falling weight deflectometer test</span></a>, with 943 quad8 elements (5916 degrees of freedom)
+and 120 linear steps of the generalized-alpha method, compiled as one
+loop. Its derivatives are those of the deflections of nine geophones
+with respect to the stiffness of the asphalt, the moduli of the base and
+the subgrade, and the damping ratio <span class="math notranslate nohighlight">\(\zeta\)</span>, i.e. those at all the steps
+in the forward mode, and those of their peaks in the reverse mode. The
+first derivative of a model compiles its functions, which takes several
+seconds more. The times below are those of the next ones, measured on 24
+cores of a Xeon Gold 5220R with PARDISO.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>analysis</p></th>
+<th class="head"><p>plain run</p></th>
+<th class="head"><p>forward, 1 direction</p></th>
+<th class="head"><p>forward, <span class="math notranslate nohighlight">\(k\)</span> directions</p></th>
+<th class="head"><p>reverse, 1 component</p></th>
+<th class="head"><p>reverse, <span class="math notranslate nohighlight">\(m\)</span> components</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>necked bar, <span class="math notranslate nohighlight">\((\sigma_y, H)\)</span></p></td>
+<td><p>0.24 s</p></td>
+<td><p>1.8</p></td>
+<td><p>2.0 (<span class="math notranslate nohighlight">\(k = 2\)</span>)</p></td>
+<td><p>2.2</p></td>
+<td><p>4.9 (<span class="math notranslate nohighlight">\(m = 10\)</span>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>necked bar, <span class="math notranslate nohighlight">\((E, \sigma_y, H)\)</span></p></td>
+<td><p>0.24 s</p></td>
+<td><p>1.8</p></td>
+<td><p>2.0 (<span class="math notranslate nohighlight">\(k = 3\)</span>)</p></td>
+<td><p>2.3</p></td>
+<td><p>5.4 (<span class="math notranslate nohighlight">\(m = 10\)</span>)</p></td>
+</tr>
+<tr class="row-even"><td><p>FWD test</p></td>
+<td><p>0.58 s</p></td>
+<td><p>1.9</p></td>
+<td><p>3.9 (<span class="math notranslate nohighlight">\(k = 4\)</span>), 5.7 (<span class="math notranslate nohighlight">\(k = 8\)</span>)</p></td>
+<td><p>2.9</p></td>
+<td><p>6.6 (<span class="math notranslate nohighlight">\(m = 9\)</span>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In the nonlinear steps of the bar, the forward mode costs about two
+plain runs, whatever the number of the directions. Each step takes
+several iterations, each with a new factorization, while the tangents of
+all the directions are a single solve with the kept one. The rest of the
+cost is that of the tangents of the residual and of the state update,
+which are evaluated once per step. The reverse mode costs about as much
+for a single component, and each further component adds a third of a
+run. The costs are nearly the same when the stiffness of the plastic law
+is among the parameters. The stiffness made by
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.isotropic" title="fempy.materials.isotropic"><code class="xref py py-func docutils literal notranslate"><span class="pre">isotropic()</span></code></a> is known to be isotropic also when it
+is traced, so that the return mapping keeps its closed form (see <a class="reference internal" href="../laws/plasticity.html#radial-return"><span class="std std-ref">Radial
+return</span></a>). Any other traced
+stiffness takes the local iterations instead, which makes the
+derivatives more than three times as costly. On the other hand, in the
+footing of <a class="reference internal" href="../../examples/footing.html"><span class="doc">Bearing capacity of a strip footing</span></a>, whose steps take about eleven
+iterations each, the derivatives with respect to the cohesion <span class="math notranslate nohighlight">\(c\)</span>, the
+friction angle <span class="math notranslate nohighlight">\(\varphi\)</span> and <span class="math notranslate nohighlight">\(E\)</span> cost about one plain run in both modes.</p>
+<p>In the linear steps of the FWD test, a step is itself a single solve
+with the kept factorization. Each direction of the forward mode
+therefore costs about as much as a step, i.e. 0.5 to 0.7 of a run here,
+since it needs a solve and the tangents of the residual of its own. Each
+further component of the reverse mode costs about half a run, nearly
+independently of the number of the parameters. Thus the forward mode is
+cheaper as long as the parameters are not more numerous than the
+components of the result, and it does not keep the steps in memory. For
+this reason, it is the default mode of the methods of an
+<a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application" title="fempy.application.Application"><code class="xref py py-class docutils literal notranslate"><span class="pre">Application</span></code></a>. The reverse mode pays off for a
+scalar result of many parameters, e.g. a misfit or an objective of a
+design. With an iterative solver, each direction of the forward mode
+needs a solve of its own in each step. The reverse mode then usually
+pays off already for a scalar of a few parameters.</p>
+</section>
+<section id="smoothness-of-the-results">
+<h2>Smoothness of the results<a class="headerlink" href="#smoothness-of-the-results" title="Link to this heading">¶</a></h2>
+<p>The derivatives exist where the results are smooth functions of the
+parameters. The results of an inelastic analysis, however, are only
+piecewise smooth. A Gauss point which starts to yield in a step, or
+stops, changes the branch of its law, i.e. from the elastic to the
+plastic one or back, and the derivative of its stress jumps. The
+derivative which fempy returns is that of the branches taken by the run,
+i.e. a one-sided derivative where the run lies on the boundary between
+two branches. In a mesh, the points change their branches at many values
+of the parameters. Each change is, however, a jump of the derivative at
+a single point, of the order of its share in the result. Therefore the
+first derivatives of the results are nearly continuous, whereas the
+second derivatives contain these jumps.</p>
+<p>This has to be kept in mind when the derivatives are compared with
+finite differences. For the necked bar of the table above, the central
+differences with the step <span class="math notranslate nohighlight">\(h\)</span>, given relative to the value <span class="math notranslate nohighlight">\(\theta\)</span> of
+the parameter, differ from the derivatives as follows (the largest
+difference over the ten steps, relative to the largest derivative with
+respect to the same parameter):</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(h / \theta\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(10^{-2}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(10^{-3}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(10^{-4}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(10^{-5}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(10^{-6}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(10^{-7}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(10^{-8}\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(E\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1.4 \cdot 10^{-3}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2.0 \cdot 10^{-5}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2.2 \cdot 10^{-9}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(4.5 \cdot 10^{-9}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1.3 \cdot 10^{-7}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(8.2 \cdot 10^{-7}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(5.3 \cdot 10^{-6}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\sigma_y\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2.1 \cdot 10^{-3}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(4.8 \cdot 10^{-5}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(4.2 \cdot 10^{-6}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1.2 \cdot 10^{-9}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(6.8 \cdot 10^{-9}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(8.7 \cdot 10^{-8}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(3.9 \cdot 10^{-7}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(H\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(3.2 \cdot 10^{-4}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(3.3 \cdot 10^{-4}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(3.9 \cdot 10^{-9}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2.2 \cdot 10^{-8}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2.2 \cdot 10^{-7}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2.0 \cdot 10^{-6}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2.0 \cdot 10^{-5}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The differences agree with the derivatives to about <span class="math notranslate nohighlight">\(10^{-9}\)</span> only in a
+narrow range of the steps. The larger steps are dominated by the
+truncation error and by the changes of the branches, which do not
+decrease with <span class="math notranslate nohighlight">\(h\)</span>, e.g. those of <span class="math notranslate nohighlight">\(H\)</span> at <span class="math notranslate nohighlight">\(10^{-2}\)</span> and <span class="math notranslate nohighlight">\(10^{-3}\)</span>, and the
+smaller ones by the round-off of the solution, which the differences
+divide by <span class="math notranslate nohighlight">\(h\)</span>. The derivatives, on the other hand, need no step. The
+second derivatives are affected even more. Those of the last reaction
+with respect to <span class="math notranslate nohighlight">\((\sigma_y, H)\)</span>, obtained by <code class="docutils literal notranslate"><span class="pre">jax.jacfwd(jax.grad(f))</span></code>
+and by <code class="docutils literal notranslate"><span class="pre">jax.jacfwd(jax.jacfwd(f))</span></code>, agree to <span class="math notranslate nohighlight">\(6 \cdot 10^{-14}\)</span>, and
+they agree with the differences of the gradient with the step <span class="math notranslate nohighlight">\(10^{-5}
+\, \theta\)</span> to <span class="math notranslate nohighlight">\(6 \cdot 10^{-8}\)</span>. However, the differences with the steps
+from <span class="math notranslate nohighlight">\(10^{-4} \, \theta\)</span> to <span class="math notranslate nohighlight">\(10^{-2} \, \theta\)</span> cross the yielding of
+single points, and they differ from the derivatives by 35 % to a factor
+of 13.</p>
+<p>The lengths of the steps are not differentiated. The step cuts, as well
+as the steps chosen by <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Analysis.advance" title="fempy.analysis.Analysis.advance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Analysis.advance</span></code></a>, are decided by the run from its
+iterations, and the derivatives are those of the steps which it has
+taken. Moreover, a function of the results which is not smooth, e.g. the
+time of a peak, has no useful derivative. Such an output of an
+application is declared by <code class="docutils literal notranslate"><span class="pre">Output(...,</span> <span class="pre">smooth=False)</span></code>, and its
+derivatives are refused. On the other hand, the maximum over the steps,
+e.g. a peak deflection, has the derivative of the step at which it is
+attained. Finally, the failure criterion of an application is not
+differentiated. A plain run up to the last step needed checks it first,
+and a run which fails, or does not converge, has no derivatives.</p>
+</section>
+<section id="derivatives-with-respect-to-the-geometry">
+<h2>Derivatives with respect to the geometry<a class="headerlink" href="#derivatives-with-respect-to-the-geometry" title="Link to this heading">¶</a></h2>
+<p>The coordinates of the nodes are values of a model like the others, and
+they are traced by JAX (see <a class="reference internal" href="../../api/generated/fempy.domain.html#fempy.domain.Domain" title="fempy.domain.Domain"><code class="xref py py-class docutils literal notranslate"><span class="pre">Domain</span></code></a>). A parameter
+which moves the nodes, e.g. the depth of a neck, the thickness of a
+layer or the size of a cell, is therefore differentiated as well. The
+mesh keeps its connectivity, so that the derivative is that of the nodes
+moved continuously with the parameter, e.g. by <code class="docutils literal notranslate"><span class="pre">d.replace(coors=...)</span></code>.
+The derivatives then enter through the geometry of the elements, i.e.
+their Jacobians and the weights of the integration, and through the
+loads and the measure of the domain. For the necked bar, with its nodes
+moved by <span class="math notranslate nohighlight">\(x_2 \, (1 - \alpha \, \mathrm{e}^{-(x_1 - 5)^2})\)</span>, the
+derivatives of the reaction with respect to the depth <span class="math notranslate nohighlight">\(\alpha\)</span> of the
+neck agree in the forward and the reverse mode to <span class="math notranslate nohighlight">\(5 \cdot 10^{-14}\)</span>,
+and with the central differences to <span class="math notranslate nohighlight">\(4 \cdot 10^{-9}\)</span>.</p>
+<p>However, some constraints compute their geometry in NumPy when they are
+made. The derivatives therefore leave out the pairing and the offsets of
+the ties and the default volume of a cell. They also leave out the
+operators of the average and of the rigid motions of the minimal and the
+generalized conditions, and the normals of the springs of the latter.
+They are exact as long as the moved nodes do not change these, e.g. for
+an interface which moves inside a cell (see <a class="reference internal" href="constraints.html#derivatives-of-the-solution"><span class="std std-ref">Derivatives of the
+solution</span></a>).</p>
+</section>
+<section id="many-points-at-once">
+<h2>Many points at once<a class="headerlink" href="#many-points-at-once" title="Link to this heading">¶</a></h2>
+<p>A study needs the derivatives at many points of the parameters, e.g. for
+an analysis of the sensitivity or for a surrogate trained on the
+derivatives. <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.jacobian_batch" title="fempy.application.Application.jacobian_batch"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.jacobian_batch</span></code></a> computes them together.
+The runs of the points are stepped at once, their compiled steps as one
+loop vectorized over the points (<code class="docutils literal notranslate"><span class="pre">jax.vmap</span></code>), and their linear systems
+are solved together, by one batched factorization of cuDSS on a GPU or
+by PARDISO on threads. In the forward mode, the directions of all the
+points are carried by one run, and in the reverse mode, the backward
+passes of all the points and components are made together. The structure
+of the run is planned on a <em>twin</em> of each point, i.e. an analysis built
+at its plain values, so that the traced points are stepped like the
+plain ones. On a V100S GPU, the Jacobians of the FWD test with respect
+to its four parameters, i.e. those of the histories in the forward mode
+and of their peaks in the reverse mode, as above, cost per point:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>points at once</p></th>
+<th class="head"><p>1</p></th>
+<th class="head"><p>4</p></th>
+<th class="head"><p>16</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>forward, cuDSS</p></td>
+<td><p>0.84 s</p></td>
+<td><p>0.35 s</p></td>
+<td><p>0.26 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>reverse, cuDSS</p></td>
+<td><p>1.56 s</p></td>
+<td><p>0.75 s</p></td>
+<td><p>0.62 s</p></td>
+</tr>
+<tr class="row-even"><td><p>forward, PARDISO</p></td>
+<td><p>1.09 s</p></td>
+<td><p>0.49 s</p></td>
+<td><p>0.40 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>reverse, PARDISO</p></td>
+<td><p>1.57 s</p></td>
+<td><p>0.88 s</p></td>
+<td><p>0.70 s</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A plain run of a single point takes 0.35 s there with cuDSS. Thus in a
+batch of sixteen points, the Jacobian of all the histories costs less
+than a plain run alone. On the CPU, however, a batch of four points
+costs 2.5 s per point, as much as a single point, since the work of each
+point remains. There the points are rather spread over the workers.
+Finally, <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Study.jacobians" title="fempy.application.Study.jacobians"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Study.jacobians</span></code></a>
+stores the derivatives of the points next to their runs, computed one by
+one, by workers or in batches.</p>
+</section>
+<section id="fits-of-parameters">
+<h2>Fits of parameters<a class="headerlink" href="#fits-of-parameters" title="Link to this heading">¶</a></h2>
+<p>The derivatives give the Jacobian of the least squares fits of
+<a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.fit" title="fempy.application.Application.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit</span></code></a>. The free
+parameters are fitted in their unit coordinates <span class="math notranslate nohighlight">\(\mathbf{z}\)</span> (see
+<a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Parameter" title="fempy.application.Parameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Parameter</span></code></a>), given by:</p>
+<div class="math-wrapper docutils container" id="equation-dr-unit">
+<div class="math notranslate nohighlight" id="equation-dr-unit">
+<span class="eqno">(15.6)<a class="headerlink" href="#equation-dr-unit" title="Link to this equation">¶</a></span>\[\theta_j = \theta_j^{lo} + z_j \left( \theta_j^{hi} - \theta_j^{lo} \right)
+\quad \text{or} \quad
+\theta_j = \theta_j^{lo} \left( \theta_j^{hi} / \theta_j^{lo} \right)^{z_j},\]</div>
+</div>
+<p>in the linear and in the logarithmic scale, respectively, so that <span class="math notranslate nohighlight">\(0 \le
+z_j \le 1\)</span> within the bounds <span class="math notranslate nohighlight">\(\theta_j^{lo}\)</span> and <span class="math notranslate nohighlight">\(\theta_j^{hi}\)</span> of the
+parameter. The sum of the squares of the weighted residuals of the
+output <span class="math notranslate nohighlight">\(\mathbf{y}\)</span> against the data <span class="math notranslate nohighlight">\(\mathbf{d}\)</span>:</p>
+<div class="math-wrapper docutils container" id="equation-dr-lsq">
+<div class="math notranslate nohighlight" id="equation-dr-lsq">
+<span class="eqno">(15.7)<a class="headerlink" href="#equation-dr-lsq" title="Link to this equation">¶</a></span>\[\Phi(\mathbf{z}) = \frac{1}{2} \sum_{i=1}^{m} \rho_i^2,
+\qquad
+\rho_i = \frac{y_i(\boldsymbol{\theta}(\mathbf{z})) - d_i}{\sigma_i},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(m\)</span> is the number of the data and <span class="math notranslate nohighlight">\(\sigma_i\)</span> are their standard
+deviations, is minimized within the unit cube by the trust region
+reflective method<a class="footnote-reference brackets" href="#footcite-branch1999" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a> of
+<a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html#scipy.optimize.least_squares" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.least_squares()</span></code></a>. Each evaluation is a single
+differentiated run, which gives the residuals together with their
+Jacobian <span class="math notranslate nohighlight">\(\mathbf{J} = \partial \boldsymbol{\rho} / \partial
+\boldsymbol{\theta}\)</span>. The latter is multiplied by the derivatives of Eq.
+<a class="reference internal" href="#equation-dr-unit">(15.6)</a>, i.e. by <span class="math notranslate nohighlight">\(\theta_j^{hi} - \theta_j^{lo}\)</span> in the linear
+scale and by <span class="math notranslate nohighlight">\(\theta_j \ln(\theta_j^{hi} / \theta_j^{lo})\)</span> in the
+logarithmic one. Thus the fit needs no finite differences, which would
+take at least one run per parameter. At the solution, the covariance of
+the <span class="math notranslate nohighlight">\(k\)</span> fitted parameters is that of the linearized
+problem<a class="footnote-reference brackets" href="#footcite-bates1988" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>:</p>
+<div class="math-wrapper docutils container" id="equation-dr-cov">
+<div class="math notranslate nohighlight" id="equation-dr-cov">
+<span class="eqno">(15.8)<a class="headerlink" href="#equation-dr-cov" title="Link to this equation">¶</a></span>\[\operatorname{Cov}(\boldsymbol{\theta}) = \left( \mathbf{J}^T \mathbf{J} \right)^{-1},
+\qquad
+s^2 = \frac{2 \, \Phi}{m - k},\]</div>
+</div>
+<p>which holds if <span class="math notranslate nohighlight">\(\sigma_i\)</span> are the standard deviations of the noise in
+the data. If they are only weights, the covariance is multiplied by
+<span class="math notranslate nohighlight">\(s^2\)</span>. A prior of the parameters, i.e. their mean <span class="math notranslate nohighlight">\(\mathbf{z}_{prior}\)</span>
+and the matrix <span class="math notranslate nohighlight">\(\mathbf{L}\)</span>, adds the residuals <span class="math notranslate nohighlight">\(\mathbf{L} \,
+(\mathbf{z} - \mathbf{z}_{prior})\)</span> to those of the data, and the
+covariance becomes that of the posterior<a class="footnote-reference brackets" href="#footcite-tarantola2005" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>,
+with <span class="math notranslate nohighlight">\(\mathbf{J}^T \mathbf{J}\)</span> augmented by the term of the prior.
+Finally, the singular values of <span class="math notranslate nohighlight">\(\mathbf{J}\)</span> with each column multiplied
+by its parameter, i.e. of the derivatives with respect to the relative
+changes of the parameters, show what the data identify. A small singular
+value <span class="math notranslate nohighlight">\(\omega\)</span> means that a relative change of the parameters along its
+singular vector by <span class="math notranslate nohighlight">\(1/\omega\)</span> moves the residuals by about one standard
+deviation of the data. <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.fit_batch" title="fempy.application.Application.fit_batch"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit_batch</span></code></a> fits many problems at once,
+e.g. the tests at many points of a road, and their evaluations of each
+round are made as one batch of Jacobians.</p>
+<p>As an example, let us fit the four parameters of the FWD test to
+synthetic data, i.e. to the deflections computed at known values of the
+parameters, with a noise of 1 μm added. The fits start from three
+points, off by factors between 0.5 and 2. When the whole histories at
+the nine geophones are fitted (<span class="math notranslate nohighlight">\(m = 1080\)</span>), all three fits converge to
+the same values in 7 to 9 evaluations, which differ from the true ones
+by at most 1.3 of their standard deviations. The fit of the peaks alone,
+i.e. of the classical deflection basin (<span class="math notranslate nohighlight">\(m = 9\)</span>), converges as well, in
+8 to 19 evaluations. However, it hardly identifies the damping, as the
+standard deviations, relative to the true values, show:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>data</p></th>
+<th class="head"><p>stiffness</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(E_{base}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(E_{subgrade}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\zeta\)</span></p></th>
+<th class="head"><p>condition number</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>histories</p></td>
+<td><p>0.44 %</p></td>
+<td><p>0.33 %</p></td>
+<td><p>0.09 %</p></td>
+<td><p>1.2 %</p></td>
+<td><p>30</p></td>
+</tr>
+<tr class="row-odd"><td><p>peaks</p></td>
+<td><p>3.8 %</p></td>
+<td><p>2.9 %</p></td>
+<td><p>2.3 %</p></td>
+<td><p>115 %</p></td>
+<td><p>449</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The condition number is that of the scaled Jacobian. The smallest
+singular value of the peaks, equal to 0.87, belongs mostly to <span class="math notranslate nohighlight">\(\zeta\)</span>,
+whose change by 100 % thus moves the basin by less than the noise. The
+histories, on the other hand, see the damping in the shape and in the
+delays of the pulses. Their fit, however, needs the derivatives through
+all the steps of the dynamic analysis.</p>
+</section>
+<section id="symbols">
+<h2>Symbols<a class="headerlink" href="#symbols" title="Link to this heading">¶</a></h2>
+<p>The symbols of this page, in addition to the <a class="reference internal" href="../notation.html#common-symbols"><span class="std std-ref">common
+symbols</span></a>, are as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>meaning</p></th>
+<th class="head"><p>fempy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span>, <span class="math notranslate nohighlight">\(\theta_j\)</span>, <span class="math notranslate nohighlight">\(\theta\)</span></p></td>
+<td><p>vector of the parameters, and the value of one of them</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Parameter" title="fempy.application.Parameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Parameter</span></code></a>, <code class="docutils literal notranslate"><span class="pre">params</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.fit" title="fempy.application.Application.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{h}_n\)</span></p></td>
+<td><p>history after the step to <span class="math notranslate nohighlight">\(t_n\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{u}_n\)</span></p></td>
+<td><p>solution of the step to <span class="math notranslate nohighlight">\(t_n\)</span>, i.e. the vector of the nodal unknowns</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code> of <a class="reference internal" href="../../api/generated/fempy.solvers.html#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{r}\)</span></p></td>
+<td><p>residual of a step, Eq. <a class="reference internal" href="#equation-dr-step">(15.1)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.assembly.html#fempy.assembly.residual" title="fempy.assembly.residual"><code class="xref py py-func docutils literal notranslate"><span class="pre">residual()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathcal{H}\)</span></p></td>
+<td><p>update of the history, Eq. <a class="reference internal" href="#equation-dr-step">(15.1)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{u}_p\)</span>, <span class="math notranslate nohighlight">\(\bar{\mathbf{u}}_p\)</span></p></td>
+<td><p>prescribed degrees of freedom and their prescribed values</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fixed</span></code> of <a class="reference internal" href="../../api/generated/fempy.solvers.html#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.constraints.html#fempy.constraints.Dirichlet" title="fempy.constraints.Dirichlet"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dirichlet</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathrm{d}(\cdot)\)</span>, <span class="math notranslate nohighlight">\(\mathrm{d}\boldsymbol{\theta}\)</span></p></td>
+<td><p>tangent along a direction <span class="math notranslate nohighlight">\(\mathrm{d}\boldsymbol{\theta}\)</span> of the parameters, Eq. <a class="reference internal" href="#equation-dr-tangent">(15.2)</a></p></td>
+<td><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jvp.html#jax.jvp" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jvp()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{K}\)</span></p></td>
+<td><p>step matrix, <span class="math notranslate nohighlight">\(\partial \mathbf{r} / \partial \mathbf{u}_{n+1}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">K</span></code> of <a class="reference internal" href="../../api/generated/fempy.solvers.html#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.assembly.html#fempy.assembly.tangent" title="fempy.assembly.tangent"><code class="xref py py-func docutils literal notranslate"><span class="pre">tangent()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sigma_y\)</span></p></td>
+<td><p>yield stress</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sy</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Mises" title="fempy.materials.Mises"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mises</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(H\)</span></p></td>
+<td><p>modulus of isotropic hardening</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">H</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\bar{u}\)</span></p></td>
+<td><p>prescribed displacement of the right end of the necked bar</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">value</span></code> of <a class="reference internal" href="../../api/generated/fempy.constraints.html#fempy.constraints.Dirichlet" title="fempy.constraints.Dirichlet"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dirichlet</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(R\)</span></p></td>
+<td><p>reaction of the right end of the necked bar</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Analysis.reaction" title="fempy.analysis.Analysis.reaction"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Analysis.reaction</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(y\)</span></p></td>
+<td><p>scalar result of an analysis</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\((\cdot)^*\)</span></p></td>
+<td><p>adjoint, i.e. the derivative of <span class="math notranslate nohighlight">\(y\)</span> with respect to a quantity</p></td>
+<td><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.vjp.html#jax.vjp" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.vjp()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p>last step</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\psi}_{n+1}\)</span></p></td>
+<td><p>adjoint solution of a step, Eq. <a class="reference internal" href="#equation-dr-adjoint">(15.5)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\zeta\)</span></p></td>
+<td><p>damping ratio of the FWD test</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(k\)</span></p></td>
+<td><p>number of the directions of the forward mode, or of the fitted parameters</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m\)</span></p></td>
+<td><p>number of the components of a result, or of the data</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">m</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Fit" title="fempy.application.Fit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fit</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(c\)</span>, <span class="math notranslate nohighlight">\(\varphi\)</span></p></td>
+<td><p>cohesion and friction angle</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">c</span></code>, <code class="docutils literal notranslate"><span class="pre">phi</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.MohrCoulomb" title="fempy.materials.MohrCoulomb"><code class="xref py py-class docutils literal notranslate"><span class="pre">MohrCoulomb</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(h\)</span></p></td>
+<td><p>step of the finite differences</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\alpha\)</span></p></td>
+<td><p>depth of the neck, relative to the height of the bar</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{z}\)</span>, <span class="math notranslate nohighlight">\(z_j\)</span></p></td>
+<td><p>unit coordinates of the parameters, Eq. <a class="reference internal" href="#equation-dr-unit">(15.6)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">z</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Fit" title="fempy.application.Fit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fit</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Parameter.to_unit" title="fempy.application.Parameter.to_unit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Parameter.to_unit</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\theta_j^{lo}\)</span>, <span class="math notranslate nohighlight">\(\theta_j^{hi}\)</span></p></td>
+<td><p>bounds of a parameter</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bounds</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Parameter" title="fempy.application.Parameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Parameter</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{y}\)</span>, <span class="math notranslate nohighlight">\(y_i\)</span></p></td>
+<td><p>output fitted to the data</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Output" title="fempy.application.Output"><code class="xref py py-class docutils literal notranslate"><span class="pre">Output</span></code></a>, <code class="docutils literal notranslate"><span class="pre">value</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Fit" title="fempy.application.Fit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fit</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{d}\)</span>, <span class="math notranslate nohighlight">\(d_i\)</span></p></td>
+<td><p>data</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.fit" title="fempy.application.Application.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\Phi\)</span></p></td>
+<td><p>half the sum of the squares of the weighted residuals, Eq. <a class="reference internal" href="#equation-dr-lsq">(15.7)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cost</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Fit" title="fempy.application.Fit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fit</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\rho}\)</span>, <span class="math notranslate nohighlight">\(\rho_i\)</span></p></td>
+<td><p>weighted residuals</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">residuals</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Fit" title="fempy.application.Fit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fit</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sigma_i\)</span></p></td>
+<td><p>standard deviations of the data</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sigma</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.fit" title="fempy.application.Application.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{J}\)</span></p></td>
+<td><p>Jacobian of the residuals, <span class="math notranslate nohighlight">\(\partial \boldsymbol{\rho} / \partial \boldsymbol{\theta}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">J</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Fit" title="fempy.application.Fit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fit</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\operatorname{Cov}(\boldsymbol{\theta})\)</span></p></td>
+<td><p>covariance of the fitted parameters, Eq. <a class="reference internal" href="#equation-dr-cov">(15.8)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cov</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Fit" title="fempy.application.Fit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fit</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(s^2\)</span></p></td>
+<td><p>variance factor, Eq. <a class="reference internal" href="#equation-dr-cov">(15.8)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">chi2_dof</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Fit" title="fempy.application.Fit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fit</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{z}_{prior}\)</span></p></td>
+<td><p>mean of the prior</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mean</span></code> of <code class="docutils literal notranslate"><span class="pre">prior</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.fit" title="fempy.application.Application.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit</span></code></a>, <code class="docutils literal notranslate"><span class="pre">prior_mean</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Fit" title="fempy.application.Fit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fit</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{L}\)</span></p></td>
+<td><p>matrix of the prior</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">L</span></code> of <code class="docutils literal notranslate"><span class="pre">prior</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Application.fit" title="fempy.application.Application.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\omega\)</span></p></td>
+<td><p>singular value of the Jacobian with its columns multiplied by the parameters</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sv</span></code> of <a class="reference internal" href="../../api/generated/fempy.application.html#fempy.application.Fit" title="fempy.application.Fit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fit</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading">¶</a></h2>
+<p>The derivatives are verified by the tests in
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_solvers.py</span></code>, <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_physics.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_analysis.py</span></code>, <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_history.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_scan.py</span></code>, <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_application.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_study.py</span></code> and in the tests of the laws and the
+methods. In these tests, the following properties are checked:</p>
+<ul class="simple">
+<li><p>The derivatives through Newton’s method with respect to its arguments,
+to the prescribed values, also on tied nodes, and to the coordinates
+of the nodes agree with the finite differences of converged solutions,
+in the forward and in the reverse mode, with every solver, and so do
+the second derivatives. The tangent and the adjoint solves reuse the
+factorization of the solution, and a function which calls Newton’s
+method under <code class="docutils literal notranslate"><span class="pre">jax.jit</span></code> raises an error. For an affine system solved in
+a single step, the rule takes the matrix of the solve instead of
+evaluating it, and the first and the second derivatives are those of
+the evaluated matrix.</p></li>
+<li><p>The derivatives through the runs of analyses agree with the finite
+differences: those of a plastic bar with respect to the yield stress,
+also of one group of elements, those of dynamic and axisymmetric runs
+with respect to the modulus, the absorbing boundaries and the
+coefficients of the Rayleigh damping, those of coupled and monolithic
+runs, and those of a fatigue damage through several cycles. A
+conduction with a closed form gives its derivative with respect to the
+conductivity, and the gradient with respect to a whole model gives the
+derivatives along its stiffness and loads.</p></li>
+<li><p>The stresses of the laws along whole strain paths have the same
+derivatives in the forward and in the reverse mode, which agree with
+the finite differences, and so do the derivatives of their tangents
+(second order).</p></li>
+<li><p>The compiled runs of steps give the derivatives of the eager steps, in
+both modes, and the batches of points give those of the points one by
+one, also with a geometric parameter. A point which does not converge,
+or which meets the failure criterion, is reported without derivatives,
+and the others are kept.</p></li>
+<li><p>The derivatives of the outputs of an application agree in the forward
+and the reverse mode to <span class="math notranslate nohighlight">\(10^{-10}\)</span> and with the finite differences,
+for an output per step, at all the steps and per run, also in the unit
+coordinates of the parameters. An output which is not smooth is
+refused.</p></li>
+<li><p>The exact derivatives, given to a fit, reproduce its result, and
+approximate ones reach the parameters of noise-free data. The
+derivatives stored by a study equal those computed one by one.</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id10">
+</div>
+</section>
+</section>
+<hr class="footnotes docutils" />
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-jax2018" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>James Bradbury, Roy Frostig, Peter Hawkins, Matthew James Johnson, Chris Leary, Dougal Maclaurin, George Necula, Adam Paszke, Jake VanderPlas, Skye Wanderman-Milne, and Qiao Zhang. JAX: composable transformations of Python+NumPy programs. 2018. URL: <a class="reference external" href="http://github.com/jax-ml/jax">http://github.com/jax-ml/jax</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-kleiber1995" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<p>Michał Kleiber and Piotr Kowalczyk. Constitutive parameter sensitivity in elasto-plasticity. <em>Computational Mechanics</em>, 17(1–2):36–48, 1995. <a class="reference external" href="https://doi.org/10.1007/BF00356477">doi:10.1007/BF00356477</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-michaleris1994" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id5">2</a>)</span>
+<p>Panagiotis Michaleris, Daniel A. Tortorelli, and Creto A. Vidal. Tangent operators and design sensitivity formulations for transient non-linear coupled problems with applications to elastoplasticity. <em>International Journal for Numerical Methods in Engineering</em>, 37(14):2471–2499, 1994. <a class="reference external" href="https://doi.org/10.1002/nme.1620371408">doi:10.1002/nme.1620371408</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-griewank2008" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">4</a><span class="fn-bracket">]</span></span>
+<p>Andreas Griewank and Andrea Walther. <em>Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation</em>. SIAM, Philadelphia, 2 edition, 2008. <a class="reference external" href="https://doi.org/10.1137/1.9780898717761">doi:10.1137/1.9780898717761</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-tortorelli1994" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">5</a><span class="fn-bracket">]</span></span>
+<p>Daniel A. Tortorelli and Panagiotis Michaleris. Design sensitivity analysis: overview and review. <em>Inverse Problems in Engineering</em>, 1(1):71–105, 1994. <a class="reference external" href="https://doi.org/10.1080/174159794088027573">doi:10.1080/174159794088027573</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-branch1999" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">6</a><span class="fn-bracket">]</span></span>
+<p>Mary Ann Branch, Thomas F. Coleman, and Yuying Li. A subspace, interior, and conjugate gradient method for large-scale bound-constrained minimization problems. <em>SIAM Journal on Scientific Computing</em>, 21(1):1–23, 1999. <a class="reference external" href="https://doi.org/10.1137/S1064827595289108">doi:10.1137/S1064827595289108</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-bates1988" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">7</a><span class="fn-bracket">]</span></span>
+<p>Douglas M. Bates and Donald G. Watts. <em>Nonlinear Regression Analysis and Its Applications</em>. Wiley, New York, 1988. <a class="reference external" href="https://doi.org/10.1002/9780470316757">doi:10.1002/9780470316757</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-tarantola2005" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">8</a><span class="fn-bracket">]</span></span>
+<p>Albert Tarantola. <em>Inverse Problem Theory and Methods for Model Parameter Estimation</em>. SIAM, Philadelphia, 2005. <a class="reference external" href="https://doi.org/10.1137/1.9780898717921">doi:10.1137/1.9780898717921</a>.</p>
+</aside>
+</aside>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../verification.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Verification studies</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="constraints.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">14. </span>Constraints</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">15. Derivatives of analyses</a><ul>
+<li><a class="reference internal" href="#derivatives-of-a-step">Derivatives of a step</a></li>
+<li><a class="reference internal" href="#derivatives-through-the-history">Derivatives through the history</a><ul>
+<li><a class="reference internal" href="#reverse-mode">Reverse mode</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cost-of-the-derivatives">Cost of the derivatives</a></li>
+<li><a class="reference internal" href="#smoothness-of-the-results">Smoothness of the results</a></li>
+<li><a class="reference internal" href="#derivatives-with-respect-to-the-geometry">Derivatives with respect to the geometry</a></li>
+<li><a class="reference internal" href="#many-points-at-once">Many points at once</a></li>
+<li><a class="reference internal" href="#fits-of-parameters">Fits of parameters</a></li>
+<li><a class="reference internal" href="#symbols">Symbols</a></li>
+<li><a class="reference internal" href="#verification">Verification</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

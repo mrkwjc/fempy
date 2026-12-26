@@ -1,0 +1,1220 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.shapes - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <h1>Source code for fempy.shapes</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Meshes of basic shapes: lines, rectangles, boxes, disks and cylinders.</span>
+
+<span class="sd">The meshes are structured. They are built by NumPy, without gmsh:</span>
+
+<span class="sd">- :func:`line`, :func:`rectangle` and :func:`box` divide an interval, a</span>
+<span class="sd">  rectangle or a box into cells of one size.</span>
+<span class="sd">- :func:`grid` takes the grid lines themselves, such as lines graded towards a</span>
+<span class="sd">  load or a boundary.</span>
+<span class="sd">- :func:`disk` and :func:`cylinder` are O-grids, of a square core and four</span>
+<span class="sd">  curved blocks around it.</span>
+<span class="sd">- :func:`join` makes one mesh of several, such as of blocks graded in different</span>
+<span class="sd">  ways.</span>
+
+<span class="sd">The cells are filled by elements of any type of :mod:`fempy.elements`:</span>
+
+<span class="sd">- In one dimension: line2, line3 and line4.</span>
+<span class="sd">- In two dimensions: tria3, tria6, tria10, quad4, quad8 and quad9.</span>
+<span class="sd">- In three dimensions: tetr4, tetr10, tetr20, hexa8, hexa20 and hexa27.</span>
+<span class="sd">- The versions of reduced integration, such as "quad8r".</span>
+
+<span class="sd">A cell is one element of the lines, the quadrilaterals and the hexahedra. A</span>
+<span class="sd">cell of the simplex types is split into two triangles, along the diagonal from</span>
+<span class="sd">its lowest corner, or into six tetrahedra around its main diagonal. The nodes</span>
+<span class="sd">of higher order lie at equal distances on the straight lines between the</span>
+<span class="sd">corners of the cell.</span>
+
+<span class="sd">The sides of a grid are groups of nodes and of faces, named by the axes:</span>
+
+<span class="sd">====  ============  ============</span>
+<span class="sd">axis  lower side    upper side</span>
+<span class="sd">====  ============  ============</span>
+<span class="sd">x     ``"left"``    ``"right"``</span>
+<span class="sd">y     ``"bottom"``  ``"top"``</span>
+<span class="sd">z     ``"back"``    ``"front"``</span>
+<span class="sd">====  ============  ============</span>
+
+<span class="sd">The constraints and the loads are thus given on them by name, such as</span>
+<span class="sd">``Dirichlet("left")``, ``dofs(u, "left")`` and ``d.boundary["right"]``. The</span>
+<span class="sd">O-grids have the group ``"outer"``, the circle or the side surface of the</span>
+<span class="sd">cylinder.</span>
+
+<span class="sd">A map, a function of the coordinates of the nodes, bends a grid into a curved</span>
+<span class="sd">shape. It moves all the nodes, so that the elements of higher order are curved</span>
+<span class="sd">too. The groups keep the names of the sides of the grid. For example, the polar</span>
+<span class="sd">coordinates of a rectangle give a ring, whose inner circle is ``"left"``. The</span>
+<span class="sd">nodes that coincide after the map are merged with ``merge=True``, which closes</span>
+<span class="sd">a full ring at its seam (see the examples of :func:`rectangle`).</span>
+
+<span class="sd">The coordinates are computed by NumPy, so that a mesh is not made inside a</span>
+<span class="sd">transformation of JAX. For the derivatives with respect to the shape, the</span>
+<span class="sd">coordinates of a mesh are changed instead, by ``d.replace(coors=...)`` (see</span>
+<span class="sd">:class:`~fempy.domain.Domain`).</span>
+
+<span class="sd">Other shapes are meshed by gmsh (:mod:`fempy.mesh`). The meshes of other</span>
+<span class="sd">programs are read by :func:`fempy.io.read`.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">permutations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Domain</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.elements</span><span class="w"> </span><span class="kn">import</span> <span class="n">Element</span><span class="p">,</span> <span class="n">element</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"line"</span><span class="p">,</span> <span class="s2">"rectangle"</span><span class="p">,</span> <span class="s2">"box"</span><span class="p">,</span> <span class="s2">"grid"</span><span class="p">,</span> <span class="s2">"disk"</span><span class="p">,</span> <span class="s2">"cylinder"</span><span class="p">,</span> <span class="s2">"join"</span><span class="p">]</span>
+
+<span class="n">_SIDES</span> <span class="o">=</span> <span class="p">((</span><span class="s2">"left"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"bottom"</span><span class="p">,</span> <span class="s2">"top"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"back"</span><span class="p">,</span> <span class="s2">"front"</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="line">
+<a class="viewcode-back" href="../../api/generated/fempy.shapes.html#fempy.shapes.line">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">line</span><span class="p">(</span><span class="n">lx</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="s2">"line2"</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="nb">map</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">merge</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the mesh of an interval divided into elements of one length.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    lx : float, default 1.0</span>
+<span class="sd">        Length of the interval.</span>
+<span class="sd">    nx : int, default 1</span>
+<span class="sd">        Number of the elements.</span>
+<span class="sd">    etype : str or Element, default "line2"</span>
+<span class="sd">        Type of the elements, of one dimension.</span>
+<span class="sd">    origin : float, default 0.0</span>
+<span class="sd">        Coordinate of the left end.</span>
+<span class="sd">    map : callable, optional</span>
+<span class="sd">        Function that moves the nodes, such as onto a curve in the plane (see</span>
+<span class="sd">        :func:`grid`).</span>
+<span class="sd">    merge : bool, default False</span>
+<span class="sd">        Whether the nodes that coincide after the map are merged, such as those</span>
+<span class="sd">        of the ends of a closed curve.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Domain</span>
+<span class="sd">        Mesh of the interval ``[origin, origin + lx]``, with the groups</span>
+<span class="sd">        ``"left"`` and ``"right"``, its ends.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the length is not positive, the number of the elements is not a</span>
+<span class="sd">        positive integer, or the elements are not of one dimension. For the</span>
+<span class="sd">        errors of the map, see :func:`grid`.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    grid : Return a structured mesh on given grid lines.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    Four quadratic elements are placed on ``[-1, 1]``:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy import shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.line(2.0, nx=4, etype="line3", origin=-1.0)</span>
+<span class="sd">    &gt;&gt;&gt; d.nelem, d.nnode, float(d.vol)</span>
+<span class="sd">    (4, 9, 2.0)</span>
+
+<span class="sd">    A quarter of the unit circle in the plane is made by a map of the angle:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; arc = shapes.line(np.pi / 2, nx=8, etype="line3",</span>
+<span class="sd">    ...                   map=lambda t: np.c_[np.cos(t), np.sin(t)])</span>
+<span class="sd">    &gt;&gt;&gt; arc</span>
+<span class="sd">    Domain(line3, nelem=8, ndime=2)</span>
+<span class="sd">    &gt;&gt;&gt; round(float(arc.vol), 5)          # pi / 2</span>
+<span class="sd">    1.5708</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">grid</span><span class="p">(</span><span class="n">_axis</span><span class="p">(</span><span class="n">origin</span><span class="p">,</span> <span class="n">lx</span><span class="p">,</span> <span class="n">nx</span><span class="p">),</span> <span class="n">etype</span><span class="o">=</span><span class="n">etype</span><span class="p">,</span> <span class="nb">map</span><span class="o">=</span><span class="nb">map</span><span class="p">,</span> <span class="n">merge</span><span class="o">=</span><span class="n">merge</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="rectangle">
+<a class="viewcode-back" href="../../api/generated/fempy.shapes.html#fempy.shapes.rectangle">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">rectangle</span><span class="p">(</span><span class="n">lx</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">ly</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="s2">"quad4"</span><span class="p">,</span>
+              <span class="n">origin</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="nb">map</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">merge</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the mesh of a rectangle divided into cells of one size.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    lx, ly : float, default 1.0</span>
+<span class="sd">        Lengths of the sides along x and y.</span>
+<span class="sd">    nx, ny : int, optional</span>
+<span class="sd">        Numbers of the cells along x and y. By default, ``nx = 1`` and ``ny =</span>
+<span class="sd">        nx``.</span>
+<span class="sd">    etype : str or Element, default "quad4"</span>
+<span class="sd">        Type of the elements, of two dimensions. A cell holds one element or</span>
+<span class="sd">        two triangles.</span>
+<span class="sd">    origin : array_like, optional</span>
+<span class="sd">        Lower left corner, ``(x, y)``. By default, ``(0, 0)``.</span>
+<span class="sd">    map : callable, optional</span>
+<span class="sd">        Function that moves the nodes, such as the polar coordinates of a ring</span>
+<span class="sd">        (see :func:`grid`).</span>
+<span class="sd">    merge : bool, default False</span>
+<span class="sd">        Whether the nodes that coincide after the map are merged, such as those</span>
+<span class="sd">        of the seam of a full ring.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Domain</span>
+<span class="sd">        Mesh of ``nx * ny`` cells, with the groups ``"left"``, ``"right"``,</span>
+<span class="sd">        ``"bottom"`` and ``"top"``, its sides.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If a length is not positive, a number of the cells is not a positive</span>
+<span class="sd">        integer, or the elements are not of two dimensions. For the errors of</span>
+<span class="sd">        the map, see :func:`grid`.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    grid : Return a structured mesh on given grid lines.</span>
+<span class="sd">    disk : Return the mesh of a disk, without degenerate elements.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A plate of 4 x 2 elements is made:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy import shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=4, ny=2)</span>
+<span class="sd">    &gt;&gt;&gt; d</span>
+<span class="sd">    Domain(quad4, nelem=8, ndime=2)</span>
+<span class="sd">    &gt;&gt;&gt; d.nnode, float(d.vol), float(d.boundary["top"].vol)</span>
+<span class="sd">    (15, 2.0, 2.0)</span>
+
+<span class="sd">    The same cells are split into two triangles each:</span>
+
+<span class="sd">    &gt;&gt;&gt; shapes.rectangle(2.0, 1.0, nx=4, ny=2, etype="tria6").nelem</span>
+<span class="sd">    16</span>
+
+<span class="sd">    A quarter of the ring of the radii 1 and 2 is made by the polar coordinates</span>
+<span class="sd">    ``(r, theta)`` of a rectangle. The inner circle is the side ``"left"``:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; def polar(x):</span>
+<span class="sd">    ...     r, t = x[:, 0], x[:, 1]</span>
+<span class="sd">    ...     return np.c_[r * np.cos(t), r * np.sin(t)]</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(1.0, np.pi / 2, nx=4, ny=8, etype="quad9",</span>
+<span class="sd">    ...                      origin=(1.0, 0.0), map=polar)</span>
+<span class="sd">    &gt;&gt;&gt; round(float(d.vol), 4), round(3 * np.pi / 4, 4)</span>
+<span class="sd">    (2.3562, 2.3562)</span>
+<span class="sd">    &gt;&gt;&gt; round(float(d.boundary["left"].vol), 4)    # pi / 2</span>
+<span class="sd">    1.5708</span>
+
+<span class="sd">    The full ring is closed at the seam ``theta = 0, 2 pi``, where the 9 nodes</span>
+<span class="sd">    of the last grid line are merged with those of the first. Its boundary is</span>
+<span class="sd">    then the two circles only:</span>
+
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(1.0, 2 * np.pi, nx=4, ny=24, etype="quad9",</span>
+<span class="sd">    ...                      origin=(1.0, 0.0), map=polar, merge=True)</span>
+<span class="sd">    &gt;&gt;&gt; d.nnode                     # of the 9 x 49 nodes of the grid</span>
+<span class="sd">    432</span>
+<span class="sd">    &gt;&gt;&gt; bool(np.isclose(d.boundary.vol, 6 * np.pi, rtol=1e-5))</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="n">ny</span> <span class="o">=</span> <span class="n">nx</span> <span class="k">if</span> <span class="n">ny</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ny</span>
+    <span class="k">return</span> <span class="n">grid</span><span class="p">(</span><span class="n">_axis</span><span class="p">(</span><span class="n">origin</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lx</span><span class="p">,</span> <span class="n">nx</span><span class="p">),</span> <span class="n">_axis</span><span class="p">(</span><span class="n">origin</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ly</span><span class="p">,</span> <span class="n">ny</span><span class="p">),</span>
+                <span class="n">etype</span><span class="o">=</span><span class="n">etype</span><span class="p">,</span> <span class="nb">map</span><span class="o">=</span><span class="nb">map</span><span class="p">,</span> <span class="n">merge</span><span class="o">=</span><span class="n">merge</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="box">
+<a class="viewcode-back" href="../../api/generated/fempy.shapes.html#fempy.shapes.box">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">box</span><span class="p">(</span><span class="n">lx</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">ly</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">lz</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">nz</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="s2">"hexa8"</span><span class="p">,</span>
+        <span class="n">origin</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="nb">map</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">merge</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the mesh of a box divided into cells of one size.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    lx, ly, lz : float, default 1.0</span>
+<span class="sd">        Lengths of the edges along x, y and z.</span>
+<span class="sd">    nx, ny, nz : int, optional</span>
+<span class="sd">        Numbers of the cells along x, y and z. By default, ``nx = 1`` and ``ny</span>
+<span class="sd">        = nz = nx``.</span>
+<span class="sd">    etype : str or Element, default "hexa8"</span>
+<span class="sd">        Type of the elements, of three dimensions. A cell holds one element or</span>
+<span class="sd">        six tetrahedra.</span>
+<span class="sd">    origin : array_like, optional</span>
+<span class="sd">        Lowest corner, ``(x, y, z)``. By default, ``(0, 0, 0)``.</span>
+<span class="sd">    map : callable, optional</span>
+<span class="sd">        Function that moves the nodes (see :func:`grid`).</span>
+<span class="sd">    merge : bool, default False</span>
+<span class="sd">        Whether the nodes that coincide after the map are merged.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Domain</span>
+<span class="sd">        Mesh of ``nx * ny * nz`` cells, with the groups ``"left"``,</span>
+<span class="sd">        ``"right"``, ``"bottom"``, ``"top"``, ``"back"`` and ``"front"``, its</span>
+<span class="sd">        sides.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If a length is not positive, a number of the cells is not a positive</span>
+<span class="sd">        integer, or the elements are not of three dimensions. For the errors of</span>
+<span class="sd">        the map, see :func:`grid`.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    grid : Return a structured mesh on given grid lines.</span>
+<span class="sd">    cylinder : Return the mesh of a cylinder, without degenerate elements.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A block of 2 x 2 x 2 cells of six tetrahedra each is made:</span>
+
+<span class="sd">    &gt;&gt;&gt; from fempy import shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.box(1.0, 2.0, 3.0, nx=2, etype="tetr10")</span>
+<span class="sd">    &gt;&gt;&gt; d.nelem</span>
+<span class="sd">    48</span>
+<span class="sd">    &gt;&gt;&gt; round(float(d.vol), 10), round(float(d.boundary.vol), 10)</span>
+<span class="sd">    (6.0, 22.0)</span>
+<span class="sd">    &gt;&gt;&gt; sorted(d.ngroups)</span>
+<span class="sd">    ['back', 'bottom', 'front', 'left', 'right', 'top']</span>
+<span class="sd">    """</span>
+    <span class="n">ny</span> <span class="o">=</span> <span class="n">nx</span> <span class="k">if</span> <span class="n">ny</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ny</span>
+    <span class="n">nz</span> <span class="o">=</span> <span class="n">nx</span> <span class="k">if</span> <span class="n">nz</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">nz</span>
+    <span class="k">return</span> <span class="n">grid</span><span class="p">(</span><span class="n">_axis</span><span class="p">(</span><span class="n">origin</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lx</span><span class="p">,</span> <span class="n">nx</span><span class="p">),</span> <span class="n">_axis</span><span class="p">(</span><span class="n">origin</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ly</span><span class="p">,</span> <span class="n">ny</span><span class="p">),</span>
+                <span class="n">_axis</span><span class="p">(</span><span class="n">origin</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">lz</span><span class="p">,</span> <span class="n">nz</span><span class="p">),</span> <span class="n">etype</span><span class="o">=</span><span class="n">etype</span><span class="p">,</span> <span class="nb">map</span><span class="o">=</span><span class="nb">map</span><span class="p">,</span> <span class="n">merge</span><span class="o">=</span><span class="n">merge</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="grid">
+<a class="viewcode-back" href="../../api/generated/fempy.shapes.html#fempy.shapes.grid">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">map</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">merge</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return a structured mesh on given grid lines.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    x, y, z : array_like</span>
+<span class="sd">        Coordinates of the grid lines along x, y and z, each increasing and of</span>
+<span class="sd">        at least two values. A grid of one dimension takes x, a grid of two x</span>
+<span class="sd">        and y, and a grid of three all of them.</span>
+<span class="sd">    etype : str or Element, optional</span>
+<span class="sd">        Type of the elements, of the dimension of the grid. By default, line2,</span>
+<span class="sd">        quad4 or hexa8.</span>
+<span class="sd">    map : callable, optional</span>
+<span class="sd">        Function that moves the nodes. It takes their coordinates on the grid,</span>
+<span class="sd">        a NumPy array ``(nnode, ndim)``, and returns those in the mesh,</span>
+<span class="sd">        ``(nnode, ndime)``, of as many dimensions or more. The elements must</span>
+<span class="sd">        keep their orientation, that is, their Jacobians must stay positive.</span>
+<span class="sd">        This is not checked for the elements of fewer dimensions than the</span>
+<span class="sd">        space, such as of a line on a curve in the plane.</span>
+<span class="sd">    merge : bool, default False</span>
+<span class="sd">        Whether the nodes that coincide after the map are merged, as by</span>
+<span class="sd">        :func:`join`, such as those of the seam of a full ring.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Domain</span>
+<span class="sd">        Mesh, with the groups of nodes and of faces of its sides:</span>
+
+<span class="sd">        - ``"left"`` and ``"right"`` at the first and the last of x.</span>
+<span class="sd">        - ``"bottom"`` and ``"top"`` at the first and the last of y.</span>
+<span class="sd">        - ``"back"`` and ``"front"`` at the first and the last of z.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        In the following cases:</span>
+
+<span class="sd">        - The grid lines are not increasing arrays of at least two coordinates.</span>
+<span class="sd">        - The coordinates z are given without y.</span>
+<span class="sd">        - The elements are not of the dimension of the grid.</span>
+<span class="sd">        - The map returns the coordinates of another number of nodes, or it</span>
+<span class="sd">          turns an element inside out (a Jacobian is not positive).</span>
+<span class="sd">        - With ``merge``, the nodes of one element are merged, or two elements</span>
+<span class="sd">          are on the same nodes.</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If ``etype`` is neither the name of an element nor an</span>
+<span class="sd">        :class:`~fempy.elements.Element`.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    join : Return one mesh of several.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The nodes are numbered along the grid lines, those of the last axis</span>
+<span class="sd">    changing the fastest. The elements are numbered cell by cell in the same</span>
+<span class="sd">    order, the triangles or the tetrahedra of a cell one after another.</span>
+
+<span class="sd">    A map must not collapse a grid line to a point. For example, the polar</span>
+<span class="sd">    coordinates of a rectangle from ``r = 0`` put two nodes of each element of</span>
+<span class="sd">    the first column at the centre. These elements are degenerate, and with</span>
+<span class="sd">    ``merge`` they are an error. A disk is meshed by :func:`disk` instead.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A graded mesh is made, of the cells doubled along x:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import shapes</span>
+<span class="sd">    &gt;&gt;&gt; x = np.geomspace(1.0, 8.0, 4)       # 1, 2, 4, 8</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.grid(x, [0.0, 0.5, 1.0])</span>
+<span class="sd">    &gt;&gt;&gt; d</span>
+<span class="sd">    Domain(quad4, nelem=6, ndime=2)</span>
+<span class="sd">    &gt;&gt;&gt; float(d.vol), float(d.boundary["left"].vol)</span>
+<span class="sd">    (7.0, 1.0)</span>
+
+<span class="sd">    The same grid lines are used in three dimensions:</span>
+
+<span class="sd">    &gt;&gt;&gt; shapes.grid(x, [0.0, 0.5, 1.0], [0.0, 1.0], etype="hexa20")</span>
+<span class="sd">    Domain(hexa20, nelem=6, ndime=3)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">y</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">z</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"give grid lines x, (x, y) or (x, y, z)"</span><span class="p">)</span>
+    <span class="n">axes</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span> <span class="k">if</span> <span class="n">a</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">_grid</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="nb">map</span><span class="p">,</span> <span class="n">_SIDES</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="k">if</span> <span class="n">merge</span> <span class="k">else</span> <span class="n">d</span></div>
+
+
+
+<div class="viewcode-block" id="disk">
+<a class="viewcode-back" href="../../api/generated/fempy.shapes.html#fempy.shapes.disk">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">disk</span><span class="p">(</span><span class="n">r</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="s2">"quad4"</span><span class="p">,</span> <span class="n">nr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">core</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the mesh of a disk by an O-grid.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    r : float, default 1.0</span>
+<span class="sd">        Radius.</span>
+<span class="sd">    n : int, default 4</span>
+<span class="sd">        Number of the elements along a side of the square core, and thus along</span>
+<span class="sd">        a quarter of the circle.</span>
+<span class="sd">    etype : str or Element, default "quad4"</span>
+<span class="sd">        Type of the elements, of two dimensions.</span>
+<span class="sd">    nr : int, optional</span>
+<span class="sd">        Number of the elements from the core to the circle. By default, ``n //</span>
+<span class="sd">        2``, at least 1. With the default core, the elements are then of about</span>
+<span class="sd">        one size.</span>
+<span class="sd">    center : array_like, optional</span>
+<span class="sd">        Centre, ``(x, y)``. By default, ``(0, 0)``.</span>
+<span class="sd">    core : float, default 0.5</span>
+<span class="sd">        Half of the side of the core, as a fraction of the radius. It lies</span>
+<span class="sd">        between 0 and ``1 / sqrt(2)``, where the corners of the core would</span>
+<span class="sd">        reach the circle.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Domain</span>
+<span class="sd">        Mesh of ``n**2 + 4 * n * nr`` cells, with the group of nodes and of</span>
+<span class="sd">        faces ``"outer"``, the circle.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the radius is not positive, ``core`` is not between 0 and ``1 /</span>
+<span class="sd">        sqrt(2)``, the centre is not of 2 coordinates, a number of the elements</span>
+<span class="sd">        is not a positive integer, or the elements are not of two dimensions.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    cylinder : Return the mesh of a cylinder, the disk extruded.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The core is a grid of ``n x n`` cells. Each of the four blocks around it is</span>
+<span class="sd">    a grid of ``nr x n`` cells, mapped between a side of the core and a quarter</span>
+<span class="sd">    of the circle. They are joined by :func:`join`. No element degenerates, as</span>
+<span class="sd">    those of the polar coordinates do at the centre (see :func:`grid`).</span>
+
+<span class="sd">    The nodes on the circle lie on it. The edges between them are straight in</span>
+<span class="sd">    the linear elements, so that the area is that of a polygon of ``4 n``</span>
+<span class="sd">    sides. In the elements of higher order, these edges are curved.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A disk of quadratic elements is made. Its area and its circumference are</span>
+<span class="sd">    compared with the exact ones:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.disk(r=2.0, n=8, etype="quad9")</span>
+<span class="sd">    &gt;&gt;&gt; d.nelem                    # 8 x 8 in the core, 4 x 8 x 4 around</span>
+<span class="sd">    192</span>
+<span class="sd">    &gt;&gt;&gt; bool(np.isclose(d.vol, 4 * np.pi, rtol=1e-5))</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; bool(np.isclose(d.boundary["outer"].vol, 4 * np.pi, rtol=1e-5))</span>
+<span class="sd">    True</span>
+
+<span class="sd">    The linear elements give a polygon of 16 sides:</span>
+
+<span class="sd">    &gt;&gt;&gt; d = shapes.disk(r=1.0, n=4)</span>
+<span class="sd">    &gt;&gt;&gt; round(float(d.vol), 6), round(8 * float(np.sin(np.pi / 8)), 6)</span>
+<span class="sd">    (3.061467, 3.061467)</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_ogrid</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">nr</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="n">_center</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"disk"</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="cylinder">
+<a class="viewcode-back" href="../../api/generated/fempy.shapes.html#fempy.shapes.cylinder">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">cylinder</span><span class="p">(</span><span class="n">r</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">nz</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="s2">"hexa8"</span><span class="p">,</span> <span class="n">nr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+             <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">core</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the mesh of a cylinder along z, by the O-grid of a disk extruded.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    r : float, default 1.0</span>
+<span class="sd">        Radius.</span>
+<span class="sd">    h : float, default 1.0</span>
+<span class="sd">        Height.</span>
+<span class="sd">    n : int, default 4</span>
+<span class="sd">        Number of the elements along a side of the square core, and thus along</span>
+<span class="sd">        a quarter of the circle (see :func:`disk`).</span>
+<span class="sd">    nz : int, optional</span>
+<span class="sd">        Number of the layers of the elements along the height. By default,</span>
+<span class="sd">        ``round(h * n / (2 * core * r))``, at least 1, that is, layers of about</span>
+<span class="sd">        the size of the elements of the core.</span>
+<span class="sd">    etype : str or Element, default "hexa8"</span>
+<span class="sd">        Type of the elements, hexahedra.</span>
+<span class="sd">    nr : int, optional</span>
+<span class="sd">        Number of the elements from the core to the circle. By default, ``n //</span>
+<span class="sd">        2``, at least 1.</span>
+<span class="sd">    center : array_like, optional</span>
+<span class="sd">        Centre of the lower base, ``(x, y, z)``. By default, ``(0, 0, 0)``.</span>
+<span class="sd">    core : float, default 0.5</span>
+<span class="sd">        Half of the side of the core, as a fraction of the radius, between 0</span>
+<span class="sd">        and ``1 / sqrt(2)``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Domain</span>
+<span class="sd">        Mesh of ``(n**2 + 4 * n * nr) * nz`` cells, with the groups of nodes</span>
+<span class="sd">        and of faces ``"outer"``, the side surface, and ``"back"`` and</span>
+<span class="sd">        ``"front"``, the lower and the upper base.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the elements are not hexahedra, the height is not positive or the</span>
+<span class="sd">        centre is not of 3 coordinates. Also in the cases of :func:`disk`.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    disk : Return the O-grid of the cross-section.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Tetrahedra are not made, since those of the blocks would not conform where</span>
+<span class="sd">    the blocks meet. A cylinder of tetrahedra is meshed by gmsh</span>
+<span class="sd">    (:mod:`fempy.mesh`).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A cylinder of hexa20 elements is made, of 8 layers:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.cylinder(r=1.0, h=2.0, n=4, etype="hexa20")</span>
+<span class="sd">    &gt;&gt;&gt; d.nelem                    # 48 in a layer, 8 layers</span>
+<span class="sd">    384</span>
+<span class="sd">    &gt;&gt;&gt; sorted(d.ngroups)</span>
+<span class="sd">    ['back', 'front', 'outer']</span>
+<span class="sd">    &gt;&gt;&gt; bool(np.isclose(d.vol, 2 * np.pi, rtol=1e-4))</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="n">center</span> <span class="o">=</span> <span class="n">_center</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"cylinder"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">nz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">nz</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">h</span> <span class="o">/</span> <span class="n">r</span> <span class="o">*</span> <span class="n">n</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">core</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">_ogrid</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">nr</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="n">center</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span>
+                  <span class="n">center</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">_axis</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">nz</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="join">
+<a class="viewcode-back" href="../../api/generated/fempy.shapes.html#fempy.shapes.join">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="o">*</span><span class="n">domains</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return one mesh of several, with their coinciding nodes merged.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    *domains : Domain</span>
+<span class="sd">        Meshes, of one element type and of one dimension of the space, without</span>
+<span class="sd">        a measure. With one mesh, its own coinciding nodes are merged.</span>
+<span class="sd">    tol : float, default 1e-8</span>
+<span class="sd">        Distance below which nodes coincide, as a fraction of the size of all</span>
+<span class="sd">        the meshes. This size is the diagonal of the box that bounds them.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Domain</span>
+<span class="sd">        Mesh of the elements of all the domains, in their order, and of their</span>
+<span class="sd">        nodes, each of the merged ones once. The groups of one name are united.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        In the following cases:</span>
+
+<span class="sd">        - No domain is given.</span>
+<span class="sd">        - The domains differ in the type of the elements (also in its</span>
+<span class="sd">          quadrature, as quad4 and quad4r) or in the dimension of the space.</span>
+<span class="sd">        - A domain is of faces or has a measure.</span>
+<span class="sd">        - The nodes of one element are merged, or two elements are on the same</span>
+<span class="sd">          nodes, such as of a mesh joined with itself.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    grid : Return a structured mesh; its ``merge`` joins the nodes of a grid.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The nodes are merged, and the elements are not changed. The meshes must</span>
+<span class="sd">    therefore conform where they meet, with the nodes of one at those of the</span>
+<span class="sd">    other. At a hanging node, they are not connected, and their sides stay a</span>
+<span class="sd">    boundary.</span>
+
+<span class="sd">    The nodes keep their order. Of the merged ones, the first gives its number</span>
+<span class="sd">    and its coordinates. The groups of one name are united, also those of the</span>
+<span class="sd">    sides of the shapes. A side that is inside the mesh may thus be in a group</span>
+<span class="sd">    (see the examples). A measure is given to the joined mesh by</span>
+<span class="sd">    :meth:`Domain.with_measure`.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    Two squares are joined side by side:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import shapes</span>
+<span class="sd">    &gt;&gt;&gt; a = shapes.rectangle(1.0, 1.0, nx=2)</span>
+<span class="sd">    &gt;&gt;&gt; b = shapes.rectangle(1.0, 1.0, nx=2, origin=(1.0, 0.0))</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.join(a, b)</span>
+<span class="sd">    &gt;&gt;&gt; d</span>
+<span class="sd">    Domain(quad4, nelem=8, ndime=2)</span>
+<span class="sd">    &gt;&gt;&gt; a.nnode + b.nnode, d.nnode       # the 3 nodes at x = 1 merged</span>
+<span class="sd">    (18, 15)</span>
+<span class="sd">    &gt;&gt;&gt; float(d.boundary.vol)            # the sides of the 2 x 1 rectangle</span>
+<span class="sd">    6.0</span>
+
+<span class="sd">    The group ``"left"`` holds the left side of ``b`` too, at ``x = 1``. A</span>
+<span class="sd">    group of the left side of the whole is given by the coordinates:</span>
+
+<span class="sd">    &gt;&gt;&gt; np.unique(d.x["left", 0]).tolist()</span>
+<span class="sd">    [0.0, 1.0]</span>
+<span class="sd">    &gt;&gt;&gt; d = d.with_groups(ngroups={"wall": d.x[:, 0] == 0.0})</span>
+<span class="sd">    &gt;&gt;&gt; d.ngroup("wall").tolist()</span>
+<span class="sd">    [0, 1, 2]</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">domains</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"nothing to join"</span><span class="p">)</span>
+    <span class="n">etype</span> <span class="o">=</span> <span class="n">domains</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">etype</span>
+    <span class="n">ndime</span> <span class="o">=</span> <span class="n">domains</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">ndime</span>
+    <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">domains</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">etype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">etype</span> <span class="ow">or</span> <span class="n">d</span><span class="o">.</span><span class="n">ndime</span> <span class="o">!=</span> <span class="n">ndime</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"domains must have the same element type "</span>
+                             <span class="s2">"and space dimension"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">pelem</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"domains of faces cannot be joined"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">_mkind</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a domain with a measure (</span><span class="si">{</span><span class="n">d</span><span class="o">.</span><span class="n">_mkind</span><span class="si">}</span><span class="s2">) "</span>
+                             <span class="s2">"cannot be joined: join the meshes, then "</span>
+                             <span class="s2">"give it with with_measure"</span><span class="p">)</span>
+    <span class="n">coors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">coors</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">domains</span><span class="p">])</span>
+    <span class="n">offsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">([</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">nnode</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">domains</span><span class="p">])</span>
+    <span class="n">eoffsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">([</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">nelem</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">domains</span><span class="p">])</span>
+
+    <span class="c1"># merge: connected components of the pairs of close nodes</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">coo_array</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.csgraph</span><span class="w"> </span><span class="kn">import</span> <span class="n">connected_components</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">cKDTree</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">coors</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">coors</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span> <span class="k">if</span> <span class="n">coors</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="mi">0</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="n">cKDTree</span><span class="p">(</span><span class="n">coors</span><span class="p">)</span><span class="o">.</span><span class="n">query_pairs</span><span class="p">(</span><span class="n">tol</span> <span class="o">*</span> <span class="n">size</span><span class="p">,</span> <span class="n">output_type</span><span class="o">=</span><span class="s2">"ndarray"</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">coors</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">graph</span> <span class="o">=</span> <span class="n">coo_array</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)),</span> <span class="p">(</span><span class="n">pairs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">pairs</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])),</span>
+                      <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+    <span class="n">count</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="n">connected_components</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">directed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span>
+    <span class="n">first</span><span class="p">[</span><span class="n">label</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># first node of each component</span>
+
+    <span class="n">conec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">label</span><span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">conec</span> <span class="o">+</span> <span class="n">o</span><span class="p">]</span>
+                            <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">o</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">domains</span><span class="p">,</span> <span class="n">offsets</span><span class="p">)])</span>
+    <span class="n">srt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">conec</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">srt</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="n">srt</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"elements collapse: nodes of one element merged"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">srt</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">srt</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"elements coincide: two elements on the same "</span>
+                         <span class="s2">"nodes"</span><span class="p">)</span>
+    <span class="n">ngroups</span><span class="p">,</span> <span class="n">egroups</span><span class="p">,</span> <span class="n">fgroups</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{},</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">o</span><span class="p">,</span> <span class="n">eo</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">domains</span><span class="p">,</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">eoffsets</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">ids</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">ngroups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">ngroups</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">label</span><span class="p">[</span><span class="n">ids</span> <span class="o">+</span> <span class="n">o</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">ids</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">egroups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">egroups</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ids</span> <span class="o">+</span> <span class="n">eo</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">rows</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">fgroups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">fgroups</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">label</span><span class="p">[</span><span class="n">rows</span> <span class="o">+</span> <span class="n">o</span><span class="p">])</span>
+    <span class="n">ngroups</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">v</span><span class="p">))</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ngroups</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">egroups</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">egroups</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">fgroups</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">_unique_rows</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+               <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">fgroups</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="k">return</span> <span class="n">Domain</span><span class="p">(</span><span class="n">coors</span><span class="p">[</span><span class="n">first</span><span class="p">],</span> <span class="n">conec</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="n">ngroups</span><span class="o">=</span><span class="n">ngroups</span><span class="p">,</span>
+                  <span class="n">egroups</span><span class="o">=</span><span class="n">egroups</span><span class="p">,</span> <span class="n">fgroups</span><span class="o">=</span><span class="n">fgroups</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_unique_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Rows with distinct node sets (first ones kept, order kept)."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">rows</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">return_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rows</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">i</span><span class="p">)]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_center</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">shape</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The centre as an array of n coordinates, checked."""</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">n</span><span class="p">,):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the centre of a </span><span class="si">{</span><span class="n">shape</span><span class="si">}</span><span class="s2"> must be </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> "</span>
+                         <span class="sa">f</span><span class="s2">"coordinates, not of the shape </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">c</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ogrid</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">nr</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="n">center</span><span class="p">,</span> <span class="n">z</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Disk O-grid (z None) or its extrusion along the grid lines z."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">core</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"core must be in (0, 1/sqrt(2))"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">nr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">nr</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">etype</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">etype</span> <span class="o">=</span> <span class="n">element</span><span class="p">(</span><span class="n">etype</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">z</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">etype</span><span class="o">.</span><span class="n">ncoors</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cylinder of </span><span class="si">{</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: only hexahedra"</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">core</span> <span class="o">*</span> <span class="n">r</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">_axis</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>                   <span class="c1"># along the core side</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">_axis</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">nr</span><span class="p">)</span>                   <span class="c1"># from the core to the circle</span>
+    <span class="n">zs</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">z</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="n">z</span><span class="p">]</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">[(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">[(</span><span class="s2">"back"</span><span class="p">,</span> <span class="s2">"front"</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">block</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">c</span><span class="p">,</span> <span class="n">si</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">m</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+            <span class="n">t</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">1</span><span class="p">],</span> <span class="n">x</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:</span><span class="mi">2</span><span class="p">]</span>
+            <span class="n">q</span> <span class="o">=</span> <span class="n">s</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">4</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">a</span><span class="p">),</span> <span class="n">a</span> <span class="o">*</span> <span class="n">s</span><span class="p">]</span> <span class="o">+</span> \
+                <span class="n">t</span> <span class="o">*</span> <span class="n">r</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">q</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">q</span><span class="p">)]</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">p</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">c</span><span class="p">,</span> <span class="n">si</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="n">si</span><span class="p">,</span> <span class="n">c</span><span class="p">]])</span> <span class="o">+</span> <span class="n">center</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">x</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">:]]</span>
+        <span class="k">return</span> <span class="n">_grid</span><span class="p">([</span><span class="n">t</span><span class="p">,</span> <span class="n">s</span><span class="p">]</span> <span class="o">+</span> <span class="n">zs</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="p">[(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"outer"</span><span class="p">)]</span> <span class="o">+</span> <span class="n">names</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+
+    <span class="n">core_</span> <span class="o">=</span> <span class="n">_grid</span><span class="p">([</span><span class="n">a</span> <span class="o">*</span> <span class="n">s</span><span class="p">,</span> <span class="n">a</span> <span class="o">*</span> <span class="n">s</span><span class="p">]</span> <span class="o">+</span> <span class="n">zs</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span>
+                  <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">x</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">center</span><span class="p">,</span> <span class="n">x</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">:]],</span> <span class="n">names</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">join</span><span class="p">(</span><span class="n">core_</span><span class="p">,</span> <span class="o">*</span><span class="p">[</span><span class="n">block</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_grid</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="nb">map</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Grid mesh (see 'grid'); names[k] = (low, high) names of the sides of</span>
+<span class="sd">    axis k (None: no group).</span>
+<span class="sd">    """</span>
+    <span class="n">axes</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">axes</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"give grid lines x, (x, y) or (x, y, z)"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">a</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"grid lines must be increasing 1D arrays "</span>
+                             <span class="s2">"of at least 2 coordinates"</span><span class="p">)</span>
+    <span class="n">dim</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">axes</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">etype</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">etype</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"line2"</span><span class="p">,</span> <span class="s2">"quad4"</span><span class="p">,</span> <span class="s2">"hexa8"</span><span class="p">)[</span><span class="n">dim</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">etype</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">etype</span> <span class="o">=</span> <span class="n">element</span><span class="p">(</span><span class="n">etype</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">etype</span><span class="p">,</span> <span class="n">Element</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"etype must be an element name or an Element"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">etype</span><span class="o">.</span><span class="n">ndime</span> <span class="o">!=</span> <span class="n">dim</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> elements on a </span><span class="si">{</span><span class="n">dim</span><span class="si">}</span><span class="s2">D grid"</span><span class="p">)</span>
+
+    <span class="c1"># element nodes as integer offsets on a lattice p times finer than</span>
+    <span class="c1"># the grid, relative to the lowest corner of a cell: (nsub, nnode, dim)</span>
+    <span class="n">local</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">_local</span><span class="p">(</span><span class="n">etype</span><span class="p">)</span>
+    <span class="n">ncell</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">size</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">]</span>
+    <span class="n">shape</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="o">*</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ncell</span><span class="p">]</span>
+    <span class="n">cells</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ncell</span><span class="p">],</span>
+                                 <span class="n">indexing</span><span class="o">=</span><span class="s2">"ij"</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dim</span><span class="p">)</span>
+    <span class="n">lattice</span> <span class="o">=</span> <span class="p">(</span><span class="n">cells</span> <span class="o">*</span> <span class="n">p</span> <span class="o">+</span> <span class="n">local</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">etype</span><span class="o">.</span><span class="n">nnode</span><span class="p">,</span> <span class="n">dim</span><span class="p">)</span>
+    <span class="n">conec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ravel_multi_index</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">lattice</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="n">shape</span><span class="p">)</span>
+
+    <span class="c1"># keep the nodes used by the elements (not e.g. centres for quad8)</span>
+    <span class="n">used</span><span class="p">,</span> <span class="n">conec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">conec</span><span class="p">,</span> <span class="n">return_inverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">conec</span> <span class="o">=</span> <span class="n">conec</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">etype</span><span class="o">.</span><span class="n">nnode</span><span class="p">)</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unravel_index</span><span class="p">(</span><span class="n">used</span><span class="p">,</span> <span class="n">shape</span><span class="p">)</span>  <span class="c1"># lattice index of the nodes</span>
+    <span class="n">coors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">_fine</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">p</span><span class="p">)[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">index</span><span class="p">)],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">map</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">coors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">coors</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">coors</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">coors</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">used</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"map must return coordinates (N, ndime)"</span><span class="p">)</span>
+
+    <span class="n">ngroups</span><span class="p">,</span> <span class="n">fgroups</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+    <span class="n">faces</span> <span class="o">=</span> <span class="n">etype</span><span class="o">.</span><span class="n">faces</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">last</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">shape</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">at</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">last</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">on</span> <span class="o">=</span> <span class="n">i</span> <span class="o">==</span> <span class="n">at</span>
+            <span class="n">ngroups</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">on</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">faces</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">rows</span> <span class="o">=</span> <span class="n">conec</span><span class="p">[:,</span> <span class="n">faces</span><span class="p">]</span>  <span class="c1"># (nelem, nfaces, nbnode)</span>
+                <span class="n">fgroups</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="n">on</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">Domain</span><span class="p">(</span><span class="n">coors</span><span class="p">,</span> <span class="n">conec</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="n">ngroups</span><span class="o">=</span><span class="n">ngroups</span><span class="p">,</span> <span class="n">fgroups</span><span class="o">=</span><span class="n">fgroups</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_axis</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">length</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n</span> <span class="ow">or</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"numbers of cells must be positive integers"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">x0</span> <span class="o">+</span> <span class="n">length</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fine</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Grid lines a refined p times (straight between the lines)."""</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">/</span> <span class="n">p</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[(</span><span class="n">a</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">a</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">a</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_local</span><span class="p">(</span><span class="n">etype</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Element nodes as lattice offsets in a cell, (nsub, nnode, dim), and</span>
+<span class="sd">    the lattice refinement p (nsub = 1 for cubes, dim! for simplices).</span>
+<span class="sd">    """</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">etype</span><span class="o">.</span><span class="n">ncoors</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">dim</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">cube</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">cube</span><span class="p">:</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># simplices with vertices on the cell corners 0, .., (1, .., 1):</span>
+        <span class="c1"># each axis order gives one, oriented by its determinant</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">order</span> <span class="ow">in</span> <span class="n">permutations</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">dim</span><span class="p">)):</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">dim</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dim</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">order</span><span class="p">):</span>
+                <span class="n">v</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:,</span> <span class="n">ax</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">-</span> <span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">v</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]</span> <span class="o">=</span> <span class="n">v</span><span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]</span>
+            <span class="n">ref</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">c</span> <span class="o">@</span> <span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">-</span> <span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">):</span>
+        <span class="n">lat</span> <span class="o">=</span> <span class="n">ref</span> <span class="o">*</span> <span class="n">p</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">lat</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">lat</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="n">p</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cannot place </span><span class="si">{</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> nodes on a lattice"</span><span class="p">)</span>
+</pre></div>
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

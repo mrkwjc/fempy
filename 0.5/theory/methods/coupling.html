@@ -1,0 +1,1270 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="11. Time integration" href="time-integration.html"><link rel="prev" title="9. Freezing" href="../laws/freezing.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>10. Coupled fields - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">Theory</a><input aria-label="Toggle navigation of Theory" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/theory/methods/coupling.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section class="tex2jax_ignore mathjax_ignore" id="coupled-fields">
+<h1><span class="section-number">10. </span>Coupled fields<a class="headerlink" href="#coupled-fields" title="Link to this heading">¶</a></h1>
+<p>Many problems involve several fields which act on each other. A change
+of the temperature, for example, causes a thermal strain of a solid, and
+the resulting strain may in turn change the conductivity. In a saturated
+soil, the pore pressure carries a part of the load. At the same time,
+the strain of the skeleton changes the volume of the pores, which drives
+the flow of the water. Other examples are the freezing of porous
+materials and the gradient damage, in which the damage of a solid is
+driven by a nonlocal strain solved as a separate field. In fempy, such
+problems are described by <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.Coupled" title="fempy.coupling.Coupled"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coupled</span></code></a>. It joins the
+physics models of several fields on one domain by the names of their
+fields.</p>
+<p>The fields act on each other in two ways. First, the laws and the
+coefficients of one physics may depend on the other fields. They are
+then written as an <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.of" title="fempy.materials.of"><code class="xref py py-class docutils literal notranslate"><span class="pre">of</span></code></a>. Second, an <em>effect</em>
+adds to one physics a term which depends on another field, e.g. the
+thermal strain of a solid or the volume change of the skeleton in the
+balance of the pore water. In what follows, the fields and their
+dependencies are described first. Then the effects are presented, and
+Biot’s consolidation is given as an example. Next, the staggered scheme
+is described, including the relaxation of its iterations and the
+fixed-stress split. Finally, the monolithic scheme is presented. The
+notation follows <a class="reference internal" href="../notation.html"><span class="std std-doc">Notation and conventions</span></a>, and the
+weak forms of the physics are given in <a class="reference internal" href="discretization.html"><span class="std std-doc">Weak form and
+discretization</span></a> and in <a class="reference internal" href="../laws/diffusion.html#balance-equation"><span class="std std-ref">Diffusion and
+storage</span></a>.</p>
+<section id="fields-and-their-dependencies">
+<h2>Fields and their dependencies<a class="headerlink" href="#fields-and-their-dependencies" title="Link to this heading">¶</a></h2>
+<p>Let us consider the fields <span class="math notranslate nohighlight">\(\mathbf{u}_1, \dots, \mathbf{u}_N\)</span> on one
+domain <span class="math notranslate nohighlight">\(\Omega\)</span>, e.g. the temperature <span class="math notranslate nohighlight">\(T\)</span>, the displacement <span class="math notranslate nohighlight">\(\mathbf{u}\)</span>
+and the pore pressure <span class="math notranslate nohighlight">\(p\)</span>. Each field is either solved by its physics
+model or prescribed. A prescribed field is given by its nodal values, by
+a number or by a function of the time, e.g. a measured temperature.
+After the discretization described in <a class="reference internal" href="discretization.html#residual-and-tangent"><span class="std std-ref">Weak form and
+discretization</span></a>, each solved
+field satisfies its own system of equations. This system depends on the
+other fields, and it is written as follows:</p>
+<div class="math-wrapper docutils container" id="equation-cp-system">
+<div class="math notranslate nohighlight" id="equation-cp-system">
+<span class="eqno">(10.1)<a class="headerlink" href="#equation-cp-system" title="Link to this equation">¶</a></span>\[\mathbf{r}_i(\mathbf{u}_i; \, \mathbf{u}_j, \, j \ne i) = \mathbf{0}, \qquad i = 1, \dots, N,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{r}_i\)</span> is the residual of a step of the <span class="math notranslate nohighlight">\(i\)</span>-th physics. It
+includes the terms of the rates discretized in time.</p>
+<p>The dependence on the other fields arises at the Gauss points. A law, a
+coefficient or an effect reads a <em>source</em> by its name. The sources are
+the value of a field, e.g. “T”, the gradient of a scalar field,
+“T.grad”, and the strain of a displacement, “u.strain”. In addition, a
+source may be an entry of the state of the law of another physics, e.g.
+the ice saturation “T.ice” of a freezing soil or the plastic strain
+“u.plastic_strain”. Finally, “x” and “t” denote the position and the
+time. For example, the law <code class="docutils literal notranslate"><span class="pre">of(&quot;T&quot;,</span> <span class="pre">lambda</span> <span class="pre">T:</span> <span class="pre">Elastic(isotropic(E(T),</span> <span class="pre">nu)))</span></code> gives a solid whose modulus depends on the temperature. A law may
+also read its own field, e.g. a conductivity <span class="math notranslate nohighlight">\(k(T)\)</span> in the heat
+equation. Its tangent then includes this dependence.</p>
+<p>All the fields share one domain and one measure. However, the domain of
+a field may be the linear domain of the others (<a class="reference internal" href="../../api/generated/fempy.domain.html#fempy.domain.Domain.linear" title="fempy.domain.Domain.linear"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Domain.linear</span></code></a>), e.g. for a pressure which is linear in
+the elements of a quadratic displacement. These are the Taylor-Hood
+elements<a class="footnote-reference brackets" href="#footcite-taylor1973" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, described in <a class="reference internal" href="discretization.html#elements"><span class="std std-ref">Weak form and
+discretization</span></a>.</p>
+<p>The sources determine the order of the solution in a step. Let us say
+that the field <span class="math notranslate nohighlight">\(i\)</span> depends on the field <span class="math notranslate nohighlight">\(j\)</span> if <span class="math notranslate nohighlight">\(\mathbf{r}_i\)</span> reads
+<span class="math notranslate nohighlight">\(\mathbf{u}_j\)</span>. If no fields depend on each other, the coupling is
+<em>one-way</em>. For example, the temperature acts on the displacement through
+the thermal strain, but not the other way. The fields are then solved
+once in each step, in the order of their dependencies. Each of them
+reads the values of the others at the end of the step, so that no error
+of the coupling remains. Otherwise, some fields form a <em>cycle</em>, i.e.
+they depend on each other through a chain of sources. The cycles are
+found as the strongly connected components of the graph of the
+dependencies. The fields of a cycle are solved together by one of the
+two schemes described below. The fields ahead of the cycle are solved
+once before it. In the monolithic scheme, the fields after the cycle are
+solved once after it, while in the staggered scheme they are included in
+its iterations.</p>
+<p>For example, let us consider a consolidating soil which is heated. The
+temperature acts on the displacement, and the pressure and the
+displacement act on each other. In addition, let a species diffuse with
+a diffusivity which depends on the strain. The units solved in turn are
+then <span class="math notranslate nohighlight">\(T\)</span>, the cycle <span class="math notranslate nohighlight">\((p, \mathbf{u})\)</span> and the concentration <span class="math notranslate nohighlight">\(c\)</span>. They
+are given by the attribute <code class="docutils literal notranslate"><span class="pre">units</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.Coupled" title="fempy.coupling.Coupled"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coupled</span></code></a>,
+together with the order of the solution, <code class="docutils literal notranslate"><span class="pre">order</span></code>, and the presence of a
+cycle, <code class="docutils literal notranslate"><span class="pre">cyclic</span></code>.</p>
+</section>
+<section id="effects">
+<h2>Effects<a class="headerlink" href="#effects" title="Link to this heading">¶</a></h2>
+<p>An effect adds to one physics a term which depends on another field. It
+names the field on which it acts and the fields which it reads. Its
+parameters, e.g. the coefficient of the thermal expansion, are entries
+of the <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Material" title="fempy.materials.Material"><code class="xref py py-class docutils literal notranslate"><span class="pre">Material</span></code></a> of each element group, next to
+the laws. The values given to the effect itself are used for the groups
+whose materials do not have them. The effects are given to
+<a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.Coupled" title="fempy.coupling.Coupled"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coupled</span></code></a>, or to a single model by
+<a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Model.with_effects" title="fempy.model.Model.with_effects"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Model.with_effects</span></code></a>. The effects
+on a solid modify its strain and its stress, and the effects on a
+diffusion add terms to its content.</p>
+<section id="strains-and-stresses-of-a-solid">
+<h3>Strains and stresses of a solid<a class="headerlink" href="#strains-and-stresses-of-a-solid" title="Link to this heading">¶</a></h3>
+<p>Let <span class="math notranslate nohighlight">\(\hat{\boldsymbol{\sigma}}\)</span> denote the stress given by the law of a
+solid as a function of the strain and of the state. With the effects,
+the stress at a Gauss point is given by:</p>
+<div class="math-wrapper docutils container" id="equation-cp-stress">
+<div class="math notranslate nohighlight" id="equation-cp-stress">
+<span class="eqno">(10.2)<a class="headerlink" href="#equation-cp-stress" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \hat{\boldsymbol{\sigma}}\Big(\boldsymbol{\varepsilon} - \sum_k \boldsymbol{\varepsilon}^*_k\Big) - b \sum_l \chi_l \, p_l \, \mathbf{I},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}^*_k\)</span> are the <em>eigenstrains</em>, i.e. the
+strains of the free material. The last term is the stress of the pore
+pressures <span class="math notranslate nohighlight">\(p_l\)</span>, with their weights <span class="math notranslate nohighlight">\(\chi_l\)</span> and Biot’s coefficient <span class="math notranslate nohighlight">\(b\)</span>.
+Thus the law receives the strain without the eigenstrains, and a body
+free to deform is not stressed by them. The pressures are positive in
+compression, as described in <a class="reference internal" href="../notation.html#strain-and-stress"><span class="std std-ref">Notation and
+conventions</span></a>. It should be noted that
+<span class="math notranslate nohighlight">\(p\)</span> denotes here a pore pressure, and not the mean stress of Eq.
+<a class="reference internal" href="../notation.html#equation-eq-mean-stress">(1.5)</a>.</p>
+<p>The thermal and the hygral strains are given by:</p>
+<div class="math-wrapper docutils container" id="equation-cp-expansion">
+<div class="math notranslate nohighlight" id="equation-cp-expansion">
+<span class="eqno">(10.3)<a class="headerlink" href="#equation-cp-expansion" title="Link to this equation">¶</a></span>\[\boldsymbol{\varepsilon}^*_T = \boldsymbol{\alpha} \, (T - T_0),
+\qquad
+\boldsymbol{\varepsilon}^*_w = \boldsymbol{\beta} \, (w - w_0),\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol{\alpha}\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{\beta}\)</span> are the
+coefficients of the linear expansion due to the temperature <span class="math notranslate nohighlight">\(T\)</span> and the
+moisture <span class="math notranslate nohighlight">\(w\)</span>. The values without the strain are <span class="math notranslate nohighlight">\(T_0\)</span> and <span class="math notranslate nohighlight">\(w_0\)</span>. For an
+isotropic material, the coefficients are numbers times the unit tensor.
+They are added by <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.ThermalExpansion" title="fempy.coupling.ThermalExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">ThermalExpansion</span></code></a> and
+<a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.HygroExpansion" title="fempy.coupling.HygroExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">HygroExpansion</span></code></a>. The coefficients may also
+depend on the temperature itself. They are then the mean coefficients
+between <span class="math notranslate nohighlight">\(T_0\)</span> and <span class="math notranslate nohighlight">\(T\)</span>, i.e. the secant ones. In plane strain, the strain
+out of the plane is held. A plate heated by <span class="math notranslate nohighlight">\(\Delta T\)</span> and free in its
+plane then expands by <span class="math notranslate nohighlight">\((1 + \nu) \, \alpha \, \Delta T\)</span> in the plane,
+and the stress <span class="math notranslate nohighlight">\(\sigma_{zz} = -E \, \alpha \, \Delta T\)</span> keeps its
+thickness.</p>
+<p>The initial stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_0\)</span> of a solid, e.g. that of the
+ground before a construction, is also introduced as an eigenstrain. It
+is given by <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}^* = -\mathbb{C}^{-1} :
+\boldsymbol{\sigma}_0\)</span>, where <span class="math notranslate nohighlight">\(\mathbb{C}\)</span> is the elastic stiffness of
+the law. For a plastic law, the stress is then given by:</p>
+<div class="math-wrapper docutils container" id="equation-cp-initial">
+<div class="math notranslate nohighlight" id="equation-cp-initial">
+<span class="eqno">(10.4)<a class="headerlink" href="#equation-cp-initial" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \boldsymbol{\sigma}_0 + \mathbb{C} : (\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_p),\]</div>
+</div>
+<p>where the strain <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}\)</span> and the plastic strain
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_p\)</span> are measured from the initial state. A
+yield condition is thus checked for the whole stress. The initial stress
+is added by <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.InitialStress" title="fempy.coupling.InitialStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">InitialStress</span></code></a>, and the stress in
+level ground is given by <a class="reference internal" href="../../api/generated/fempy.geomechanics.html#fempy.geomechanics.geostatic" title="fempy.geomechanics.geostatic"><code class="xref py py-func docutils literal notranslate"><span class="pre">geostatic()</span></code></a>. The
+stiffness is found in <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Elastic" title="fempy.materials.Elastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Elastic</span></code></a> and in the laws
+made of it, e.g. <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a> and
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Damage" title="fempy.materials.Damage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Damage</span></code></a>. The latter degrades the initial stress
+as well, and a viscoelastic law relaxes it. A stress in equilibrium with
+the loads at the start leaves the body at rest.</p>
+<p>The stress of the pore pressures is added by
+<a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.EffectiveStress" title="fempy.coupling.EffectiveStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">EffectiveStress</span></code></a>. The law of the solid then
+gives the effective stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}'\)</span>, and Eq.
+<a class="reference internal" href="#equation-cp-stress">(10.2)</a> gives the total stress, which is the result “stress”. A
+yield condition is thus checked for the effective stress. A single
+pressure has the weight <span class="math notranslate nohighlight">\(\chi = 1\)</span>. Several pressures describe the pores
+filled with more than one phase. For example, the weight <span class="math notranslate nohighlight">\(\chi(S_e)\)</span> of
+the effective saturation gives the effective stress of Bishop for an
+unsaturated soil<a class="footnote-reference brackets" href="#footcite-bishop1963" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. Similarly, the pressures of
+the liquid and of the ice, weighted by their saturations, give the
+stress of a freezing soil, as described in
+<a class="reference internal" href="../laws/freezing.html#water-content-of-freezing-pores"><span class="std std-ref">Freezing</span></a>.
+Together with an <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.InitialStress" title="fempy.coupling.InitialStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">InitialStress</span></code></a>, the initial
+stress is the effective one.</p>
+</section>
+<section id="content-of-a-diffusion">
+<h3>Content of a diffusion<a class="headerlink" href="#content-of-a-diffusion" title="Link to this heading">¶</a></h3>
+<p>The effects on a diffusion add terms to the content <span class="math notranslate nohighlight">\(m\)</span> of Eq.
+<a class="reference internal" href="../laws/diffusion.html#equation-df-balance">(8.1)</a>. Let <span class="math notranslate nohighlight">\(m_0\)</span> denote the content of the physics itself. It
+is either <span class="math notranslate nohighlight">\(C \phi\)</span>, with the capacity <span class="math notranslate nohighlight">\(C\)</span> and the potential <span class="math notranslate nohighlight">\(\phi\)</span>, or
+the content of a storage law. With the effects, the content is given by:</p>
+<div class="math-wrapper docutils container" id="equation-cp-content">
+<div class="math notranslate nohighlight" id="equation-cp-content">
+<span class="eqno">(10.5)<a class="headerlink" href="#equation-cp-content" title="Link to this equation">¶</a></span>\[m = m_0(\phi) + \sum_k m_k,\]</div>
+</div>
+<p>where the terms <span class="math notranslate nohighlight">\(m_k\)</span> depend on the other fields, on the state of their
+laws, on the position and on the time. The term <span class="math notranslate nohighlight">\(b \operatorname{tr}
+\boldsymbol{\varepsilon}\)</span> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.BiotStorage" title="fempy.coupling.BiotStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">BiotStorage</span></code></a> is the
+volume of the pores which the strain of the solid opens. Any other term
+is given as a function by <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.Content" title="fempy.coupling.Content"><code class="xref py py-class docutils literal notranslate"><span class="pre">Content</span></code></a>, e.g. the
+thermal expansion of the pore water. The terms of freezing pores are
+given by <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a>, as described in
+<a class="reference internal" href="../laws/freezing.html#water-content-of-freezing-pores"><span class="std std-ref">Freezing</span></a>.</p>
+<p>The rate of each term is computed from its values at the steps, as for a
+storage law (see <a class="reference internal" href="../laws/diffusion.html#capacity-and-storage"><span class="std std-ref">Diffusion and
+storage</span></a>). In a step of the
+backward Euler method, the transient term of Eq. <a class="reference internal" href="../laws/diffusion.html#equation-df-content-step">(8.7)</a>
+is thus <span class="math notranslate nohighlight">\((m - m_n) / \Delta t\)</span>, where the terms <span class="math notranslate nohighlight">\(m_k\)</span> are evaluated at
+the end and at the start of the step. As a result, the content, e.g. the
+volume of the water, is conserved exactly, also for the terms which are
+nonlinear in the fields.</p>
+</section>
+<section id="biot-s-consolidation">
+<span id="biots-consolidation"></span><h3>Biot’s consolidation<a class="headerlink" href="#biot-s-consolidation" title="Link to this heading">¶</a></h3>
+<p>Let us consider a saturated porous medium with the displacement
+<span class="math notranslate nohighlight">\(\mathbf{u}\)</span> of the skeleton and the pore pressure <span class="math notranslate nohighlight">\(p\)</span>. The effective
+stress of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.EffectiveStress" title="fempy.coupling.EffectiveStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">EffectiveStress</span></code></a> and the term of
+<a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.BiotStorage" title="fempy.coupling.BiotStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">BiotStorage</span></code></a> then give Biot’s theory of
+consolidation<a class="footnote-reference brackets" href="#footcite-biot1941" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. Its equations are the equilibrium
+of the mixture and the balance of the pore fluid, given by:</p>
+<div class="math-wrapper docutils container" id="equation-cp-biot">
+<div class="math notranslate nohighlight" id="equation-cp-biot">
+<span class="eqno">(10.6)<a class="headerlink" href="#equation-cp-biot" title="Link to this equation">¶</a></span>\[\nabla \cdot (\boldsymbol{\sigma}' - b \, p \, \mathbf{I}) + \rho \, \mathbf{g} = \mathbf{0},
+\qquad
+\frac{\partial}{\partial t} \left( b \operatorname{tr} \boldsymbol{\varepsilon} + S \, p \right) + \nabla \cdot \mathbf{q} = f,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\rho \, \mathbf{g}\)</span> is the weight per unit volume, <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>
+is the flux of Darcy’s law <a class="reference internal" href="../laws/diffusion.html#equation-df-darcy">(8.5)</a> and <span class="math notranslate nohighlight">\(f\)</span> is the source per unit
+volume. The storage coefficient <span class="math notranslate nohighlight">\(S\)</span>, i.e. the inverse of Biot’s modulus,
+is due to the compressibility of the fluid and of the grains. In fempy,
+<span class="math notranslate nohighlight">\(S\)</span> is the <code class="docutils literal notranslate"><span class="pre">storage</span></code> of the material, i.e. the capacity of
+<a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Flow" title="fempy.model.Flow"><code class="xref py py-class docutils literal notranslate"><span class="pre">Flow</span></code></a>. The pressure is either the excess pressure,
+which is zero at the start, or the total one. In the first case, the
+hydrostatic pressure balances the buoyancy, and <span class="math notranslate nohighlight">\(\rho \, \mathbf{g}\)</span> is
+the buoyant weight. In the second case, it is the saturated weight, and
+the weight of the water enters Darcy’s law.</p>
+<p>In one dimension, the equations reduce to Terzaghi’s
+theory<a class="footnote-reference brackets" href="#footcite-terzaghi1943" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. Let us consider a column of the height
+<span class="math notranslate nohighlight">\(H\)</span>, which is held laterally and drained at its top. At <span class="math notranslate nohighlight">\(t = 0\)</span>, it is
+loaded at the top by the pressure <span class="math notranslate nohighlight">\(P\)</span>. At the first instant, the fluid
+has no time to flow, and the response is <em>undrained</em>. Next, the excess
+pressure dissipates according to the equation <span class="math notranslate nohighlight">\(\partial p / \partial t =
+c_v \, \partial^2 p / \partial z^2\)</span>, where <span class="math notranslate nohighlight">\(z\)</span> is the coordinate along
+the column. The initial pressure and the <em>coefficient of consolidation</em>
+are given by:</p>
+<div class="math-wrapper docutils container" id="equation-cp-terzaghi">
+<div class="math notranslate nohighlight" id="equation-cp-terzaghi">
+<span class="eqno">(10.7)<a class="headerlink" href="#equation-cp-terzaghi" title="Link to this equation">¶</a></span>\[p_0 = \frac{b \, P}{b^2 + S \, M_{oed}},
+\qquad
+c_v = \frac{k}{S + b^2 / M_{oed}},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(M_{oed} = \lambda + 2 \mu\)</span> is the modulus of the compression in
+one direction and <span class="math notranslate nohighlight">\(k\)</span> is the conductivity of Darcy’s law, i.e. the
+permeability divided by the viscosity of the fluid. The settlement grows
+from the undrained value <span class="math notranslate nohighlight">\((P - b \, p_0) \, H / M_{oed}\)</span> to the final
+value <span class="math notranslate nohighlight">\(P \, H / M_{oed}\)</span>. For incompressible constituents, i.e. <span class="math notranslate nohighlight">\(S = 0\)</span>
+and <span class="math notranslate nohighlight">\(b = 1\)</span>, the pressure <span class="math notranslate nohighlight">\(p_0 = P\)</span> carries the whole load at first, and
+<span class="math notranslate nohighlight">\(c_v = k \, M_{oed}\)</span>. Half of the consolidation then takes place at the
+time <span class="math notranslate nohighlight">\(t = 0.197 \, H^2 / c_v\)</span>.</p>
+<p>In the undrained limit, i.e. for a fluid of low compressibility with a
+low permeability or with short steps, the pressure acts as a Lagrange
+multiplier of the constraint on the volume. The problem then has the
+structure of incompressible elasticity. With equal orders of
+interpolation of the displacement and of the pressure, the pressure is
+not stable, and the load computed on a coarse mesh is far from the
+converged one. The Taylor-Hood elements are therefore used, i.e. a
+pressure on <a class="reference internal" href="../../api/generated/fempy.domain.html#fempy.domain.Domain.linear" title="fempy.domain.Domain.linear"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Domain.linear</span></code></a> with a
+quadratic displacement.</p>
+<p>The symbols of the effects correspond to fempy as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\alpha}\)</span>, <span class="math notranslate nohighlight">\(T_0\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>, <code class="docutils literal notranslate"><span class="pre">T0</span></code>; <code class="docutils literal notranslate"><span class="pre">ThermalExpansion(u,</span> <span class="pre">T,</span> <span class="pre">T0)</span></code></p></td>
+<td><p>the coefficient of the thermal expansion (a number or a <span class="math notranslate nohighlight">\(3 \times 3\)</span> tensor) and the temperature without the thermal strain</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\beta}\)</span>, <span class="math notranslate nohighlight">\(w_0\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">beta</span></code>, <code class="docutils literal notranslate"><span class="pre">w0</span></code>; <code class="docutils literal notranslate"><span class="pre">HygroExpansion(u,</span> <span class="pre">w,</span> <span class="pre">w0)</span></code></p></td>
+<td><p>the coefficient of the hygral expansion and the moisture without the hygral strain</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_0\)</span>, <span class="math notranslate nohighlight">\(\mathbb{C}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sigma0</span></code>, <code class="docutils literal notranslate"><span class="pre">C</span></code>; <code class="docutils literal notranslate"><span class="pre">InitialStress(sigma0,</span> <span class="pre">u,</span> <span class="pre">C)</span></code></p></td>
+<td><p>the initial stress and the elastic stiffness (by default that of the solid law)</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(b\)</span>, <span class="math notranslate nohighlight">\(p_l\)</span>, <span class="math notranslate nohighlight">\(\chi_l\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">biot</span></code>; <code class="docutils literal notranslate"><span class="pre">EffectiveStress(u,</span> <span class="pre">p,</span> <span class="pre">biot)</span></code></p></td>
+<td><p>Biot’s coefficient, the pressures and their weights (<code class="docutils literal notranslate"><span class="pre">p</span></code> a name, or a dict <code class="docutils literal notranslate"><span class="pre">{pressure:</span> <span class="pre">weight}</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(b \operatorname{tr} \boldsymbol{\varepsilon}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BiotStorage(p,</span> <span class="pre">u,</span> <span class="pre">biot,</span> <span class="pre">fixed_stress)</span></code></p></td>
+<td><p>the volume of the pores opened by the strain</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(m_k\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Content(on,</span> <span class="pre">value)</span></code></p></td>
+<td><p>a term of the content, an <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.of" title="fempy.materials.of"><code class="xref py py-class docutils literal notranslate"><span class="pre">of</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(S\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">storage</span></code></p></td>
+<td><p>the storage coefficient, the capacity of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Flow" title="fempy.model.Flow"><code class="xref py py-class docutils literal notranslate"><span class="pre">Flow</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The names in the first column of fempy are the entries of the materials,
+and the values given to the effects are their defaults.</p>
+</section>
+</section>
+<section id="staggered-scheme">
+<h2>Staggered scheme<a class="headerlink" href="#staggered-scheme" title="Link to this heading">¶</a></h2>
+<p>In the staggered scheme, which is the default, the fields of a cycle are
+solved in turn, each with the last values of the others. Let the
+superscript <span class="math notranslate nohighlight">\(k\)</span> denote the iteration. One pass through the <span class="math notranslate nohighlight">\(n\)</span> fields of
+the cycle, called a <em>sweep</em>, is given by:</p>
+<div class="math-wrapper docutils container" id="equation-cp-sweep">
+<div class="math notranslate nohighlight" id="equation-cp-sweep">
+<span class="eqno">(10.8)<a class="headerlink" href="#equation-cp-sweep" title="Link to this equation">¶</a></span>\[\mathbf{r}_i\big(\mathbf{u}_i^{k+1}; \, \mathbf{u}_j^{k+1}, \, j &lt; i; \, \mathbf{u}_j^{k}, \, j &gt; i\big) = \mathbf{0}, \qquad i = 1, \dots, n.\]</div>
+</div>
+<p>Each field is thus solved by its own model, with its own integrator and
+solver, e.g. BDF for the pressure and Static for the displacement. Each
+solution is a step from <span class="math notranslate nohighlight">\(t_n\)</span> to <span class="math notranslate nohighlight">\(t_{n+1}\)</span> with the state of the law at
+<span class="math notranslate nohighlight">\(t_n\)</span>. The sweeps are repeated until no field changes by more than the
+tolerance <code class="docutils literal notranslate"><span class="pre">tol</span></code> relative to its magnitude, i.e. until:</p>
+<div class="math-wrapper docutils container" id="equation-cp-change">
+<div class="math notranslate nohighlight" id="equation-cp-change">
+<span class="eqno">(10.9)<a class="headerlink" href="#equation-cp-change" title="Link to this equation">¶</a></span>\[\max_i \frac{\| \mathbf{u}_i^{k+1} - \mathbf{u}_i^{k} \|_\infty}{\| \mathbf{u}_i^{k+1} \|_\infty} \le \text{tol},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\| \cdot \|_\infty\)</span> is the largest absolute value of the nodal
+values. Two kinds of changes are not counted. First, if the values of a
+field at the start of its solution already pass the test of Newton’s
+method, its change is below the accuracy of the solution. Second, a
+change at the level of round-off of the largest magnitude of the field
+over the steps is ignored. The latter occurs, for example, when the
+pressure has dissipated, so that its own values are round-off. If the
+sweeps do not converge within <code class="docutils literal notranslate"><span class="pre">maxiter</span></code> iterations, the step is cut in
+half and repeated.</p>
+<p>The solutions of the staggered scheme are small, and each field may use
+its own integrator. The scheme thus suits a weak coupling, e.g. the
+thermal expansion with a conductivity which depends weakly on the
+strain. For a strong coupling, however, it converges slowly or not at
+all. For example, a softening solid with gradient damage would need
+thousands of sweeps past the peak of the load. Moreover, the derivatives
+by JAX do not pass through the sweeps, since their test of convergence
+and their relaxation need concrete values. The monolithic scheme is used
+in these cases.</p>
+<section id="relaxation">
+<h3>Relaxation<a class="headerlink" href="#relaxation" title="Link to this heading">¶</a></h3>
+<p>The sweeps are accelerated by the relaxation of Aitken, given by
+<code class="docutils literal notranslate"><span class="pre">relax=&quot;aitken&quot;</span></code>. Let <span class="math notranslate nohighlight">\(\mathbf{y}^k\)</span> collect the values of all the
+fields of the cycle, each scaled by its largest absolute value, and let
+<span class="math notranslate nohighlight">\(\tilde{\mathbf{y}}^{k+1}\)</span> denote the result of the sweep. The relaxed
+values are <span class="math notranslate nohighlight">\(\mathbf{y}^{k+1} = \mathbf{y}^k + \omega_k \, \mathbf{h}_k\)</span>,
+where <span class="math notranslate nohighlight">\(\mathbf{h}_k = \tilde{\mathbf{y}}^{k+1} - \mathbf{y}^k\)</span>. The
+factor <span class="math notranslate nohighlight">\(\omega_k\)</span> is found from the last two changes as
+follows<a class="footnote-reference brackets" href="#footcite-irons1969" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-kuttler2008" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>:</p>
+<div class="math-wrapper docutils container" id="equation-cp-aitken">
+<div class="math notranslate nohighlight" id="equation-cp-aitken">
+<span class="eqno">(10.10)<a class="headerlink" href="#equation-cp-aitken" title="Link to this equation">¶</a></span>\[\omega_k = -\omega_{k-1} \, \frac{\mathbf{h}_{k-1} \cdot (\mathbf{h}_k - \mathbf{h}_{k-1})}{\| \mathbf{h}_k - \mathbf{h}_{k-1} \|^2},\]</div>
+</div>
+<p>with <span class="math notranslate nohighlight">\(\omega_0 = 1\)</span>. In fempy, the factor is limited to the range <span class="math notranslate nohighlight">\([-2,
+2]\)</span>. The relaxation saves sweeps where they converge slowly, e.g. in
+softening or plastic solids. It also makes the fixed-stress split
+described below less sensitive to its parameter.</p>
+</section>
+<section id="fixed-stress-split">
+<h3>Fixed-stress split<a class="headerlink" href="#fixed-stress-split" title="Link to this heading">¶</a></h3>
+<p>In Biot’s consolidation, the pressure and the displacement are strongly
+coupled if the fluid is stiff, i.e. if the storage <span class="math notranslate nohighlight">\(S\)</span> is small compared
+to <span class="math notranslate nohighlight">\(b^2 / M_{oed}\)</span>. A plain staggered scheme then fails, since each
+solution overshoots. If the flow is solved first at a fixed strain, the
+sweeps converge only for a weak coupling<a class="footnote-reference brackets" href="#footcite-kim2011" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>. The
+<em>fixed-stress split</em> of Kim et al. adds instead the following term to
+the content of the flow:</p>
+<div class="math-wrapper docutils container" id="equation-cp-fixed-stress">
+<div class="math notranslate nohighlight" id="equation-cp-fixed-stress">
+<span class="eqno">(10.11)<a class="headerlink" href="#equation-cp-fixed-stress" title="Link to this equation">¶</a></span>\[m_{fs} = L \, (p - p^k),\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(p^k\)</span> is the pressure of the previous iteration. The term vanishes
+at convergence, so that the solution is not changed. Its parameter is
+given by default by:</p>
+<div class="math-wrapper docutils container" id="equation-cp-beta">
+<div class="math notranslate nohighlight" id="equation-cp-beta">
+<span class="eqno">(10.12)<a class="headerlink" href="#equation-cp-beta" title="Link to this equation">¶</a></span>\[L = \frac{b^2}{K_d}, \qquad K_d = \lambda + \frac{2 \mu}{d},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(K_d\)</span> is the drained bulk modulus and <span class="math notranslate nohighlight">\(d\)</span> is the dimension of the
+domain. The reasoning for this value is as follows. Let the mean total
+stress <span class="math notranslate nohighlight">\(K_d \operatorname{tr} \boldsymbol{\varepsilon} - b \, p\)</span> be held
+fixed while the pressure changes by <span class="math notranslate nohighlight">\(\Delta p\)</span>. The volumetric strain
+then changes by <span class="math notranslate nohighlight">\(b \, \Delta p / K_d\)</span>, and the term <span class="math notranslate nohighlight">\(b \operatorname{tr}
+\boldsymbol{\varepsilon}\)</span> of the content by <span class="math notranslate nohighlight">\((b^2 / K_d) \, \Delta p\)</span>.
+Thus the term <span class="math notranslate nohighlight">\(m_{fs}\)</span> anticipates the volume change of the pores, which
+the solution of the displacement then gives. The split is given by
+<code class="docutils literal notranslate"><span class="pre">BiotStorage(fixed_stress=True)</span></code>, and the modulus is the entry <code class="docutils literal notranslate"><span class="pre">K</span></code> of
+the material or that of its elastic law. The parameter <span class="math notranslate nohighlight">\(L\)</span> may also be
+given directly. In the sweeps, the pressure is solved first.</p>
+<p>Mikelić and Wheeler proved that the iterations converge for <span class="math notranslate nohighlight">\(L \ge b^2 /
+(2 K_d)\)</span><a class="footnote-reference brackets" href="#footcite-mikelic2013" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>, and Both et al. confirmed it for
+heterogeneous media<a class="footnote-reference brackets" href="#footcite-both2017" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>. The best parameter lies
+between <span class="math notranslate nohighlight">\(b^2 / (2 K_d)\)</span> and <span class="math notranslate nohighlight">\(b^2 / K_d\)</span>, and it depends also on the
+permeability, the storage and the length of the
+step<a class="footnote-reference brackets" href="#footcite-storvik2019" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>. For a column compressed in one direction,
+<span class="math notranslate nohighlight">\(d = 1\)</span> should be taken, which gives <span class="math notranslate nohighlight">\(L = b^2 / (\lambda + 2 \mu)\)</span>. In
+the column of the example of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.Coupled" title="fempy.coupling.Coupled"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coupled</span></code></a>, this
+value needs about three times fewer sweeps than that of <span class="math notranslate nohighlight">\(d = 2\)</span>. A
+yielding solid is softer, and the iterations become slow. A larger
+parameter or the relaxation then helps. The monolithic scheme does not
+need the split, and it ignores it.</p>
+</section>
+</section>
+<section id="monolithic-scheme">
+<h2>Monolithic scheme<a class="headerlink" href="#monolithic-scheme" title="Link to this heading">¶</a></h2>
+<p>In the monolithic scheme, given by <code class="docutils literal notranslate"><span class="pre">scheme=&quot;monolithic&quot;</span></code>, the fields of
+a cycle are solved as one system by Newton’s method. The residuals and
+the unknowns of the fields are stacked, and the tangent of the block is
+given by:</p>
+<div class="math-wrapper docutils container" id="equation-cp-block">
+<div class="math notranslate nohighlight" id="equation-cp-block">
+<span class="eqno">(10.13)<a class="headerlink" href="#equation-cp-block" title="Link to this equation">¶</a></span>\[\begin{split}\mathbf{R} = \begin{bmatrix} \mathbf{r}_1 \\ \vdots \\ \mathbf{r}_n \end{bmatrix},
+\qquad
+\mathbf{K}_{ij} = \frac{\partial \mathbf{r}_i}{\partial \mathbf{u}_j}, \quad i, j = 1, \dots, n.\end{split}\]</div>
+</div>
+<p>The diagonal blocks are the tangents of the physics, given by Eq.
+<a class="reference internal" href="discretization.html#equation-wf-tangent">(2.11)</a>. The coupling blocks <span class="math notranslate nohighlight">\(\mathbf{K}_{ij}\)</span>, <span class="math notranslate nohighlight">\(i \ne j\)</span>, are
+obtained by automatic differentiation of the integrand of the <span class="math notranslate nohighlight">\(i\)</span>-th
+physics with respect to the inputs which it reads from <span class="math notranslate nohighlight">\(\mathbf{u}_j\)</span>,
+i.e. the values, the gradients or the strains. They also include the
+derivatives of the loads whose <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.of" title="fempy.materials.of"><code class="xref py py-class docutils literal notranslate"><span class="pre">of</span></code></a> reads the
+field. The derivatives of the content terms are multiplied by the
+coefficient of the rate in the integrator, e.g. <span class="math notranslate nohighlight">\(1 / \Delta t\)</span> in the
+backward Euler method. For Biot’s consolidation with this method, the
+block has the structure known from the finite element analysis of
+consolidation<a class="footnote-reference brackets" href="#footcite-lewis1998" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>:</p>
+<div class="math-wrapper docutils container" id="equation-cp-biot-block">
+<div class="math notranslate nohighlight" id="equation-cp-biot-block">
+<span class="eqno">(10.14)<a class="headerlink" href="#equation-cp-biot-block" title="Link to this equation">¶</a></span>\[\begin{split}\begin{bmatrix}
+\mathbf{K} &amp; -\mathbf{Q} \\
+\mathbf{Q}^T / \Delta t &amp; \mathbf{D} + \mathbf{S} / \Delta t
+\end{bmatrix},
+\qquad
+Q_{ai,c} = \int_\Omega b \, \frac{\partial N_a}{\partial x_i} \, N_c \, dV,\end{split}\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> is the tangent of the solid, <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is the
+matrix of the flux of Darcy’s law, and <span class="math notranslate nohighlight">\(\mathbf{S}\)</span> is the capacity
+matrix <a class="reference internal" href="../laws/diffusion.html#equation-df-capacity">(8.6)</a> of the storage coefficient. Here <span class="math notranslate nohighlight">\(N_a\)</span> is the
+shape function of the node <span class="math notranslate nohighlight">\(a\)</span> of the displacement, and <span class="math notranslate nohighlight">\(N_c\)</span> that of
+the node <span class="math notranslate nohighlight">\(c\)</span> of the pressure.</p>
+<p>The tangent of the block is exact. Newton’s method thus converges
+quadratically, also for a strong coupling. For example, the bar with
+gradient damage converges past the peak of the load, where the staggered
+sweeps would need thousands of iterations. A linear block, e.g. Biot’s
+consolidation of an elastic solid, is solved in one iteration. An
+exception are the state entries of other physics in the block, e.g. the
+ice saturation “T.ice” read by the flow. They are taken from the update
+of the state at the current iterate, without their derivatives. In this
+coupling, Newton’s method converges only linearly, and it may fail if
+the coupling is strong. It should be noted that a strain read as
+“u.strain” is differentiated, unlike a strain stored in the state of the
+law.</p>
+<p>With one mesh, the block is one vector field with the components of all
+its fields at each node, e.g. three components for <span class="math notranslate nohighlight">\(\mathbf{u}\)</span> and <span class="math notranslate nohighlight">\(p\)</span>
+in two dimensions. A field on the linear domain has no unknowns at the
+midside nodes. These are fixed in the block, and the values of the field
+there are interpolated afterwards. The fields of a block share one
+integrator, i.e. BDF of one order for the transient fields. The static
+fields have the same equations under it. So far, the integrators of
+dynamics and constraints other than
+<a class="reference internal" href="../../api/generated/fempy.constraints.html#fempy.constraints.Dirichlet" title="fempy.constraints.Dirichlet"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dirichlet</span></code></a> are not available in a block.</p>
+<p>The derivatives by JAX pass exactly through the monolithic steps, as
+well as through the steps of a one-way coupling. Thus the derivatives of
+a coupled analysis with respect to the parameters of its materials,
+effects and boundary conditions are obtained through its whole history,
+e.g. through a freezing soil with its ice saturation, the pressure of
+the liquid and the deformation of the skeleton. The monolithic scheme is
+therefore preferred for a strong coupling, for softening and for
+derivatives. The staggered scheme suits a weak coupling and the fields
+which need different integrators.</p>
+</section>
+<section id="symbols">
+<h2>Symbols<a class="headerlink" href="#symbols" title="Link to this heading">¶</a></h2>
+<p>The symbols of this page, in addition to the <a class="reference internal" href="../notation.html#common-symbols"><span class="std std-ref">common
+symbols</span></a>, are as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>meaning</p></th>
+<th class="head"><p>fempy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{u}_i\)</span>, <span class="math notranslate nohighlight">\(\mathbf{u}_i^k\)</span></p></td>
+<td><p>nodal values of the <span class="math notranslate nohighlight">\(i\)</span>-th field, and those of the iteration <span class="math notranslate nohighlight">\(k\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fields</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.Coupled" title="fempy.coupling.Coupled"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coupled</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p>number of the fields</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(T\)</span></p></td>
+<td><p>temperature</p></td>
+<td><p>field <code class="docutils literal notranslate"><span class="pre">T</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Heat" title="fempy.model.Heat"><code class="xref py py-class docutils literal notranslate"><span class="pre">Heat</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(p\)</span></p></td>
+<td><p>pore pressure, positive in compression</p></td>
+<td><p>field <code class="docutils literal notranslate"><span class="pre">p</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Flow" title="fempy.model.Flow"><code class="xref py py-class docutils literal notranslate"><span class="pre">Flow</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{r}_i\)</span></p></td>
+<td><p>residual of a step of the <span class="math notranslate nohighlight">\(i\)</span>-th physics, Eq. <a class="reference internal" href="#equation-cp-system">(10.1)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.assembly.html#fempy.assembly.residual" title="fempy.assembly.residual"><code class="xref py py-func docutils literal notranslate"><span class="pre">residual()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(k\)</span></p></td>
+<td><p>conductivity, e.g. of the heat, or of Darcy’s law as the permeability divided by the viscosity</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">k</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Fourier" title="fempy.materials.Fourier"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fourier</span></code></a>, <code class="docutils literal notranslate"><span class="pre">K</span></code> and <code class="docutils literal notranslate"><span class="pre">mu</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Darcy" title="fempy.materials.Darcy"><code class="xref py py-class docutils literal notranslate"><span class="pre">Darcy</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(c\)</span></p></td>
+<td><p>concentration</p></td>
+<td><p>field <code class="docutils literal notranslate"><span class="pre">c</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Diffusion" title="fempy.model.Diffusion"><code class="xref py py-class docutils literal notranslate"><span class="pre">Diffusion</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\hat{\boldsymbol{\sigma}}\)</span></p></td>
+<td><p>stress given by the law of a solid</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}^*_k\)</span></p></td>
+<td><p>eigenstrains</p></td>
+<td><p>effects of <a class="reference internal" href="../../api/generated/fempy.coupling.html#module-fempy.coupling" title="fempy.coupling"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.coupling</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(p_l\)</span>, <span class="math notranslate nohighlight">\(\chi_l\)</span></p></td>
+<td><p>pore pressures and their weights, Eq. <a class="reference internal" href="#equation-cp-stress">(10.2)</a>, e.g. Bishop’s weight <span class="math notranslate nohighlight">\(\chi(S_e)\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.EffectiveStress" title="fempy.coupling.EffectiveStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">EffectiveStress</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}^*_T\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}^*_w\)</span></p></td>
+<td><p>thermal and hygral strains, Eq. <a class="reference internal" href="#equation-cp-expansion">(10.3)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.ThermalExpansion" title="fempy.coupling.ThermalExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">ThermalExpansion</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.HygroExpansion" title="fempy.coupling.HygroExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">HygroExpansion</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\alpha}\)</span>, <span class="math notranslate nohighlight">\(\alpha\)</span></p></td>
+<td><p>coefficient of the thermal expansion, a tensor or a number</p></td>
+<td><p>entry <code class="docutils literal notranslate"><span class="pre">alpha</span></code> of the material</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\beta}\)</span></p></td>
+<td><p>coefficient of the hygral expansion</p></td>
+<td><p>entry <code class="docutils literal notranslate"><span class="pre">beta</span></code> of the material</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(w\)</span></p></td>
+<td><p>moisture</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">w</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.HygroExpansion" title="fempy.coupling.HygroExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">HygroExpansion</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(T_0\)</span>, <span class="math notranslate nohighlight">\(w_0\)</span></p></td>
+<td><p>temperature and moisture without the strain</p></td>
+<td><p>entries <code class="docutils literal notranslate"><span class="pre">T0</span></code>, <code class="docutils literal notranslate"><span class="pre">w0</span></code> of the material</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_0\)</span></p></td>
+<td><p>initial stress</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sigma0</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.InitialStress" title="fempy.coupling.InitialStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">InitialStress</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_p\)</span></p></td>
+<td><p>plastic strain</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;plastic_strain&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(S_e\)</span></p></td>
+<td><p>effective saturation</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;saturation&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.VanGenuchten" title="fempy.materials.VanGenuchten"><code class="xref py py-class docutils literal notranslate"><span class="pre">VanGenuchten</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m\)</span></p></td>
+<td><p>content, i.e. the stored quantity per unit volume</p></td>
+<td><p>result <code class="docutils literal notranslate"><span class="pre">&quot;content&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(m_0\)</span></p></td>
+<td><p>content of a diffusion without the effects</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(C\)</span></p></td>
+<td><p>capacity per unit volume</p></td>
+<td><p>entries <code class="docutils literal notranslate"><span class="pre">rho</span></code> and <code class="docutils literal notranslate"><span class="pre">c</span></code>, <code class="docutils literal notranslate"><span class="pre">storage</span></code> or <code class="docutils literal notranslate"><span class="pre">capacity</span></code> of the material</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\phi\)</span></p></td>
+<td><p>potential of a diffusion</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phi</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Diffusive" title="fempy.materials.Diffusive"><code class="xref py py-class docutils literal notranslate"><span class="pre">Diffusive</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m_k\)</span></p></td>
+<td><p>terms of the content added by the effects, Eq. <a class="reference internal" href="#equation-cp-content">(10.5)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.Content" title="fempy.coupling.Content"><code class="xref py py-class docutils literal notranslate"><span class="pre">Content</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.BiotStorage" title="fempy.coupling.BiotStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">BiotStorage</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\rho\)</span>, <span class="math notranslate nohighlight">\(\mathbf{g}\)</span></p></td>
+<td><p>density, gravitational acceleration</p></td>
+<td><p>entry <code class="docutils literal notranslate"><span class="pre">rho</span></code> of the material, <code class="docutils literal notranslate"><span class="pre">g</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Gravity" title="fempy.model.Gravity"><code class="xref py py-class docutils literal notranslate"><span class="pre">Gravity</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{q}\)</span></p></td>
+<td><p>flux of Darcy’s law</p></td>
+<td><p>result <code class="docutils literal notranslate"><span class="pre">&quot;flux&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(f\)</span></p></td>
+<td><p>source per unit volume</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">f</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Load" title="fempy.model.Load"><code class="xref py py-class docutils literal notranslate"><span class="pre">Load</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(S\)</span></p></td>
+<td><p>storage coefficient, the inverse of Biot’s modulus</p></td>
+<td><p>entry <code class="docutils literal notranslate"><span class="pre">storage</span></code> of the material</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(H\)</span></p></td>
+<td><p>height of a column</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(P\)</span></p></td>
+<td><p>pressure on the top of a column</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(z\)</span></p></td>
+<td><p>coordinate along a column</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(c_v\)</span></p></td>
+<td><p>coefficient of consolidation, Eq. <a class="reference internal" href="#equation-cp-terzaghi">(10.7)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(p_0\)</span></p></td>
+<td><p>undrained pressure at the start, Eq. <a class="reference internal" href="#equation-cp-terzaghi">(10.7)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(M_{oed}\)</span></p></td>
+<td><p>oedometric modulus, <span class="math notranslate nohighlight">\(\lambda + 2 \mu\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(n\)</span></p></td>
+<td><p>number of the fields of a cycle</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\text{tol}\)</span></p></td>
+<td><p>tolerance of the sweeps, Eq. <a class="reference internal" href="#equation-cp-change">(10.9)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tol</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.Coupled" title="fempy.coupling.Coupled"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coupled</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\lVert \cdot \rVert_\infty\)</span></p></td>
+<td><p>largest absolute value of the nodal values</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{y}^k\)</span>, <span class="math notranslate nohighlight">\(\tilde{\mathbf{y}}^{k+1}\)</span></p></td>
+<td><p>scaled values of the fields of a cycle, and the result of a sweep</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{h}_k\)</span></p></td>
+<td><p>change of the scaled values in a sweep</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\omega_k\)</span></p></td>
+<td><p>factor of the relaxation of Aitken, Eq. <a class="reference internal" href="#equation-cp-aitken">(10.10)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">relax=&quot;aitken&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.Coupled" title="fempy.coupling.Coupled"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coupled</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(m_{fs}\)</span></p></td>
+<td><p>term of the fixed-stress split, Eq. <a class="reference internal" href="#equation-cp-fixed-stress">(10.11)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fixed_stress</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.BiotStorage" title="fempy.coupling.BiotStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">BiotStorage</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(L\)</span></p></td>
+<td><p>parameter of the fixed-stress split, Eq. <a class="reference internal" href="#equation-cp-beta">(10.12)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fixed_stress</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.BiotStorage" title="fempy.coupling.BiotStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">BiotStorage</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(K_d\)</span></p></td>
+<td><p>drained bulk modulus in <span class="math notranslate nohighlight">\(d\)</span> dimensions</p></td>
+<td><p>entry <code class="docutils literal notranslate"><span class="pre">K</span></code> of the material, <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.bulk_modulus" title="fempy.materials.bulk_modulus"><code class="xref py py-func docutils literal notranslate"><span class="pre">bulk_modulus()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(d\)</span></p></td>
+<td><p>dimension of the domain</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">d</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.bulk_modulus" title="fempy.materials.bulk_modulus"><code class="xref py py-func docutils literal notranslate"><span class="pre">bulk_modulus()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{R}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{K}_{ij}\)</span></p></td>
+<td><p>stacked residuals and blocks of the tangent of a cycle, Eq. <a class="reference internal" href="#equation-cp-block">(10.13)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{K}\)</span></p></td>
+<td><p>tangent of the solid</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.assembly.html#fempy.assembly.tangent" title="fempy.assembly.tangent"><code class="xref py py-func docutils literal notranslate"><span class="pre">tangent()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{Q}\)</span></p></td>
+<td><p>coupling matrix of the pressure and the displacement, Eq. <a class="reference internal" href="#equation-cp-biot-block">(10.14)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(N_a\)</span>, <span class="math notranslate nohighlight">\(N_c\)</span></p></td>
+<td><p>shape functions of the nodes <span class="math notranslate nohighlight">\(a\)</span> of the displacement and <span class="math notranslate nohighlight">\(c\)</span> of the pressure</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{D}\)</span></p></td>
+<td><p>matrix of the flux of Darcy’s law</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{S}\)</span></p></td>
+<td><p>capacity matrix of the storage coefficient, Eq. <a class="reference internal" href="../laws/diffusion.html#equation-df-capacity">(8.6)</a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading">¶</a></h2>
+<p>The coupling is verified by the tests in <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_coupling.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_poro.py</span></code>, <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_consolidation.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_monolithic.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_application_coupled.py</span></code> and
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_taylor_hood.py</span></code>. The following problems are
+considered:</p>
+<ul class="simple">
+<li><p>A plate in plane strain, heated uniformly and free in its plane,
+expands by <span class="math notranslate nohighlight">\((1 + \nu) \, \alpha \, \Delta T\)</span> without stress in the
+plane, and <span class="math notranslate nohighlight">\(\sigma_{zz} = -E \, \alpha \, \Delta T\)</span>. A fully
+restrained block has the stress <span class="math notranslate nohighlight">\(-3 K \alpha \, \Delta T \,
+\mathbf{I}\)</span>. A linear temperature gives a compatible thermal strain,
+so that a plate on point supports has no stress in its plane. The
+swelling by moisture gives the same stresses as the thermal strain.</p></li>
+<li><p>A transient temperature integrated by BDF of the second order acts on
+a static solid. The coupled analysis gives the same results as the two
+models solved in turn by hand.</p></li>
+<li><p>A solid reads the temperature through its thermal strain, and the
+conductivity depends on the volumetric strain. The fields iterated in
+a cycle are shown to satisfy both physics, within a relative
+difference of <span class="math notranslate nohighlight">\(10^{-9}\)</span> from the solution of each physics with the
+other field fixed.</p></li>
+<li><p>The temperature, the cycle of the pressure and the displacement, and a
+diffusion which reads the strain are solved as three units. The
+monolithic and the staggered schemes give the same fields.</p></li>
+<li><p>The pressure and the settlement of Terzaghi’s column are compared with
+the series solution, within <span class="math notranslate nohighlight">\(3 \cdot 10^{-3}\)</span> of the load. The
+monolithic scheme gives the same fields as the fixed-stress split, and
+a linear step takes one iteration of Newton’s method.</p></li>
+<li><p>For incompressible constituents, the plain staggered scheme does not
+converge, while the fixed-stress split does. Moreover, a step whose
+sweeps diverge is cut, and the sizes of the fields of the diverged
+sweeps are not used in the test of round-off.</p></li>
+<li><p>A block held on all sides has the total stress <span class="math notranslate nohighlight">\(-b \, p \,
+\mathbf{I}\)</span>. The stress of the pressures of the liquid and the ice,
+weighted by the ice saturation, is checked. In addition, an
+unsaturated column at the hydrostatic equilibrium is stressed by <span class="math notranslate nohighlight">\(-S_e
+\, p \, \mathbf{I}\)</span>, with Bishop’s weight <span class="math notranslate nohighlight">\(\chi = S_e\)</span> read from the
+state “p.saturation” of the flow.</p></li>
+<li><p>A triaxial sample of a plastic soil is consolidated and then sheared.
+Undrained, its mean effective stress stays constant and the deviator
+reaches the undrained strength. Drained, the deviator reaches the
+drained strength. Both strengths are given in closed form. A run saved
+after the dissipation of the pressure and loaded again continues as
+the run without the interruption.</p></li>
+<li><p>A bar with gradient damage, solved by the monolithic scheme, is loaded
+past the peak. The forces on meshes of 20 and 40 elements agree within
+1%.</p></li>
+<li><p>The derivatives of the displacement with respect to the film
+coefficient of the convection and to the coefficient of the thermal
+expansion through a coupled analysis are compared with central
+differences. The derivative of the settlement of a consolidating
+column with respect to the permeability, through two monolithic steps,
+agrees with finite differences within <span class="math notranslate nohighlight">\(10^{-6}\)</span>. For a freezing soil
+with the pressure of the liquid and the deformation, the derivatives
+in the forward and the reverse modes agree with finite differences.
+The derivatives through the staggered iterations are refused.</p></li>
+<li><p>A footing on an undrained soil converges on a coarse mesh with the
+Taylor-Hood elements, but not with equal orders of interpolation.</p></li>
+</ul>
+<p>The undrained cooling of a freezing soil, solved by both schemes, is
+described in <a class="reference internal" href="../laws/freezing.html#verification"><span class="std std-ref">Freezing</span></a>. In addition,
+the verification study of a <a class="reference internal" href="../verification.html#footing-on-consolidating-clay"><span class="std std-ref">footing on consolidating
+clay</span></a> computes the
+bearing capacity of a strip footing on clay at different rates of
+loading. The capacity rises from the undrained one at fast loading to
+the drained one at slow loading, and both limits are compared with
+references computed on the same mesh.</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id12">
+</div>
+</section>
+</section>
+<hr class="footnotes docutils" />
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-taylor1973" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>C. Taylor and P. Hood. A numerical solution of the Navier-Stokes equations using the finite element technique. <em>Computers &amp; Fluids</em>, 1(1):73–100, 1973. <a class="reference external" href="https://doi.org/10.1016/0045-7930(73)90027-3">doi:10.1016/0045-7930(73)90027-3</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-bishop1963" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<p>A. W. Bishop and G. E. Blight. Some aspects of effective stress in saturated and partly saturated soils. <em>Géotechnique</em>, 13(3):177–197, 1963. <a class="reference external" href="https://doi.org/10.1680/geot.1963.13.3.177">doi:10.1680/geot.1963.13.3.177</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-biot1941" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
+<p>Maurice A. Biot. General theory of three-dimensional consolidation. <em>Journal of Applied Physics</em>, 12(2):155–164, 1941. <a class="reference external" href="https://doi.org/10.1063/1.1712886">doi:10.1063/1.1712886</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-terzaghi1943" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">4</a><span class="fn-bracket">]</span></span>
+<p>Karl Terzaghi. <em>Theoretical Soil Mechanics</em>. Wiley, New York, 1943. <a class="reference external" href="https://doi.org/10.1002/9780470172766">doi:10.1002/9780470172766</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-irons1969" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">5</a><span class="fn-bracket">]</span></span>
+<p>Bruce M. Irons and Robert C. Tuck. A version of the Aitken accelerator for computer iteration. <em>International Journal for Numerical Methods in Engineering</em>, 1(3):275–277, 1969. <a class="reference external" href="https://doi.org/10.1002/nme.1620010306">doi:10.1002/nme.1620010306</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-kuttler2008" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">6</a><span class="fn-bracket">]</span></span>
+<p>Ulrich Küttler and Wolfgang A. Wall. Fixed-point fluid-structure interaction solvers with dynamic relaxation. <em>Computational Mechanics</em>, 43(1):61–72, 2008. <a class="reference external" href="https://doi.org/10.1007/s00466-008-0255-5">doi:10.1007/s00466-008-0255-5</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-kim2011" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">7</a><span class="fn-bracket">]</span></span>
+<p>J. Kim, H. A. Tchelepi, and R. Juanes. Stability and convergence of sequential methods for coupled flow and geomechanics: Fixed-stress and fixed-strain splits. <em>Computer Methods in Applied Mechanics and Engineering</em>, 200(13–16):1591–1606, 2011. <a class="reference external" href="https://doi.org/10.1016/j.cma.2010.12.022">doi:10.1016/j.cma.2010.12.022</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-mikelic2013" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">8</a><span class="fn-bracket">]</span></span>
+<p>Andro Mikelić and Mary F. Wheeler. Convergence of iterative coupling for coupled flow and geomechanics. <em>Computational Geosciences</em>, 17(3):455–461, 2013. <a class="reference external" href="https://doi.org/10.1007/s10596-012-9318-y">doi:10.1007/s10596-012-9318-y</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-both2017" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">9</a><span class="fn-bracket">]</span></span>
+<p>Jakub Wiktor Both, Manuel Borregales, Jan Martin Nordbotten, Kundan Kumar, and Florin Adrian Radu. Robust fixed stress splitting for Biot’s equations in heterogeneous media. <em>Applied Mathematics Letters</em>, 68:101–108, 2017. <a class="reference external" href="https://doi.org/10.1016/j.aml.2016.12.019">doi:10.1016/j.aml.2016.12.019</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-storvik2019" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">10</a><span class="fn-bracket">]</span></span>
+<p>Erlend Storvik, Jakub W. Both, Kundan Kumar, Jan M. Nordbotten, and Florin A. Radu. On the optimization of the fixed-stress splitting for Biot’s equations. <em>International Journal for Numerical Methods in Engineering</em>, 120(2):179–194, 2019. <a class="reference external" href="https://doi.org/10.1002/nme.6130">doi:10.1002/nme.6130</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-lewis1998" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">11</a><span class="fn-bracket">]</span></span>
+<p>Roland W. Lewis and Bernard A. Schrefler. <em>The Finite Element Method in the Static and Dynamic Deformation and Consolidation of Porous Media</em>. Wiley, 2 edition, 1998.</p>
+</aside>
+</aside>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="time-integration.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"><span class="section-number">11. </span>Time integration</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../laws/freezing.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">9. </span>Freezing</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">10. Coupled fields</a><ul>
+<li><a class="reference internal" href="#fields-and-their-dependencies">Fields and their dependencies</a></li>
+<li><a class="reference internal" href="#effects">Effects</a><ul>
+<li><a class="reference internal" href="#strains-and-stresses-of-a-solid">Strains and stresses of a solid</a></li>
+<li><a class="reference internal" href="#content-of-a-diffusion">Content of a diffusion</a></li>
+<li><a class="reference internal" href="#biot-s-consolidation">Biot’s consolidation</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#staggered-scheme">Staggered scheme</a><ul>
+<li><a class="reference internal" href="#relaxation">Relaxation</a></li>
+<li><a class="reference internal" href="#fixed-stress-split">Fixed-stress split</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#monolithic-scheme">Monolithic scheme</a></li>
+<li><a class="reference internal" href="#symbols">Symbols</a></li>
+<li><a class="reference internal" href="#verification">Verification</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

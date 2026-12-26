@@ -1,0 +1,1286 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="12. Nonlinear solution" href="nonlinear-solution.html"><link rel="prev" title="10. Coupled fields" href="coupling.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>11. Time integration - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">Theory</a><input aria-label="Toggle navigation of Theory" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/theory/methods/time-integration.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section class="tex2jax_ignore mathjax_ignore" id="time-integration">
+<h1><span class="section-number">11. </span>Time integration<a class="headerlink" href="#time-integration" title="Link to this heading">¶</a></h1>
+<p>The equations of the motion of a solid and those of a transient
+diffusion contain the rates of the unknowns. After the discretization in
+space, they form a system of ordinary differential equations in time,
+which is integrated in steps. In fempy, the time integration is set by
+the integrator of an <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Analysis" title="fempy.analysis.Analysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">Analysis</span></code></a>. Static steps
+ignore the rates. The backward differentiation formulas integrate the
+problems of the first order, e.g. creep, consolidation or transient heat
+conduction. Finally, Newmark’s method and the generalized-alpha method
+integrate the dynamics of solids. In what follows, the semi-discrete
+system and the steps of an analysis are described first. Then the four
+integrators are presented. Finally, the damping is discussed, including
+the Rayleigh damping and the absorbing boundaries. The notation follows
+<a class="reference internal" href="../notation.html"><span class="std std-doc">Notation and conventions</span></a>, and the semi-discrete system
+is derived in <a class="reference internal" href="discretization.html#residual-and-tangent"><span class="std std-ref">Weak form and
+discretization</span></a>.</p>
+<section id="semi-discrete-system">
+<h2>Semi-discrete system<a class="headerlink" href="#semi-discrete-system" title="Link to this heading">¶</a></h2>
+<p>Let <span class="math notranslate nohighlight">\(\mathbf{u}\)</span> denote the vector of the degrees of freedom. The system
+of Eq. <a class="reference internal" href="discretization.html#equation-wf-semidiscrete">(2.12)</a>, completed by the content of the storage
+laws described in <a class="reference internal" href="../laws/diffusion.html#capacity-and-storage"><span class="std std-ref">Diffusion and
+storage</span></a>, is given by:</p>
+<div class="math-wrapper docutils container" id="equation-ti-system">
+<div class="math notranslate nohighlight" id="equation-ti-system">
+<span class="eqno">(11.1)<a class="headerlink" href="#equation-ti-system" title="Link to this equation">¶</a></span>\[\mathbf{M} \, \ddot{\mathbf{u}} + \mathbf{C} \, \dot{\mathbf{u}} + \dot{\mathbf{m}}(\mathbf{u}) + \mathbf{f}_{int}(\mathbf{u}) = \mathbf{f}_{ext}(t),
+\qquad
+m_a = \int_\Omega m \, N_a \, dV,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{M}\)</span> is the mass matrix, <span class="math notranslate nohighlight">\(\mathbf{C}\)</span> is the damping
+matrix of Eq. <a class="reference internal" href="discretization.html#equation-wf-damping">(2.13)</a>, and <span class="math notranslate nohighlight">\(\mathbf{m}\)</span> is the vector of the
+nodal contents of the storage laws, with the content <span class="math notranslate nohighlight">\(m\)</span> per unit volume
+and the shape functions <span class="math notranslate nohighlight">\(N_a\)</span>. The damping matrix also holds the
+capacities of the linear diffusion laws, given by Eq. <a class="reference internal" href="../laws/diffusion.html#equation-df-capacity">(8.6)</a>.
+The internal forces <span class="math notranslate nohighlight">\(\mathbf{f}_{int}\)</span> depend on the state of the
+materials as well, which is updated at the end of each step.</p>
+<p>The integrators keep different terms of Eq. <a class="reference internal" href="#equation-ti-system">(11.1)</a>, as
+summarized below:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>integrator</p></th>
+<th class="head"><p>terms of Eq. <a class="reference internal" href="#equation-ti-system">(11.1)</a></p></th>
+<th class="head"><p>fempy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>static</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{f}_{int}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{f}_{ext}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Static()</span></code>, “static”</p></td>
+</tr>
+<tr class="row-odd"><td><p>backward differentiation formulas</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{C} \, \dot{\mathbf{u}}\)</span>, <span class="math notranslate nohighlight">\(\dot{\mathbf{m}}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{f}_{int}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{f}_{ext}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BDF(order)</span></code>, “bdf1”, “bdf2”</p></td>
+</tr>
+<tr class="row-even"><td><p>Newmark’s method</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{M} \, \ddot{\mathbf{u}}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{C} \, \dot{\mathbf{u}}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{f}_{int}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{f}_{ext}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Newmark(beta,</span> <span class="pre">gamma)</span></code>, “newmark”</p></td>
+</tr>
+<tr class="row-odd"><td><p>generalized-alpha method</p></td>
+<td><p>as Newmark’s method</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GeneralizedAlpha(rho_inf)</span></code>, “generalized-alpha”</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The integrator is given to the analysis as an object or by its name,
+e.g. <code class="docutils literal notranslate"><span class="pre">Analysis(model,</span> <span class="pre">integrator=&quot;bdf2&quot;)</span></code>. By default, it is chosen at
+the first step: BDF of the first order for a model with damping or with
+a storage law, and Static otherwise. Thus a heat conduction with the
+capacity <span class="math notranslate nohighlight">\(\rho \, c_p\)</span>, where <span class="math notranslate nohighlight">\(\rho\)</span> is the density and <span class="math notranslate nohighlight">\(c_p\)</span> is the
+specific heat, is transient by default, while the same model integrated
+by Static gives the steady state. The dynamic integrators need the
+density of the materials, and they are never chosen by default. On the
+other hand, the storage laws are accepted by Static and BDF only, since
+their problems are of the first order. In a coupled analysis, each
+physics of the staggered scheme has its own integrator, while the fields
+of a monolithic block share one, as described in <a class="reference internal" href="coupling.html#monolithic-scheme"><span class="std std-ref">Coupled
+fields</span></a>.</p>
+</section>
+<section id="steps">
+<h2>Steps<a class="headerlink" href="#steps" title="Link to this heading">¶</a></h2>
+<p>A step advances the analysis from the time <span class="math notranslate nohighlight">\(t_n\)</span> to <span class="math notranslate nohighlight">\(t_{n+1} = t_n +
+\Delta t\)</span>. The integrator expresses the rates at <span class="math notranslate nohighlight">\(t_{n+1}\)</span> by the
+unknown <span class="math notranslate nohighlight">\(\mathbf{u}_{n+1}\)</span> and by the values kept from the previous
+steps. These expressions are affine in <span class="math notranslate nohighlight">\(\mathbf{u}_{n+1}\)</span>. Equation
+<a class="reference internal" href="#equation-ti-system">(11.1)</a>, written at <span class="math notranslate nohighlight">\(t_{n+1}\)</span> or at an intermediate time of the
+step, then becomes a system of equations for <span class="math notranslate nohighlight">\(\mathbf{u}_{n+1}\)</span>:</p>
+<div class="math-wrapper docutils container" id="equation-ti-step">
+<div class="math notranslate nohighlight" id="equation-ti-step">
+<span class="eqno">(11.2)<a class="headerlink" href="#equation-ti-step" title="Link to this equation">¶</a></span>\[\mathbf{r}(\mathbf{u}_{n+1}) = \mathbf{0},
+\qquad
+\mathbf{K}_{step} = \frac{\partial \mathbf{r}}{\partial \mathbf{u}_{n+1}},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{r}\)</span> is the residual of the step. The system is solved by
+Newton’s method with the <em>step matrix</em> <span class="math notranslate nohighlight">\(\mathbf{K}_{step}\)</span>. The step
+matrix is the tangent <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> of Eq. <a class="reference internal" href="discretization.html#equation-wf-tangent">(2.11)</a> plus the
+matrices <span class="math notranslate nohighlight">\(\mathbf{M}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{C}\)</span> and the derivative of the
+content, multiplied by the coefficients of the integrator, which are
+given below for each of them. The internal forces
+<span class="math notranslate nohighlight">\(\mathbf{f}_{int}(\mathbf{u}_{n+1})\)</span> are evaluated from the state at
+<span class="math notranslate nohighlight">\(t_n\)</span>, which the laws update over the step.</p>
+<p>After the step, the analysis keeps the solution, its velocity
+<span class="math notranslate nohighlight">\(\dot{\mathbf{u}}_{n+1}\)</span> and its acceleration <span class="math notranslate nohighlight">\(\ddot{\mathbf{u}}_{n+1}\)</span>,
+the state of the materials and the values which the integrator needs in
+the next step, e.g. the solution at <span class="math notranslate nohighlight">\(t_n\)</span> for the formula of the second
+order. All of them are saved by <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Analysis.save" title="fempy.analysis.Analysis.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Analysis.save</span></code></a>. An analysis loaded from the file thus
+continues as if it had not stopped. A step which does not converge is
+cut in half, and its parts are solved in turn. Therefore the formulas
+given below use the lengths of the steps actually taken, which need not
+be equal.</p>
+<p>The mass and the damping matrices are assembled once, at the first step.
+However, a density or a capacity which depends on the time or on other
+fields gives matrices assembled again at each step. For a model whose
+laws are linear with a constant tangent, e.g. the linear elasticity or
+Fourier’s law, the step matrix depends only on the length of the step.
+The step matrix is then kept, together with its factorization, over the
+steps of the same length, and a step takes one solve. Moreover, where
+possible, a run of such steps of equal lengths is compiled as one loop,
+whose results are those of the single steps up to round-off. The steps
+of all the integrators are differentiable. Thus the derivatives of a
+result with respect to the parameters of the model are obtained through
+the whole history, including the values kept from step to step.</p>
+</section>
+<section id="static-steps">
+<h2>Static steps<a class="headerlink" href="#static-steps" title="Link to this heading">¶</a></h2>
+<p>A static step solves the equilibrium at <span class="math notranslate nohighlight">\(t_{n+1}\)</span>:</p>
+<div class="math-wrapper docutils container" id="equation-ti-static">
+<div class="math notranslate nohighlight" id="equation-ti-static">
+<span class="eqno">(11.3)<a class="headerlink" href="#equation-ti-static" title="Link to this equation">¶</a></span>\[\mathbf{r}(\mathbf{u}_{n+1}) = \mathbf{f}_{int}(\mathbf{u}_{n+1}) - \mathbf{f}_{ext}(t_{n+1}),
+\qquad
+\mathbf{K}_{step} = \mathbf{K}.\]</div>
+</div>
+<p>The inertia, the damping and the content are ignored. The time is then a
+load parameter, which the prescribed values and the loads follow through
+their amplitudes. For example, a Kelvin-Voigt solid integrated by Static
+responds at once with its elastic strain, and a diffusion reaches its
+steady state in one step. The velocity is set to <span class="math notranslate nohighlight">\((\mathbf{u}_{n+1} -
+\mathbf{u}_n) / \Delta t\)</span>, which is used by the results that need it,
+e.g. the strain rate. The acceleration is kept. At the prescribed
+degrees of freedom, the residual <a class="reference internal" href="#equation-ti-static">(11.3)</a> gives the support
+reactions.</p>
+</section>
+<section id="backward-differentiation-formulas">
+<h2>Backward differentiation formulas<a class="headerlink" href="#backward-differentiation-formulas" title="Link to this heading">¶</a></h2>
+<p>The backward differentiation formulas approximate the rate at <span class="math notranslate nohighlight">\(t_{n+1}\)</span>
+by the derivative of the polynomial which interpolates the solution at
+the last steps<a class="footnote-reference brackets" href="#footcite-hairer1993" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. The formula of the first order
+uses the line through <span class="math notranslate nohighlight">\(\mathbf{u}_n\)</span> and <span class="math notranslate nohighlight">\(\mathbf{u}_{n+1}\)</span>, and it is
+the backward Euler method. The formula of the second order uses the
+parabola through <span class="math notranslate nohighlight">\(\mathbf{u}_{n-1}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{u}_n\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{u}_{n+1}\)</span>. Both formulas are written as follows:</p>
+<div class="math-wrapper docutils container" id="equation-ti-bdf">
+<div class="math notranslate nohighlight" id="equation-ti-bdf">
+<span class="eqno">(11.4)<a class="headerlink" href="#equation-ti-bdf" title="Link to this equation">¶</a></span>\[\dot{\mathbf{u}}_{n+1} \approx \frac{1}{\Delta t} \left( \delta_0 \, \mathbf{u}_{n+1} + \delta_1 \, \mathbf{u}_n + \delta_2 \, \mathbf{u}_{n-1} \right),\]</div>
+</div>
+<p>with <span class="math notranslate nohighlight">\(\delta_0 = 1\)</span>, <span class="math notranslate nohighlight">\(\delta_1 = -1\)</span> and <span class="math notranslate nohighlight">\(\delta_2 = 0\)</span> for the first
+order. For the second order, let <span class="math notranslate nohighlight">\(\Delta t' = t_n - t_{n-1}\)</span> denote the
+length of the previous step. The coefficients are then given by:</p>
+<div class="math-wrapper docutils container" id="equation-ti-bdf2">
+<div class="math notranslate nohighlight" id="equation-ti-bdf2">
+<span class="eqno">(11.5)<a class="headerlink" href="#equation-ti-bdf2" title="Link to this equation">¶</a></span>\[\delta_0 = \frac{1 + 2 q}{1 + q}, \qquad
+\delta_1 = -(1 + q), \qquad
+\delta_2 = \frac{q^2}{1 + q}, \qquad
+q = \frac{\Delta t}{\Delta t'},\]</div>
+</div>
+<p>and the formula is exact for any quadratic function of time. For equal
+steps, <span class="math notranslate nohighlight">\(q = 1\)</span>, and the well-known coefficients <span class="math notranslate nohighlight">\(3/2\)</span>, <span class="math notranslate nohighlight">\(-2\)</span> and <span class="math notranslate nohighlight">\(1/2\)</span>
+are obtained. The formula of variable steps thus holds for the steps of
+any lengths, also after a cut. The first step has no previous one, and
+it is taken by the formula of the first order. Its local error is of the
+order <span class="math notranslate nohighlight">\(\Delta t^2\)</span>, as is the global error of the formula of the second
+order. Therefore this start does not lower the order of the method.</p>
+<p>The same formula gives the rate of the content of the storage laws,
+<span class="math notranslate nohighlight">\(\dot{\mathbf{m}}_{n+1} \approx (\delta_0 \,
+\mathbf{m}(\mathbf{u}_{n+1}) + \delta_1 \, \mathbf{m}_n + \delta_2 \,
+\mathbf{m}_{n-1}) / \Delta t\)</span>. Here <span class="math notranslate nohighlight">\(\mathbf{m}_n\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{m}_{n-1}\)</span> are the contents at the previous steps, which are
+kept together with their states. The balance of the content is thus kept
+exactly, as shown by Eq. <a class="reference internal" href="../laws/diffusion.html#equation-df-conservation">(8.8)</a> for the first order, and
+a closed body keeps its content to round-off with both formulas. With
+Eq. <a class="reference internal" href="#equation-ti-bdf">(11.4)</a>, the step solves:</p>
+<div class="math-wrapper docutils container" id="equation-ti-bdf-step">
+<div class="math notranslate nohighlight" id="equation-ti-bdf-step">
+<span class="eqno">(11.6)<a class="headerlink" href="#equation-ti-bdf-step" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+\mathbf{r}(\mathbf{u}_{n+1}) &amp;= \mathbf{C} \, \dot{\mathbf{u}}_{n+1} + \dot{\mathbf{m}}_{n+1} + \mathbf{f}_{int}(\mathbf{u}_{n+1}) - \mathbf{f}_{ext}(t_{n+1}), \\
+\mathbf{K}_{step} &amp;= \mathbf{K} + \frac{\delta_0}{\Delta t} \left( \mathbf{C} + \frac{\partial \mathbf{m}}{\partial \mathbf{u}} \right),
+\end{aligned}\end{split}\]</div>
+</div>
+<p>where the derivative of the content is obtained by automatic
+differentiation. The velocity of the step is given by Eq. <a class="reference internal" href="#equation-ti-bdf">(11.4)</a>,
+while the acceleration is kept.</p>
+<p>For steps of equal lengths, both formulas are A-stable and, in addition,
+L-stable<a class="footnote-reference brackets" href="#footcite-hairer1996" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. Thus they are stable for any length of
+the step, also in stiff problems, e.g. on fine meshes, where the rates
+of decay of the components of the solution differ by orders of
+magnitude. Moreover, the fastest components are damped in one step. In
+the trapezoidal rule, which is also A-stable, the amplification factor
+of these components tends to <span class="math notranslate nohighlight">\(-1\)</span> instead, so that they oscillate
+without decay. For steps of variable lengths, the formula of the second
+order requires a bound on their ratio. Let us consider a solution which
+does not change, <span class="math notranslate nohighlight">\(\dot{\mathbf{u}} = \mathbf{0}\)</span>. Since <span class="math notranslate nohighlight">\(\delta_0 +
+\delta_1 + \delta_2 = 0\)</span>, Eq. <a class="reference internal" href="#equation-ti-bdf">(11.4)</a> gives for a perturbation of
+this solution:</p>
+<div class="math-wrapper docutils container" id="equation-ti-bdf-ratio">
+<div class="math notranslate nohighlight" id="equation-ti-bdf-ratio">
+<span class="eqno">(11.7)<a class="headerlink" href="#equation-ti-bdf-ratio" title="Link to this equation">¶</a></span>\[\mathbf{u}_{n+1} - \mathbf{u}_n = \frac{q^2}{1 + 2 q} \left( \mathbf{u}_n - \mathbf{u}_{n-1} \right).\]</div>
+</div>
+<p>The factor is less than one for <span class="math notranslate nohighlight">\(q &lt; 1 + \sqrt{2} \approx 2.41\)</span>. The
+perturbations, e.g. the errors of the round-off, then decay. The formula
+is zero-stable if the ratios of the lengths of the successive steps stay
+below a bound lower than <span class="math notranslate nohighlight">\(1 + \sqrt{2}\)</span><a class="footnote-reference brackets" href="#footcite-hairer1993" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. The
+step cuts give ratios of at most 2, and <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Analysis.advance" title="fempy.analysis.Analysis.advance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Analysis.advance</span></code></a> lengthens the steps by the factor 1.5
+by default. The times given to <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Analysis.run" title="fempy.analysis.Analysis.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Analysis.run</span></code></a> should satisfy this bound as well.</p>
+<p>With the damping matrix of the Kelvin-Voigt dashpots or of the Rayleigh
+damping, the BDF steps give the creep of a solid, as described in
+<a class="reference internal" href="../laws/viscoelasticity.html#kelvin-voigt-damping"><span class="std std-ref">Viscoelasticity</span></a>. With
+the capacities and the storage laws, they give the transient diffusion.
+The symbols of this section correspond to fempy as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>order 1, 2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BDF(1)</span></code>, <code class="docutils literal notranslate"><span class="pre">BDF(2)</span></code></p></td>
+<td><p>the order of the formula</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\dot{\mathbf{u}}_{n+1}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">an.v</span></code></p></td>
+<td><p>the velocity of the last step, Eq. <a class="reference internal" href="#equation-ti-bdf">(11.4)</a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{C}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{m}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">model.damping()</span></code>, a storage law</p></td>
+<td><p>the damping matrix and the content</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="newmark-s-method">
+<span id="newmarks-method"></span><h2>Newmark’s method<a class="headerlink" href="#newmark-s-method" title="Link to this heading">¶</a></h2>
+<p>Newmark’s method<a class="footnote-reference brackets" href="#footcite-newmark1959" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a> updates the displacement and
+the velocity over a step by the following formulas:</p>
+<div class="math-wrapper docutils container" id="equation-ti-newmark">
+<div class="math notranslate nohighlight" id="equation-ti-newmark">
+<span class="eqno">(11.8)<a class="headerlink" href="#equation-ti-newmark" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+\mathbf{u}_{n+1} &amp;= \mathbf{u}_n + \Delta t \, \dot{\mathbf{u}}_n + \Delta t^2 \left[ \left( \tfrac{1}{2} - \beta \right) \ddot{\mathbf{u}}_n + \beta \, \ddot{\mathbf{u}}_{n+1} \right], \\
+\dot{\mathbf{u}}_{n+1} &amp;= \dot{\mathbf{u}}_n + \Delta t \left[ (1 - \gamma) \, \ddot{\mathbf{u}}_n + \gamma \, \ddot{\mathbf{u}}_{n+1} \right],
+\end{aligned}\end{split}\]</div>
+</div>
+<p>with the parameters <span class="math notranslate nohighlight">\(\beta\)</span> and <span class="math notranslate nohighlight">\(\gamma\)</span>. The first formula is solved
+for the acceleration:</p>
+<div class="math-wrapper docutils container" id="equation-ti-newmark-acc">
+<div class="math notranslate nohighlight" id="equation-ti-newmark-acc">
+<span class="eqno">(11.9)<a class="headerlink" href="#equation-ti-newmark-acc" title="Link to this equation">¶</a></span>\[\ddot{\mathbf{u}}_{n+1} = \frac{\mathbf{u}_{n+1} - \mathbf{u}_n - \Delta t \, \dot{\mathbf{u}}_n}{\beta \, \Delta t^2} - \frac{1 - 2 \beta}{2 \beta} \, \ddot{\mathbf{u}}_n,\]</div>
+</div>
+<p>and the velocity then follows from the second one. Both rates are thus
+affine in <span class="math notranslate nohighlight">\(\mathbf{u}_{n+1}\)</span>, with the derivatives <span class="math notranslate nohighlight">\(1 / (\beta \, \Delta
+t^2)\)</span> and <span class="math notranslate nohighlight">\(\gamma / (\beta \, \Delta t)\)</span>. The step solves Eq.
+<a class="reference internal" href="#equation-ti-system">(11.1)</a> at <span class="math notranslate nohighlight">\(t_{n+1}\)</span>:</p>
+<div class="math-wrapper docutils container" id="equation-ti-newmark-step">
+<div class="math notranslate nohighlight" id="equation-ti-newmark-step">
+<span class="eqno">(11.10)<a class="headerlink" href="#equation-ti-newmark-step" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+\mathbf{r}(\mathbf{u}_{n+1}) &amp;= \mathbf{M} \, \ddot{\mathbf{u}}_{n+1} + \mathbf{C} \, \dot{\mathbf{u}}_{n+1} + \mathbf{f}_{int}(\mathbf{u}_{n+1}) - \mathbf{f}_{ext}(t_{n+1}), \\
+\mathbf{K}_{step} &amp;= \mathbf{K} + \frac{\gamma}{\beta \, \Delta t} \, \mathbf{C} + \frac{1}{\beta \, \Delta t^2} \, \mathbf{M}.
+\end{aligned}\end{split}\]</div>
+</div>
+<p>At the prescribed degrees of freedom, the values at <span class="math notranslate nohighlight">\(t_{n+1}\)</span> are given
+by the constraints, and the rates follow from Eqs. <a class="reference internal" href="#equation-ti-newmark">(11.8)</a> and
+<a class="reference internal" href="#equation-ti-newmark-acc">(11.9)</a>.</p>
+<p>The default parameters, <span class="math notranslate nohighlight">\(\beta = 1/4\)</span> and <span class="math notranslate nohighlight">\(\gamma = 1/2\)</span>, give the
+<em>average acceleration method</em>, in which the acceleration over the step
+is the mean of <span class="math notranslate nohighlight">\(\ddot{\mathbf{u}}_n\)</span> and <span class="math notranslate nohighlight">\(\ddot{\mathbf{u}}_{n+1}\)</span>. This
+method is of the second order. In linear problems, it is stable for any
+length of the step, and it has no numerical
+damping<a class="footnote-reference brackets" href="#footcite-hughes2000" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. In particular, it conserves the energy
+of an undamped linear system. Its only error is the elongation of the
+periods. For a mode of the angular frequency <span class="math notranslate nohighlight">\(\omega\)</span>, the relative
+elongation is about <span class="math notranslate nohighlight">\((\omega \, \Delta t)^2 / 12\)</span>. It is exactly 3.2%
+for 10 steps per period and 0.8% for 20. On the other hand, the highest
+modes of a mesh are poorly resolved, and they are not damped either. A
+numerical damping is obtained for <span class="math notranslate nohighlight">\(\gamma &gt; 1/2\)</span>, e.g. with <span class="math notranslate nohighlight">\(\beta =
+(\gamma + 1/2)^2 / 4\)</span>. However, the damping ratio of the low modes is
+then about <span class="math notranslate nohighlight">\((\gamma - 1/2) \, \omega \, \Delta t / 2\)</span>, and the method is
+only of the first order. This drawback is removed by the
+generalized-alpha method described below.</p>
+<p>The first dynamic step needs the acceleration at the start. It is
+obtained from Eq. <a class="reference internal" href="#equation-ti-system">(11.1)</a> at <span class="math notranslate nohighlight">\(t_0\)</span>:</p>
+<div class="math-wrapper docutils container" id="equation-ti-initial">
+<div class="math notranslate nohighlight" id="equation-ti-initial">
+<span class="eqno">(11.11)<a class="headerlink" href="#equation-ti-initial" title="Link to this equation">¶</a></span>\[\mathbf{M} \, \ddot{\mathbf{u}}_0 = \mathbf{f}_{ext}(t_0) - \mathbf{f}_{int}(\mathbf{u}_0) - \mathbf{C} \, \dot{\mathbf{u}}_0,\]</div>
+</div>
+<p>which is solved at the free degrees of freedom, while the acceleration
+at the fixed and the prescribed ones is zero. For example, a body
+released from a deflected position starts with the acceleration of its
+internal forces. If the right-hand side is zero, the acceleration of the
+analysis is kept, which is zero by default. The dynamic integrators need
+the mass matrix, i.e. the density <code class="docutils literal notranslate"><span class="pre">rho</span></code> of the materials. The storage
+laws are refused, since their problems are of the first order.</p>
+</section>
+<section id="generalized-alpha-method">
+<h2>Generalized-alpha method<a class="headerlink" href="#generalized-alpha-method" title="Link to this heading">¶</a></h2>
+<p>The generalized-alpha method of Chung and Hulbert<a class="footnote-reference brackets" href="#footcite-chung1993" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>
+uses the updates <a class="reference internal" href="#equation-ti-newmark">(11.8)</a>, but it writes Eq. <a class="reference internal" href="#equation-ti-system">(11.1)</a> at
+intermediate times of the step. The inertia is taken at
+<span class="math notranslate nohighlight">\(t_{n+1-\alpha_m}\)</span>, and the other forces at <span class="math notranslate nohighlight">\(t_{n+1-\alpha_f}\)</span>. In
+fempy, the forces at these times are the weighted means of those at the
+ends of the step. The step thus solves:</p>
+<div class="math-wrapper docutils container" id="equation-ti-alpha">
+<div class="math notranslate nohighlight" id="equation-ti-alpha">
+<span class="eqno">(11.12)<a class="headerlink" href="#equation-ti-alpha" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+\mathbf{r}(\mathbf{u}_{n+1}) = {} &amp; (1 - \alpha_m) \, \mathbf{M} \, \ddot{\mathbf{u}}_{n+1} + \alpha_m \, \mathbf{M} \, \ddot{\mathbf{u}}_n
++ (1 - \alpha_f) \left[ \mathbf{C} \, \dot{\mathbf{u}}_{n+1} + \mathbf{f}_{int}(\mathbf{u}_{n+1}) \right] \\
+&amp; + \alpha_f \left[ \mathbf{C} \, \dot{\mathbf{u}}_n + \mathbf{f}_{int,n} \right]
+- (1 - \alpha_f) \, \mathbf{f}_{ext}(t_{n+1}) - \alpha_f \, \mathbf{f}_{ext}(t_n),
+\end{aligned}\end{split}\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{f}_{int,n}\)</span> denotes the internal forces at the end of the
+previous step, which are kept. The step matrix is given by:</p>
+<div class="math-wrapper docutils container" id="equation-ti-alpha-step">
+<div class="math notranslate nohighlight" id="equation-ti-alpha-step">
+<span class="eqno">(11.13)<a class="headerlink" href="#equation-ti-alpha-step" title="Link to this equation">¶</a></span>\[\mathbf{K}_{step} = (1 - \alpha_f) \left( \mathbf{K} + \frac{\gamma}{\beta \, \Delta t} \, \mathbf{C} \right) + \frac{1 - \alpha_m}{\beta \, \Delta t^2} \, \mathbf{M}.\]</div>
+</div>
+<p>In nonlinear problems, the internal forces at the intermediate time may
+also be taken at the intermediate displacement <span class="math notranslate nohighlight">\((1 - \alpha_f) \,
+\mathbf{u}_{n+1} + \alpha_f \, \mathbf{u}_n\)</span>. The weighted means are
+used instead, since the laws are then evaluated at the ends of the steps
+only. The state of the materials is updated at the end of the step from
+<span class="math notranslate nohighlight">\(\mathbf{u}_{n+1}\)</span>, as in the other integrators. After the step, the
+internal and the damping forces at <span class="math notranslate nohighlight">\(t_{n+1}\)</span> are evaluated once more,
+and they enter the weighted means of the next step. In linear problems,
+both forms are identical. The acceleration at the start is given by Eq.
+<a class="reference internal" href="#equation-ti-initial">(11.11)</a>, as in Newmark’s method.</p>
+<p>All four parameters follow from one, the spectral radius <span class="math notranslate nohighlight">\(\rho_\infty\)</span>
+at infinite frequency, <span class="math notranslate nohighlight">\(0 \le \rho_\infty \le 1\)</span>:</p>
+<div class="math-wrapper docutils container" id="equation-ti-alpha-params">
+<div class="math notranslate nohighlight" id="equation-ti-alpha-params">
+<span class="eqno">(11.14)<a class="headerlink" href="#equation-ti-alpha-params" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+\alpha_m &amp;= \frac{2 \rho_\infty - 1}{\rho_\infty + 1}, &amp;
+\alpha_f &amp;= \frac{\rho_\infty}{\rho_\infty + 1}, \\
+\gamma &amp;= \frac{1}{2} - \alpha_m + \alpha_f, &amp;
+\beta &amp;= \frac{1}{4} \left( 1 - \alpha_m + \alpha_f \right)^2.
+\end{aligned}\end{split}\]</div>
+</div>
+<p>With these parameters, the method is of the second order and, in linear
+problems, stable for any length of the step. The amplification of a mode
+tends to <span class="math notranslate nohighlight">\(\rho_\infty\)</span> as <span class="math notranslate nohighlight">\(\omega \, \Delta t \to \infty\)</span>. In this way,
+the highest modes, which the mesh resolves poorly, are damped, while the
+damping of the low modes is minimized for a given
+<span class="math notranslate nohighlight">\(\rho_\infty\)</span><a class="footnote-reference brackets" href="#footcite-chung1993" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. The parameters and the properties
+of the method for several values of <span class="math notranslate nohighlight">\(\rho_\infty\)</span> are given below. The
+damping ratio <span class="math notranslate nohighlight">\(\bar{\zeta}\)</span> and the elongation of the period are those
+of a mode with 10 steps per period, and <span class="math notranslate nohighlight">\(\rho_{10}\)</span> is the spectral
+radius at <span class="math notranslate nohighlight">\(\omega \, \Delta t = 10\)</span>:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(\rho_\infty\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\alpha_m\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\alpha_f\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\gamma\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\beta\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\bar{\zeta}\)</span></p></th>
+<th class="head"><p>period</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\rho_{10}\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>1/2</p></td>
+<td><p>1/2</p></td>
+<td><p>1/2</p></td>
+<td><p>1/4</p></td>
+<td><p>0</p></td>
+<td><p>+3.2%</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.8</p></td>
+<td><p>1/3</p></td>
+<td><p>4/9</p></td>
+<td><p>11/18</p></td>
+<td><p>25/81</p></td>
+<td><p><span class="math notranslate nohighlight">\(1.6 \cdot 10^{-4}\)</span></p></td>
+<td><p>+3.4%</p></td>
+<td><p>0.930</p></td>
+</tr>
+<tr class="row-even"><td><p>0.5</p></td>
+<td><p>0</p></td>
+<td><p>1/3</p></td>
+<td><p>5/6</p></td>
+<td><p>4/9</p></td>
+<td><p><span class="math notranslate nohighlight">\(3.8 \cdot 10^{-3}\)</span></p></td>
+<td><p>+4.7%</p></td>
+<td><p>0.683</p></td>
+</tr>
+<tr class="row-odd"><td><p>0</p></td>
+<td><p><span class="math notranslate nohighlight">\(-1\)</span></p></td>
+<td><p>0</p></td>
+<td><p>3/2</p></td>
+<td><p>1</p></td>
+<td><p><span class="math notranslate nohighlight">\(5.5 \cdot 10^{-2}\)</span></p></td>
+<td><p>+12.3%</p></td>
+<td><p>0.243</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For <span class="math notranslate nohighlight">\(\rho_\infty = 1\)</span>, Eq. <a class="reference internal" href="#equation-ti-alpha">(11.12)</a> is the mean of Eq.
+<a class="reference internal" href="#equation-ti-system">(11.1)</a> at both ends of the step. Since the analysis starts in
+equilibrium by Eq. <a class="reference internal" href="#equation-ti-initial">(11.11)</a>, the method then gives the results
+of the average acceleration method. For <span class="math notranslate nohighlight">\(\rho_\infty = 1/2\)</span>, <span class="math notranslate nohighlight">\(\alpha_m =
+0\)</span>, and the method is that of Hilber, Hughes and
+Taylor<a class="footnote-reference brackets" href="#footcite-hilber1977" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a> with their parameter equal to
+<span class="math notranslate nohighlight">\(-\alpha_f = -1/3\)</span>. For <span class="math notranslate nohighlight">\(\rho_\infty = 0\)</span>, the spectral radius tends to
+zero, and a mode of infinite frequency vanishes after three steps. Its
+displacement is zero after the first step. After a displacement from its
+equilibrium, however, it returns at minus half its initial value in the
+second step. For instance, the tip of a stiff bar under a sudden load
+reaches 1.0, 1.5 and 1.0 times its static displacement in the first
+three steps. The default value, <span class="math notranslate nohighlight">\(\rho_\infty = 0.8\)</span>, damps the high
+modes noticeably, while a mode with 10 steps per period is damped by
+<span class="math notranslate nohighlight">\(\bar{\zeta} = 1.6 \cdot 10^{-4}\)</span> only. The symbols of the two dynamic
+methods correspond to fempy as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(\gamma\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Newmark(beta,</span> <span class="pre">gamma)</span></code></p></td>
+<td><p>the parameters of Newmark’s method</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\rho_\infty\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GeneralizedAlpha(rho_inf)</span></code></p></td>
+<td><p>the spectral radius at infinite frequency</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\alpha_m\)</span>, <span class="math notranslate nohighlight">\(\alpha_f\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ig.am</span></code>, <code class="docutils literal notranslate"><span class="pre">ig.af</span></code></p></td>
+<td><p>the weights of Eq. <a class="reference internal" href="#equation-ti-alpha">(11.12)</a> of an integrator <code class="docutils literal notranslate"><span class="pre">ig</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\dot{\mathbf{u}}\)</span>, <span class="math notranslate nohighlight">\(\ddot{\mathbf{u}}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">an.v</span></code>, <code class="docutils literal notranslate"><span class="pre">an.a</span></code></p></td>
+<td><p>the velocity and the acceleration of an analysis</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{M}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{C}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">an.matrices()</span></code></p></td>
+<td><p>the mass and the damping matrices</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="damping">
+<h2>Damping<a class="headerlink" href="#damping" title="Link to this heading">¶</a></h2>
+<p>The damping matrix of a solid is the sum of the Rayleigh damping, the
+Kelvin-Voigt dashpots of the materials and the dashpots on the boundary,
+as given by Eq. <a class="reference internal" href="discretization.html#equation-wf-damping">(2.13)</a>. It acts in the dynamic steps, as well
+as in the BDF steps, where it gives creep. The numerical damping of the
+generalized-alpha method is not a part of the model. It depends on the
+length of the step, and it acts only on the modes with <span class="math notranslate nohighlight">\(\omega \, \Delta
+t \gtrsim 1\)</span>, i.e. on those which the steps resolve poorly. A physical
+damping of the model is therefore given by the damping matrix.</p>
+<p>The Rayleigh damping is given by the matrix <span class="math notranslate nohighlight">\(\alpha_R \, \mathbf{M} +
+\beta_R \, \mathbf{K}_0\)</span>, where <span class="math notranslate nohighlight">\(\mathbf{K}_0\)</span> is the tangent at
+<span class="math notranslate nohighlight">\(\mathbf{u} = \mathbf{0}\)</span> in the initial state. Its coefficients
+<span class="math notranslate nohighlight">\(\alpha_R\)</span> and <span class="math notranslate nohighlight">\(\beta_R\)</span> are usually chosen by the damping ratios of the
+modes. Let <span class="math notranslate nohighlight">\(\boldsymbol{\phi}_i\)</span> denote the modes of the free vibration,
+<span class="math notranslate nohighlight">\(\mathbf{K}_0 \, \boldsymbol{\phi}_i = \omega_i^2 \, \mathbf{M} \,
+\boldsymbol{\phi}_i\)</span>, normalized by <span class="math notranslate nohighlight">\(\boldsymbol{\phi}_i^T \mathbf{M} \,
+\boldsymbol{\phi}_i = 1\)</span>. They are orthogonal with respect to both
+<span class="math notranslate nohighlight">\(\mathbf{M}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{K}_0\)</span>, and thus also with respect to the
+Rayleigh damping matrix. Each mode then vibrates as a system of one
+degree of freedom, with <span class="math notranslate nohighlight">\(\boldsymbol{\phi}_i^T \mathbf{C} \,
+\boldsymbol{\phi}_i = \alpha_R + \beta_R \, \omega_i^2 = 2 \, \zeta_i \,
+\omega_i\)</span>. The damping ratio of the mode is therefore given
+by<a class="footnote-reference brackets" href="#footcite-hughes2000" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>:</p>
+<div class="math-wrapper docutils container" id="equation-ti-rayleigh">
+<div class="math notranslate nohighlight" id="equation-ti-rayleigh">
+<span class="eqno">(11.15)<a class="headerlink" href="#equation-ti-rayleigh" title="Link to this equation">¶</a></span>\[\zeta(\omega) = \frac{\alpha_R}{2 \, \omega} + \frac{\beta_R \, \omega}{2}.\]</div>
+</div>
+<p>The term of the mass damps the low frequencies. It also resists a motion
+of the body as a rigid one, since it acts on the absolute velocity. The
+term of the stiffness damps the high frequencies, in proportion to
+<span class="math notranslate nohighlight">\(\omega\)</span>. A ratio <span class="math notranslate nohighlight">\(\zeta\)</span> given at two frequencies, <span class="math notranslate nohighlight">\(\omega_1 &lt;
+\omega_2\)</span>, is obtained with the following coefficients:</p>
+<div class="math-wrapper docutils container" id="equation-ti-rayleigh-fit">
+<div class="math notranslate nohighlight" id="equation-ti-rayleigh-fit">
+<span class="eqno">(11.16)<a class="headerlink" href="#equation-ti-rayleigh-fit" title="Link to this equation">¶</a></span>\[\alpha_R = \frac{2 \, \zeta \, \omega_1 \, \omega_2}{\omega_1 + \omega_2}, \qquad
+\beta_R = \frac{2 \, \zeta}{\omega_1 + \omega_2}.\]</div>
+</div>
+<p>Between these frequencies, the ratio is lower than <span class="math notranslate nohighlight">\(\zeta\)</span>, with the
+minimum <span class="math notranslate nohighlight">\(2 \, \zeta \sqrt{\omega_1 \omega_2} / (\omega_1 + \omega_2)\)</span> at
+<span class="math notranslate nohighlight">\(\omega = \sqrt{\omega_1 \omega_2}\)</span>. Outside of them, it is higher. For
+example, <span class="math notranslate nohighlight">\(\zeta = 5\%\)</span> at <span class="math notranslate nohighlight">\(\omega_1 = 2\)</span> and <span class="math notranslate nohighlight">\(\omega_2 = 20\)</span> gives the
+minimum of 2.9% at <span class="math notranslate nohighlight">\(\omega = 6.3\)</span>, and 9.3% at <span class="math notranslate nohighlight">\(\omega = 1\)</span> and at
+<span class="math notranslate nohighlight">\(\omega = 40\)</span>. The matrix <span class="math notranslate nohighlight">\(\mathbf{K}_0\)</span> of a plastic solid, for
+instance, is its elastic stiffness. The damping matrix is thus constant,
+and it does not follow the tangent when the material yields or softens.</p>
+<p>The Kelvin-Voigt dashpots give a damping of the stiffness type for each
+material separately. For an elastic material with the viscosity
+<span class="math notranslate nohighlight">\(\mathbb{D} = \beta_R \, \mathbb{C}\)</span>, the dashpot gives the matrix
+<span class="math notranslate nohighlight">\(\beta_R \, \mathbf{K}\)</span>, i.e. the stiffness term of the Rayleigh
+damping, with the ratios of Eq. <a class="reference internal" href="../laws/viscoelasticity.html#equation-ve-rayleigh">(6.14)</a>. Thus the parts of a
+model may be damped differently, e.g. the soil and a structure on it.</p>
+<p>Finally, the dashpots on the boundary truncate an unbounded medium, e.g.
+the ground under a dynamic load. A wave which reaches the boundary of
+the mesh should leave the domain, rather than be reflected into it. The
+absorbing boundary of Lysmer and Kuhlemeyer<a class="footnote-reference brackets" href="#footcite-lysmer1969" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a> uses
+the dashpots with the coefficients:</p>
+<div class="math-wrapper docutils container" id="equation-ti-absorbing">
+<div class="math notranslate nohighlight" id="equation-ti-absorbing">
+<span class="eqno">(11.17)<a class="headerlink" href="#equation-ti-absorbing" title="Link to this equation">¶</a></span>\[c_n = \rho \, v_p, \qquad c_t = \rho \, v_s, \qquad
+v_p = \sqrt{\frac{\lambda + 2 \mu}{\rho}}, \qquad
+v_s = \sqrt{\frac{\mu}{\rho}},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(v_p\)</span> and <span class="math notranslate nohighlight">\(v_s\)</span> are the velocities of the pressure and the shear
+waves, and <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(\mu\)</span> are the Lamé constants of the medium. Let
+us consider a pressure wave of the profile <span class="math notranslate nohighlight">\(g\)</span> which leaves the domain
+along the normal, <span class="math notranslate nohighlight">\(\mathbf{u} = g(\mathbf{x} \cdot \mathbf{n} - v_p \,
+t) \, \mathbf{n}\)</span>. Its traction is <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} \, \mathbf{n} =
+(\lambda + 2 \mu) \, g' \, \mathbf{n}\)</span> and its velocity is
+<span class="math notranslate nohighlight">\(\dot{\mathbf{u}} = -v_p \, g' \, \mathbf{n}\)</span>. Hence
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} \, \mathbf{n} = -\rho \, v_p \, \dot{\mathbf{u}}\)</span>,
+which is the traction of the normal dashpot. The same holds for a shear
+wave with <span class="math notranslate nohighlight">\(c_t\)</span>. Therefore the plane waves at the normal incidence pass
+through the boundary without reflection. The waves at an oblique
+incidence and the surface waves are partly reflected. The coefficients
+of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.absorbing" title="fempy.model.absorbing"><code class="xref py py-func docutils literal notranslate"><span class="pre">absorbing()</span></code></a> are differentiable with respect to the
+moduli and the density. The symbols of this section correspond to fempy
+as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\alpha_R\)</span>, <span class="math notranslate nohighlight">\(\beta_R\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Model(...,</span> <span class="pre">rayleigh=(alpha,</span> <span class="pre">beta))</span></code></p></td>
+<td><p>the coefficients of the Rayleigh damping</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbb{D}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KelvinVoigt(material,</span> <span class="pre">D)</span></code></p></td>
+<td><p>the viscosity of a Kelvin-Voigt dashpot</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(c_n\)</span>, <span class="math notranslate nohighlight">\(c_t\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Dashpot(where,</span> <span class="pre">normal,</span> <span class="pre">tangential)</span></code></p></td>
+<td><p>the dashpots on a boundary</p></td>
+</tr>
+<tr class="row-odd"><td><p>Eq. <a class="reference internal" href="#equation-ti-absorbing">(11.17)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">absorbing(where,</span> <span class="pre">E,</span> <span class="pre">nu,</span> <span class="pre">rho)</span></code></p></td>
+<td><p>the absorbing boundary</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="symbols">
+<h2>Symbols<a class="headerlink" href="#symbols" title="Link to this heading">¶</a></h2>
+<p>The symbols of this page, in addition to the <a class="reference internal" href="../notation.html#common-symbols"><span class="std std-ref">common
+symbols</span></a>, are as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>meaning</p></th>
+<th class="head"><p>fempy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{u}\)</span></p></td>
+<td><p>vector of the degrees of freedom</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code> of <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Analysis" title="fempy.analysis.Analysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">Analysis</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{M}\)</span></p></td>
+<td><p>mass matrix</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Model.mass" title="fempy.model.Model.mass"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Model.mass</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\dot{\mathbf{u}}\)</span>, <span class="math notranslate nohighlight">\(\ddot{\mathbf{u}}\)</span></p></td>
+<td><p>velocity and acceleration</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span></code> of <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Analysis" title="fempy.analysis.Analysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">Analysis</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{C}\)</span></p></td>
+<td><p>damping matrix, Eq. <a class="reference internal" href="discretization.html#equation-wf-damping">(2.13)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Model.damping" title="fempy.model.Model.damping"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Model.damping</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{m}\)</span>, <span class="math notranslate nohighlight">\(m_a\)</span></p></td>
+<td><p>vector of the nodal contents of the storage laws, and its entry at the node <span class="math notranslate nohighlight">\(a\)</span></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.storage" title="fempy.materials.storage"><code class="xref py py-func docutils literal notranslate"><span class="pre">storage()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{f}_{int}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{f}_{ext}\)</span></p></td>
+<td><p>internal and external forces</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.residual" title="fempy.materials.residual"><code class="xref py py-func docutils literal notranslate"><span class="pre">residual()</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Model.external" title="fempy.model.Model.external"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Model.external</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m\)</span></p></td>
+<td><p>content per unit volume</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">content</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Diffusive" title="fempy.materials.Diffusive"><code class="xref py py-class docutils literal notranslate"><span class="pre">Diffusive</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(N_a\)</span></p></td>
+<td><p>shape function of the node <span class="math notranslate nohighlight">\(a\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\rho\)</span>, <span class="math notranslate nohighlight">\(c_p\)</span></p></td>
+<td><p>density, specific heat</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code>, <code class="docutils literal notranslate"><span class="pre">c</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Material" title="fempy.materials.Material"><code class="xref py py-class docutils literal notranslate"><span class="pre">Material</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{r}\)</span></p></td>
+<td><p>residual of a step, Eq. <a class="reference internal" href="#equation-ti-step">(11.2)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{K}_{step}\)</span></p></td>
+<td><p>step matrix, Eq. <a class="reference internal" href="#equation-ti-step">(11.2)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{K}\)</span></p></td>
+<td><p>tangent, Eq. <a class="reference internal" href="discretization.html#equation-wf-tangent">(2.11)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Model.system" title="fempy.model.Model.system"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Model.system</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\delta_0\)</span>, <span class="math notranslate nohighlight">\(\delta_1\)</span>, <span class="math notranslate nohighlight">\(\delta_2\)</span></p></td>
+<td><p>coefficients of the backward differentiation formulas, Eq. <a class="reference internal" href="#equation-ti-bdf">(11.4)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\Delta t'\)</span></p></td>
+<td><p>length of the previous step</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(q\)</span></p></td>
+<td><p>ratio of the lengths of the last two steps, Eq. <a class="reference internal" href="#equation-ti-bdf2">(11.5)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(\gamma\)</span></p></td>
+<td><p>parameters of Newmark’s method, Eq. <a class="reference internal" href="#equation-ti-newmark">(11.8)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">beta</span></code>, <code class="docutils literal notranslate"><span class="pre">gamma</span></code> of <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Newmark" title="fempy.analysis.Newmark"><code class="xref py py-class docutils literal notranslate"><span class="pre">Newmark</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\omega\)</span></p></td>
+<td><p>angular frequency of a mode</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\alpha_m\)</span>, <span class="math notranslate nohighlight">\(\alpha_f\)</span></p></td>
+<td><p>weights of the generalized-alpha method, Eq. <a class="reference internal" href="#equation-ti-alpha">(11.12)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">am</span></code>, <code class="docutils literal notranslate"><span class="pre">af</span></code> of <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.GeneralizedAlpha" title="fempy.analysis.GeneralizedAlpha"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeneralizedAlpha</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\rho_\infty\)</span></p></td>
+<td><p>spectral radius at infinite frequency</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho_inf</span></code> of <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.GeneralizedAlpha" title="fempy.analysis.GeneralizedAlpha"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeneralizedAlpha</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\bar{\zeta}\)</span></p></td>
+<td><p>numerical damping ratio of a mode</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\rho_{10}\)</span></p></td>
+<td><p>spectral radius at <span class="math notranslate nohighlight">\(\omega \, \Delta t = 10\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\alpha_R\)</span>, <span class="math notranslate nohighlight">\(\beta_R\)</span></p></td>
+<td><p>coefficients of the Rayleigh damping</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rayleigh=(alpha,</span> <span class="pre">beta)</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Model" title="fempy.model.Model"><code class="xref py py-class docutils literal notranslate"><span class="pre">Model</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{K}_0\)</span></p></td>
+<td><p>tangent at <span class="math notranslate nohighlight">\(\mathbf{u} = \mathbf{0}\)</span> in the initial state</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\phi}_i\)</span>, <span class="math notranslate nohighlight">\(\omega_i\)</span></p></td>
+<td><p>mode of the free vibration and its angular frequency</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\zeta_i\)</span>, <span class="math notranslate nohighlight">\(\zeta\)</span></p></td>
+<td><p>damping ratio of a mode, Eq. <a class="reference internal" href="#equation-ti-rayleigh">(11.15)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\omega_1\)</span>, <span class="math notranslate nohighlight">\(\omega_2\)</span></p></td>
+<td><p>frequencies at which a damping ratio is given, Eq. <a class="reference internal" href="#equation-ti-rayleigh-fit">(11.16)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{D}\)</span></p></td>
+<td><p>viscosity of a Kelvin-Voigt dashpot</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">D</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.KelvinVoigt" title="fempy.materials.KelvinVoigt"><code class="xref py py-class docutils literal notranslate"><span class="pre">KelvinVoigt</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(c_n\)</span>, <span class="math notranslate nohighlight">\(c_t\)</span></p></td>
+<td><p>coefficients of the normal and the tangential dashpots on a boundary</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">normal</span></code>, <code class="docutils literal notranslate"><span class="pre">tangential</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Dashpot" title="fempy.model.Dashpot"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dashpot</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(v_p\)</span>, <span class="math notranslate nohighlight">\(v_s\)</span></p></td>
+<td><p>velocities of the pressure and the shear waves</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(g\)</span></p></td>
+<td><p>profile of a plane wave</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\tau\)</span></p></td>
+<td><p>retardation time of a Kelvin-Voigt solid</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(L\)</span></p></td>
+<td><p>length of a bar</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading">¶</a></h2>
+<p>The integrators are verified by the tests in
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_analysis.py</span></code>, <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_storage.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_physics.py</span></code> and <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_restart.py</span></code>. The
+following problems are considered:</p>
+<ul class="simple">
+<li><p>The creep of a Kelvin-Voigt solid with the retardation time <span class="math notranslate nohighlight">\(\tau\)</span>
+under a constant stress, <span class="math notranslate nohighlight">\(\varepsilon = (1 - \mathrm{e}^{-t / \tau})
+\, \sigma / E\)</span>, is integrated by BDF in 10 to 80 steps. When the step
+is halved, the error at <span class="math notranslate nohighlight">\(t = 1\)</span> falls by the factor 2 for the first
+order and by 4.2 and 4.05 for the second, after 5.1 at the coarsest
+steps, where the first step of the first order still counts. In steps
+of varying lengths, as after cuts, the second order is about five
+times more accurate than the first, and it stays of the second order.
+The strain of the backward Euler method after <span class="math notranslate nohighlight">\(n\)</span> equal steps, <span class="math notranslate nohighlight">\((1 -
+(1 + \Delta t / \tau)^{-n}) \, \sigma / E\)</span>, is obtained within
+<span class="math notranslate nohighlight">\(10^{-10}\)</span>.</p></li>
+<li><p>The default integrator of a damped model is BDF of the first order,
+and that of a capacity or a storage law as well. Static gives the
+elastic strain of the Kelvin-Voigt solid at once and the steady state
+of a freezing soil. The dynamic integrators refuse a model without the
+density.</p></li>
+<li><p>A bar of the length <span class="math notranslate nohighlight">\(L\)</span> with <span class="math notranslate nohighlight">\(\nu = 0\)</span>, fixed at one end and loaded
+suddenly at the other, is integrated by Newmark’s method. The free end
+reaches twice the static displacement at <span class="math notranslate nohighlight">\(t = 2 L / v_p\)</span>, when the
+wave has run there and back, and its mean over the period <span class="math notranslate nohighlight">\(4 L / v_p\)</span>
+is the static displacement.</p></li>
+<li><p>The average acceleration method conserves the energy of the bar, i.e.
+the kinetic and the strain energy less the work of the load, to
+<span class="math notranslate nohighlight">\(10^{-10}\)</span> of the kinetic energy. The generalized-alpha method with
+<span class="math notranslate nohighlight">\(\rho_\infty = 0.5\)</span> loses energy at every step, and it never gains
+any.</p></li>
+<li><p>A bar released from its static deflection vibrates with the Rayleigh
+damping <span class="math notranslate nohighlight">\(\mathbf{C} = \alpha_R \, \mathbf{M}\)</span>. Its energy decays as
+<span class="math notranslate nohighlight">\(\mathrm{e}^{-\alpha_R t}\)</span>, within 3%, since each mode has <span class="math notranslate nohighlight">\(\zeta \,
+\omega = \alpha_R / 2\)</span> by Eq. <a class="reference internal" href="#equation-ti-rayleigh">(11.15)</a>. The initial
+acceleration is obtained from the internal forces by Eq.
+<a class="reference internal" href="#equation-ti-initial">(11.11)</a>.</p></li>
+<li><p>A Kelvin-Voigt dashpot <span class="math notranslate nohighlight">\(\mathbb{D} = \beta_R \, \mathbb{C}\)</span> gives the
+same dynamic response as the Rayleigh damping <span class="math notranslate nohighlight">\(\beta_R \, \mathbf{K}\)</span>,
+within <span class="math notranslate nohighlight">\(10^{-10}\)</span>.</p></li>
+<li><p>A pulse runs along a bar into an absorbing end. Less than 0.5% of its
+energy remains in the bar, which is due to the dispersion of the mesh,
+while a fixed end keeps the energy.</p></li>
+<li><p>A linear dynamic analysis keeps one step matrix and one factorization
+over steps of equal lengths, also with the Rayleigh damping. Its
+results agree with those of the step matrix assembled at each step
+within <span class="math notranslate nohighlight">\(10^{-12}\)</span>.</p></li>
+<li><p>An analysis of BDF of the second order with a storage law and one of
+Newmark’s method are saved after some steps and loaded again. They
+continue as the runs without the interruption.</p></li>
+<li><p>The derivatives of the displacement history of an axisymmetric body
+under a load pulse, integrated by Newmark’s method with Kelvin-Voigt
+dashpots, and by the generalized-alpha method with the Rayleigh
+damping and absorbing boundaries, are compared with central
+differences. The derivatives with respect to the modulus, also through
+the coefficients of the absorbing boundaries, and to the coefficients
+of the Rayleigh damping agree within <span class="math notranslate nohighlight">\(10^{-5}\)</span>.</p></li>
+</ul>
+<p>The orders of BDF are also checked by the decay of a sine mode of the
+temperature in a slab, and the content of a closed body is kept to
+round-off by both orders, as described in <a class="reference internal" href="../laws/diffusion.html#verification"><span class="std std-ref">Diffusion and
+storage</span></a>. In addition, the examples
+of the generalized-alpha method and BDF in the API reference are run as
+tests: the step load on a bar, whose end swings to about twice its
+static displacement, and the creep of a Kelvin-Voigt solid by both
+orders.</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id11">
+</div>
+</section>
+</section>
+<hr class="footnotes docutils" />
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-hairer1993" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id3">2</a>)</span>
+<p>Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. <em>Solving Ordinary Differential Equations I: Nonstiff Problems</em>. Springer, Berlin, 2 edition, 1993. <a class="reference external" href="https://doi.org/10.1007/978-3-540-78862-1">doi:10.1007/978-3-540-78862-1</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-hairer1996" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<p>Ernst Hairer and Gerhard Wanner. <em>Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems</em>. Springer, Berlin, 2 edition, 1996. <a class="reference external" href="https://doi.org/10.1007/978-3-642-05221-7">doi:10.1007/978-3-642-05221-7</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-newmark1959" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">3</a><span class="fn-bracket">]</span></span>
+<p>Nathan M. Newmark. A method of computation for structural dynamics. <em>Journal of the Engineering Mechanics Division</em>, 85(3):67–94, 1959. <a class="reference external" href="https://doi.org/10.1061/JMCEA3.0000098">doi:10.1061/JMCEA3.0000098</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-hughes2000" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id5">1</a>,<a role="doc-backlink" href="#id9">2</a>)</span>
+<p>Thomas J. R. Hughes. <em>The Finite Element Method: Linear Static and Dynamic Finite Element Analysis</em>. Dover, Mineola, NY, 2000.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-chung1993" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id6">1</a>,<a role="doc-backlink" href="#id7">2</a>)</span>
+<p>J. Chung and G. M. Hulbert. A time integration algorithm for structural dynamics with improved numerical dissipation: the generalized-α method. <em>Journal of Applied Mechanics</em>, 60(2):371–375, 1993. <a class="reference external" href="https://doi.org/10.1115/1.2900803">doi:10.1115/1.2900803</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-hilber1977" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">6</a><span class="fn-bracket">]</span></span>
+<p>Hans M. Hilber, Thomas J. R. Hughes, and Robert L. Taylor. Improved numerical dissipation for time integration algorithms in structural dynamics. <em>Earthquake Engineering &amp; Structural Dynamics</em>, 5(3):283–292, 1977. <a class="reference external" href="https://doi.org/10.1002/eqe.4290050306">doi:10.1002/eqe.4290050306</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-lysmer1969" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">7</a><span class="fn-bracket">]</span></span>
+<p>John Lysmer and Roger L. Kuhlemeyer. Finite dynamic model for infinite media. <em>Journal of the Engineering Mechanics Division</em>, 95(4):859–877, 1969. <a class="reference external" href="https://doi.org/10.1061/JMCEA3.0001144">doi:10.1061/JMCEA3.0001144</a>.</p>
+</aside>
+</aside>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="nonlinear-solution.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"><span class="section-number">12. </span>Nonlinear solution</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="coupling.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">10. </span>Coupled fields</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">11. Time integration</a><ul>
+<li><a class="reference internal" href="#semi-discrete-system">Semi-discrete system</a></li>
+<li><a class="reference internal" href="#steps">Steps</a></li>
+<li><a class="reference internal" href="#static-steps">Static steps</a></li>
+<li><a class="reference internal" href="#backward-differentiation-formulas">Backward differentiation formulas</a></li>
+<li><a class="reference internal" href="#newmark-s-method">Newmark’s method</a></li>
+<li><a class="reference internal" href="#generalized-alpha-method">Generalized-alpha method</a></li>
+<li><a class="reference internal" href="#damping">Damping</a></li>
+<li><a class="reference internal" href="#symbols">Symbols</a></li>
+<li><a class="reference internal" href="#verification">Verification</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

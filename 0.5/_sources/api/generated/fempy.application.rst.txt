@@ -1,0 +1,17 @@
+﻿fempy.application
+=================
+
+.. automodule:: fempy.application
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Application
+      Parameter
+      Output
+      Result
+      Fit
+      Study
+   

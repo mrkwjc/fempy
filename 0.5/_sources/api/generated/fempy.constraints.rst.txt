@@ -1,0 +1,28 @@
+﻿fempy.constraints
+=================
+
+.. automodule:: fempy.constraints
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      recenter
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Dirichlet
+      Tie
+      Periodic
+      Affine
+      Rotation
+      Lagrange
+      Macro
+      MacroEnergy
+      Generalized
+      Minimal
+      Global
+   

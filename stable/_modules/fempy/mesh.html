@@ -1,0 +1,1352 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.mesh - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <h1>Source code for fempy.mesh</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Meshes made by gmsh, and its window for the results.</span>
+
+<span class="sd">The shapes that :mod:`fempy.shapes` does not make are built and meshed by gmsh,</span>
+<span class="sd">through its Python API, inside :func:`model`. The mesh then becomes a domain by</span>
+<span class="sd">:func:`from_gmsh`. The files of gmsh and of other programs are read by</span>
+<span class="sd">:func:`fempy.io.read`, by gmsh too, and written by :func:`fempy.io.write`.</span>
+<span class="sd">Fields are shown in the window of gmsh by :func:`preview`, and while they are</span>
+<span class="sd">computed by :func:`live`. The module needs gmsh (``pip install</span>
+<span class="sd">"fempy[mesh]"``), and the window needs a display.</span>
+
+<span class="sd">A domain is made of the elements of the highest dimension of the mesh, which</span>
+<span class="sd">are of one type, unless one type is chosen. Its nodes are all the nodes of the</span>
+<span class="sd">mesh, numbered from 0 in the order of their tags in gmsh. The nodes of an</span>
+<span class="sd">element are in the order of gmsh, which is that of fempy.</span>
+
+<span class="sd">The physical groups of the mesh become groups of the domain:</span>
+
+<span class="sd">- A group of the highest dimension, such as of the surfaces of a plane mesh, is</span>
+<span class="sd">  a group of elements, such as ``d["steel"]``.</span>
+<span class="sd">- A group of a lower dimension, such as of curves, is a group of nodes, as for</span>
+<span class="sd">  ``Dirichlet("left")``. It is also a group of faces, whose elements are those</span>
+<span class="sd">  of the group, such as ``d.boundary["left"]``.</span>
+
+<span class="sd">A group without a name is named by its dimension and its tag, such as</span>
+<span class="sd">``"physical1_3"``. One name is not given to groups of two dimensions. With</span>
+<span class="sd">``entities=True``, the elementary entities give groups too (see</span>
+<span class="sd">:func:`from_gmsh`).</span>
+
+<span class="sd">In three dimensions, the elements of a group of curves are edges, that is,</span>
+<span class="sd">faces of the faces of the elements. Such a group gives the nodes along an edge,</span>
+<span class="sd">for example to fix them. Its segments are the elements of</span>
+<span class="sd">``d.boundary.faces[name]`` as well. Each of them, however, is there twice, once</span>
+<span class="sd">for each face of the boundary that has it (see :attr:`Domain.faces`). An</span>
+<span class="sd">integral over them is thus doubled.</span>
+
+<span class="sd">Gmsh has one state for the whole program. The functions that build or read a</span>
+<span class="sd">mesh work in a temporary model, which they remove at the end. They leave gmsh</span>
+<span class="sd">as they found it: not initialized, or initialized by the caller, with the</span>
+<span class="sd">caller's model current.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExitStack</span><span class="p">,</span> <span class="n">contextmanager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">monotonic</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Domain</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.elements</span><span class="w"> </span><span class="kn">import</span> <span class="n">Element</span><span class="p">,</span> <span class="n">element</span>
+
+<span class="c1"># gmsh element type -&gt; fempy element name (node orders agree)</span>
+<span class="n">_TYPES</span> <span class="o">=</span> <span class="p">{</span><span class="mi">15</span><span class="p">:</span> <span class="s2">"point"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"line2"</span><span class="p">,</span> <span class="mi">8</span><span class="p">:</span> <span class="s2">"line3"</span><span class="p">,</span> <span class="mi">26</span><span class="p">:</span> <span class="s2">"line4"</span><span class="p">,</span>
+          <span class="mi">2</span><span class="p">:</span> <span class="s2">"tria3"</span><span class="p">,</span> <span class="mi">9</span><span class="p">:</span> <span class="s2">"tria6"</span><span class="p">,</span> <span class="mi">21</span><span class="p">:</span> <span class="s2">"tria10"</span><span class="p">,</span>
+          <span class="mi">3</span><span class="p">:</span> <span class="s2">"quad4"</span><span class="p">,</span> <span class="mi">16</span><span class="p">:</span> <span class="s2">"quad8"</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span> <span class="s2">"quad9"</span><span class="p">,</span>
+          <span class="mi">4</span><span class="p">:</span> <span class="s2">"tetr4"</span><span class="p">,</span> <span class="mi">11</span><span class="p">:</span> <span class="s2">"tetr10"</span><span class="p">,</span> <span class="mi">29</span><span class="p">:</span> <span class="s2">"tetr20"</span><span class="p">,</span>
+          <span class="mi">5</span><span class="p">:</span> <span class="s2">"hexa8"</span><span class="p">,</span> <span class="mi">17</span><span class="p">:</span> <span class="s2">"hexa20"</span><span class="p">,</span> <span class="mi">12</span><span class="p">:</span> <span class="s2">"hexa27"</span><span class="p">}</span>
+<span class="n">_CODES</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">_TYPES</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="n">_KINDS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"point"</span><span class="p">,</span> <span class="s2">"curve"</span><span class="p">,</span> <span class="s2">"surface"</span><span class="p">,</span> <span class="s2">"volume"</span><span class="p">)</span>  <span class="c1"># entity names by dimension</span>
+
+<span class="c1"># importable, not on the page: read and write, the gmsh part of</span>
+<span class="c1"># fempy.io.read and write (documented there), and read_fields (fields of a</span>
+<span class="c1"># file onto a domain given; fempy.io.read gives them on the file's domain)</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"from_gmsh"</span><span class="p">,</span> <span class="s2">"preview"</span><span class="p">,</span> <span class="s2">"live"</span><span class="p">,</span> <span class="s2">"Live"</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_import</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">gmsh</span>
+    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
+        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="s2">"fempy.mesh needs gmsh: pip install gmsh"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+    <span class="k">return</span> <span class="n">gmsh</span>
+
+
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_session</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Gmsh initialized (if needed) and, for model='', a new temporary model</span>
+<span class="sd">    made current; the previous state is restored on exit.</span>
+<span class="sd">    """</span>
+    <span class="n">gmsh</span> <span class="o">=</span> <span class="n">_import</span><span class="p">()</span>
+    <span class="n">own</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">isInitialized</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">own</span><span class="p">:</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">readConfigFiles</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">interruptible</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="s2">"General.Verbosity"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># errors, warnings</span>
+    <span class="n">current</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getCurrent</span><span class="p">()</span>
+    <span class="n">tmp</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">model</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+        <span class="n">tmp</span> <span class="o">=</span> <span class="s2">"fempy"</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="nb">object</span><span class="p">()))</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">gmsh</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">own</span><span class="p">:</span>
+            <span class="n">gmsh</span><span class="o">.</span><span class="n">finalize</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="n">tmp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">setCurrent</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span>
+            <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">remove</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">current</span> <span class="ow">in</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">list</span><span class="p">():</span>
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">setCurrent</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="model">
+<a class="viewcode-back" href="../../api/generated/fempy.mesh.html#fempy.mesh.model">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">model</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return a temporary model of gmsh, to build a mesh in.</span>
+
+<span class="sd">    In a ``with`` statement, it gives the module ``gmsh``, initialized, with a</span>
+<span class="sd">    new model current. At the end, also after an error, the model is removed</span>
+<span class="sd">    and gmsh is left as it was. It is finalized if it was not initialized</span>
+<span class="sd">    before. Otherwise, the caller's model is current again.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    verbose : bool, default False</span>
+<span class="sd">        Whether gmsh prints its information too, besides the errors and the</span>
+<span class="sd">        warnings.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    context manager</span>
+<span class="sd">        Context, which gives the module ``gmsh``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ImportError</span>
+<span class="sd">        If gmsh is not installed. It is raised at the start of the ``with``</span>
+<span class="sd">        statement.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    from_gmsh : Return the domain of the mesh.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A disk of the radius 1 is meshed by linear triangles:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import fempy.mesh</span>
+<span class="sd">    &gt;&gt;&gt; with fempy.mesh.model() as gmsh:</span>
+<span class="sd">    ...     _ = gmsh.model.occ.addDisk(0, 0, 0, 1, 1)</span>
+<span class="sd">    ...     gmsh.model.occ.synchronize()</span>
+<span class="sd">    ...     gmsh.option.setNumber("Mesh.MeshSizeMax", 0.1)</span>
+<span class="sd">    ...     gmsh.model.mesh.generate(2)</span>
+<span class="sd">    ...     d = fempy.mesh.from_gmsh()</span>
+<span class="sd">    &gt;&gt;&gt; d.etype.name</span>
+<span class="sd">    'tria3'</span>
+<span class="sd">    &gt;&gt;&gt; bool(np.isclose(d.vol, np.pi, rtol=1e-2))</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_model</span><span class="p">(</span><span class="n">verbose</span><span class="p">)</span></div>
+
+
+
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_model</span><span class="p">(</span><span class="n">verbose</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">_session</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">gmsh</span><span class="p">:</span>
+        <span class="n">level</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">getNumber</span><span class="p">(</span><span class="s2">"General.Verbosity"</span><span class="p">)</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="s2">"General.Verbosity"</span><span class="p">,</span> <span class="mi">5</span> <span class="k">if</span> <span class="n">verbose</span> <span class="k">else</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">gmsh</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">isInitialized</span><span class="p">():</span>
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="s2">"General.Verbosity"</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
+
+
+<span class="c1"># ### Reading</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_nodes</span><span class="p">(</span><span class="n">gmsh</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sorted gmsh node tags and coordinates, (nnode, 3)."""</span>
+    <span class="n">tags</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">getNodes</span><span class="p">()</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">tags</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">tags</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">x</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)[</span><span class="n">order</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_elements</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">code</span><span class="p">,</span> <span class="n">ntags</span><span class="p">,</span> <span class="n">nenod</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sorted gmsh tags and connectivity of the elements of one type."""</span>
+    <span class="n">etags</span><span class="p">,</span> <span class="n">enodes</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">getElementsByType</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">etags</span><span class="p">)</span>
+    <span class="n">conec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">ntags</span><span class="p">,</span> <span class="n">enodes</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">nenod</span><span class="p">)[</span><span class="n">order</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">etags</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">conec</span>
+
+
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_merged</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Gmsh with the file merged into a temporary model and the ids of the</span>
+<span class="sd">    views before; the file's views are removed on exit (views are global</span>
+<span class="sd">    in gmsh)."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>  <span class="c1"># gmsh raises a bare Exception</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no such file: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">_session</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">gmsh</span><span class="p">:</span>
+        <span class="n">views</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">getTags</span><span class="p">())</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">gmsh</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+            <span class="k">yield</span> <span class="n">gmsh</span><span class="p">,</span> <span class="n">views</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">getTags</span><span class="p">())</span> <span class="o">-</span> <span class="n">views</span><span class="p">:</span>
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ndime</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">entities</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+         <span class="n">times</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The domain of the mesh of a file read by gmsh, and its fields: the</span>
+<span class="sd">    part of :func:`fempy.io.read` done by gmsh, documented there.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">times</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">fields</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"times=True needs fields=True"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">_merged</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">views</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">getElements</span><span class="p">(</span><span class="n">dim</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+                   <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)):</span>
+            <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getDimension</span><span class="p">())</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">from_gmsh</span><span class="p">(</span><span class="n">etype</span><span class="p">,</span> <span class="n">ndime</span><span class="p">,</span> <span class="n">entities</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">fields</span><span class="p">:</span>
+            <span class="n">f</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">_fields</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">views</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">if</span> <span class="n">times</span> <span class="k">else</span> <span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">d</span>
+
+
+<div class="viewcode-block" id="from_gmsh">
+<a class="viewcode-back" href="../../api/generated/fempy.mesh.html#fempy.mesh.from_gmsh">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">from_gmsh</span><span class="p">(</span><span class="n">etype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ndime</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">entities</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the domain of the mesh of the current model of gmsh.</span>
+
+<span class="sd">    The mesh is made by the API of gmsh, usually inside :func:`model`. The</span>
+<span class="sd">    physical groups become groups of the domain (see the module).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    etype : str or Element, optional</span>
+<span class="sd">        Element of the domain. It selects the elements of its type, such as</span>
+<span class="sd">        "quad4" of a mesh of triangles and quadrilaterals. It may also set the</span>
+<span class="sd">        degrees of the quadrature, such as "quad4r". By default, the elements</span>
+<span class="sd">        are those of the one type of the highest dimension.</span>
+<span class="sd">    ndime : int, optional</span>
+<span class="sd">        Dimension of the space. By default, the trailing coordinates that are</span>
+<span class="sd">        all zero, such as z of a plane mesh, are dropped, but not below the</span>
+<span class="sd">        dimension of the elements.</span>
+<span class="sd">    entities : bool, default False</span>
+<span class="sd">        Whether the elementary entities of gmsh give groups too, as the</span>
+<span class="sd">        physical groups do. A group is named as its entity in gmsh, if the</span>
+<span class="sd">        entity has a name that no physical group has taken. Otherwise, it is</span>
+<span class="sd">        named by its dimension and its tag, such as "point3", "curve5",</span>
+<span class="sd">        "surface1" or "volume2".</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Domain</span>
+<span class="sd">        Domain of the mesh.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    RuntimeError</span>
+<span class="sd">        If gmsh is not initialized.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        In the following cases:</span>
+
+<span class="sd">        - The model has no mesh.</span>
+<span class="sd">        - The elements of the highest dimension are of several types, and none</span>
+<span class="sd">          is chosen.</span>
+<span class="sd">        - There are no elements of the chosen type.</span>
+<span class="sd">        - One name is given to groups of two dimensions.</span>
+<span class="sd">        - A group of a lower dimension has elements of several types.</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If ``etype`` is neither the name of an element nor an</span>
+<span class="sd">        :class:`~fempy.elements.Element`.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    model : Return a temporary model of gmsh to build the mesh in.</span>
+<span class="sd">    fempy.io.read : Read the mesh of a file.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Of a mesh of several types, the nodes of the other types stay in the</span>
+<span class="sd">    domain, unused. A group of elements holds those of the chosen type only. A</span>
+<span class="sd">    plane mesh off the plane ``z = 0`` keeps its three coordinates, unless</span>
+<span class="sd">    ``ndime=2``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A plate with a hole is meshed by quadratic triangles, with its left side a</span>
+<span class="sd">    group:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import fempy.mesh</span>
+<span class="sd">    &gt;&gt;&gt; with fempy.mesh.model() as gmsh:</span>
+<span class="sd">    ...     occ = gmsh.model.occ</span>
+<span class="sd">    ...     plate = occ.addRectangle(0, 0, 0, 4, 2)</span>
+<span class="sd">    ...     hole = occ.addDisk(2, 1, 0, 0.5, 0.5)</span>
+<span class="sd">    ...     _ = occ.cut([(2, plate)], [(2, hole)])</span>
+<span class="sd">    ...     occ.synchronize()</span>
+<span class="sd">    ...     left = gmsh.model.getEntitiesInBoundingBox(</span>
+<span class="sd">    ...         -0.1, -0.1, -0.1, 0.1, 2.1, 0.1, dim=1)</span>
+<span class="sd">    ...     _ = gmsh.model.addPhysicalGroup(</span>
+<span class="sd">    ...         1, [tag for dim, tag in left], name="left")</span>
+<span class="sd">    ...     gmsh.option.setNumber("Mesh.MeshSizeMax", 0.2)</span>
+<span class="sd">    ...     gmsh.model.mesh.generate(2)</span>
+<span class="sd">    ...     gmsh.model.mesh.setOrder(2)</span>
+<span class="sd">    ...     d = fempy.mesh.from_gmsh()</span>
+<span class="sd">    &gt;&gt;&gt; d.etype.name, d.ndime</span>
+<span class="sd">    ('tria6', 2)</span>
+<span class="sd">    &gt;&gt;&gt; round(float(d.vol), 3), round(8 - np.pi / 4, 3)</span>
+<span class="sd">    (7.215, 7.215)</span>
+<span class="sd">    &gt;&gt;&gt; round(float(d.boundary["left"].vol), 6)</span>
+<span class="sd">    2.0</span>
+<span class="sd">    """</span>
+    <span class="n">gmsh</span> <span class="o">=</span> <span class="n">_import</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">isInitialized</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"gmsh is not initialized"</span><span class="p">)</span>
+    <span class="n">mesh</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span>
+    <span class="c1"># nodes: gmsh tags -&gt; 0, 1, ...</span>
+    <span class="n">tags</span><span class="p">,</span> <span class="n">coors</span> <span class="o">=</span> <span class="n">_nodes</span><span class="p">(</span><span class="n">gmsh</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">nodes</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">tags</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+
+    <span class="c1"># elements of the highest dimension</span>
+    <span class="n">dim</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">getElements</span><span class="p">(</span><span class="n">d</span><span class="p">)[</span><span class="mi">0</span><span class="p">])),</span>
+              <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">dim</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"gmsh model has no mesh"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">etype</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">etype</span> <span class="o">=</span> <span class="n">element</span><span class="p">(</span><span class="n">etype</span><span class="p">)</span>
+    <span class="n">types</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">mesh</span><span class="o">.</span><span class="n">getElementTypes</span><span class="p">(</span><span class="n">dim</span><span class="p">)</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">_TYPES</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">etype</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">types</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">mesh</span><span class="o">.</span><span class="n">getElementProperties</span><span class="p">(</span><span class="n">t</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span>
+                     <span class="n">mesh</span><span class="o">.</span><span class="n">getElementTypes</span><span class="p">(</span><span class="n">dim</span><span class="p">)]</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"need one element type of dimension </span><span class="si">{</span><span class="n">dim</span><span class="si">}</span><span class="s2">, "</span>
+                             <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2">; select one with 'etype'"</span><span class="p">)</span>
+        <span class="n">etype</span> <span class="o">=</span> <span class="n">element</span><span class="p">(</span><span class="n">_TYPES</span><span class="p">[</span><span class="n">types</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">etype</span><span class="p">,</span> <span class="n">Element</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"etype must be an element name or an Element"</span><span class="p">)</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="n">_CODES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">code</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">types</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no </span><span class="si">{</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> elements of dimension </span><span class="si">{</span><span class="n">dim</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">etags</span><span class="p">,</span> <span class="n">conec</span> <span class="o">=</span> <span class="n">_elements</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">code</span><span class="p">,</span> <span class="n">tags</span><span class="p">,</span> <span class="n">etype</span><span class="o">.</span><span class="n">nnode</span><span class="p">)</span>
+
+    <span class="c1"># coordinates</span>
+    <span class="k">if</span> <span class="n">ndime</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">used</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">coors</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">ndime</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">used</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">used</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">coors</span> <span class="o">=</span> <span class="n">coors</span><span class="p">[:,</span> <span class="p">:</span><span class="n">ndime</span><span class="p">]</span>
+
+    <span class="c1"># groups: physical groups, then (optionally) elementary entities</span>
+    <span class="n">egroups</span><span class="p">,</span> <span class="n">fgroups</span><span class="p">,</span> <span class="n">ngroups</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{},</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">gdim</span><span class="p">,</span> <span class="n">ents</span><span class="p">):</span>
+        <span class="n">gtags</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">ent</span> <span class="ow">in</span> <span class="n">ents</span><span class="p">:</span>
+            <span class="n">ts</span><span class="p">,</span> <span class="n">ets</span><span class="p">,</span> <span class="n">ens</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">getElements</span><span class="p">(</span><span class="n">gdim</span><span class="p">,</span> <span class="n">ent</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">et</span><span class="p">,</span> <span class="n">en</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ets</span><span class="p">,</span> <span class="n">ens</span><span class="p">):</span>
+                <span class="n">gtags</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">et</span><span class="p">)</span>
+                <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">nodes</span><span class="p">(</span><span class="n">en</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">et</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">gdim</span> <span class="o">==</span> <span class="n">dim</span><span class="p">:</span>
+            <span class="c1"># positions of the group's elements (other types are skipped)</span>
+            <span class="n">gt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">gtags</span><span class="p">)</span> <span class="k">if</span> <span class="n">gtags</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span>
+            <span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">etags</span><span class="p">,</span> <span class="n">gt</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">etags</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">egroups</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">ids</span><span class="p">[</span><span class="n">etags</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span> <span class="o">==</span> <span class="n">gt</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">({</span><span class="n">r</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">})</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"group </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> has elements of more "</span>
+                                 <span class="s2">"than one type"</span><span class="p">)</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">if</span> <span class="n">rows</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">int</span><span class="p">)</span>
+            <span class="n">fgroups</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span>
+            <span class="n">ngroups</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">taken</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">egroups</span> <span class="ow">or</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ngroups</span>
+
+    <span class="k">for</span> <span class="n">gdim</span><span class="p">,</span> <span class="n">gtag</span> <span class="ow">in</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getPhysicalGroups</span><span class="p">():</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getPhysicalName</span><span class="p">(</span><span class="n">gdim</span><span class="p">,</span> <span class="n">gtag</span><span class="p">)</span> <span class="ow">or</span> \
+            <span class="sa">f</span><span class="s2">"physical</span><span class="si">{</span><span class="n">gdim</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">gtag</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">if</span> <span class="n">taken</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"physical group name </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> is used "</span>
+                             <span class="s2">"for more than one dimension"</span><span class="p">)</span>
+        <span class="n">add</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">gdim</span><span class="p">,</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getEntitiesForPhysicalGroup</span><span class="p">(</span><span class="n">gdim</span><span class="p">,</span> <span class="n">gtag</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">entities</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">gdim</span><span class="p">,</span> <span class="n">gtag</span> <span class="ow">in</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getEntities</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">gdim</span> <span class="o">&gt;</span> <span class="n">dim</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getEntityName</span><span class="p">(</span><span class="n">gdim</span><span class="p">,</span> <span class="n">gtag</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span> <span class="ow">or</span> <span class="n">taken</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+                <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_KINDS</span><span class="p">[</span><span class="n">gdim</span><span class="p">]</span><span class="si">}{</span><span class="n">gtag</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">if</span> <span class="n">taken</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"entity group name </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> is taken"</span><span class="p">)</span>
+            <span class="n">add</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">gdim</span><span class="p">,</span> <span class="p">[</span><span class="n">gtag</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">Domain</span><span class="p">(</span><span class="n">coors</span><span class="p">,</span> <span class="n">conec</span><span class="p">,</span> <span class="n">etype</span><span class="p">,</span> <span class="n">ngroups</span><span class="o">=</span><span class="n">ngroups</span><span class="p">,</span> <span class="n">egroups</span><span class="o">=</span><span class="n">egroups</span><span class="p">,</span>
+                  <span class="n">fgroups</span><span class="o">=</span><span class="n">fgroups</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_fields</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Read the fields of a file of gmsh onto the domain of its mesh.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    path : str or path-like</span>
+<span class="sd">        The file, e.g. a ".msh" file written by :func:`fempy.io.write`.</span>
+<span class="sd">    d : Domain</span>
+<span class="sd">        The domain of the mesh of the file, with the same nodes and</span>
+<span class="sd">        elements in the same order, e.g. the domain written to it or</span>
+<span class="sd">        that of :func:`fempy.io.read`.</span>
+<span class="sd">    times : bool, default False</span>
+<span class="sd">        Whether the times of the steps are returned too.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict or tuple</span>
+<span class="sd">        The fields by name, each a field or, for several steps, a list</span>
+<span class="sd">        of fields. With ``times``, also a dict of the lists of their</span>
+<span class="sd">        times by name.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    FileNotFoundError</span>
+<span class="sd">        If the file does not exist.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the mesh of the file is not that of the domain, two views</span>
+<span class="sd">        have one name, or the data of a view are neither at all the</span>
+<span class="sd">        nodes nor at all the elements, or are not of 1, 3 or 9</span>
+<span class="sd">        components.</span>
+<span class="sd">    ImportError</span>
+<span class="sd">        If gmsh is not installed.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    fempy.io.read : The mesh of a file and its fields.</span>
+<span class="sd">    fempy.io.load : The fields of a file of fempy, exactly.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The node data become nFields and the element data eFields. Values of</span>
+<span class="sd">    3 and 9 components become vectors and tensors of the dimension of the</span>
+<span class="sd">    domain. A file of gmsh has no data at the Gauss points: a gField</span>
+<span class="sd">    written by :func:`fempy.io.write` comes back as its means over the</span>
+<span class="sd">    elements.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A temperature on a plate in two steps, written to a file of gmsh and</span>
+<span class="sd">    read back onto the plate:</span>
+
+<span class="sd">    &gt;&gt;&gt; import fempy.io</span>
+<span class="sd">    &gt;&gt;&gt; import fempy.mesh</span>
+<span class="sd">    &gt;&gt;&gt; from fempy import nField, shapes</span>
+<span class="sd">    &gt;&gt;&gt; d = shapes.rectangle(2.0, 1.0, nx=4, ny=2)</span>
+<span class="sd">    &gt;&gt;&gt; T = nField(d, 20 + 10 * d.x[:, 0])</span>
+<span class="sd">    &gt;&gt;&gt; fempy.io.write("plate.msh", d, {"T": [T, 2 * T]},</span>
+<span class="sd">    ...                times={"T": [0.5, 1.0]})</span>
+<span class="sd">    &gt;&gt;&gt; fields, times = fempy.mesh.read_fields("plate.msh", d, times=True)</span>
+<span class="sd">    &gt;&gt;&gt; len(fields["T"]), times</span>
+<span class="sd">    (2, {'T': [0.5, 1.0]})</span>
+<span class="sd">    &gt;&gt;&gt; float(fields["T"][1].max())</span>
+<span class="sd">    80.0</span>
+<span class="sd">    """</span>
+    <span class="k">with</span> <span class="n">_merged</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">views</span><span class="p">):</span>
+        <span class="n">fields</span><span class="p">,</span> <span class="n">tsteps</span> <span class="o">=</span> <span class="n">_fields</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">views</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="n">tsteps</span><span class="p">)</span> <span class="k">if</span> <span class="n">times</span> <span class="k">else</span> <span class="n">fields</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fields</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">views</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Fields and step times of the views not in 'views', on domain d."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">nField</span><span class="p">,</span> <span class="n">eField</span>
+    <span class="n">ntags</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_nodes</span><span class="p">(</span><span class="n">gmsh</span><span class="p">)</span>
+    <span class="n">etags</span><span class="p">,</span> <span class="n">conec</span> <span class="o">=</span> <span class="n">_elements</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">_CODES</span><span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span><span class="p">],</span> <span class="n">ntags</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">nenod</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ntags</span><span class="p">)</span> <span class="o">!=</span> <span class="n">d</span><span class="o">.</span><span class="n">nnode</span> <span class="ow">or</span> <span class="n">conec</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">d</span><span class="o">.</span><span class="n">conec</span><span class="o">.</span><span class="n">shape</span> <span class="ow">or</span> \
+            <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">conec</span> <span class="o">!=</span> <span class="n">d</span><span class="o">.</span><span class="n">conec</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mesh of </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> does not match the domain"</span><span class="p">)</span>
+    <span class="n">fields</span><span class="p">,</span> <span class="n">tsteps</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">getTags</span><span class="p">())</span> <span class="o">-</span> <span class="n">views</span><span class="p">):</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">getString</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="s2">"Name"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"more than one view named </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">nsteps</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">getNumber</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="s2">"NbTimeStep"</span><span class="p">))</span>
+        <span class="n">steps</span><span class="p">,</span> <span class="n">ts</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nsteps</span><span class="p">):</span>
+            <span class="n">kind</span><span class="p">,</span> <span class="n">tags</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">nc</span> <span class="o">=</span> \
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">getHomogeneousModelData</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"NodeData"</span><span class="p">:</span>
+                <span class="bp">cls</span><span class="p">,</span> <span class="n">all_tags</span> <span class="o">=</span> <span class="n">nField</span><span class="p">,</span> <span class="n">ntags</span>
+            <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"ElementData"</span><span class="p">:</span>
+                <span class="bp">cls</span><span class="p">,</span> <span class="n">all_tags</span> <span class="o">=</span> <span class="n">eField</span><span class="p">,</span> <span class="n">etags</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2"> is not supported"</span><span class="p">)</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">all_tags</span><span class="p">)</span>
+            <span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">all_tags</span><span class="p">,</span> <span class="n">tags</span><span class="p">),</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">tags</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n</span> <span class="ow">or</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">all_tags</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span> <span class="o">!=</span> <span class="n">tags</span><span class="p">):</span>
+                <span class="n">what</span> <span class="o">=</span> <span class="s2">"nodes"</span> <span class="k">if</span> <span class="bp">cls</span> <span class="ow">is</span> <span class="n">nField</span> <span class="k">else</span> <span class="s2">"elements"</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: data do not cover all </span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">nc</span><span class="p">))</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">nc</span><span class="p">)</span>
+            <span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">cls</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">_shaped</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">ndime</span><span class="p">,</span> <span class="n">name</span><span class="p">)))</span>
+            <span class="n">ts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+        <span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">steps</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">nsteps</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">steps</span>
+        <span class="n">tsteps</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">ts</span>
+    <span class="k">return</span> <span class="n">fields</span><span class="p">,</span> <span class="n">tsteps</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_shaped</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">ndime</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Gmsh components (n, ncomp) as scalars, vectors or tensors."""</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">nc</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">shape</span>
+    <span class="k">if</span> <span class="n">nc</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">values</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">nc</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">values</span><span class="p">[:,</span> <span class="p">:</span><span class="n">ndime</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">nc</span> <span class="o">==</span> <span class="mi">9</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)[:,</span> <span class="p">:</span><span class="n">ndime</span><span class="p">,</span> <span class="p">:</span><span class="n">ndime</span><span class="p">]</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">nc</span><span class="si">}</span><span class="s2"> components are not supported"</span><span class="p">)</span>
+
+
+<span class="c1"># ### Writing</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_values</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Gmsh data type and values (n, ncomp) of a field on domain d: 1, 3</span>
+<span class="sd">    or 9 components (gmsh has no Gauss point data: element means)."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">_values</span>
+    <span class="n">point</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">_values</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">general</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="s2">"NodeData"</span> <span class="k">if</span> <span class="n">point</span> <span class="k">else</span> <span class="s2">"ElementData"</span><span class="p">),</span> <span class="n">v</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_mesh</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">d</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Mesh of d added to the current model: (model, tags by data type)."""</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getCurrent</span><span class="p">()</span>
+    <span class="n">dim</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">nedim</span>
+    <span class="n">ent</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">addDiscreteEntity</span><span class="p">(</span><span class="n">dim</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">d</span><span class="o">.</span><span class="n">nnode</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">x</span><span class="p">[:,</span> <span class="p">:</span><span class="n">d</span><span class="o">.</span><span class="n">ndime</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">coors</span><span class="p">)</span>
+    <span class="n">ntags</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">nnode</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">addNodes</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">ent</span><span class="p">,</span> <span class="n">ntags</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+    <span class="n">etags</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">nelem</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">addElementsByType</span><span class="p">(</span><span class="n">ent</span><span class="p">,</span> <span class="n">_CODES</span><span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">etype</span><span class="o">.</span><span class="n">name</span><span class="p">],</span> <span class="n">etags</span><span class="p">,</span>
+                                      <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">conec</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">model</span><span class="p">,</span> <span class="p">{</span><span class="s2">"NodeData"</span><span class="p">:</span> <span class="n">ntags</span><span class="p">,</span> <span class="s2">"ElementData"</span><span class="p">:</span> <span class="n">etags</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_step</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">view</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">tags</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Field f as step 'step' (time t) of a view; replaces existing data."""</span>
+    <span class="n">kind</span><span class="p">,</span> <span class="n">data</span> <span class="o">=</span> <span class="n">_values</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">addHomogeneousModelData</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">tags</span><span class="p">[</span><span class="n">kind</span><span class="p">],</span>
+                                      <span class="n">data</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">times</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Mesh of d and views of fields added to the current model."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">tags</span> <span class="o">=</span> <span class="n">_add_mesh</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">times</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"times must be a dict: field name -&gt; times"</span><span class="p">)</span>
+    <span class="n">views</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">fields</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">steps</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="k">else</span> <span class="p">[</span><span class="n">f</span><span class="p">]</span>
+        <span class="n">ts</span> <span class="o">=</span> <span class="p">(</span><span class="n">times</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">)))</span>
+        <span class="n">ts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ts</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span><span class="si">}</span><span class="s2"> steps, "</span>
+                             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span><span class="si">}</span><span class="s2"> times"</span><span class="p">)</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="n">views</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">step</span><span class="p">,</span> <span class="p">(</span><span class="n">fi</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">ts</span><span class="p">)):</span>
+            <span class="n">_add_step</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">tags</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">fi</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">views</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">binary</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Write the mesh of a domain and fields to a ".msh" file: the part of</span>
+<span class="sd">    :func:`fempy.io.write` done by gmsh, documented there. All the nodes</span>
+<span class="sd">    of the root are written, and the groups are not.</span>
+<span class="sd">    """</span>
+    <span class="k">with</span> <span class="n">_session</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">gmsh</span><span class="p">:</span>
+        <span class="n">views</span> <span class="o">=</span> <span class="n">_add</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">times</span><span class="p">)</span>
+        <span class="n">opts</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Mesh.Binary"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">binary</span><span class="p">),</span> <span class="s2">"PostProcessing.SaveMesh"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+        <span class="n">old</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">getNumber</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">opts</span><span class="p">}</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">opts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+            <span class="n">gmsh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">views</span><span class="p">:</span>  <span class="c1"># data only, the mesh is written once</span>
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">append</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">old</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">views</span><span class="p">:</span>
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="preview">
+<a class="viewcode-back" href="../../api/generated/fempy.mesh.html#fempy.mesh.preview">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">preview</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Show a domain and fields in the window of gmsh.</span>
+
+<span class="sd">    The window opens with the mesh and the fields, and the call returns when</span>
+<span class="sd">    the user closes it. It needs gmsh with its graphical interface, and a</span>
+<span class="sd">    display.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    d : Domain</span>
+<span class="sd">        Domain whose mesh is shown.</span>
+<span class="sd">    fields : dict, optional</span>
+<span class="sd">        Fields, by name. Each is a field of the domain, or a list of them, one</span>
+<span class="sd">        per step.</span>
+<span class="sd">    times : dict, optional</span>
+<span class="sd">        Times of the steps of the fields, by name. Each is a list of times, or</span>
+<span class="sd">        a number for a field that is not a list. By default, the steps are at</span>
+<span class="sd">        0, 1, ...</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If a field does not fit the domain, or the number of its times differs</span>
+<span class="sd">        from that of its steps.</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If a field is not a field, or ``times`` is not a dict.</span>
+<span class="sd">    ImportError</span>
+<span class="sd">        If gmsh is not installed.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    live : Show fields while they are computed.</span>
+<span class="sd">    fempy.io.write : Write the same to a ".msh" file, which gmsh opens.</span>
+<span class="sd">    fempy.analysis.Analysis.preview : Show the results of an analysis.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The fields are shown as :func:`fempy.io.write` writes them to a file of</span>
+<span class="sd">    gmsh:</span>
+
+<span class="sd">    - An nField at the nodes.</span>
+<span class="sd">    - An eField per element.</span>
+<span class="sd">    - A gField by its means over the elements.</span>
+
+<span class="sd">    The vectors and the tensors are padded to three dimensions. Domains, fields</span>
+<span class="sd">    and models have their own ``preview`` too, such as :meth:`Domain.preview</span>
+<span class="sd">    &lt;fempy.domain.Domain.preview&gt;`.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A temperature growing along a plate is shown::</span>
+
+<span class="sd">        import fempy.mesh</span>
+<span class="sd">        from fempy import nField, shapes</span>
+<span class="sd">        d = shapes.rectangle(2.0, 1.0, nx=4, ny=2)</span>
+<span class="sd">        fempy.mesh.preview(d, {"T": nField(d, 20 + 10 * d.x[:, 0])})</span>
+<span class="sd">    """</span>
+    <span class="k">with</span> <span class="n">_session</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">gmsh</span><span class="p">:</span>
+        <span class="n">views</span> <span class="o">=</span> <span class="n">_add</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">times</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">views</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">getTags</span><span class="p">():</span>
+                    <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">v</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="Live">
+<a class="viewcode-back" href="../../api/generated/fempy.mesh.html#fempy.mesh.Live">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Live</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    View of fields in the window of gmsh, made by :func:`live`.</span>
+
+<span class="sd">    The window opens when the view is made. It responds to the user only during</span>
+<span class="sd">    :meth:`update`, and while :meth:`close` holds it. In a ``with`` statement,</span>
+<span class="sd">    the view is closed at the end.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    d : Domain</span>
+<span class="sd">        Domain of the fields.</span>
+<span class="sd">    keep : bool, default False</span>
+<span class="sd">        Whether each update is kept as a step, to be replayed in gmsh, instead</span>
+<span class="sd">        of replacing the data shown.</span>
+<span class="sd">    hold : bool, default True</span>
+<span class="sd">        Whether :meth:`close` waits by default until the user closes the</span>
+<span class="sd">        window.</span>
+<span class="sd">    interval : float, default 0.2</span>
+<span class="sd">        Least number of seconds between the frames shown (see :meth:`update`).</span>
+<span class="sd">        With 0, each update is shown.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    domain : Domain</span>
+<span class="sd">        Domain of the fields.</span>
+<span class="sd">    keep : bool</span>
+<span class="sd">        Whether the frames are kept as steps.</span>
+<span class="sd">    hold : bool</span>
+<span class="sd">        Whether :meth:`close` waits for the user by default.</span>
+<span class="sd">    interval : float</span>
+<span class="sd">        Least number of seconds between the frames.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``interval`` is negative.</span>
+<span class="sd">    """</span>
+
+    <span class="n">_POLL</span> <span class="o">=</span> <span class="mf">0.02</span>  <span class="c1"># seconds between the handlings of the window's events</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hold</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">0.2</span><span class="p">):</span>
+        <span class="n">interval</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">interval</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">interval</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"interval: seconds &gt;= 0, not </span><span class="si">{</span><span class="n">interval</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">keep</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hold</span> <span class="o">=</span> <span class="n">d</span><span class="p">,</span> <span class="n">keep</span><span class="p">,</span> <span class="n">hold</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">interval</span> <span class="o">=</span> <span class="n">interval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stack</span> <span class="o">=</span> <span class="n">ExitStack</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_gmsh</span> <span class="o">=</span> <span class="n">gmsh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stack</span><span class="o">.</span><span class="n">enter_context</span><span class="p">(</span><span class="n">_session</span><span class="p">(</span><span class="s2">""</span><span class="p">))</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_model</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tags</span> <span class="o">=</span> <span class="n">_add_mesh</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_views</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># name -&gt; [view tag, number of steps shown]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_count</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># name -&gt; number of updates</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_held</span> <span class="o">=</span> <span class="p">{}</span>   <span class="c1"># name -&gt; (field, time), not shown yet</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_shown</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_polled</span> <span class="o">=</span> <span class="o">-</span><span class="n">inf</span>  <span class="c1"># monotonic(), the last ones</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_own_gui</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">isAvailable</span><span class="p">()</span>
+            <span class="n">gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_refresh</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stack</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">raise</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_closed</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Whether the window is open, that is, closed neither by the user</span>
+<span class="sd">        nor by :meth:`close`."""</span>
+        <span class="k">return</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_closed</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">isAvailable</span><span class="p">())</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_refresh</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">gmsh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gmsh</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">graphics</span><span class="o">.</span><span class="n">draw</span><span class="p">()</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># handle pending events, do not block</span>
+
+<div class="viewcode-block" id="Live.update">
+<a class="viewcode-back" href="../../api/generated/fempy.mesh.html#fempy.mesh.Live.update">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Show fields, and let the window respond to the user.</span>
+
+<span class="sd">        The fields are shown at once if the last frame was shown at least</span>
+<span class="sd">        ``interval`` seconds ago. Otherwise, they are held back, without any</span>
+<span class="sd">        work. The latest fields are then shown by an update after the interval,</span>
+<span class="sd">        or by :meth:`close`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        fields : dict</span>
+<span class="sd">            Fields, by name, each a field of the domain. A name that is new is</span>
+<span class="sd">            shown in a view of its own. For the other names, the data shown are</span>
+<span class="sd">            replaced or, with ``keep``, a step is added.</span>
+<span class="sd">        time : float, optional</span>
+<span class="sd">            Time of the fields. By default, the number of the update of the</span>
+<span class="sd">            field: 0, 1, ...</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        bool</span>
+<span class="sd">            Whether the window is still open. Once it is closed, the update</span>
+<span class="sd">            does nothing and returns False, which can be used, for example, to</span>
+<span class="sd">            stop the computation.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If a field does not fit the domain.</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If a field is not a field.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        A frame copies the fields to the host, and gmsh draws them. For a large</span>
+<span class="sd">        mesh, or for fast steps, this takes longer than the steps. The interval</span>
+<span class="sd">        keeps it to a part of the computation. The interval runs from the end</span>
+<span class="sd">        of the drawing, so that at least ``interval`` seconds of the</span>
+<span class="sd">        computation pass between the frames.</span>
+
+<span class="sd">        The fields held back are kept as they are, not copied, and the latest</span>
+<span class="sd">        of each name is shown. The colours of a view span the values of the</span>
+<span class="sd">        step shown.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">fempy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">_check</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">_check</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">general</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># shapes only</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_count</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_held</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">n</span> <span class="k">if</span> <span class="n">time</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">time</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_count</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">now</span> <span class="o">=</span> <span class="n">monotonic</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shown</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">interval</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_show</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_polled</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_POLL</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># the window responds meanwhile</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_polled</span> <span class="o">=</span> <span class="n">now</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">open</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_show</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The fields held back shown, as a frame (a step with keep)."""</span>
+        <span class="n">gmsh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gmsh</span>
+        <span class="n">held</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_held</span><span class="p">,</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="ow">in</span> <span class="n">held</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_views</span><span class="p">:</span>
+                <span class="n">v</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="s2">"RangeType"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># per step</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_views</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+            <span class="n">v</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_views</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+            <span class="n">step</span> <span class="o">=</span> <span class="n">n</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">keep</span> <span class="k">else</span> <span class="mi">0</span>
+            <span class="n">_add_step</span><span class="p">(</span><span class="n">gmsh</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tags</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span>
+                      <span class="n">name</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">keep</span><span class="p">:</span>
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="s2">"TimeStep"</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_views</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_refresh</span><span class="p">()</span>
+        <span class="c1"># from the end of the drawing: at least 'interval' of computation</span>
+        <span class="c1"># between the frames, however long the drawing takes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_shown</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_polled</span> <span class="o">=</span> <span class="n">monotonic</span><span class="p">()</span>
+
+<div class="viewcode-block" id="Live.close">
+<a class="viewcode-back" href="../../api/generated/fempy.mesh.html#fempy.mesh.Live.close">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hold</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        End the view.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        hold : bool, optional</span>
+<span class="sd">            Whether to wait first until the user closes the window. By default,</span>
+<span class="sd">            ``hold``. At the end of a ``with`` statement after an exception,</span>
+<span class="sd">            False.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        If it waits for the user, it first shows the fields held back by the</span>
+<span class="sd">        interval, so that the window ends with the last ones. The views of the</span>
+<span class="sd">        fields are then removed, and gmsh is left as it was before the view was</span>
+<span class="sd">        made. Closing a closed view does nothing.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_closed</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">gmsh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gmsh</span>
+        <span class="n">hold</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hold</span> <span class="k">if</span> <span class="n">hold</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">hold</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">hold</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_held</span> <span class="ow">and</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">isAvailable</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_show</span><span class="p">()</span>  <span class="c1"># the last fields, held back by the interval</span>
+            <span class="k">if</span> <span class="n">hold</span><span class="p">:</span>
+                <span class="k">while</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">isAvailable</span><span class="p">():</span>
+                    <span class="n">gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+            <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">_own_gui</span> <span class="ow">and</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">isAvailable</span><span class="p">():</span>
+                <span class="n">gmsh</span><span class="o">.</span><span class="n">fltk</span><span class="o">.</span><span class="n">finalize</span><span class="p">()</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_closed</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_views</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">getTags</span><span class="p">():</span>
+                    <span class="n">gmsh</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stack</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc</span><span class="p">,</span> <span class="n">tb</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">hold</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">exc_type</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">False</span></div>
+
+
+
+<div class="viewcode-block" id="live">
+<a class="viewcode-back" href="../../api/generated/fempy.mesh.html#fempy.mesh.live">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">live</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hold</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">0.2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return a view of fields in the window of gmsh, updated as they change.</span>
+
+<span class="sd">    It needs gmsh with its graphical interface, and a display.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    d : Domain</span>
+<span class="sd">        Domain of the fields.</span>
+<span class="sd">    keep : bool, default False</span>
+<span class="sd">        Whether each update is kept as a step, to be replayed in gmsh, instead</span>
+<span class="sd">        of replacing the data shown.</span>
+<span class="sd">    hold : bool, default True</span>
+<span class="sd">        Whether the end of the view waits until the user closes the window.</span>
+<span class="sd">        After an exception in a ``with`` statement, it does not.</span>
+<span class="sd">    interval : float, default 0.2</span>
+<span class="sd">        Least number of seconds between the frames shown. The updates between</span>
+<span class="sd">        them are held back, and only the latest fields are shown. With 0, each</span>
+<span class="sd">        update is shown.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Live</span>
+<span class="sd">        View, open. It is updated by :meth:`Live.update` and ended by</span>
+<span class="sd">        :meth:`Live.close` or at the end of a ``with`` statement.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``interval`` is negative.</span>
+<span class="sd">    ImportError</span>
+<span class="sd">        If gmsh is not installed.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    preview : Show fields that are already computed.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The window responds to the user only during the updates, and while it is</span>
+<span class="sd">    held at the end. A view is therefore updated regularly, for example at each</span>
+<span class="sd">    step. The interval keeps the cost of the frames to a part of the</span>
+<span class="sd">    computation. A frame copies the fields to the host, and gmsh draws them</span>
+<span class="sd">    (see :meth:`Live.update`).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    A loop stops when the user closes the window::</span>
+
+<span class="sd">        with fempy.mesh.live(d) as view:</span>
+<span class="sd">            for t in times:</span>
+<span class="sd">                u = ...                       # the field at the time t</span>
+<span class="sd">                if not view.update({"u": u}, time=t):</span>
+<span class="sd">                    break</span>
+
+<span class="sd">    An analysis is shown after each of its steps, at most twice a second::</span>
+
+<span class="sd">        with fempy.mesh.live(an.domain, interval=0.5) as view:</span>
+<span class="sd">            an.run(times, callback=lambda a: view.update({"u": a.u},</span>
+<span class="sd">                                                         time=a.t))</span>
+
+<span class="sd">    The example :ref:`sphx_glr_examples_live_wave.py` shows a travelling wave</span>
+<span class="sd">    in this way.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">Live</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">keep</span><span class="p">,</span> <span class="n">hold</span><span class="p">,</span> <span class="n">interval</span><span class="p">)</span></div>
+
+
+</pre></div>
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

@@ -1,0 +1,1274 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="5. Damage and fatigue" href="damage.html"><link rel="prev" title="3. Elasticity" href="elasticity.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>4. Plasticity - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">Theory</a><input aria-label="Toggle navigation of Theory" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/theory/laws/plasticity.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section class="tex2jax_ignore mathjax_ignore" id="plasticity">
+<h1><span class="section-number">4. </span>Plasticity<a class="headerlink" href="#plasticity" title="Link to this heading">¶</a></h1>
+<p>When a material is loaded beyond its elastic range, a part of its
+deformation becomes permanent. Such plastic deformation is described in
+fempy by the law <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a>, which implements
+elastoplasticity at small strains. The elastic stiffness may be of any
+symmetry. The yield surface is one of the surfaces of von Mises, Hill,
+Drucker-Prager, or Mohr-Coulomb, and the plastic potential may be of the
+same kinds, which gives a non-associated flow. Moreover, linear
+isotropic and kinematic hardening are included. In what follows, the
+constitutive equations are given first. Then the yield surfaces are
+described. Finally, the return mapping, i.e. the integration of the law
+over a step, is presented. The notation follows <a class="reference internal" href="../notation.html"><span class="std std-doc">Notation and
+conventions</span></a>. In particular, it should be remembered
+that stresses are positive in tension.</p>
+<section id="constitutive-equations">
+<h2>Constitutive equations<a class="headerlink" href="#constitutive-equations" title="Link to this heading">¶</a></h2>
+<p>The strain is split additively into an elastic and a plastic part
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_p\)</span>, and the stress depends on the elastic part
+only:</p>
+<div class="math-wrapper docutils container" id="equation-pl-stress">
+<div class="math notranslate nohighlight" id="equation-pl-stress">
+<span class="eqno">(4.1)<a class="headerlink" href="#equation-pl-stress" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \mathbb{C} : (\boldsymbol{\varepsilon}
+- \boldsymbol{\varepsilon}_p).\]</div>
+</div>
+<p>The stress is bounded by the yield condition:</p>
+<div class="math-wrapper docutils container" id="equation-pl-yield">
+<div class="math notranslate nohighlight" id="equation-pl-yield">
+<span class="eqno">(4.2)<a class="headerlink" href="#equation-pl-yield" title="Link to this equation">¶</a></span>\[F = f(\boldsymbol{\sigma} - \boldsymbol{\beta})
+- (\sigma_y + H \kappa) \le 0,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(F\)</span> is the <em>yield function</em>, <span class="math notranslate nohighlight">\(f\)</span> is the <em>equivalent stress</em> of the
+yield surface, <span class="math notranslate nohighlight">\(\boldsymbol{\beta}\)</span> is the backstress of kinematic
+hardening, <span class="math notranslate nohighlight">\(\sigma_y\)</span> is the <em>strength</em> of the surface (the yield
+stress, or the cohesion), <span class="math notranslate nohighlight">\(H\)</span> is the modulus of linear isotropic
+hardening and <span class="math notranslate nohighlight">\(\kappa\)</span> is the hardening variable. The equivalent stress
+is a single measure of the stress state, expressed in the units of
+stress, which is compared with the strength. It scales with the stress,
+i.e. a stress multiplied by <span class="math notranslate nohighlight">\(\eta \ge 0\)</span> has the equivalent stress
+<span class="math notranslate nohighlight">\(f(\eta \boldsymbol{\sigma}) = \eta f(\boldsymbol{\sigma})\)</span>. For
+example, the equivalent stress of von Mises is equal to <span class="math notranslate nohighlight">\(|\sigma|\)</span> in
+uniaxial stress.</p>
+<p>The plastic strain flows along the gradient of the potential <span class="math notranslate nohighlight">\(g\)</span>, and
+the hardening variables evolve with it as follows:</p>
+<div class="math-wrapper docutils container" id="equation-pl-flow">
+<div class="math notranslate nohighlight" id="equation-pl-flow">
+<span class="eqno">(4.3)<a class="headerlink" href="#equation-pl-flow" title="Link to this equation">¶</a></span>\[\dot{\boldsymbol{\varepsilon}}_p = \dot{\lambda} \,
+\frac{\partial g}{\partial \boldsymbol{\sigma}}
+(\boldsymbol{\sigma} - \boldsymbol{\beta}), \qquad
+\dot{\kappa} = \dot{\lambda}, \qquad
+\dot{\boldsymbol{\beta}} = \tfrac{2}{3} H_k \,
+\dot{\boldsymbol{\varepsilon}}_p.\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(\dot{\lambda}\)</span> is the rate of the <em>plastic multiplier</em>. These
+equations are complemented by the loading conditions <span class="math notranslate nohighlight">\(\dot{\lambda} \ge
+0\)</span>, <span class="math notranslate nohighlight">\(F \le 0\)</span> and <span class="math notranslate nohighlight">\(\dot{\lambda} F = 0\)</span>. When no potential is given,
+<span class="math notranslate nohighlight">\(g = f\)</span> and the flow is called <em>associated</em>. The backstress follows the
+linear rule of Prager<a class="footnote-reference brackets" href="#footcite-prager1956" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, with the modulus <span class="math notranslate nohighlight">\(H_k\)</span> of
+kinematic hardening.</p>
+<p>Thus the hardening variable <span class="math notranslate nohighlight">\(\kappa\)</span> accumulates the plastic multiplier.
+Let us consider the meaning of this variable. Since the equivalent
+stress scales with the stress, Euler’s theorem gives
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} : \partial f / \partial \boldsymbol{\sigma} = f\)</span>.
+Therefore, in an associated flow without backstress, the rate of plastic
+work is equal to <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} :
+\dot{\boldsymbol{\varepsilon}}_p = \dot{\lambda} f = (\sigma_y + H
+\kappa) \, \dot{\kappa}\)</span>. This means that the multiplier is the measure
+of plastic strain that does work against the strength. In particular,
+for the surface of von Mises, <span class="math notranslate nohighlight">\(\kappa\)</span> is the equivalent plastic strain
+<span class="math notranslate nohighlight">\(\int \sqrt{\tfrac{2}{3} \dot{\boldsymbol{\varepsilon}}_p :
+\dot{\boldsymbol{\varepsilon}}_p} \, dt\)</span>. In uniaxial tension the stress
+then grows as <span class="math notranslate nohighlight">\(\sigma_y + (H + H_k) \varepsilon_p\)</span>. The symbols
+correspond to the arguments and the state of the law as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{C}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C</span></code></p></td>
+<td><p>the elastic stiffness, also anisotropic</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(f\)</span>, <span class="math notranslate nohighlight">\(\sigma_y\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">f</span></code>, <code class="docutils literal notranslate"><span class="pre">f.strength</span></code></p></td>
+<td><p>the yield surface and its strength</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(g\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">g</span></code></p></td>
+<td><p>the plastic potential, by default <code class="docutils literal notranslate"><span class="pre">f</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(H\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">H</span></code></p></td>
+<td><p>the isotropic hardening modulus</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(H_k\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Hk</span></code></p></td>
+<td><p>the kinematic hardening modulus</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_p\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;plastic_strain&quot;</span></code></p></td>
+<td><p>the plastic strain</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\kappa\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;kappa&quot;</span></code></p></td>
+<td><p>the hardening variable</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\beta}\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;backstress&quot;</span></code></p></td>
+<td><p>the backstress</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="yield-surfaces">
+<h2>Yield surfaces<a class="headerlink" href="#yield-surfaces" title="Link to this heading">¶</a></h2>
+<section id="von-mises">
+<h3>Von Mises<a class="headerlink" href="#von-mises" title="Link to this heading">¶</a></h3>
+<p>The surface <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Mises" title="fempy.materials.Mises"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mises</span></code></a> uses the equivalent stress
+of von Mises, with the uniaxial yield stress <code class="docutils literal notranslate"><span class="pre">sy</span></code> as its strength. The
+equivalent stress and its gradient are given by:</p>
+<div class="math-wrapper docutils container" id="equation-pl-mises">
+<div class="math notranslate nohighlight" id="equation-pl-mises">
+<span class="eqno">(4.4)<a class="headerlink" href="#equation-pl-mises" title="Link to this equation">¶</a></span>\[f(\boldsymbol{\sigma}) = q = \sqrt{\tfrac{3}{2} \, \mathbf{s} :
+\mathbf{s}}, \qquad
+\frac{\partial f}{\partial \boldsymbol{\sigma}} =
+\frac{3}{2} \frac{\mathbf{s}}{q}.\]</div>
+</div>
+</section>
+<section id="hill">
+<h3>Hill<a class="headerlink" href="#hill" title="Link to this heading">¶</a></h3>
+<p>The orthotropic surface of Hill<a class="footnote-reference brackets" href="#footcite-hill1948" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> is implemented in
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Hill48" title="fempy.materials.Hill48"><code class="xref py py-class docutils literal notranslate"><span class="pre">Hill48</span></code></a>. It is written in the material axes,
+which are the columns of the rotation <span class="math notranslate nohighlight">\(\mathbf{Q}\)</span>. In these axes the
+stress is <span class="math notranslate nohighlight">\(\hat{\boldsymbol{\sigma}} = \mathbf{Q}^T \boldsymbol{\sigma}
+\mathbf{Q}\)</span>, and the equivalent stress is given by:</p>
+<div class="math-wrapper docutils container" id="equation-pl-hill">
+<div class="math notranslate nohighlight" id="equation-pl-hill">
+<span class="eqno">(4.5)<a class="headerlink" href="#equation-pl-hill" title="Link to this equation">¶</a></span>\[f^2 = h_1 (\hat\sigma_{22} - \hat\sigma_{33})^2
++ h_2 (\hat\sigma_{33} - \hat\sigma_{11})^2
++ h_3 (\hat\sigma_{11} - \hat\sigma_{22})^2
++ 2 h_4 \hat\sigma_{23}^2 + 2 h_5 \hat\sigma_{13}^2
++ 2 h_6 \hat\sigma_{12}^2.\]</div>
+</div>
+<p>The coefficients <span class="math notranslate nohighlight">\(h_1, \ldots, h_6\)</span> follow from the yield stresses of
+the components, relative to the uniaxial yield stress. These ratios are
+denoted by <span class="math notranslate nohighlight">\(R_{11}, R_{22}, R_{33}\)</span> in tension and by <span class="math notranslate nohighlight">\(R_{23}, R_{13},
+R_{12}\)</span> in shear, where the latter are relative to <span class="math notranslate nohighlight">\(\sigma_y /
+\sqrt{3}\)</span>. The coefficients are then given by:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+h_1 &amp;= \tfrac{1}{2} \left(R_{22}^{-2} + R_{33}^{-2} - R_{11}^{-2}\right),
+&amp; h_4 &amp;= \tfrac{3}{2} R_{23}^{-2}, \\
+h_2 &amp;= \tfrac{1}{2} \left(R_{33}^{-2} + R_{11}^{-2} - R_{22}^{-2}\right),
+&amp; h_5 &amp;= \tfrac{3}{2} R_{13}^{-2}, \\
+h_3 &amp;= \tfrac{1}{2} \left(R_{11}^{-2} + R_{22}^{-2} - R_{33}^{-2}\right),
+&amp; h_6 &amp;= \tfrac{3}{2} R_{12}^{-2}.
+\end{aligned}\end{split}\]</div>
+</div>
+<p>When all the ratios are equal to one, the surface of von Mises is
+obtained.</p>
+</section>
+<section id="cones">
+<h3>Cones<a class="headerlink" href="#cones" title="Link to this heading">¶</a></h3>
+<p>The pressure-dependent surfaces are <em>cones</em>
+(<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Cone" title="fempy.materials.Cone"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cone</span></code></a>). Their equivalent stress has the form:</p>
+<div class="math-wrapper docutils container" id="equation-pl-cone">
+<div class="math notranslate nohighlight" id="equation-pl-cone">
+<span class="eqno">(4.6)<a class="headerlink" href="#equation-pl-cone" title="Link to this equation">¶</a></span>\[f(\boldsymbol{\sigma}) = f_d(\mathbf{s})
++ a \operatorname{tr} \boldsymbol{\sigma},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(f_d\)</span> is a deviatoric function and <span class="math notranslate nohighlight">\(a &gt; 0\)</span> is the pressure
+coefficient. The function <span class="math notranslate nohighlight">\(f_d\)</span> scales with the deviator in the same way
+as <span class="math notranslate nohighlight">\(f\)</span> scales with the stress, i.e. <span class="math notranslate nohighlight">\(f_d(\eta \, \mathbf{s}) = \eta
+f_d(\mathbf{s})\)</span> for <span class="math notranslate nohighlight">\(\eta \ge 0\)</span>. The apex of the cone lies on the
+hydrostatic axis, at the mean stress:</p>
+<div class="math-wrapper docutils container" id="equation-pl-apex">
+<div class="math notranslate nohighlight" id="equation-pl-apex">
+<span class="eqno">(4.7)<a class="headerlink" href="#equation-pl-apex" title="Link to this equation">¶</a></span>\[p_a = \frac{\sigma_y + H \kappa}{3 a}.\]</div>
+</div>
+<p>At the apex the gradient of the cone is not defined. Therefore the
+return mapping needs the <em>dual norm</em> of the deviatoric function, which
+describes the normal cone of the surface at its apex. It is defined as:</p>
+<div class="math-wrapper docutils container" id="equation-pl-dual">
+<div class="math notranslate nohighlight" id="equation-pl-dual">
+<span class="eqno">(4.8)<a class="headerlink" href="#equation-pl-dual" title="Link to this equation">¶</a></span>\[f_d^*(\mathbf{m}) = \max \left\{ \mathbf{m} : \mathbf{s} \mid
+f_d(\mathbf{s}) \le 1 \right\}.\]</div>
+</div>
+<p>For both cones described below, <span class="math notranslate nohighlight">\(a = \tfrac{1}{3} \tan\varphi\)</span>, where
+<span class="math notranslate nohighlight">\(\varphi\)</span> is the friction angle (or the dilatancy angle <span class="math notranslate nohighlight">\(\psi\)</span> in the
+case of a potential). The apex is then at <span class="math notranslate nohighlight">\(p_a = c \cot\varphi\)</span>, where
+<span class="math notranslate nohighlight">\(c\)</span> is the cohesion.</p>
+</section>
+<section id="mohr-coulomb">
+<h3>Mohr-Coulomb<a class="headerlink" href="#mohr-coulomb" title="Link to this heading">¶</a></h3>
+<p>The surface <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.MohrCoulomb" title="fempy.materials.MohrCoulomb"><code class="xref py py-class docutils literal notranslate"><span class="pre">MohrCoulomb</span></code></a>, with the cohesion <span class="math notranslate nohighlight">\(c\)</span>
+and the friction angle <span class="math notranslate nohighlight">\(\varphi\)</span>, is the hexagonal pyramid given by:</p>
+<div class="math-wrapper docutils container" id="equation-pl-mc">
+<div class="math notranslate nohighlight" id="equation-pl-mc">
+<span class="eqno">(4.9)<a class="headerlink" href="#equation-pl-mc" title="Link to this equation">¶</a></span>\[f(\boldsymbol{\sigma}) = \frac{(\sigma_1 - \sigma_3)
++ (\sigma_1 + \sigma_3) \sin\varphi}{2 \cos\varphi} \le c.\]</div>
+</div>
+<p>The equivalent stress is expressed here in the units of the cohesion.
+For <span class="math notranslate nohighlight">\(\varphi = 0\)</span> this is the surface of Tresca, with the shear strength
+<span class="math notranslate nohighlight">\(c\)</span>. Using the principal stresses <a class="reference internal" href="../notation.html#equation-eq-principal">(1.8)</a> of the notation
+page, the same surface can be written in terms of the invariants:</p>
+<div class="math-wrapper docutils container" id="equation-pl-mc-lode">
+<div class="math notranslate nohighlight" id="equation-pl-mc-lode">
+<span class="eqno">(4.10)<a class="headerlink" href="#equation-pl-mc-lode" title="Link to this equation">¶</a></span>\[f(\boldsymbol{\sigma}) = \frac{q \, D(\theta)
++ \sin\varphi \operatorname{tr} \boldsymbol{\sigma}}{3 \cos\varphi},
+\qquad
+D(\theta) = \sqrt{3} \cos\theta - \sin\varphi \sin\theta.\]</div>
+</div>
+<p>This is a cone of the form <a class="reference internal" href="#equation-pl-cone">(4.6)</a>, whose deviatoric function
+depends on the Lode angle <span class="math notranslate nohighlight">\(\theta\)</span>. The edges of the pyramid, at
+<span class="math notranslate nohighlight">\(\theta = \pm \pi/6\)</span>, are treated according to the argument <code class="docutils literal notranslate"><span class="pre">corners</span></code>,
+as follows:</p>
+<ul>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;exact&quot;</span></code>, the pyramid itself is used. Its return mapping is
+obtained in closed form, in the principal stresses (see
+<a class="reference internal" href="#mohr-coulomb-in-principal-stresses">below</a>). This is possible for an
+isotropic stiffness and for a Mohr-Coulomb potential, or for no
+potential.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;smooth&quot;</span></code>, the pyramid is smoothed at its edges, so that the
+surface is <span class="math notranslate nohighlight">\(C^2\)</span> continuous<a class="footnote-reference brackets" href="#footcite-abbo2011" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The smoothing
+starts at the Lode angle <span class="math notranslate nohighlight">\(\theta_t\)</span>, given by the argument <code class="docutils literal notranslate"><span class="pre">theta_t</span></code>.
+For <span class="math notranslate nohighlight">\(|\theta| \le \theta_t\)</span>, the function <span class="math notranslate nohighlight">\(D(\theta)\)</span> is that of Eq.
+<a class="reference internal" href="#equation-pl-mc-lode">(4.10)</a>, so that the surface coincides with the pyramid.
+Beyond <span class="math notranslate nohighlight">\(\theta_t\)</span>, the function is replaced by:</p>
+<div class="math-wrapper docutils container" id="equation-pl-abbo">
+<div class="math notranslate nohighlight" id="equation-pl-abbo">
+<span class="eqno">(4.11)<a class="headerlink" href="#equation-pl-abbo" title="Link to this equation">¶</a></span>\[  D(\theta) = A + B \sin 3\theta + C \sin^2 3\theta,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(A\)</span>, <span class="math notranslate nohighlight">\(B\)</span> and <span class="math notranslate nohighlight">\(C\)</span> are chosen so that the value, the slope and the
+curvature are continuous at <span class="math notranslate nohighlight">\(\pm\theta_t\)</span>. The slope of Eq.
+<a class="reference internal" href="#equation-pl-abbo">(4.11)</a> vanishes at <span class="math notranslate nohighlight">\(\theta = \pm \pi/6\)</span>, and thus the surface
+is smooth and convex there. However, the strength at the edges is
+lower than that of the pyramid. For <span class="math notranslate nohighlight">\(\theta_t = 25°\)</span> (the default) and
+<span class="math notranslate nohighlight">\(\varphi = 30°\)</span>, it is lower by 3.3 % in triaxial compression and by
+0.8 % in triaxial extension.</p>
+</li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>, which is the default, <code class="docutils literal notranslate"><span class="pre">&quot;exact&quot;</span></code> is used where the law
+allows it, and <code class="docutils literal notranslate"><span class="pre">&quot;smooth&quot;</span></code> otherwise, e.g. for a Drucker-Prager
+potential or an anisotropic stiffness. A stiffness traced by JAX is
+treated as isotropic.</p></li>
+</ul>
+</section>
+<section id="drucker-prager">
+<h3>Drucker-Prager<a class="headerlink" href="#drucker-prager" title="Link to this heading">¶</a></h3>
+<p>The surface <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.DruckerPrager" title="fempy.materials.DruckerPrager"><code class="xref py py-class docutils literal notranslate"><span class="pre">DruckerPrager</span></code></a> is the circular cone
+fitted to the Mohr-Coulomb surface<a class="footnote-reference brackets" href="#footcite-drucker1952" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. In fempy,
+the fit is defined by a Lode angle <span class="math notranslate nohighlight">\(\theta_0\)</span>. The cone is obtained from
+Eq. <a class="reference internal" href="#equation-pl-mc-lode">(4.10)</a> with <span class="math notranslate nohighlight">\(\theta\)</span> fixed at <span class="math notranslate nohighlight">\(\theta_0\)</span>, so that it
+passes through the pyramid at this angle<a class="footnote-reference brackets" href="#footcite-wojciechowski2018" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>.
+Thus the equivalent stress is given by:</p>
+<div class="math-wrapper docutils container" id="equation-pl-dp">
+<div class="math notranslate nohighlight" id="equation-pl-dp">
+<span class="eqno">(4.12)<a class="headerlink" href="#equation-pl-dp" title="Link to this equation">¶</a></span>\[f(\boldsymbol{\sigma}) = \frac{q + \alpha \operatorname{tr}
+\boldsymbol{\sigma}}{k}, \qquad
+\alpha = \frac{\sin\varphi}{D(\theta_0)}, \qquad
+k = \frac{3 \cos\varphi}{D(\theta_0)},\]</div>
+</div>
+<p>which is expressed in the units of the cohesion, with <span class="math notranslate nohighlight">\(a = \alpha / k =
+\tfrac{1}{3} \tan\varphi\)</span>. The deviatoric function is <span class="math notranslate nohighlight">\(f_d = q / k\)</span>, and
+its dual norm is <span class="math notranslate nohighlight">\(f_d^*(\mathbf{m}) = k \sqrt{\tfrac{2}{3} \mathbf{m} :
+\mathbf{m}}\)</span>. Away from <span class="math notranslate nohighlight">\(\theta_0\)</span>, the strengths of the two surfaces
+differ. Depending on the fit and on <span class="math notranslate nohighlight">\(\varphi\)</span>, their ratio ranges from
+about 0.6 to 3. The fit is selected by the argument <code class="docutils literal notranslate"><span class="pre">fit</span></code>:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">fit</span></code></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\theta_0\)</span></p></th>
+<th class="head"><p>the cone</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;plane_strain&quot;</span></code> (the default)</p></td>
+<td><p><span class="math notranslate nohighlight">\(-\arctan(\sin\psi / \sqrt{3})\)</span></p></td>
+<td><p>the limit loads of Mohr-Coulomb in plane strain</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;compression&quot;</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\pi/6\)</span></p></td>
+<td><p>through the compression edges, never weaker than Mohr-Coulomb</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;extension&quot;</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(-\pi/6\)</span></p></td>
+<td><p>through the extension edges</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;inscribed&quot;</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(-\arctan(\sin\varphi / \sqrt{3})\)</span></p></td>
+<td><p>inside the pyramid, never stronger than Mohr-Coulomb</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(4.22°\)</span></p></td>
+<td><p>the strength of Mohr-Coulomb on average over <span class="math notranslate nohighlight">\(\theta\)</span> and <span class="math notranslate nohighlight">\(\varphi \in [0, 90°]\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>a number</p></td>
+<td><p>the number</p></td>
+<td><p>through the pyramid at that Lode angle</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The plane-strain fit requires an explanation. Under a steady plastic
+flow in plane strain, the out-of-plane plastic strain rate vanishes.
+This means that the out-of-plane stress is the intermediate principal
+stress, with <span class="math notranslate nohighlight">\(\partial g / \partial \sigma_2 = 0\)</span>. For a cone potential
+with the dilatancy angle <span class="math notranslate nohighlight">\(\psi\)</span>, this condition holds at the Lode angle
+<span class="math notranslate nohighlight">\(\tan\theta_0 = -\sin\psi / \sqrt{3}\)</span>. At this angle, the cone fitted
+there and the pyramid have the same strength and the same dilatancy in
+the plane. Consequently, the limit loads of plane-strain problems are
+equal to those of Mohr-Coulomb. The law takes <span class="math notranslate nohighlight">\(\psi\)</span> from its potential,
+or <span class="math notranslate nohighlight">\(\psi = \varphi\)</span> for an associated flow. A potential of von Mises or
+of Hill gives <span class="math notranslate nohighlight">\(\psi = 0\)</span>. The associated flow gives the classical value
+<span class="math notranslate nohighlight">\(\alpha = \sqrt{3} \tan\varphi / \sqrt{9 + 12 \tan^2\varphi}\)</span> of
+Drucker-Prager. Finally, the cone may also be given directly by the
+argument <code class="docutils literal notranslate"><span class="pre">alpha</span></code>, in which case <span class="math notranslate nohighlight">\(k = 1\)</span>.</p>
+</section>
+</section>
+<section id="return-mapping">
+<h2>Return mapping<a class="headerlink" href="#return-mapping" title="Link to this heading">¶</a></h2>
+<section id="backward-euler">
+<h3>Backward Euler<a class="headerlink" href="#backward-euler" title="Link to this heading">¶</a></h3>
+<p>The law is integrated over a step by the implicit (backward) Euler
+method<a class="footnote-reference brackets" href="#footcite-simo1998" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. Let us assume that the strain
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}\)</span> at <span class="math notranslate nohighlight">\(t_{n+1}\)</span> and the state
+<span class="math notranslate nohighlight">\((\boldsymbol{\varepsilon}_{p,n}, \kappa_n, \boldsymbol{\beta}_n)\)</span> at
+<span class="math notranslate nohighlight">\(t_n\)</span> are given. The trial stress is then computed as:</p>
+<div class="math-wrapper docutils container" id="equation-pl-trial">
+<div class="math notranslate nohighlight" id="equation-pl-trial">
+<span class="eqno">(4.13)<a class="headerlink" href="#equation-pl-trial" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma}^{tr} = \mathbb{C} : (\boldsymbol{\varepsilon}
+- \boldsymbol{\varepsilon}_{p,n}), \qquad
+\boldsymbol{\xi}^{tr} = \boldsymbol{\sigma}^{tr} - \boldsymbol{\beta}_n,\]</div>
+</div>
+<p>and checked against the yield condition. If <span class="math notranslate nohighlight">\(f(\boldsymbol{\xi}^{tr})
+\le \sigma_y + H \kappa_n\)</span>, the step is elastic and the state does not
+change. Otherwise, the plastic strain and the increment of the
+multiplier, <span class="math notranslate nohighlight">\(\mathbf{x} = (\boldsymbol{\varepsilon}_p, \Delta\lambda)\)</span>,
+are found from the following ten equations:</p>
+<div class="math-wrapper docutils container" id="equation-pl-residual">
+<div class="math notranslate nohighlight" id="equation-pl-residual">
+<span class="eqno">(4.14)<a class="headerlink" href="#equation-pl-residual" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+\mathbf{r}_1 &amp;= \boldsymbol{\varepsilon}_p - \boldsymbol{\varepsilon}_{p,n}
+- \Delta\lambda \, \frac{\partial g}{\partial \boldsymbol{\sigma}}
+(\boldsymbol{\xi}) = \mathbf{0}, \\
+r_2 &amp;= f(\boldsymbol{\xi}) - \sigma_y - H (\kappa_n + \Delta\lambda) = 0,
+\end{aligned}\end{split}\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol{\xi} = \boldsymbol{\sigma} - \boldsymbol{\beta}\)</span>, the
+stress is given by Eq. <a class="reference internal" href="#equation-pl-stress">(4.1)</a> and the backstress is
+<span class="math notranslate nohighlight">\(\boldsymbol{\beta} = \boldsymbol{\beta}_n + \tfrac{2}{3} H_k
+(\boldsymbol{\varepsilon}_p - \boldsymbol{\varepsilon}_{p,n})\)</span>. The
+hardening variable is then updated as <span class="math notranslate nohighlight">\(\kappa = \kappa_n +
+\Delta\lambda\)</span>.</p>
+<p>The system <a class="reference internal" href="#equation-pl-residual">(4.14)</a> is solved by local Newton iterations. Their
+Jacobian is obtained by automatic differentiation, so that the method
+works for any stiffness, surface and potential. In each iteration, the
+step with the smallest residual is chosen among the fractions <span class="math notranslate nohighlight">\(1,
+\tfrac{1}{2}, \ldots, \tfrac{1}{32}\)</span> of the Newton step. This line
+search is needed for strongly curved surfaces, e.g. near the apex of a
+cone. For a cone or the surface of von Mises with the potential of
+Drucker-Prager or of von Mises, the iterations start from the radial
+return of the isotropic part of <span class="math notranslate nohighlight">\(\mathbb{C}\)</span>, which is described below.
+For the other surfaces and potentials, they start from the state at
+<span class="math notranslate nohighlight">\(t_n\)</span>, i.e. from <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_{p,n}\)</span> and <span class="math notranslate nohighlight">\(\Delta\lambda =
+0\)</span>. If they do not converge, the stress and the state are set to NaN. As
+a result, the global <a class="reference internal" href="../../api/generated/fempy.solvers.html#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> halves its step, and
+an analysis cuts its load step.</p>
+</section>
+<section id="consistent-tangent-and-derivatives">
+<h3>Consistent tangent and derivatives<a class="headerlink" href="#consistent-tangent-and-derivatives" title="Link to this heading">¶</a></h3>
+<p>The stress at <span class="math notranslate nohighlight">\(t_{n+1}\)</span> depends on the strain through the solution
+<span class="math notranslate nohighlight">\(\mathbf{x}\)</span> of <span class="math notranslate nohighlight">\(\mathbf{r}(\mathbf{x}, \boldsymbol{\varepsilon}) =
+\mathbf{0}\)</span>, where <span class="math notranslate nohighlight">\(\mathbf{r} = (\mathbf{r}_1, r_2)\)</span> is the residual of
+Eq. <a class="reference internal" href="#equation-pl-residual">(4.14)</a>. By the implicit function theorem, the derivative
+of <span class="math notranslate nohighlight">\(\mathbf{x}\)</span> is given by:</p>
+<div class="math-wrapper docutils container" id="equation-pl-tangent">
+<div class="math notranslate nohighlight" id="equation-pl-tangent">
+<span class="eqno">(4.15)<a class="headerlink" href="#equation-pl-tangent" title="Link to this equation">¶</a></span>\[\frac{d\mathbf{x}}{d\boldsymbol{\varepsilon}} =
+-\left(\frac{\partial \mathbf{r}}{\partial \mathbf{x}}\right)^{-1}
+\frac{\partial \mathbf{r}}{\partial \boldsymbol{\varepsilon}},
+\qquad
+\frac{d\boldsymbol{\sigma}}{d\boldsymbol{\varepsilon}} =
+\mathbb{C} - \mathbb{C} : \frac{d\boldsymbol{\varepsilon}_p}
+{d\boldsymbol{\varepsilon}},\]</div>
+</div>
+<p>which is the consistent (algorithmic) tangent of Simo and
+Taylor<a class="footnote-reference brackets" href="#footcite-simo1985" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>. In fempy, this tangent is not derived by
+hand. Instead, the local solve is declared to JAX as a root of
+<span class="math notranslate nohighlight">\(\mathbf{r}\)</span> (<code class="docutils literal notranslate"><span class="pre">jax.lax.custom_root</span></code>)<a class="footnote-reference brackets" href="#footcite-jax2018" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>. Then
+automatic differentiation evaluates Eq. <a class="reference internal" href="#equation-pl-tangent">(4.15)</a> with the
+Jacobian <span class="math notranslate nohighlight">\(\partial \mathbf{r} / \partial \mathbf{x}\)</span> at the converged
+solution. Thus the global Newton iterations converge quadratically, also
+for a surface defined by the user. Moreover, the same implicit
+differentiation gives the derivatives of the stress and of the new state
+with respect to the parameters of the law (<span class="math notranslate nohighlight">\(\mathbb{C}\)</span>, <span class="math notranslate nohighlight">\(\sigma_y\)</span>,
+<span class="math notranslate nohighlight">\(\varphi\)</span>, <span class="math notranslate nohighlight">\(H\)</span>, …). Since the state of one step is the input of the
+next one, the derivatives of a whole load history with respect to these
+parameters are exact.</p>
+</section>
+<section id="radial-return">
+<h3>Radial return<a class="headerlink" href="#radial-return" title="Link to this heading">¶</a></h3>
+<p>For an isotropic stiffness and the surfaces of von Mises or
+Drucker-Prager, with a potential of the same kind, the return mapping
+has a closed form. The backstress moves together with the plastic
+strain, so that:</p>
+<div class="math-wrapper docutils container" id="equation-pl-effective">
+<div class="math notranslate nohighlight" id="equation-pl-effective">
+<span class="eqno">(4.16)<a class="headerlink" href="#equation-pl-effective" title="Link to this equation">¶</a></span>\[\boldsymbol{\xi} = \boldsymbol{\xi}^{tr} - \bar{\mathbb{C}} :
+\Delta\boldsymbol{\varepsilon}_p, \qquad
+\bar{\mathbb{C}} = \mathbb{C} + \tfrac{2}{3} H_k \mathbb{I}.\]</div>
+</div>
+<p>This means that the return acts with the moduli <span class="math notranslate nohighlight">\(\bar{K} = K +
+\tfrac{2}{9} H_k\)</span> and <span class="math notranslate nohighlight">\(\bar{G} = G + \tfrac{1}{3} H_k\)</span>. The parameters
+<span class="math notranslate nohighlight">\(k\)</span> and <span class="math notranslate nohighlight">\(a\)</span> of the surface are denoted by the subscript <span class="math notranslate nohighlight">\(f\)</span>, and those
+of the potential by the subscript <span class="math notranslate nohighlight">\(g\)</span>. The flow direction of the
+potential, <span class="math notranslate nohighlight">\(\partial g / \partial \boldsymbol{\sigma} = \tfrac{3}{2}
+\mathbf{s} / (q k_g) + a_g \mathbf{I}\)</span>, keeps the direction of the
+deviator, and thus also its Lode angle. At the same time, <span class="math notranslate nohighlight">\(q\)</span> and <span class="math notranslate nohighlight">\(p\)</span>
+decrease linearly with <span class="math notranslate nohighlight">\(\Delta\lambda\)</span>. Therefore the yield condition is
+linear in <span class="math notranslate nohighlight">\(\Delta\lambda\)</span>, which gives:</p>
+<div class="math-wrapper docutils container" id="equation-pl-radial">
+<div class="math notranslate nohighlight" id="equation-pl-radial">
+<span class="eqno">(4.17)<a class="headerlink" href="#equation-pl-radial" title="Link to this equation">¶</a></span>\[\Delta\lambda = \frac{f(\boldsymbol{\xi}^{tr}) - \sigma_y - H \kappa_n}
+{3 \bar{G} / (k_f k_g) + 9 a_f a_g \bar{K} + H},\]</div>
+</div>
+<p>For von Mises, <span class="math notranslate nohighlight">\(k = 1\)</span> and <span class="math notranslate nohighlight">\(a = 0\)</span>, which gives the classical formula
+<span class="math notranslate nohighlight">\(\Delta\lambda = (q^{tr} - \sigma_y - H \kappa_n) / (3 G + H + H_k)\)</span>.
+The radial return is used where the stiffness is known to be isotropic
+when the law is constructed, i.e. when it is made by
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.isotropic" title="fempy.materials.isotropic"><code class="xref py py-func docutils literal notranslate"><span class="pre">isotropic()</span></code></a>, also if it is traced by JAX, e.g.
+under a derivative with respect to Young’s modulus, or when it is a
+concrete isotropic array or field. Any other stiffness traced by JAX
+uses the local iterations instead. These iterations start from Eq.
+<a class="reference internal" href="#equation-pl-radial">(4.17)</a> and converge immediately.</p>
+</section>
+<section id="return-to-the-apex">
+<h3>Return to the apex<a class="headerlink" href="#return-to-the-apex" title="Link to this heading">¶</a></h3>
+<p>A cone surface with a cone potential returns to its apex where the
+radial return would cross the hydrostatic axis, e.g. under a large mean
+tension. At the apex, <span class="math notranslate nohighlight">\(\boldsymbol{\xi} = p_a \mathbf{I}\)</span>, with <span class="math notranslate nohighlight">\(p_a\)</span>
+given by Eq. <a class="reference internal" href="#equation-pl-apex">(4.7)</a> at <span class="math notranslate nohighlight">\(\kappa_n + \Delta\lambda\)</span>. The increment
+of the plastic strain lies in the normal cone of the potential at its
+apex, i.e.:</p>
+<div class="math-wrapper docutils container" id="equation-pl-apex-flow">
+<div class="math notranslate nohighlight" id="equation-pl-apex-flow">
+<span class="eqno">(4.18)<a class="headerlink" href="#equation-pl-apex-flow" title="Link to this equation">¶</a></span>\[\operatorname{tr} \Delta\boldsymbol{\varepsilon}_p = 3 a_g
+\Delta\lambda, \qquad
+g_d^*(\operatorname{dev} \Delta\boldsymbol{\varepsilon}_p) \le
+\Delta\lambda.\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(g_d^*\)</span> is the dual norm of Eq. <a class="reference internal" href="#equation-pl-dual">(4.8)</a> of the deviatoric
+function <span class="math notranslate nohighlight">\(g_d\)</span> of the potential. These equations are linear in
+<span class="math notranslate nohighlight">\((\Delta\boldsymbol{\varepsilon}_p, \Delta\lambda)\)</span>, and they are solved
+in one step for any stiffness. For an isotropic stiffness, the whole
+deviator is returned, i.e. <span class="math notranslate nohighlight">\(\operatorname{dev}
+\Delta\boldsymbol{\varepsilon}_p = \operatorname{dev}
+\boldsymbol{\xi}^{tr} / (2 \bar{G})\)</span>, and the multiplier is given by:</p>
+<div class="math-wrapper docutils container" id="equation-pl-apex-closed">
+<div class="math notranslate nohighlight" id="equation-pl-apex-closed">
+<span class="eqno">(4.19)<a class="headerlink" href="#equation-pl-apex-closed" title="Link to this equation">¶</a></span>\[\Delta\lambda = \frac{p^{tr} - (\sigma_y + H \kappa_n) / (3 a_f)}
+{3 a_g \bar{K} + H / (3 a_f)}.\]</div>
+</div>
+<p>The apex is the solution if the inequality in Eq. <a class="reference internal" href="#equation-pl-apex-flow">(4.18)</a>
+holds. Otherwise, the return is to the cone. A potential without
+dilatancy (<span class="math notranslate nohighlight">\(\psi = 0\)</span>, <span class="math notranslate nohighlight">\(a_g = 0\)</span>) is treated as the limit <span class="math notranslate nohighlight">\(a_g \to 0\)</span>.
+In perfect plasticity (<span class="math notranslate nohighlight">\(H = 0\)</span>), the volumetric flow is then free, i.e.
+<span class="math notranslate nohighlight">\(\operatorname{tr} \Delta\boldsymbol{\varepsilon}_p \ge 0\)</span>. The stress
+is at the apex wherever the trial mean stress lies beyond it, while
+<span class="math notranslate nohighlight">\(\kappa\)</span> grows only by <span class="math notranslate nohighlight">\(g_d^*(\operatorname{dev}
+\Delta\boldsymbol{\varepsilon}_p)\)</span>. With hardening (<span class="math notranslate nohighlight">\(H \ne 0\)</span>),
+<span class="math notranslate nohighlight">\(\operatorname{tr} \Delta\boldsymbol{\varepsilon}_p = 0\)</span>, and the apex
+hardens up to the trial mean stress.</p>
+</section>
+<section id="mohr-coulomb-in-principal-stresses">
+<h3>Mohr-Coulomb in principal stresses<a class="headerlink" href="#mohr-coulomb-in-principal-stresses" title="Link to this heading">¶</a></h3>
+<p>For the exact pyramid <a class="reference internal" href="#equation-pl-mc">(4.9)</a> and an isotropic stiffness, the stress
+remains coaxial with the trial stress. Therefore the return is made in
+the principal values <span class="math notranslate nohighlight">\(\xi^{tr}_1 \ge \xi^{tr}_2 \ge \xi^{tr}_3\)</span> of
+<span class="math notranslate nohighlight">\(\boldsymbol{\xi}^{tr}\)</span>, following de Souza Neto, Perić and
+Owen<a class="footnote-reference brackets" href="#footcite-desouzaneto2008" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>. In this section, <span class="math notranslate nohighlight">\(\boldsymbol{\xi}\)</span>
+and <span class="math notranslate nohighlight">\(\boldsymbol{\xi}^{tr}\)</span> denote the vectors of the principal values.
+The elasticity in the principal values is described by the matrix
+<span class="math notranslate nohighlight">\(\mathbf{P} = (\bar{K} - \tfrac{2}{3} \bar{G}) \, \mathbf{1}
+\mathbf{1}^T + 2 \bar{G} \, \mathbf{I}\)</span>, where <span class="math notranslate nohighlight">\(\mathbf{1} = (1, 1, 1)\)</span>.
+The planes of the pyramid are <span class="math notranslate nohighlight">\(\mathbf{n}_i \cdot \boldsymbol{\xi} \le
+c + H\kappa\)</span>, where:</p>
+<div class="math-wrapper docutils container" id="equation-pl-mc-planes">
+<div class="math notranslate nohighlight" id="equation-pl-mc-planes">
+<span class="eqno">(4.20)<a class="headerlink" href="#equation-pl-mc-planes" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+\mathbf{n}_1 &amp;= \frac{1}{2 \cos\varphi}
+\left(1 + \sin\varphi, \; 0, \; -(1 - \sin\varphi)\right), \\
+\mathbf{n}_2 &amp;= \frac{1}{2 \cos\varphi}
+\left(0, \; 1 + \sin\varphi, \; -(1 - \sin\varphi)\right), \\
+\mathbf{n}_3 &amp;= \frac{1}{2 \cos\varphi}
+\left(1 + \sin\varphi, \; -(1 - \sin\varphi), \; 0\right).
+\end{aligned}\end{split}\]</div>
+</div>
+<p>These are the main plane and the second planes of the compression edge
+(<span class="math notranslate nohighlight">\(\sigma_1 = \sigma_2\)</span>) and of the extension edge (<span class="math notranslate nohighlight">\(\sigma_2 =
+\sigma_3\)</span>). The flow directions <span class="math notranslate nohighlight">\(\mathbf{m}_i\)</span> of the potential are the
+same, with <span class="math notranslate nohighlight">\(\psi\)</span> in place of <span class="math notranslate nohighlight">\(\varphi\)</span>. Each of the following candidate
+solutions is linear in the multipliers:</p>
+<ul class="simple">
+<li><p>For the main plane, <span class="math notranslate nohighlight">\(\Delta\lambda = (\mathbf{n}_1 \cdot
+\boldsymbol{\xi}^{tr} - c - H \kappa_n) / (\mathbf{n}_1 \cdot
+\mathbf{P} \mathbf{m}_1 + H)\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{\xi} =
+\boldsymbol{\xi}^{tr} - \Delta\lambda \, \mathbf{P} \mathbf{m}_1\)</span>.</p></li>
+<li><p>For an edge, formed by the planes <span class="math notranslate nohighlight">\(1\)</span> and <span class="math notranslate nohighlight">\(j\)</span>, the two multipliers are
+found from the <span class="math notranslate nohighlight">\(2 \times 2\)</span> system of both yield conditions. In this
+case <span class="math notranslate nohighlight">\(\kappa\)</span> grows by the sum of the multipliers.</p></li>
+<li><p>For the apex, <span class="math notranslate nohighlight">\(\boldsymbol{\xi} = p_a \mathbf{1}\)</span> with <span class="math notranslate nohighlight">\(p_a = (c + H
+\kappa) \cot\varphi\)</span> and <span class="math notranslate nohighlight">\(\operatorname{tr}
+\Delta\boldsymbol{\varepsilon}_p = \tan\psi \, \Delta\lambda\)</span>, as in
+Eq. <a class="reference internal" href="#equation-pl-apex-closed">(4.19)</a>.</p></li>
+</ul>
+<p>The main plane is the solution if its result keeps the order <span class="math notranslate nohighlight">\(\xi_1 \ge
+\xi_2 \ge \xi_3\)</span>. Otherwise, the edge whose order is broken by the main
+plane is tried. This is the extension edge if <span class="math notranslate nohighlight">\((1 -
+\sin\psi)(\xi^{tr}_1 - \xi^{tr}_2) &gt; (1 + \sin\psi)(\xi^{tr}_2 -
+\xi^{tr}_3)\)</span>, and the compression edge otherwise. If the result for the
+edge breaks the remaining order too, the return is to the apex. The
+surface of Tresca (<span class="math notranslate nohighlight">\(\varphi = 0\)</span>) has no apex. Finally, the plastic
+strain is mapped back onto the eigenvectors of <span class="math notranslate nohighlight">\(\boldsymbol{\xi}^{tr}\)</span>
+(<a class="reference internal" href="../../api/generated/fempy.tensor.html#fempy.tensor.sym_function" title="fempy.tensor.sym_function"><code class="xref py py-func docutils literal notranslate"><span class="pre">T.sym_function</span></code></a>), whose derivative
+is defined also for equal principal values. The consistent tangent then
+follows by automatic differentiation through the closed form.</p>
+</section>
+</section>
+<section id="related-laws">
+<h2>Related laws<a class="headerlink" href="#related-laws" title="Link to this heading">¶</a></h2>
+<p>The plastic law is also the base of two regularizations in time, which
+wrap it (see <a class="reference internal" href="regularization.html"><span class="std std-doc">Regularizations in time</span></a>).
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Delayed" title="fempy.materials.Delayed"><code class="xref py py-class docutils literal notranslate"><span class="pre">Delayed</span></code></a> gives the viscoplasticity of Duvaut
+and Lions, which is equivalent to that of Perzyna wherever the return is
+radial. <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Implex" title="fempy.materials.Implex"><code class="xref py py-class docutils literal notranslate"><span class="pre">Implex</span></code></a> gives the implicit-explicit
+integration<a class="footnote-reference brackets" href="#footcite-oliver2008" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>. The steps of the latter are linear,
+and therefore they converge also near the collapse of a structure. The
+collapse itself is detected by <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Collapse" title="fempy.analysis.Collapse"><code class="xref py py-class docutils literal notranslate"><span class="pre">Collapse</span></code></a>.</p>
+</section>
+<section id="symbols">
+<h2>Symbols<a class="headerlink" href="#symbols" title="Link to this heading">¶</a></h2>
+<p>The symbols of this page, in addition to the <a class="reference internal" href="../notation.html#common-symbols"><span class="std std-ref">common
+symbols</span></a>, are as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>meaning</p></th>
+<th class="head"><p>fempy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}_p\)</span></p></td>
+<td><p>plastic strain</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;plastic_strain&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(F\)</span></p></td>
+<td><p>yield function, Eq. <a class="reference internal" href="#equation-pl-yield">(4.2)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(f\)</span></p></td>
+<td><p>equivalent stress of a yield surface</p></td>
+<td><p>method <code class="docutils literal notranslate"><span class="pre">equivalent</span></code> of the yield surface <code class="docutils literal notranslate"><span class="pre">f</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\beta}\)</span></p></td>
+<td><p>backstress of kinematic hardening</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;backstress&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sigma_y\)</span></p></td>
+<td><p>strength of a yield surface, i.e. the yield stress or the cohesion</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">f.strength</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(H\)</span></p></td>
+<td><p>modulus of isotropic hardening</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">H</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\kappa\)</span></p></td>
+<td><p>hardening variable</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;kappa&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\eta\)</span></p></td>
+<td><p>scaling factor of a stress</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sigma\)</span>, <span class="math notranslate nohighlight">\(\varepsilon_p\)</span></p></td>
+<td><p>stress and plastic strain in uniaxial stress</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(g\)</span></p></td>
+<td><p>plastic potential</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">g</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\lambda\)</span></p></td>
+<td><p>plastic multiplier, with the rate <span class="math notranslate nohighlight">\(\dot{\lambda}\)</span> and the increment <span class="math notranslate nohighlight">\(\Delta\lambda\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(H_k\)</span></p></td>
+<td><p>modulus of kinematic hardening</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Hk</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Plastic" title="fempy.materials.Plastic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plastic</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{Q}\)</span></p></td>
+<td><p>rotation, with the material axes as its columns</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Q</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Hill48" title="fempy.materials.Hill48"><code class="xref py py-class docutils literal notranslate"><span class="pre">Hill48</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\hat{\boldsymbol{\sigma}}\)</span></p></td>
+<td><p>stress in the material axes</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(h_1, \ldots, h_6\)</span></p></td>
+<td><p>coefficients of the surface of Hill, Eq. <a class="reference internal" href="#equation-pl-hill">(4.5)</a></p></td>
+<td><p>attributes <code class="docutils literal notranslate"><span class="pre">F</span></code>, <code class="docutils literal notranslate"><span class="pre">G</span></code>, <code class="docutils literal notranslate"><span class="pre">H</span></code>, <code class="docutils literal notranslate"><span class="pre">L</span></code>, <code class="docutils literal notranslate"><span class="pre">M</span></code>, <code class="docutils literal notranslate"><span class="pre">N</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Hill48" title="fempy.materials.Hill48"><code class="xref py py-class docutils literal notranslate"><span class="pre">Hill48</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(R_{ij}\)</span></p></td>
+<td><p>yield stresses of the components relative to the uniaxial yield stress</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">R11</span></code>, <code class="docutils literal notranslate"><span class="pre">R22</span></code>, <code class="docutils literal notranslate"><span class="pre">R33</span></code>, <code class="docutils literal notranslate"><span class="pre">R23</span></code>, <code class="docutils literal notranslate"><span class="pre">R13</span></code>, <code class="docutils literal notranslate"><span class="pre">R12</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Hill48" title="fempy.materials.Hill48"><code class="xref py py-class docutils literal notranslate"><span class="pre">Hill48</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(f_d\)</span></p></td>
+<td><p>deviatoric function of a cone, Eq. <a class="reference internal" href="#equation-pl-cone">(4.6)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">deviatoric</span></code> of the cones (<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Cone" title="fempy.materials.Cone"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cone</span></code></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(a\)</span></p></td>
+<td><p>pressure coefficient of a cone</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pressure</span></code> of the cones</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(p_a\)</span></p></td>
+<td><p>mean stress at the apex of a cone, Eq. <a class="reference internal" href="#equation-pl-apex">(4.7)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(f_d^*\)</span></p></td>
+<td><p>dual norm of <span class="math notranslate nohighlight">\(f_d\)</span>, Eq. <a class="reference internal" href="#equation-pl-dual">(4.8)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dual</span></code> of the cones</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\varphi\)</span></p></td>
+<td><p>friction angle</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phi</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.DruckerPrager" title="fempy.materials.DruckerPrager"><code class="xref py py-class docutils literal notranslate"><span class="pre">DruckerPrager</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.MohrCoulomb" title="fempy.materials.MohrCoulomb"><code class="xref py py-class docutils literal notranslate"><span class="pre">MohrCoulomb</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\psi\)</span></p></td>
+<td><p>dilatancy angle</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phi</span></code> of the potential <code class="docutils literal notranslate"><span class="pre">g</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(c\)</span></p></td>
+<td><p>cohesion</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">c</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.DruckerPrager" title="fempy.materials.DruckerPrager"><code class="xref py py-class docutils literal notranslate"><span class="pre">DruckerPrager</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.MohrCoulomb" title="fempy.materials.MohrCoulomb"><code class="xref py py-class docutils literal notranslate"><span class="pre">MohrCoulomb</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(D(\theta)\)</span></p></td>
+<td><p>function of the Lode angle in the Mohr-Coulomb surface, Eqs. <a class="reference internal" href="#equation-pl-mc-lode">(4.10)</a> and <a class="reference internal" href="#equation-pl-abbo">(4.11)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\theta_t\)</span></p></td>
+<td><p>Lode angle at which the smoothing starts</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">theta_t</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.MohrCoulomb" title="fempy.materials.MohrCoulomb"><code class="xref py py-class docutils literal notranslate"><span class="pre">MohrCoulomb</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(A\)</span>, <span class="math notranslate nohighlight">\(B\)</span>, <span class="math notranslate nohighlight">\(C\)</span></p></td>
+<td><p>coefficients of the smoothed <span class="math notranslate nohighlight">\(D(\theta)\)</span>, Eq. <a class="reference internal" href="#equation-pl-abbo">(4.11)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\theta_0\)</span></p></td>
+<td><p>Lode angle of the Drucker-Prager fit</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fit</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.DruckerPrager" title="fempy.materials.DruckerPrager"><code class="xref py py-class docutils literal notranslate"><span class="pre">DruckerPrager</span></code></a>, its method <code class="docutils literal notranslate"><span class="pre">theta0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\alpha\)</span>, <span class="math notranslate nohighlight">\(k\)</span></p></td>
+<td><p>parameters of the Drucker-Prager cone, Eq. <a class="reference internal" href="#equation-pl-dp">(4.12)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.DruckerPrager" title="fempy.materials.DruckerPrager"><code class="xref py py-class docutils literal notranslate"><span class="pre">DruckerPrager</span></code></a>, its method <code class="docutils literal notranslate"><span class="pre">cone</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\boldsymbol{\xi}\)</span></p></td>
+<td><p>stress relative to the backstress, <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} - \boldsymbol{\beta}\)</span>, or the vector of its principal values</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{x}\)</span></p></td>
+<td><p>unknowns of the return mapping, <span class="math notranslate nohighlight">\((\boldsymbol{\varepsilon}_p, \Delta\lambda)\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{r}_1\)</span>, <span class="math notranslate nohighlight">\(r_2\)</span>, <span class="math notranslate nohighlight">\(\mathbf{r}\)</span></p></td>
+<td><p>residuals of the return mapping, Eq. <a class="reference internal" href="#equation-pl-residual">(4.14)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\bar{\mathbb{C}}\)</span></p></td>
+<td><p>stiffness of the return with kinematic hardening, Eq. <a class="reference internal" href="#equation-pl-effective">(4.16)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\bar{K}\)</span>, <span class="math notranslate nohighlight">\(\bar{G}\)</span></p></td>
+<td><p>bulk and shear moduli of <span class="math notranslate nohighlight">\(\bar{\mathbb{C}}\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(k_f\)</span>, <span class="math notranslate nohighlight">\(a_f\)</span>, <span class="math notranslate nohighlight">\(k_g\)</span>, <span class="math notranslate nohighlight">\(a_g\)</span></p></td>
+<td><p>parameters <span class="math notranslate nohighlight">\(k\)</span> and <span class="math notranslate nohighlight">\(a\)</span> of the surface and of the potential</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(g_d\)</span>, <span class="math notranslate nohighlight">\(g_d^*\)</span></p></td>
+<td><p>deviatoric function of a cone potential and its dual norm</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">deviatoric</span></code> and <code class="docutils literal notranslate"><span class="pre">dual</span></code> of the potential <code class="docutils literal notranslate"><span class="pre">g</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\xi_i\)</span>, <span class="math notranslate nohighlight">\(\xi^{tr}_i\)</span></p></td>
+<td><p>principal values of <span class="math notranslate nohighlight">\(\boldsymbol{\xi}\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{\xi}^{tr}\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{P}\)</span></p></td>
+<td><p>elasticity matrix in the principal values</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{1}\)</span></p></td>
+<td><p>vector of ones</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{n}_i\)</span></p></td>
+<td><p>normals of the planes of the pyramid in the principal values, Eq. <a class="reference internal" href="#equation-pl-mc-planes">(4.20)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{m}_i\)</span></p></td>
+<td><p>flow directions of the potential in the principal values</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(N_c\)</span></p></td>
+<td><p>bearing capacity factor</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading">¶</a></h2>
+<p>The law is verified by the tests in <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_materials.py</span></code>. In
+these tests, the closed-form returns are compared with the local
+iterations, and the fits, the edges, the apex and the failures of the
+return are checked. Moreover, the following problems with closed-form or
+published solutions are considered:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../examples/plasticity.html"><span class="doc">Thick-walled cylinder under internal pressure</span></a> presents a thick-walled cylinder of von
+Mises material. Its plastic zone is compared with the closed-form
+solution.</p></li>
+<li><p><a class="reference internal" href="../../examples/footing.html"><span class="doc">Bearing capacity of a strip footing</span></a> computes the bearing capacity of a strip
+footing (Mohr-Coulomb), which is compared with Prandtl’s solution <span class="math notranslate nohighlight">\(c
+N_c\)</span>. Here <span class="math notranslate nohighlight">\(N_c\)</span> is the bearing capacity factor.</p></li>
+<li><p><a class="reference internal" href="../../examples/slope.html"><span class="doc">Factor of safety of a slope</span></a> computes the factor of safety of a slope by
+strength reduction (Drucker-Prager, IMPL-EX), which is compared with
+the results of Griffiths and Lane.</p></li>
+<li><p>The verification studies of the
+<a class="reference internal" href="../verification.html#bearing-capacity-of-a-strip-footing"><span class="std std-ref">footing</span></a> and
+the <a class="reference internal" href="../verification.html#factor-of-safety-of-a-slope"><span class="std std-ref">slope</span></a> cover the
+different surfaces, flow rules and meshes.</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id11">
+</div>
+</section>
+</section>
+<hr class="footnotes docutils" />
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-prager1956" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>William Prager. A new method of analyzing stresses and strains in work-hardening plastic solids. <em>Journal of Applied Mechanics</em>, 23(4):493–496, 1956. <a class="reference external" href="https://doi.org/10.1115/1.4011389">doi:10.1115/1.4011389</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-hill1948" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<p>Rodney Hill. A theory of the yielding and plastic flow of anisotropic metals. <em>Proceedings of the Royal Society of London. Series A. Mathematical and Physical Sciences</em>, 193(1033):281–297, 1948. <a class="reference external" href="https://doi.org/10.1098/rspa.1948.0045">doi:10.1098/rspa.1948.0045</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-abbo2011" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
+<p>Andrew J. Abbo, Andrei V. Lyamin, Scott W. Sloan, and James P. Hambleton. A C2 continuous approximation to the Mohr-Coulomb yield surface. <em>International Journal of Solids and Structures</em>, 48(21):3001–3010, 2011. <a class="reference external" href="https://doi.org/10.1016/j.ijsolstr.2011.06.021">doi:10.1016/j.ijsolstr.2011.06.021</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-drucker1952" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">4</a><span class="fn-bracket">]</span></span>
+<p>Daniel C. Drucker and William Prager. Soil mechanics and plastic analysis or limit design. <em>Quarterly of Applied Mathematics</em>, 10(2):157–165, 1952. <a class="reference external" href="https://doi.org/10.1090/qam/48291">doi:10.1090/qam/48291</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-wojciechowski2018" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">5</a><span class="fn-bracket">]</span></span>
+<p>Marek Wojciechowski. A note on the differences between Drucker-Prager and Mohr-Coulomb shear strength criteria. <em>Studia Geotechnica et Mechanica</em>, 40(3):163–169, 2018. <a class="reference external" href="https://doi.org/10.2478/sgem-2018-0016">doi:10.2478/sgem-2018-0016</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-simo1998" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">6</a><span class="fn-bracket">]</span></span>
+<p>Juan C. Simo and Thomas J. R. Hughes. <em>Computational Inelasticity</em>. Interdisciplinary Applied Mathematics. Springer, New York, 1998. <a class="reference external" href="https://doi.org/10.1007/b98904">doi:10.1007/b98904</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-simo1985" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">7</a><span class="fn-bracket">]</span></span>
+<p>Juan C. Simo and Robert L. Taylor. Consistent tangent operators for rate-independent elastoplasticity. <em>Computer Methods in Applied Mechanics and Engineering</em>, 48(1):101–118, 1985. <a class="reference external" href="https://doi.org/10.1016/0045-7825(85)90070-2">doi:10.1016/0045-7825(85)90070-2</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-jax2018" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">8</a><span class="fn-bracket">]</span></span>
+<p>James Bradbury, Roy Frostig, Peter Hawkins, Matthew James Johnson, Chris Leary, Dougal Maclaurin, George Necula, Adam Paszke, Jake VanderPlas, Skye Wanderman-Milne, and Qiao Zhang. JAX: composable transformations of Python+NumPy programs. 2018. URL: <a class="reference external" href="http://github.com/jax-ml/jax">http://github.com/jax-ml/jax</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-desouzaneto2008" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">9</a><span class="fn-bracket">]</span></span>
+<p>Eduardo A. de Souza Neto, Djordje Perić, and David R. J. Owen. <em>Computational Methods for Plasticity: Theory and Applications</em>. Wiley, Chichester, 2008. <a class="reference external" href="https://doi.org/10.1002/9780470694626">doi:10.1002/9780470694626</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-oliver2008" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">10</a><span class="fn-bracket">]</span></span>
+<p>Javier Oliver, Alfredo E. Huespe, and Juan C. Cante. An implicit/explicit integration scheme to increase computability of non-linear material and contact/friction problems. <em>Computer Methods in Applied Mechanics and Engineering</em>, 197(21–24):1865–1889, 2008. <a class="reference external" href="https://doi.org/10.1016/j.cma.2007.11.027">doi:10.1016/j.cma.2007.11.027</a>.</p>
+</aside>
+</aside>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="damage.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"><span class="section-number">5. </span>Damage and fatigue</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="elasticity.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">3. </span>Elasticity</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">4. Plasticity</a><ul>
+<li><a class="reference internal" href="#constitutive-equations">Constitutive equations</a></li>
+<li><a class="reference internal" href="#yield-surfaces">Yield surfaces</a><ul>
+<li><a class="reference internal" href="#von-mises">Von Mises</a></li>
+<li><a class="reference internal" href="#hill">Hill</a></li>
+<li><a class="reference internal" href="#cones">Cones</a></li>
+<li><a class="reference internal" href="#mohr-coulomb">Mohr-Coulomb</a></li>
+<li><a class="reference internal" href="#drucker-prager">Drucker-Prager</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#return-mapping">Return mapping</a><ul>
+<li><a class="reference internal" href="#backward-euler">Backward Euler</a></li>
+<li><a class="reference internal" href="#consistent-tangent-and-derivatives">Consistent tangent and derivatives</a></li>
+<li><a class="reference internal" href="#radial-return">Radial return</a></li>
+<li><a class="reference internal" href="#return-to-the-apex">Return to the apex</a></li>
+<li><a class="reference internal" href="#mohr-coulomb-in-principal-stresses">Mohr-Coulomb in principal stresses</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#related-laws">Related laws</a></li>
+<li><a class="reference internal" href="#symbols">Symbols</a></li>
+<li><a class="reference internal" href="#verification">Verification</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

@@ -1,0 +1,13 @@
+﻿fempy.geomechanics
+==================
+
+.. automodule:: fempy.geomechanics
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      geostatic
+      hydrostatic
+   

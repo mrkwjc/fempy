@@ -1,0 +1,18 @@
+﻿fempy.elements
+==============
+
+.. automodule:: fempy.elements
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      element
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Element
+   

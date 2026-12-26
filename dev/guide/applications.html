@@ -1,0 +1,709 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Batched runs and GPU workers" href="batches.html"><link rel="prev" title="Monitoring, checkpoints and restarts" href="monitoring.html">
+        <link rel="prefetch" href="../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Applications and studies - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/guide/applications.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section class="tex2jax_ignore mathjax_ignore" id="applications-and-studies">
+<h1>Applications and studies<a class="headerlink" href="#applications-and-studies" title="Link to this heading">¶</a></h1>
+<p>A calibration, a sensitivity study or a design needs a model as a
+function: chosen numbers go in, chosen results come out, and the rest is
+fixed. In fempy such a function is an <em>application</em>, a subclass of
+<a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Application" title="fempy.application.Application"><code class="xref py py-class docutils literal notranslate"><span class="pre">Application</span></code></a>. It names its <em>parameters</em>, e.g.
+material constants or loads, with their bounds, and its <em>outputs</em>, e.g.
+a force at each step or the work of a whole run. In this form a model is
+run at any values of the parameters, differentiated with respect to
+them, fitted to measurements and sampled. In what follows, an
+application is written first, and it is run and differentiated. Then its
+parameters are fitted to data, and the quality of the fit is assessed.
+Finally, the parameters are sampled by a study, which stores its runs.</p>
+<section id="an-application">
+<h2>An application<a class="headerlink" href="#an-application" title="Link to this heading">¶</a></h2>
+<p>Let us consider a test of tension on a steel strip, 100 mm long and 10
+mm wide, in plane strain. The strip is elastic-plastic, with Young’s
+modulus <span class="math notranslate nohighlight">\(E\)</span>, the yield stress <span class="math notranslate nohighlight">\(\sigma_y\)</span> and the linear hardening <span class="math notranslate nohighlight">\(H\)</span>.
+It is stretched by 1 mm in ten steps, and the force is measured at each
+step:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Analysis</span><span class="p">,</span> <span class="n">Dirichlet</span><span class="p">,</span> <span class="n">shapes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">materials</span> <span class="k">as</span> <span class="n">M</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fempy.application</span><span class="w"> </span><span class="kn">import</span> <span class="n">Application</span><span class="p">,</span> <span class="n">Output</span><span class="p">,</span> <span class="n">Parameter</span><span class="p">,</span> <span class="n">Study</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ramp</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">t</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Tension</span><span class="p">(</span><span class="n">Application</span><span class="p">):</span>
+    <span class="n">name</span><span class="p">,</span> <span class="n">version</span> <span class="o">=</span> <span class="s2">"tension"</span><span class="p">,</span> <span class="s2">"1"</span>
+    <span class="n">parameters</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"E"</span><span class="p">,</span> <span class="mf">200e3</span><span class="p">,</span> <span class="p">(</span><span class="mf">100e3</span><span class="p">,</span> <span class="mf">300e3</span><span class="p">),</span> <span class="s2">"MPa"</span><span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"sy"</span><span class="p">,</span> <span class="mf">250.0</span><span class="p">,</span> <span class="p">(</span><span class="mf">150.0</span><span class="p">,</span> <span class="mf">400.0</span><span class="p">),</span> <span class="s2">"MPa"</span><span class="p">),</span>
+        <span class="n">Parameter</span><span class="p">(</span><span class="s2">"H"</span><span class="p">,</span> <span class="mf">2000.0</span><span class="p">,</span> <span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">1e4</span><span class="p">),</span> <span class="s2">"MPa"</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="s2">"log"</span><span class="p">)]</span>
+    <span class="n">outputs</span> <span class="o">=</span> <span class="p">[</span><span class="n">Output</span><span class="p">(</span><span class="s2">"force"</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s2">"step"</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"N"</span><span class="p">),</span>
+               <span class="n">Output</span><span class="p">(</span><span class="s2">"work"</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"N mm"</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">setup</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">domain</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">11</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+        <span class="n">law</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">Plastic</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">isotropic</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"E"</span><span class="p">],</span> <span class="mf">0.3</span><span class="p">),</span> <span class="n">M</span><span class="o">.</span><span class="n">Mises</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"sy"</span><span class="p">]),</span>
+                        <span class="n">H</span><span class="o">=</span><span class="n">p</span><span class="p">[</span><span class="s2">"H"</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">Analysis</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">law</span><span class="p">,</span> <span class="n">constraints</span><span class="o">=</span><span class="p">[</span>
+            <span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"bottom"</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+            <span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"right"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="n">ramp</span><span class="p">)])</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">record</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">an</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"force"</span><span class="p">:</span> <span class="n">an</span><span class="o">.</span><span class="n">reaction</span><span class="p">[</span><span class="s2">"right"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">final</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">an</span><span class="p">,</span> <span class="n">result</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"work"</span><span class="p">:</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">outputs</span><span class="p">[</span><span class="s2">"force"</span><span class="p">])}</span>
+</pre></div>
+</div>
+<p>The parts of the class are the following:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code> lists the parameters
+(<a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Parameter" title="fempy.application.Parameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Parameter</span></code></a>): the name, the default value,
+the bounds, the unit and the scale. The bounds are those that fits and
+studies use by default. A parameter known only to an order of
+magnitude, such as the hardening here, is sampled and optimized in its
+logarithm, with <code class="docutils literal notranslate"><span class="pre">scale=&quot;log&quot;</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outputs</span></code> lists the outputs (<a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Output" title="fempy.application.Output"><code class="xref py py-class docutils literal notranslate"><span class="pre">Output</span></code></a>): one
+value per step, from <code class="docutils literal notranslate"><span class="pre">record</span></code>, or one per run, from <code class="docutils literal notranslate"><span class="pre">final</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">setup</span></code> makes what does not depend on the parameters: the domain and
+the times of the steps. Its arguments are the <em>options</em> of the
+application, e.g. the number of the elements <code class="docutils literal notranslate"><span class="pre">n</span></code>, which are fixed when
+the application is made;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build</span></code> makes the analysis at the values of the parameters, given as
+the dict <code class="docutils literal notranslate"><span class="pre">p</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">record</span></code> gives the outputs after each step, and <code class="docutils literal notranslate"><span class="pre">final</span></code> those of the
+whole run. The work is here approximated by the sum of the forces
+times the step of the displacement, 0.1 mm.</p></li>
+</ul>
+<p>The values in <code class="docutils literal notranslate"><span class="pre">p</span></code> are traced by JAX, so that they must be passed on into
+the model, i.e. to the laws, the loads, the constraints or the further
+arguments of an <a class="reference internal" href="../api/generated/fempy.materials.html#fempy.materials.of" title="fempy.materials.of"><code class="xref py py-class docutils literal notranslate"><span class="pre">of</span></code></a>. A function that reads a
+parameter from elsewhere, e.g. from a global variable, would keep its
+first value in the compiled functions. The functions that the model
+uses, e.g. the amplitude <code class="docutils literal notranslate"><span class="pre">ramp</span></code>, are defined once, at the level of the
+module, and the domain is made in <code class="docutils literal notranslate"><span class="pre">setup</span></code>, since anything made anew in
+<code class="docutils literal notranslate"><span class="pre">build</span></code> would be compiled again at each run. <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Application.check" title="fempy.application.Application.check"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.check</span></code></a> finds both mistakes:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">app</span> <span class="o">=</span> <span class="n">Tension</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">app</span><span class="o">.</span><span class="n">check</span><span class="p">())</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Tension()
+</pre></div>
+</div>
+</section>
+<section id="runs-and-derivatives">
+<h2>Runs and derivatives<a class="headerlink" href="#runs-and-derivatives" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Application.run" title="fempy.application.Application.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.run</span></code></a> runs the
+application at the defaults, or at other values given by name, and
+returns a <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Result" title="fempy.application.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">outputs</span><span class="p">[</span><span class="s2">"force"</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">sy</span><span class="o">=</span><span class="mf">300.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">outputs</span><span class="p">[</span><span class="s2">"force"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">r</span><span class="o">.</span><span class="n">outputs</span><span class="p">[</span><span class="s2">"work"</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ok [2197.8 2875.7 2921.9 2954.  2982.  3008.8 3035.2 3061.6 3087.9 3114.3]
+3684.5 3433.6
+</pre></div>
+</div>
+<p>The strip yields in the second step, after which the force grows by the
+hardening. The status of a run is “ok” when all its steps are done,
+“failed” when a step did not converge, e.g. at a limit load, or the
+failure criterion <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Application.failed" title="fempy.application.Application.failed"><code class="xref py py-meth docutils literal notranslate"><span class="pre">failed()</span></code></a> was met,
+and “error” otherwise. A failed run is a result too. Its outputs hold
+the steps before the failure, and also the step in which the criterion
+was met.</p>
+<p>The derivatives of an output with respect to the parameters are given by
+<a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Application.jacobian" title="fempy.application.Application.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.jacobian</span></code></a>,
+at the last step by default, or at all of them with <code class="docutils literal notranslate"><span class="pre">at=None</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">value</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="s2">"force"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"E"</span><span class="p">,</span> <span class="s2">"sy"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">],</span> <span class="n">at</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"E"</span><span class="p">,</span> <span class="s2">"sy"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">d</span><span class="p">[</span><span class="n">name</span><span class="p">][[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>E [0.011  0.0005 0.0002]
+sy [ 0.     11.0541 11.4042]
+H [0.     0.0086 0.1123]
+</pre></div>
+</div>
+<p>The force of the elastic first step depends on <span class="math notranslate nohighlight">\(E\)</span> only. After the yield
+it depends mostly on <span class="math notranslate nohighlight">\(\sigma_y\)</span>, and the dependence on <span class="math notranslate nohighlight">\(H\)</span> grows with
+the plastic strain. The derivatives are exact, and they are taken in the
+forward mode by default, with <code class="docutils literal notranslate"><span class="pre">mode=&quot;reverse&quot;</span></code> as the other option (see
+<a class="reference internal" href="derivatives.html"><span class="std std-doc">Derivatives</span></a>). <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Application.grad" title="fempy.application.Application.grad"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.grad</span></code></a> gives the gradient of a scalar
+output, and <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Application.objective" title="fempy.application.Application.objective"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.objective</span></code></a> a function and its gradient
+for an optimizer, in the unit coordinates of the parameters.</p>
+</section>
+<section id="fits">
+<h2>Fits<a class="headerlink" href="#fits" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Application.fit" title="fempy.application.Application.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit</span></code></a> fits the
+parameters to data by least squares, by
+<a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html#scipy.optimize.least_squares" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.least_squares()</span></code></a> with the exact Jacobians. Let us
+make synthetic data, the forces of a run at known values with a noise of
+5 N, and fit all three parameters from their defaults:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">truth</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"E"</span><span class="p">:</span> <span class="mf">210e3</span><span class="p">,</span> <span class="s2">"sy"</span><span class="p">:</span> <span class="mf">270.0</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">:</span> <span class="mf">1500.0</span><span class="p">}</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="o">**</span><span class="n">truth</span><span class="p">)</span><span class="o">.</span><span class="n">outputs</span><span class="p">[</span><span class="s2">"force"</span><span class="p">]</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">data</span> <span class="o">+</span> <span class="mf">5.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">fit</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="s2">"force"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="p">[</span><span class="s2">"E"</span><span class="p">,</span> <span class="s2">"sy"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">],</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">success</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">evaluations</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">chi2_dof</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">free</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> +- </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">std</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">corr</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>True ... 0.72
+E: 210050.8 +- 454.9
+sy: 270.2 +- 0.3
+H: 1466.9 +- 50.1
+[[ 1.   -0.04  0.02]
+ [-0.04  1.   -0.88]
+ [ 0.02 -0.88  1.  ]]
+</pre></div>
+</div>
+<p>The fitted values lie within one standard deviation of the true ones.
+The standard deviations follow from the covariance of the linearized
+problem, <span class="math notranslate nohighlight">\((\mathbf{J}^T \mathbf{J})^{-1}\)</span>, which is that of the
+parameters when <code class="docutils literal notranslate"><span class="pre">sigma</span></code> is the standard deviation of the noise. The
+correlations show what the data identify. The yield stress and the
+hardening are strongly correlated, <span class="math notranslate nohighlight">\(-0.88\)</span>, since a higher yield stress
+with a lower hardening gives similar forces over this range of strains.
+The singular values <code class="docutils literal notranslate"><span class="pre">fit.sv</span></code> of the Jacobian, scaled by the values of
+the parameters, show the same: a small one belongs to a combination of
+the parameters that the data hardly see. Fits of many data sets at once
+are made by <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Application.fit_batch" title="fempy.application.Application.fit_batch"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Application.fit_batch</span></code></a>, as described in <a class="reference internal" href="batches.html"><span class="std std-doc">Batched
+runs and GPU workers</span></a>. The theory of the fits is given in
+<a class="reference internal" href="../theory/methods/derivatives.html#fits-of-parameters"><span class="std std-ref">Fits of
+parameters</span></a>.</p>
+</section>
+<section id="studies">
+<h2>Studies<a class="headerlink" href="#studies" title="Link to this heading">¶</a></h2>
+<p>A <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Study" title="fempy.application.Study"><code class="xref py py-class docutils literal notranslate"><span class="pre">Study</span></code></a> samples the parameters of an
+application, runs the points, and stores each result in a directory as
+soon as its run ends. Let us sample the yield stress and the hardening
+at eight points of a Sobol’ sequence over their bounds:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">st</span> <span class="o">=</span> <span class="n">Study</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="s2">"studies/tension"</span><span class="p">,</span> <span class="n">free</span><span class="o">=</span><span class="p">[</span><span class="s2">"sy"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">])</span>
+<span class="n">points</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">arrays</span><span class="p">(</span><span class="s2">"work"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">Y</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">X</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">Y</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(8, 2) (8,)
+[[ 362.6 7290.1]
+ [ 262.9  215.7]] [4311.6 2958.9]
+</pre></div>
+</div>
+<p>The other parameters keep their defaults, or the values given by
+<code class="docutils literal notranslate"><span class="pre">fixed</span></code>. <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Study.arrays" title="fempy.application.Study.arrays"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Study.arrays</span></code></a> gives the
+parameters and an output of the runs as arrays, e.g. for a surrogate
+model, and <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Study.table" title="fempy.application.Study.table"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Study.table</span></code></a> gives all
+the runs as a table of pandas. A study that is stopped loses only the
+runs in progress. Made again with the same directory and sampled again,
+it has the same points and finds their stored runs. <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Study.run" title="fempy.application.Study.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Study.run</span></code></a> then runs only the points that have none:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">st</span> <span class="o">=</span> <span class="n">Study</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="s2">"studies/tension"</span><span class="p">,</span> <span class="n">free</span><span class="o">=</span><span class="p">[</span><span class="s2">"sy"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">])</span>
+<span class="n">st</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">pending</span><span class="p">()),</span> <span class="nb">len</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">run</span><span class="p">()))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0 0
+</pre></div>
+</div>
+<p>The runs are stored under keys made of the application’s name, version
+and options and of the values of all the parameters. A directory holds
+the study of one application, version, options and choice of the free
+and the fixed parameters. A study with any of these changed is therefore
+refused there, and it is given a directory of its own.
+<a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Study.jacobians" title="fempy.application.Study.jacobians"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Study.jacobians</span></code></a> stores the
+derivatives of the points next to their runs, and <a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Study.evaluate" title="fempy.application.Study.evaluate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Study.evaluate</span></code></a> runs new points in the unit
+coordinates. The runs are divided among worker processes, or run in
+batches on GPUs, as described in <a class="reference internal" href="batches.html"><span class="std std-doc">Batched runs and GPU
+workers</span></a>.</p>
+</section>
+<section id="applications-without-steps">
+<h2>Applications without steps<a class="headerlink" href="#applications-without-steps" title="Link to this heading">¶</a></h2>
+<p>An application may have no steps. If <code class="docutils literal notranslate"><span class="pre">setup</span></code> sets no <code class="docutils literal notranslate"><span class="pre">times</span></code>, <code class="docutils literal notranslate"><span class="pre">build</span></code>
+returns a <a class="reference internal" href="../api/generated/fempy.model.html#fempy.model.Model" title="fempy.model.Model"><code class="xref py py-class docutils literal notranslate"><span class="pre">Model</span></code></a> or a list of them, and <code class="docutils literal notranslate"><span class="pre">final</span></code>
+solves them. This suits steady problems and the ensembles of cells of
+homogenization (<a class="reference internal" href="../api/generated/fempy.homogenization.html#module-fempy.homogenization" title="fempy.homogenization"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.homogenization</span></code></a>). An example is given with
+<a class="reference internal" href="../api/generated/fempy.application.html#fempy.application.Application" title="fempy.application.Application"><code class="xref py py-class docutils literal notranslate"><span class="pre">Application</span></code></a>.</p>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../api/generated/fempy.application.html#module-fempy.application" title="fempy.application"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.application</span></code></a> in the API reference.</p></li>
+<li><p><a class="reference internal" href="../theory/methods/derivatives.html#fits-of-parameters"><span class="std std-ref">Fits of
+parameters</span></a> on
+the theory pages.</p></li>
+<li><p>The example of an <a class="reference internal" href="../examples/sve_ensemble.html"><span class="std std-doc">ensemble of random
+cells</span></a>, an application without steps
+sampled by a study.</p></li>
+<li><p>The package <code class="docutils literal notranslate"><span class="pre">applications/fwd</span></code> of the repository: the falling weight
+deflectometer test of the <a class="reference internal" href="../examples/fwd.html"><span class="std std-doc">pavement example</span></a> as
+an application, with the back-calculation of the moduli of the layers
+by fits.</p></li>
+</ul>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="batches.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Batched runs and GPU workers</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="monitoring.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Monitoring, checkpoints and restarts</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Applications and studies</a><ul>
+<li><a class="reference internal" href="#an-application">An application</a></li>
+<li><a class="reference internal" href="#runs-and-derivatives">Runs and derivatives</a></li>
+<li><a class="reference internal" href="#fits">Fits</a></li>
+<li><a class="reference internal" href="#studies">Studies</a></li>
+<li><a class="reference internal" href="#applications-without-steps">Applications without steps</a></li>
+<li><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

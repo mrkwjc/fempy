@@ -1,0 +1,314 @@
+:orphan:
+
+Examples
+========
+
+The examples solve single problems step by step. Each of them describes
+the model, its solution and its results. Every example is a script in the
+``examples`` folder of the repository, which is run from the root of the
+repository, e.g. ``python examples/cantilever.py``. The scripts need the
+packages of the ``examples`` extra, i.e. matplotlib, gmsh and h5py, which
+are installed by ``pip install -e ".[examples]"``. Studies over the
+parameters of some of these problems, compared with closed-form and
+published results, are given in the ``verification`` folder.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider a linear elastic cantilever beam in plane stress. The beam has the length L and the height H. It is clamped at its left end and loaded at its right end by the shear force P, which is given per unit thickness. In what follows, the tip deflection of the beam is compared with the theoretical solution of Timoshenko&#x27;s beam theory:">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_cantilever_thumb.png
+    :alt:
+
+  :doc:`/examples/cantilever`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Cantilever beam</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider a beam like that of the cantilever example, but twice as slender, L = 10 and H = 0.5, now in plane strain and loaded at its end by a vertical force P. The force is a dead load, i.e. its direction does not follow the rotating end, and it is large enough to bend the beam through about 70 degrees. Since the displacements are no longer small, the strain energy is written with the deformation gradient \mathbf{F} = \mathbf{I} + \nabla \mathbf{u}. The material is compressible neo-Hookean, with the energy in plane strain given by:">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_large_deflection_thumb.png
+    :alt:
+
+  :doc:`/examples/large_deflection`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Large deflection of a cantilever</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider a soap film spanned between two coaxial rings. The film takes the shape of the least area, which is a catenoid. It is described as the graph z = u(x, y) over the annulus R_1 \le r \le R_2 which minimizes the area:">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_minimal_surface_thumb.png
+    :alt:
+
+  :doc:`/examples/minimal_surface`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Minimal surface between two rings</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider an elastic-plastic thick-walled cylinder, a \le r \le b, in plane strain, with von Mises plasticity. The internal pressure p is raised in steps towards the limit pressure and then removed. For perfect plasticity of an incompressible material, with the shear yield stress k = \sigma_y / \sqrt{3}, the plastic zone a \le r \le c satisfies:">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_plasticity_thumb.png
+    :alt:
+
+  :doc:`/examples/plasticity`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Thick-walled cylinder under internal pressure</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider a material that is first pulled along x beyond its strength, then unloaded and pulled along y. Its cracks of the first loading are perpendicular to x, so that they should not weaken it along y. The isotropic law Damage, however, describes the cracks by a scalar, which reduces the stiffness in every direction. In the anisotropic law AnisotropicDamage, on the other hand, the damage is a tensor, and the history of the loading is kept for each direction separately. Thus the material pulled along y behaves as an undamaged one.">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_anisotropic_damage_thumb.png
+    :alt:
+
+  :doc:`/examples/anisotropic_damage`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Damage under a load turned through a right angle</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider a rigid strip footing of width B = 2b, which is pressed into weightless soil by a prescribed settlement. The soil has the cohesion c and the friction angle \varphi. The mean pressure under the footing, p, levels off at the limit (collapse) load. Its theoretical value is that of Prandtl, with the surcharge term of Reissner:">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_footing_thumb.png
+    :alt:
+
+  :doc:`/examples/footing`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Bearing capacity of a strip footing</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider the slope of example 1 of Griffiths and Lane (1999). The slope has the height H = 10 and the inclination 2:1 (26.6 degrees), and it rests on a foundation layer. The soil has the unit weight \gamma = 20, the cohesion c = 0.05 \gamma H and the friction angle \varphi = 20 degrees. In what follows, the factor of safety of the slope is found by strength reduction. The strength parameters are divided by a factor F:">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_slope_thumb.png
+    :alt:
+
+  :doc:`/examples/slope`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Factor of safety of a slope</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A falling weight deflectometer (FWD) drops a weight on a plate resting on a pavement. It records the deflections of the surface at a row of geophones, which form the deflection basin. The moduli of the layers are then back-calculated from the basin. In what follows, the test is simulated. A half-sine load pulse, with the peak of 40 kN and the duration of 30 ms, acts as a uniform pressure on a circular plate of radius 0.15 m. The pavement consists of three layers:">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_fwd_thumb.png
+    :alt:
+
+  :doc:`/examples/fwd`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Falling weight deflectometer test</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider a well which pumps water at a constant rate Q from a confined aquifer. The aquifer has the thickness b, the hydraulic conductivity K and the specific storage S_s. The drawdown of the head around the well, s(r, t), is given by the solution of Theis (1935):">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_pumping_test_thumb.png
+    :alt:
+
+  :doc:`/examples/pumping_test`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Pumping test: checkpoints and restart</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider pipes of warm water which heat a screed floor. The floor gives the heat to the room above it. A cell of the floor around one pipe is sufficient, since the planes halfway between the pipes are planes of symmetry, without a flux through them. The same holds for the insulation under the screed. The surface of the floor gives the flux h (T - T_\infty) to the room, which accounts for convection and radiation together. The walls of the pipes are at the temperature of the water, T_w, and the floor is at the temperature of the room at the start. The temperature T satisfies:">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_floor_heating_thumb.png
+    :alt:
+
+  :doc:`/examples/floor_heating`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Floor heating: meshes and result files</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider a periodic composite in plane strain, whose unit cell contains a stiff circular inclusion. The apparent stiffness of the cell, C_{ijkl} = \partial \bar\sigma_{ij} / \partial \bar\varepsilon_{kl}, is the derivative of the average stress with respect to the average strain. It depends on the boundary conditions by which the average strain is imposed on the cell. These conditions are as follows, the minimal ones giving the softest stiffness and the affine ones the stiffest.">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_rve_homogenization_thumb.png
+    :alt:
+
+  :doc:`/examples/rve_homogenization`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Apparent stiffness of a composite cell</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Small cells of a random two-phase material, i.e. statistical volume elements, are not representative. Their apparent stiffness depends on the boundary conditions, and it scatters from cell to cell. In what follows, an ensemble of such cells is treated as an Application without time steps. One run gives the apparent stiffness of each cell, its mean and its scatter. Their derivatives with respect to the material parameters are obtained by automatic differentiation. Finally, a short Study samples the parameters.">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_sve_ensemble_thumb.png
+    :alt:
+
+  :doc:`/examples/sve_ensemble`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">An ensemble of random cells</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The logo of fempy is computed with fempy. Let us consider a square plate with rounded corners, out of which the sign of a partial derivative is cut. The sign is the bold \partial of TeX. Its edges are kept at the concentration c = 1, the plate is at c = 0 at the start, and the outer edge of the plate is without a flux. The concentration satisfies the diffusion equation:">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_logo_thumb.png
+    :alt:
+
+  :doc:`/examples/logo`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The logo: the derivative of a transient field</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Let us consider a bar with a neck in plane strain, made of a von Mises material with hardening. The bar is pulled by its end, and the plastic flow concentrates in the neck. In what follows, the results are written to a gmsh file, read back and shown in the window of gmsh by fempy.mesh.preview.">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_bar_thumb.png
+    :alt:
+
+  :doc:`/examples/bar`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A necked bar in gmsh</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A field that changes while it is computed can be shown in the window of gmsh by fempy.mesh.live. Let us consider a travelling wave, u = \sin(4x - t) \cos(3y + t/2), on a 2 \times 1 plate meshed with gmsh. A short sleep stands in for the step of a solver. The run stops early when the window is closed. Otherwise, the window stays open at the end until it is closed.">
+
+.. only:: html
+
+  .. image:: /examples/images/thumb/sphx_glr_live_wave_thumb.png
+    :alt:
+
+  :doc:`/examples/live_wave`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A live view in gmsh</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /examples/cantilever
+   /examples/large_deflection
+   /examples/minimal_surface
+   /examples/plasticity
+   /examples/anisotropic_damage
+   /examples/footing
+   /examples/slope
+   /examples/fwd
+   /examples/pumping_test
+   /examples/floor_heating
+   /examples/rve_homogenization
+   /examples/sve_ensemble
+   /examples/logo
+   /examples/bar
+   /examples/live_wave
+
+
+
+.. only:: html
+
+ .. rst-class:: sphx-glr-signature
+
+    `Gallery generated by Sphinx-Gallery <https://sphinx-gallery.github.io>`_

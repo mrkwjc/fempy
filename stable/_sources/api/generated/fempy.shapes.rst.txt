@@ -1,0 +1,18 @@
+﻿fempy.shapes
+============
+
+.. automodule:: fempy.shapes
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      line
+      rectangle
+      box
+      grid
+      disk
+      cylinder
+      join
+   

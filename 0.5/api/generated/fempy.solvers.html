@@ -1,0 +1,1581 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="fempy.monitor" href="fempy.monitor.html"><link rel="prev" title="fempy.homogenization" href="fempy.homogenization.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.solvers - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/api/generated/fempy.solvers.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="module-fempy.solvers">
+<span id="fempy-solvers"></span><h1>fempy.solvers<a class="headerlink" href="#module-fempy.solvers" title="Link to this heading">¶</a></h1>
+<p>Linear solvers and Newton’s method.</p>
+<p>The module offers two ways of solving:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a> solves a linear system <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">du</span> <span class="pre">=</span> <span class="pre">-r</span></code> with the values of some
+degrees of freedom prescribed.</p></li>
+<li><p><a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> solves a nonlinear system <code class="docutils literal notranslate"><span class="pre">r(u)</span> <span class="pre">=</span> <span class="pre">0</span></code> by Newton’s method,
+together with the constraints of <a class="reference internal" href="fempy.constraints.html#module-fempy.constraints" title="fempy.constraints"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.constraints</span></code></a>.</p></li>
+</ul>
+<p>Models and analyses solve by them (<a class="reference internal" href="fempy.model.html#fempy.model.Model.solve" title="fempy.model.Model.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Model.solve</span></code></a>, <a class="reference internal" href="fempy.analysis.html#fempy.analysis.Analysis" title="fempy.analysis.Analysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">Analysis</span></code></a>). Their option
+<code class="docutils literal notranslate"><span class="pre">solver</span></code> chooses one of the linear solvers below. <a class="reference internal" href="#fempy.solvers.dofs" title="fempy.solvers.dofs"><code class="xref py py-func docutils literal notranslate"><span class="pre">dofs()</span></code></a> gives the
+degrees of freedom of a group of nodes.</p>
+<p>The degrees of freedom are numbered node by node, as in <a class="reference internal" href="fempy.assembly.html#module-fempy.assembly" title="fempy.assembly"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.assembly</span></code></a>.
+The component <code class="docutils literal notranslate"><span class="pre">i</span></code> of the node <code class="docutils literal notranslate"><span class="pre">n</span></code> of a field with <code class="docutils literal notranslate"><span class="pre">k</span></code> components is <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">*</span>
+<span class="pre">k</span> <span class="pre">+</span> <span class="pre">i</span></code>. The rows of the matrix without entries are treated as fixed. These are
+the rows of the nodes that no element of the assembled domain uses.</p>
+<p>A linear solver is given by its name, or as an object, which takes its options:</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>object</p></th>
+<th class="head"><p>device</p></th>
+<th class="head"><p>method</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>“auto”</p></td>
+<td><p>–</p></td>
+<td><p>CPU</p></td>
+<td><p>“pardiso” if pypardiso is
+installed, else “scipy”</p></td>
+</tr>
+<tr class="row-odd"><td><p>“pardiso”</p></td>
+<td><p><a class="reference internal" href="#fempy.solvers.Pardiso" title="fempy.solvers.Pardiso"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pardiso</span></code></a></p></td>
+<td><p>CPU</p></td>
+<td><p>Intel MKL PARDISO, direct,
+multithreaded</p></td>
+</tr>
+<tr class="row-even"><td><p>“scipy”</p></td>
+<td><p><a class="reference internal" href="#fempy.solvers.SuperLU" title="fempy.solvers.SuperLU"><code class="xref py py-class docutils literal notranslate"><span class="pre">SuperLU</span></code></a></p></td>
+<td><p>CPU</p></td>
+<td><p>SciPy’s SuperLU, direct, single
+threaded</p></td>
+</tr>
+<tr class="row-odd"><td><p>“cudss”</p></td>
+<td><p><a class="reference internal" href="#fempy.solvers.CuDSS" title="fempy.solvers.CuDSS"><code class="xref py py-class docutils literal notranslate"><span class="pre">CuDSS</span></code></a></p></td>
+<td><p>GPU</p></td>
+<td><p>NVIDIA cuDSS, direct</p></td>
+</tr>
+<tr class="row-even"><td><p>“amg”</p></td>
+<td><p><a class="reference internal" href="#fempy.solvers.AMG" title="fempy.solvers.AMG"><code class="xref py py-class docutils literal notranslate"><span class="pre">AMG</span></code></a></p></td>
+<td><p>CPU</p></td>
+<td><p>algebraic multigrid (pyamg)
+preconditioning CG or GMRES</p></td>
+</tr>
+<tr class="row-odd"><td><p>“cg”</p></td>
+<td><p><a class="reference internal" href="#fempy.solvers.CG" title="fempy.solvers.CG"><code class="xref py py-class docutils literal notranslate"><span class="pre">CG</span></code></a></p></td>
+<td><p>any</p></td>
+<td><p>CG or BiCGSTAB in JAX, block
+Jacobi preconditioner</p></td>
+</tr>
+<tr class="row-even"><td><p>“cg-amg”</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CG(precond=</span>
+<span class="pre">&quot;amg&quot;)</span></code></p></td>
+<td><p>any</p></td>
+<td><p>CG or BiCGSTAB in JAX, algebraic
+multigrid preconditioner</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A function <code class="docutils literal notranslate"><span class="pre">f(A,</span> <span class="pre">b)</span> <span class="pre">-&gt;</span> <span class="pre">x</span></code>, with <code class="docutils literal notranslate"><span class="pre">A</span></code> a SciPy CSR matrix of the free degrees
+of freedom, is a solver too.</p>
+<p>The direct solvers are the most robust. PARDISO is the default if pypardiso is
+installed, and SuperLU otherwise. The default solves on the CPU, also when JAX
+computes on a GPU. The option <code class="docutils literal notranslate"><span class="pre">solver=&quot;cudss&quot;</span></code> solves on the GPU. cuDSS
+factorizes and solves large 3D problems several times faster than PARDISO on a
+multicore CPU. Its gain is largest when it solves with a kept factorization.
+The iterative solvers need memory and time about linear in the size of the
+problem, and the direct ones need more. The iterative ones are thus faster than
+PARDISO for large 3D problems, from a few hundred thousand degrees of freedom.
+“cg-amg” is faster from smaller problems than AMG.</p>
+<p>A direct solver given by its name is kept, one per name. Its symbolic analysis
+and its last factorization thus serve the next solves, also those of separate
+calls. <a class="reference internal" href="#fempy.solvers.free_shared" title="fempy.solvers.free_shared"><code class="xref py py-func docutils literal notranslate"><span class="pre">free_shared()</span></code></a> releases it.</p>
+<p>“cg” keeps the matrix, the right-hand side and the solution on the device of
+JAX, such as the GPU. Its iterations, however, grow with the mesh and with
+ill-conditioning, as for slender or nearly incompressible bodies. With
+“cg-amg”, their number is about constant. The setup of the multigrid, done on
+the device, is kept over the Newton iterations, after which a solve takes far
+fewer iterations than with “cg”. The times measured on one machine, and the
+sizes at which the solvers overtake each other there, are given on the theory
+page “Linear solvers” of the documentation.</p>
+<p>Several right-hand sides are solved together (see <a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a>):</p>
+<ul class="simple">
+<li><p>The direct solvers factorize once.</p></li>
+<li><p>AMG is set up once.</p></li>
+<li><p>CG runs a block iteration, with the products <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">&#64;</span> <span class="pre">X</span></code> of all the columns at
+once.</p></li>
+</ul>
+<p>The costly part, the factorization or the setup, is thus done once, and the
+passes of CG over the matrix are shared by the columns. <a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> solves
+its bordered systems (Lagrange multipliers, Macro unknowns) in this way.</p>
+<p>The solution of <a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a> is differentiable with any solver, in the reverse
+and the forward mode (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.grad.html#jax.grad" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.grad()</span></code></a>, <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.vjp.html#jax.vjp" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.vjp()</span></code></a>, <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jvp.html#jax.jvp" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jvp()</span></code></a>,
+<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jacfwd.html#jax.jacfwd" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jacfwd()</span></code></a>, also inside <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jit.html#jax.jit" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jit()</span></code></a>). It is differentiable with
+respect to the matrix, the right-hand sides and the prescribed values. A
+tangent or an adjoint is one more solve with <code class="docutils literal notranslate"><span class="pre">K</span></code> or <code class="docutils literal notranslate"><span class="pre">K^T</span></code> by the same
+solver. All the directions of <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jacfwd.html#jax.jacfwd" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jacfwd()</span></code></a> are solved at once. The
+solvers reuse their work as follows:</p>
+<ul class="simple">
+<li><p>PARDISO, SuperLU and cuDSS reuse their factorization. cuDSS factorizes
+<code class="docutils literal notranslate"><span class="pre">K^T</span></code> for the adjoint of an unsymmetric <code class="docutils literal notranslate"><span class="pre">K</span></code>.</p></li>
+<li><p>AMG reuses its hierarchy if <code class="docutils literal notranslate"><span class="pre">K</span></code> is symmetric.</p></li>
+<li><p>CG reuses its preconditioner. For the transpose of an unsymmetric <code class="docutils literal notranslate"><span class="pre">K</span></code>, it
+uses block Jacobi.</p></li>
+</ul>
+<p>The solvers on the host (PARDISO, SuperLU, cuDSS, AMG and functions) then run
+as callbacks of JAX. “cg-amg” sets its hierarchy up from the traced <code class="docutils literal notranslate"><span class="pre">K</span></code>,
+without keeping it. A solver given by its name is then kept, one per name, with
+its last factorization. The tangent solves thus refine with it rather than
+factorize again. <a class="reference internal" href="#fempy.solvers.free_shared" title="fempy.solvers.free_shared"><code class="xref py py-func docutils literal notranslate"><span class="pre">free_shared()</span></code></a> releases these solvers.</p>
+<p>Derivatives with respect to the node coordinates (shape sensitivities) follow
+from a moved mesh (<a class="reference internal" href="fempy.domain.html#fempy.domain.Domain.move" title="fempy.domain.Domain.move"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Domain.move</span></code></a>) in the
+assembly of <code class="docutils literal notranslate"><span class="pre">K</span></code> and <code class="docutils literal notranslate"><span class="pre">r</span></code>. The derivatives of <a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> are described in
+its Notes.</p>
+<p>The direct solvers keep their last factorization. The same matrix again, or a
+matrix equal to it up to round-off, is solved without a new factorization.
+PARDISO also keeps its symbolic analysis while the sparsity pattern does not
+change. This analysis is the fill-reducing ordering and the structure of the
+factors, a large part of the first solve. <a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> keeps one solver over
+its iterations, and an <a class="reference internal" href="fempy.analysis.html#fempy.analysis.Analysis" title="fempy.analysis.Analysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">Analysis</span></code></a> keeps one over its
+steps. A linear problem at a constant step is thus factorized once.</p>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">solve</span></code></a>(K, r[, fixed, du_fixed, solver])</p></td>
+<td><p>Solve a linear system with prescribed values.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-obj docutils literal notranslate"><span class="pre">newton</span></code></a>(system, u[, fixed, tol, maxiter, ...])</p></td>
+<td><p>Solve a nonlinear system by Newton's method.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.solvers.dofs" title="fempy.solvers.dofs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dofs</span></code></a>(u[, key, comps])</p></td>
+<td><p>Return the degrees of freedom of a field on a group of nodes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.solvers.free_shared" title="fempy.solvers.free_shared"><code class="xref py py-obj docutils literal notranslate"><span class="pre">free_shared</span></code></a>()</p></td>
+<td><p>Release the memory of the solvers kept by fempy.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.solvers.Pardiso" title="fempy.solvers.Pardiso"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Pardiso</span></code></a>([symmetric, refine])</p></td>
+<td><p>Direct solver PARDISO of Intel MKL, on the CPU.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.solvers.SuperLU" title="fempy.solvers.SuperLU"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SuperLU</span></code></a>()</p></td>
+<td><p>Direct solver SuperLU of SciPy, on the CPU.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.solvers.CuDSS" title="fempy.solvers.CuDSS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CuDSS</span></code></a>([symmetric, spd, keep])</p></td>
+<td><p>Direct solver cuDSS of NVIDIA, on the GPU.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fempy.solvers.AMG" title="fempy.solvers.AMG"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AMG</span></code></a>([nullspace, tol, maxiter, symmetric])</p></td>
+<td><p>Algebraic multigrid of pyamg, preconditioning CG or GMRES, on the CPU.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.solvers.CG" title="fempy.solvers.CG"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CG</span></code></a>([tol, maxiter, symmetric, precond, ...])</p></td>
+<td><p>Conjugate gradients in JAX, on the device of JAX.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Exceptions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.solvers.ConvergenceError" title="fempy.solvers.ConvergenceError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConvergenceError</span></code></a></p></td>
+<td><p>Error of an iterative solution that did not converge.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.solvers.solve">
+<span class="sig-name descname"><span class="pre">solve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">K</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fixed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">du_fixed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#solve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.solve" title="Link to this definition">¶</a></dt>
+<dd><p>Solve a linear system with prescribed values.</p>
+<p>The system <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">du</span> <span class="pre">=</span> <span class="pre">-r</span></code> is solved for <code class="docutils literal notranslate"><span class="pre">du</span></code>, with <code class="docutils literal notranslate"><span class="pre">du</span></code> given at the
+degrees of freedom <code class="docutils literal notranslate"><span class="pre">fixed</span></code>. A typical system is the step of Newton’s
+method from a residual <code class="docutils literal notranslate"><span class="pre">r</span></code> and its tangent <code class="docutils literal notranslate"><span class="pre">K</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>K</strong> (<a class="reference internal" href="fempy.assembly.html#fempy.assembly.Matrix" title="fempy.assembly.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) – Matrix of the system, such as a tangent of <a class="reference internal" href="fempy.model.html#fempy.model.Model.system" title="fempy.model.Model.system"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Model.system</span></code></a> or of <a class="reference internal" href="fempy.assembly.html#fempy.assembly.tangent" title="fempy.assembly.tangent"><code class="xref py py-func docutils literal notranslate"><span class="pre">fempy.assembly.tangent()</span></code></a>.</p></li>
+<li><p><strong>r</strong> (<a class="reference internal" href="fempy.fields.html#fempy.fields.nField" title="fempy.fields.nField"><code class="xref py py-class docutils literal notranslate"><span class="pre">nField</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>) – Right-hand side, with the sign of a residual. It is one of the
+following:</p>
+<ul>
+<li><p>An nField.</p></li>
+<li><p>A flat array of the size of <code class="docutils literal notranslate"><span class="pre">K</span></code>.</p></li>
+<li><p>An array <code class="docutils literal notranslate"><span class="pre">(ndof,</span> <span class="pre">m)</span></code> of <code class="docutils literal notranslate"><span class="pre">m</span></code> right-hand sides as columns.</p></li>
+<li><p>A list of nFields and flat arrays.</p></li>
+</ul>
+</li>
+<li><p><strong>fixed</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Prescribed degrees of freedom (see <a class="reference internal" href="#fempy.solvers.dofs" title="fempy.solvers.dofs"><code class="xref py py-func docutils literal notranslate"><span class="pre">dofs()</span></code></a>). By default, none.</p></li>
+<li><p><strong>du_fixed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>, <em>optional</em>) – Values of <code class="docutils literal notranslate"><span class="pre">du</span></code> at <code class="docutils literal notranslate"><span class="pre">fixed</span></code>. By default, they are zero. They are
+given as one of the following:</p>
+<ul>
+<li><p>One value for all.</p></li>
+<li><p>One value per degree of freedom <code class="docutils literal notranslate"><span class="pre">(nfixed,)</span></code>, the same for all the
+right-hand sides.</p></li>
+<li><p>An array <code class="docutils literal notranslate"><span class="pre">(nfixed,</span> <span class="pre">m)</span></code>, a column per right-hand side.</p></li>
+</ul>
+</li>
+<li><p><strong>solver</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>) – Linear solver (see <a class="reference internal" href="#module-fempy.solvers" title="fempy.solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.solvers</span></code></a>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="fempy.fields.html#fempy.fields.nField" title="fempy.fields.nField"><code class="xref py py-class docutils literal notranslate"><span class="pre">nField</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a> – Solution <code class="docutils literal notranslate"><span class="pre">du</span></code>, of the kind of <code class="docutils literal notranslate"><span class="pre">r</span></code>: an nField, a flat array, an
+array of columns or a list.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the solver is not known, or if <code class="docutils literal notranslate"><span class="pre">du_fixed</span></code> does not fit <code class="docutils literal notranslate"><span class="pre">fixed</span></code>.</p>
+</dd>
+<dt class="field-even">Warns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeWarning</strong> – If the matrix is singular and the right-hand side is not balanced, so
+that the solution is meaningless (see Notes).</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-obj docutils literal notranslate"><span class="pre">newton</span></code></a></dt><dd><p>Solve nonlinear systems, with constraints.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>Several right-hand sides are solved together. The direct solvers (PARDISO,
+SuperLU, cuDSS) factorize once, AMG is set up once, and CG runs a block
+iteration. The rows of <code class="docutils literal notranslate"><span class="pre">K</span></code> without entries are fixed at zero.</p>
+<p>The solution is differentiable with respect to <code class="docutils literal notranslate"><span class="pre">K</span></code>, <code class="docutils literal notranslate"><span class="pre">r</span></code> and
+<code class="docutils literal notranslate"><span class="pre">du_fixed</span></code> (see <a class="reference internal" href="#module-fempy.solvers" title="fempy.solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.solvers</span></code></a>).</p>
+<p>A singular matrix is solved too, for example when the fixed degrees of
+freedom do not keep a body from moving as a rigid body. If the right-hand
+side is balanced, the solution is one of many. Otherwise, it is
+meaningless, and a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeWarning" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeWarning</span></code></a> says so. The residual of a
+direct solve is checked, on the system scaled to a unit diagonal. A
+residual above 1e-4 of the right-hand side means a singular matrix, since
+in a valid system it is round-off. A matrix is checked until it has solved
+a nonzero right-hand side, so that the solves with its kept factorization
+cost no more. Solves traced by JAX are not checked, and the iterative
+solvers warn when they do not converge.</p>
+<p class="rubric">Examples</p>
+<p>Steady heat conduction in a bar between T = 0 and T = 1 at its ends is
+solved. From <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">0</span></code>, the solution is the temperature itself, <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">x</span></code>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Heat</span><span class="p">,</span> <span class="n">shapes</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">materials</span> <span class="k">as</span> <span class="n">M</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">dofs</span><span class="p">,</span> <span class="n">solve</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">heat</span> <span class="o">=</span> <span class="n">Heat</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">M</span><span class="o">.</span><span class="n">Fourier</span><span class="p">(</span><span class="mf">1.0</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">T</span> <span class="o">=</span> <span class="n">heat</span><span class="o">.</span><span class="n">zero</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="p">,</span> <span class="n">K</span> <span class="o">=</span> <span class="n">heat</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">heat</span><span class="o">.</span><span class="n">initial_state</span><span class="p">(),</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fixed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">dofs</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">),</span> <span class="n">dofs</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dT</span> <span class="o">=</span> <span class="n">solve</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">fixed</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">dT</span><span class="p">[</span><span class="s2">"bottom"</span><span class="p">],</span> <span class="mi">6</span><span class="p">))</span>
+<span class="go">[0.  0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1. ]</span>
+</pre></div>
+</div>
+<p>Two right-hand sides, with the right end at 1 and at 2, are solved by one
+factorization:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dT1</span><span class="p">,</span> <span class="n">dT2</span> <span class="o">=</span> <span class="n">solve</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="p">[</span><span class="n">r</span><span class="p">,</span> <span class="n">r</span><span class="p">],</span> <span class="n">fixed</span><span class="p">,</span> <span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+<span class="gp">... </span>                                    <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">dT2</span><span class="p">[</span><span class="s2">"bottom"</span><span class="p">],</span> <span class="mi">6</span><span class="p">))</span>
+<span class="go">[0.  0.2 0.4 0.6 0.8 1.  1.2 1.4 1.6 1.8 2. ]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.solvers.newton">
+<span class="sig-name descname"><span class="pre">newton</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fixed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxiter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">constraints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inexact</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_macro</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">linesearch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">info</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">linear</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">least</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#newton"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.newton" title="Link to this definition">¶</a></dt>
+<dd><p>Solve a nonlinear system by Newton’s method.</p>
+<p>The system <code class="docutils literal notranslate"><span class="pre">r(u)</span> <span class="pre">=</span> <span class="pre">0</span></code> is solved from the start <code class="docutils literal notranslate"><span class="pre">u</span></code>, together with the
+<code class="docutils literal notranslate"><span class="pre">constraints</span></code>. The degrees of freedom <code class="docutils literal notranslate"><span class="pre">fixed</span></code> are kept at their values
+in <code class="docutils literal notranslate"><span class="pre">u</span></code>. Each iteration solves <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">du</span> <span class="pre">=</span> <span class="pre">-r</span></code> by <a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a>, with the
+residual <code class="docutils literal notranslate"><span class="pre">r</span></code> and its tangent <code class="docutils literal notranslate"><span class="pre">K</span></code> given by <code class="docutils literal notranslate"><span class="pre">system</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>system</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">callable</span></code>) – Function <code class="docutils literal notranslate"><span class="pre">system(u,</span> <span class="pre">*args)</span></code> that returns the residual and the tangent
+at <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">(r,</span> <span class="pre">K)</span></code>. These are an nField and a
+<a class="reference internal" href="fempy.assembly.html#fempy.assembly.Matrix" title="fempy.assembly.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>, such as those of <a class="reference internal" href="fempy.model.html#fempy.model.Model.system" title="fempy.model.Model.system"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Model.system</span></code></a>. The function may also return <code class="docutils literal notranslate"><span class="pre">(r,</span> <span class="pre">K,</span>
+<span class="pre">a)</span></code>, with <code class="docutils literal notranslate"><span class="pre">a</span></code> the force scale of <code class="docutils literal notranslate"><span class="pre">r</span></code> (see Notes).</p></li>
+<li><p><strong>u</strong> (<a class="reference internal" href="fempy.fields.html#fempy.fields.nField" title="fempy.fields.nField"><code class="xref py py-class docutils literal notranslate"><span class="pre">nField</span></code></a>) – Start, with the values of the fixed degrees of freedom.</p></li>
+<li><p><strong>fixed</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Degrees of freedom kept at their values in <code class="docutils literal notranslate"><span class="pre">u</span></code> (see <a class="reference internal" href="#fempy.solvers.dofs" title="fempy.solvers.dofs"><code class="xref py py-func docutils literal notranslate"><span class="pre">dofs()</span></code></a>). By
+default, none besides those of the constraints.</p></li>
+<li><p><strong>tol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">1e-10</span></code>) – Tolerance of the convergence test (see Notes).</p></li>
+<li><p><strong>maxiter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">20</span></code>) – Largest number of iterations. The first solve, which brings in new
+prescribed values, is not counted.</p></li>
+<li><p><strong>jit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#True" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">True</span></code></a>) – Whether <code class="docutils literal notranslate"><span class="pre">system</span></code> is compiled by <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jit.html#jax.jit" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jit()</span></code></a>. Without it,
+<code class="docutils literal notranslate"><span class="pre">system</span></code> is called as it is, for example when JAX cannot trace it.</p></li>
+<li><p><strong>solver</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>) – Linear solver (see <a class="reference internal" href="#module-fempy.solvers" title="fempy.solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.solvers</span></code></a>). A direct solver given by
+its name is the one kept per name. PARDISO thus keeps its symbolic
+analysis over the iterations and for the next calls.</p></li>
+<li><p><strong>constraints</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">sequence</span></code>, <em>optional</em>) – Constraints of <a class="reference internal" href="fempy.constraints.html#module-fempy.constraints" title="fempy.constraints"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.constraints</span></code></a> (see Notes).</p></li>
+<li><p><strong>verbose</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether the norm of the residual is printed at each iteration, and the
+step halvings too.</p></li>
+<li><p><strong>inexact</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether the tolerance of each solve of an iterative solver (CG, AMG)
+follows the convergence of Newton’s method (Eisenstat-Walker). The
+tolerance is then loose far from the solution and tight near it.
+Nonlinear problems thus take fewer Krylov iterations in all. With large
+steps, however, the loose solves may cost extra Newton iterations, and
+with “cg-amg” extra setups of the multigrid.</p></li>
+<li><p><strong>args</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>, <em>optional</em>) – Further arguments of <code class="docutils literal notranslate"><span class="pre">system</span></code>: numbers, fields or any pytree. The
+solution is differentiable with respect to them.</p></li>
+<li><p><strong>return_macro</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether the results of the <a class="reference internal" href="fempy.constraints.html#fempy.constraints.Macro" title="fempy.constraints.Macro"><code class="xref py py-class docutils literal notranslate"><span class="pre">Macro</span></code></a>
+constraints are returned too.</p></li>
+<li><p><strong>linesearch</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether a step that does not reduce the norm of the residual is halved.
+The reduction required is 1e-4 of the fraction of the step (the Armijo
+condition). The step is halved up to 10 times. If no fraction
+satisfies the condition, the largest step with a finite residual,
+normally the full one, is taken.
+This prevents the cycling of Newton’s method on sharp nonlinearities,
+such as a phase change or retention curves. It is not for Lagrange
+constraints.</p></li>
+<li><p><strong>local</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether convergence is required at each degree of freedom, relative to
+its own force scale, rather than in the norm. It needs a system that
+returns the force scale. This test is stricter where the forces in a
+part of the domain are much smaller than elsewhere, since the norm is
+dominated by the largest ones.</p></li>
+<li><p><strong>info</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>, <em>optional</em>) – Dict that receives the following entries:</p>
+<ul>
+<li><p>“iterations”: the number of the linear solves. A linear system takes
+one, also when the first solve brings in the prescribed values.</p></li>
+<li><p>“residual”: the residual <code class="docutils literal notranslate"><span class="pre">r</span></code> at the solution, outside the
+transformations of JAX.</p></li>
+<li><p>“met”: whether the start passed the test already, outside the
+transformations of JAX.</p></li>
+</ul>
+</li>
+<li><p><strong>linear</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether the system is affine in <code class="docutils literal notranslate"><span class="pre">u</span></code>, that is, whether its tangent is
+constant, as in linear elasticity or in plasticity by IMPL-EX. After a
+solve, the residual is then updated as <code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">+</span> <span class="pre">K</span> <span class="pre">du</span></code> rather than
+evaluated, so that a step takes one evaluation and one solve. A
+solution that fails the test is evaluated. It is not for Lagrange
+constraints or Macro unknowns.</p></li>
+<li><p><strong>least</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">0</span></code>) – Fewest linear solves, also from a start that passes the test (outside
+the transformations of JAX). The solution is then better than the test
+asks for, as needed, for example, in the sweeps of a
+<a class="reference internal" href="fempy.coupling.html#fempy.coupling.CoupledAnalysis" title="fempy.coupling.CoupledAnalysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">CoupledAnalysis</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="fempy.fields.html#fempy.fields.nField" title="fempy.fields.nField"><code class="xref py py-class docutils literal notranslate"><span class="pre">nField</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a> – Solution. With <code class="docutils literal notranslate"><span class="pre">return_macro</span></code>, the results of the Macro constraints
+are returned too, as <code class="docutils literal notranslate"><span class="pre">(u,</span> <span class="pre">{macro:</span> <span class="pre">(grad,</span> <span class="pre">flux)})</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#fempy.solvers.ConvergenceError" title="fempy.solvers.ConvergenceError"><strong>ConvergenceError</strong></a> – If the iterations do not converge in <code class="docutils literal notranslate"><span class="pre">maxiter</span></code>, if the residual is
+    not finite at the start or after 10 step halvings or, with <code class="docutils literal notranslate"><span class="pre">linear</span></code>,
+    if the matrix of the step is singular (see Notes).</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">linesearch</span></code> is given with Lagrange constraints, if the gradient
+    of a Lagrange constraint vanishes at <code class="docutils literal notranslate"><span class="pre">u</span></code>, or if the solution is
+    differentiated inside <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jit.html#jax.jit" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jit()</span></code></a>.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">solve</span></code></a></dt><dd><p>Solve the linear systems.</p>
+</dd>
+<dt><a class="reference internal" href="fempy.model.html#fempy.model.Model.solve" title="fempy.model.Model.solve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fempy.model.Model.solve</span></code></a></dt><dd><p>Solve a model, by newton.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>The iterations converge when the norm of the residual at the free degrees
+of freedom is below <code class="docutils literal notranslate"><span class="pre">tol</span> <span class="pre">*</span> <span class="pre">max(1,</span> <span class="pre">r0)</span></code>, with <code class="docutils literal notranslate"><span class="pre">r0</span></code> its norm at the
+start. The same holds for the residual of the Lagrange constraints. A
+system may also return the force scale <code class="docutils literal notranslate"><span class="pre">a</span></code>, that is, the sums of the
+absolute values of the contributions of its terms to each degree of
+freedom. It then converges when <code class="docutils literal notranslate"><span class="pre">|r|</span> <span class="pre">&lt;=</span> <span class="pre">tol</span> <span class="pre">|a|</span></code> instead, with <code class="docutils literal notranslate"><span class="pre">a</span></code> the
+largest over the iterations. This test is independent of the units and of
+the size of the step, and an <a class="reference internal" href="fempy.analysis.html#fempy.analysis.Analysis" title="fempy.analysis.Analysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">Analysis</span></code></a> solves its
+steps by it. Where all the terms vanish, the residual is also accepted at
+the round-off of <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">u</span></code>, that is, at <code class="docutils literal notranslate"><span class="pre">100</span> <span class="pre">eps</span> <span class="pre">|K|</span> <span class="pre">|u|</span></code> per degree of
+freedom, capped by its value at the first iterate tested. A residual or a
+force scale that is not finite never passes the test. A step to a state
+whose residual is not finite, such as one with <code class="docutils literal notranslate"><span class="pre">log</span> <span class="pre">J</span></code> of an inverted
+element, is halved, up to 10 times.</p>
+<p>The constraints are the following:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="fempy.constraints.html#fempy.constraints.Dirichlet" title="fempy.constraints.Dirichlet"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dirichlet</span></code></a> values, merged with <code class="docutils literal notranslate"><span class="pre">fixed</span></code>.
+Their change from <code class="docutils literal notranslate"><span class="pre">u</span></code>, and that of the macro gradient of a Macro, is
+brought in by a first, linear step. A start thus does not concentrate it
+next to the fixed nodes.</p></li>
+<li><p>Ties (<a class="reference internal" href="fempy.constraints.html#fempy.constraints.Tie" title="fempy.constraints.Tie"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tie</span></code></a>,
+<a class="reference internal" href="fempy.constraints.html#fempy.constraints.Periodic" title="fempy.constraints.Periodic"><code class="xref py py-class docutils literal notranslate"><span class="pre">Periodic</span></code></a>,
+<a class="reference internal" href="fempy.constraints.html#fempy.constraints.Affine" title="fempy.constraints.Affine"><code class="xref py py-class docutils literal notranslate"><span class="pre">Affine</span></code></a>), eliminated after <code class="docutils literal notranslate"><span class="pre">u</span></code> is projected
+onto them.</p></li>
+<li><p><a class="reference internal" href="fempy.constraints.html#fempy.constraints.Lagrange" title="fempy.constraints.Lagrange"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lagrange</span></code></a> multipliers.</p></li>
+<li><p><a class="reference internal" href="fempy.constraints.html#fempy.constraints.Macro" title="fempy.constraints.Macro"><code class="xref py py-class docutils literal notranslate"><span class="pre">Macro</span></code></a> unknowns.</p></li>
+<li><p><a class="reference internal" href="fempy.constraints.html#fempy.constraints.Global" title="fempy.constraints.Global"><code class="xref py py-class docutils literal notranslate"><span class="pre">Global</span></code></a> unknowns of the system, among its
+<code class="docutils literal notranslate"><span class="pre">args</span></code> and with equations of their own, such as those of generalized
+plane strain.</p></li>
+<li><p>A <a class="reference internal" href="fempy.constraints.html#fempy.constraints.MacroEnergy" title="fempy.constraints.MacroEnergy"><code class="xref py py-class docutils literal notranslate"><span class="pre">MacroEnergy</span></code></a>, an energy coupled to a Macro.</p></li>
+</ul>
+<p>Composite constraints, with a method <code class="docutils literal notranslate"><span class="pre">parts()</span></code>, are replaced by their
+parts. After the solution, the constraints hold their results:</p>
+<ul class="simple">
+<li><p>Each Dirichlet holds its <code class="docutils literal notranslate"><span class="pre">reaction</span></code>.</p></li>
+<li><p>Each tie holds its pair forces <code class="docutils literal notranslate"><span class="pre">lam</span></code>.</p></li>
+<li><p>Each Lagrange constraint holds its multipliers <code class="docutils literal notranslate"><span class="pre">lam</span></code>.</p></li>
+<li><p>Each Macro holds its <code class="docutils literal notranslate"><span class="pre">grad</span></code> and <code class="docutils literal notranslate"><span class="pre">flux</span></code>.</p></li>
+<li><p>Each Global holds its <code class="docutils literal notranslate"><span class="pre">z</span></code> and <code class="docutils literal notranslate"><span class="pre">resultant</span></code>.</p></li>
+</ul>
+<p>Under differentiation, these are traced values inside the function that is
+differentiated, and plain ones after it.</p>
+<p>The solution is differentiable (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.grad.html#jax.grad" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.grad()</span></code></a>, <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.vjp.html#jax.vjp" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.vjp()</span></code></a>,
+<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jvp.html#jax.jvp" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jvp()</span></code></a>, <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jacfwd.html#jax.jacfwd" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jacfwd()</span></code></a> and higher orders, outside
+<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jit.html#jax.jit" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jit()</span></code></a>) with respect to the following:</p>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">args</span></code>, among them the given components of the <code class="docutils literal notranslate"><span class="pre">z</span></code> of a Global.</p></li>
+<li><p>The values of <code class="docutils literal notranslate"><span class="pre">u</span></code> at the fixed degrees of freedom, also on tied
+nodes.</p></li>
+<li><p>The controlled values of the Macro constraints, that is, their <code class="docutils literal notranslate"><span class="pre">grad</span></code>
+or <code class="docutils literal notranslate"><span class="pre">flux</span></code> set to traced values.</p></li>
+</ul>
+<p>The derivatives follow from the implicit function theorem at the solution.
+They take one linear solve with the tangent of newton, by the same solver,
+with all the directions of the forward mode at once. With Lagrange or Macro
+unknowns, this is the bordered system, solved by its Schur complement with
+<code class="docutils literal notranslate"><span class="pre">K</span></code> on the free degrees of freedom. <code class="docutils literal notranslate"><span class="pre">K</span></code> may be singular by modes that
+the constraints fix, such as the rigid motions of a cell under
+<a class="reference internal" href="fempy.constraints.html#fempy.constraints.Minimal" title="fempy.constraints.Minimal"><code class="xref py py-class docutils literal notranslate"><span class="pre">Minimal</span></code></a> conditions. The direct solvers then
+give the derivatives to round-off, and the iterative ones to about 8
+digits.</p>
+<p>Traced values captured by <code class="docutils literal notranslate"><span class="pre">system</span></code> count as <code class="docutils literal notranslate"><span class="pre">args</span></code>. Examples are
+material parameters or a mesh moved by a design parameter (<code class="docutils literal notranslate"><span class="pre">d.move(dx)</span></code>,
+for shape derivatives). Traced Dirichlet values and the traced parameters
+of a MacroEnergy count as <code class="docutils literal notranslate"><span class="pre">args</span></code> too. The derivatives with respect to the
+coordinates leave out the geometry of the ties, that is, their pairing and
+the macro offsets <code class="docutils literal notranslate"><span class="pre">H</span> <span class="pre">(x_s</span> <span class="pre">-</span> <span class="pre">x_m)</span></code>. They also leave out the default volume
+of the cell of a Macro, and the operators of the average, of the rigid
+motions and of the springs of <a class="reference internal" href="fempy.constraints.html#fempy.constraints.Minimal" title="fempy.constraints.Minimal"><code class="xref py py-class docutils literal notranslate"><span class="pre">Minimal</span></code></a> and
+<a class="reference internal" href="fempy.constraints.html#fempy.constraints.Generalized" title="fempy.constraints.Generalized"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generalized</span></code></a>. This is right while the boundary
+of the cell does not move. With a nonlinear Lagrange constraint, the term <code class="docutils literal notranslate"><span class="pre">lam</span> <span class="pre">.</span> <span class="pre">d2g/du2</span></code>
+is in the derivatives only if its <code class="docutils literal notranslate"><span class="pre">hessian</span></code> is given (see
+<a class="reference internal" href="fempy.constraints.html#fempy.constraints.Lagrange.integral" title="fempy.constraints.Lagrange.integral"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Lagrange.integral</span></code></a>).</p>
+<p>A singular tangent is found by the residual of the linear solves (see
+<a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a>). Such a tangent is that of a body that is not supported
+against a rigid-body motion, or of a mechanism. The iterations then usually
+end in a <a class="reference internal" href="#fempy.solvers.ConvergenceError" title="fempy.solvers.ConvergenceError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceError</span></code></a>, whose message tells of it. With
+<code class="docutils literal notranslate"><span class="pre">linear</span></code>, the one solve of a step decides, and a singular one raises the
+<a class="reference internal" href="#fempy.solvers.ConvergenceError" title="fempy.solvers.ConvergenceError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceError</span></code></a> at once. The solves inside the bordered systems
+of Lagrange and Macro unknowns are not checked, since the stiffness matrix
+of Minimal conditions is singular by design.</p>
+<p class="rubric">Examples</p>
+<p>A bar in plane stress, perfectly plastic, is pulled beyond its yield
+stress, to a strain of 0.002. Its reaction is the yield stress times the
+cross-section, <code class="docutils literal notranslate"><span class="pre">250</span> <span class="pre">*</span> <span class="pre">0.1</span> <span class="pre">=</span> <span class="pre">25</span></code>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dirichlet</span><span class="p">,</span> <span class="n">Mechanics</span><span class="p">,</span> <span class="n">shapes</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">materials</span> <span class="k">as</span> <span class="n">M</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">newton</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">bar</span><span class="p">(</span><span class="n">sy</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">law</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">Plastic</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">isotropic</span><span class="p">(</span><span class="mf">200e3</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">M</span><span class="o">.</span><span class="n">Mises</span><span class="p">(</span><span class="n">sy</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="n">m</span> <span class="o">=</span> <span class="n">Mechanics</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">law</span><span class="p">,</span> <span class="n">plane</span><span class="o">=</span><span class="s2">"stress"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">pull</span> <span class="o">=</span> <span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"right"</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">supports</span> <span class="o">=</span> <span class="p">[</span><span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+<span class="gp">... </span>                <span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"bottom"</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">m</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">initial_state</span><span class="p">(),</span> <span class="n">pull</span><span class="p">,</span> <span class="n">supports</span> <span class="o">+</span> <span class="p">[</span><span class="n">pull</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">pull</span><span class="p">,</span> <span class="n">constraints</span> <span class="o">=</span> <span class="n">bar</span><span class="p">(</span><span class="mf">250.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">info</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">u</span> <span class="o">=</span> <span class="n">newton</span><span class="p">(</span><span class="k">lambda</span> <span class="n">u</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">m</span><span class="o">.</span><span class="n">zero</span><span class="p">(),</span>
+<span class="gp">... </span>           <span class="n">constraints</span><span class="o">=</span><span class="n">constraints</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="n">info</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">pull</span><span class="o">.</span><span class="n">reaction</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="mi">6</span><span class="p">),</span> <span class="n">info</span><span class="p">[</span><span class="s2">"iterations"</span><span class="p">]</span>
+<span class="go">(25.0, 5)</span>
+</pre></div>
+</div>
+<p>The derivative of the reaction with respect to the yield stress is the
+cross-section, 0.1:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">reaction</span><span class="p">(</span><span class="n">sy</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">m</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">pull</span><span class="p">,</span> <span class="n">constraints</span> <span class="o">=</span> <span class="n">bar</span><span class="p">(</span><span class="n">sy</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">newton</span><span class="p">(</span><span class="k">lambda</span> <span class="n">u</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">m</span><span class="o">.</span><span class="n">zero</span><span class="p">(),</span>
+<span class="gp">... </span>           <span class="n">constraints</span><span class="o">=</span><span class="n">constraints</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">pull</span><span class="o">.</span><span class="n">reaction</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">reaction</span><span class="p">)(</span><span class="mf">250.0</span><span class="p">)),</span> <span class="mi">6</span><span class="p">)</span>
+<span class="go">0.1</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.solvers.dofs">
+<span class="sig-name descname"><span class="pre">dofs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#dofs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.dofs" title="Link to this definition">¶</a></dt>
+<dd><p>Return the degrees of freedom of a field on a group of nodes.</p>
+<p>The degrees of freedom are numbered node by node. The component <code class="docutils literal notranslate"><span class="pre">i</span></code> of
+the node <code class="docutils literal notranslate"><span class="pre">n</span></code> of a field with <code class="docutils literal notranslate"><span class="pre">k</span></code> components is <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">*</span> <span class="pre">k</span> <span class="pre">+</span> <span class="pre">i</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>u</strong> (<a class="reference internal" href="fempy.fields.html#fempy.fields.nField" title="fempy.fields.nField"><code class="xref py py-class docutils literal notranslate"><span class="pre">nField</span></code></a>) – Field whose degrees of freedom are returned.</p></li>
+<li><p><strong>key</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>, <em>optional</em>) – Nodes, given as the name of a node group, the ids of the nodes or a
+mask of them (see <a class="reference internal" href="fempy.domain.html#fempy.domain.Domain.ngroup" title="fempy.domain.Domain.ngroup"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Domain.ngroup</span></code></a>).
+By default, all the nodes.</p></li>
+<li><p><strong>comps</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Components. By default, all of them.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> – Degrees of freedom, sorted and without repetitions.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If the group is not known.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a component is not an integer or is out of range.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The vertical components of the left nodes, 0 and 1, of a displacement field
+are returned first, and then all their components:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">nField</span><span class="p">,</span> <span class="n">shapes</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">dofs</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">u</span> <span class="o">=</span> <span class="n">nField</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dofs</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">,</span> <span class="n">comps</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">array([1, 3])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dofs</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">)</span>
+<span class="go">array([0, 1, 2, 3])</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.solvers.free_shared">
+<span class="sig-name descname"><span class="pre">free_shared</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#free_shared"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.free_shared" title="Link to this definition">¶</a></dt>
+<dd><p>Release the memory of the solvers kept by fempy.</p>
+<p>The following solvers and factorizations are emptied:</p>
+<ul class="simple">
+<li><p>The solvers kept per name, such as “auto”, “pardiso”, “scipy” and
+“amg”. The direct ones serve the solves by name. All of them serve the
+derivatives through <a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a> and <a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a>. There is one of
+each, with the factorization or the hierarchy of the last solve. The
+next solve or tangent solve reuses it.</p></li>
+<li><p>The shared “cudss” solver, kept across all the calls. Its analyses,
+factorizations and batches are in the memory of the GPU.</p></li>
+<li><p>The factorizations kept by compiled steps and by the members of batches.</p></li>
+</ul>
+<p>The objects stay, since compiled functions call them, and their next solve
+analyses and factorizes again. A solver given as an object is the caller’s,
+and its own <code class="docutils literal notranslate"><span class="pre">free()</span></code> releases it. On Linux, the memory freed is then
+returned to the system.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fempy.solvers.Pardiso">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Pardiso</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symmetric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refine</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#Pardiso"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.Pardiso" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Direct solver PARDISO of Intel MKL, on the CPU.</p>
+<p>A solver <code class="docutils literal notranslate"><span class="pre">f</span></code> solves by its call:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">f(A,</span> <span class="pre">b)</span></code> is the solution of <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">x</span> <span class="pre">=</span> <span class="pre">b</span></code>, with <code class="docutils literal notranslate"><span class="pre">A</span></code> a SciPy sparse
+matrix and <code class="docutils literal notranslate"><span class="pre">b</span></code> a vector <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> or <code class="docutils literal notranslate"><span class="pre">m</span></code> columns <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>. All the
+columns are solved with one factorization.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f(A,</span> <span class="pre">b,</span> <span class="pre">transpose=True)</span></code> is the solution of <code class="docutils literal notranslate"><span class="pre">A^T</span> <span class="pre">x</span> <span class="pre">=</span> <span class="pre">b</span></code>.</p></li>
+</ul>
+<p>The solver is given to <a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a>, <a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> or an analysis as
+their <code class="docutils literal notranslate"><span class="pre">solver</span></code>. In this way, its options are set and its factorization is
+kept over the calls. It needs pypardiso
+(<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;fempy[pardiso]&quot;</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>symmetric</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Whether the matrices are factorized as symmetric. By default, the
+symmetry is detected at each call. With True, only the upper triangle
+of a matrix is used.</p></li>
+<li><p><strong>refine</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">0</span></code>) – Number of the steps of PARDISO’s iterative refinement at each solve
+(its <code class="docutils literal notranslate"><span class="pre">iparm[7]</span></code>). With 0, steps are taken only after perturbed pivots
+(two, as MKL does). With <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>, up to <code class="docutils literal notranslate"><span class="pre">n</span></code> steps are taken at
+every solve. MKL’s default, 2, takes about three times as long as a
+solve.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>symmetric</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – As given.</p></li>
+<li><p><strong>refine</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – As given.</p></li>
+<li><p><strong>analyses</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of the symbolic analyses done.</p></li>
+<li><p><strong>factorizations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of the factorizations done.</p></li>
+<li><p><strong>fallbacks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of the symmetric factorizations done again as unsymmetric ones
+(see Notes).</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If pypardiso is not installed.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.solvers.SuperLU" title="fempy.solvers.SuperLU"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SuperLU</span></code></a></dt><dd><p>Direct solver of SciPy.</p>
+</dd>
+<dt><a class="reference internal" href="#fempy.solvers.CuDSS" title="fempy.solvers.CuDSS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CuDSS</span></code></a></dt><dd><p>Direct solver on the GPU.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>The solver keeps its last factorization. The same matrix again is solved
+with it. A matrix equal to it up to round-off, such as that of a time step
+that differs by an ulp, is solved by refinement with it. The symbolic
+analysis is kept while the matrix type and the sparsity pattern stay the
+same. This analysis is the fill-reducing ordering and the structure of the
+factors, a large part of the first solve. The memory is released by
+<a class="reference internal" href="#fempy.solvers.Pardiso.free" title="fempy.solvers.Pardiso.free"><code class="xref py py-meth docutils literal notranslate"><span class="pre">free()</span></code></a> and when the solver is deleted.</p>
+<p>A symmetric matrix is factorized as symmetric indefinite (Bunch-Kaufman),
+which takes about half the work of LU. PARDISO perturbs its small pivots by
+about 1e-8 (its <code class="docutils literal notranslate"><span class="pre">iparm[9]</span></code>). This is exact enough for a stiffness matrix.
+It is not exact enough for a singular block bordered by constraints, that
+is, for a saddle point, such as that of Lagrange multipliers. The solutions
+of such a system lose about 1e-9 relative, which refinement does not
+recover. After perturbed pivots (its <code class="docutils literal notranslate"><span class="pre">iparm[13]</span></code>), the matrix is
+therefore factorized again as unsymmetric (LU, with perturbations of about
+1e-13). So are the next matrices of the same structure. With
+<code class="docutils literal notranslate"><span class="pre">symmetric=True</span></code>, there is no such fallback.</p>
+<p>The matrices are scaled to a unit diagonal before the factorization, since
+the perturbation of the pivots acts on their absolute sizes. For example, a
+matrix of Darcy flow in SI units has entries of about 1e-16.</p>
+<p class="rubric">Examples</p>
+<p>A system of three equations is solved:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pardiso</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+<span class="gp">... </span>                   <span class="p">[</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">],</span>
+<span class="gp">... </span>                   <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span> <span class="o">=</span> <span class="n">Pardiso</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]))</span>
+<span class="go">array([1., 1., 1.])</span>
+</pre></div>
+</div>
+<p>The inverse, times 4, is solved as three columns, by the same
+factorization:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="go">array([[3., 2., 1.],</span>
+<span class="go">       [2., 4., 2.],</span>
+<span class="go">       [1., 2., 3.]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="o">.</span><span class="n">factorizations</span>
+<span class="go">1</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.solvers.Pardiso.free">
+<span class="sig-name descname"><span class="pre">free</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#Pardiso.free"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.Pardiso.free" title="Link to this definition">¶</a></dt>
+<dd><p>Release the memory of PARDISO.</p>
+<p>The next call analyses and factorizes the matrix again.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fempy.solvers.SuperLU">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SuperLU</span></span><a class="reference internal" href="../../_modules/fempy/solvers.html#SuperLU"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.SuperLU" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Direct solver SuperLU of SciPy, on the CPU.</p>
+<p>A solver <code class="docutils literal notranslate"><span class="pre">f</span></code> solves by its call, as <a class="reference internal" href="#fempy.solvers.Pardiso" title="fempy.solvers.Pardiso"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pardiso</span></code></a> does:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">f(A,</span> <span class="pre">b)</span></code> is the solution of <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">x</span> <span class="pre">=</span> <span class="pre">b</span></code>, with <code class="docutils literal notranslate"><span class="pre">A</span></code> a SciPy sparse
+matrix and <code class="docutils literal notranslate"><span class="pre">b</span></code> a vector <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> or <code class="docutils literal notranslate"><span class="pre">m</span></code> columns <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>. All the
+columns are solved with one factorization.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f(A,</span> <span class="pre">b,</span> <span class="pre">transpose=True)</span></code> is the solution of <code class="docutils literal notranslate"><span class="pre">A^T</span> <span class="pre">x</span> <span class="pre">=</span> <span class="pre">b</span></code>.</p></li>
+</ul>
+<p>The solver uses <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.splu.html#scipy.sparse.linalg.splu" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.sparse.linalg.splu()</span></code></a>, single-threaded. It is
+the default when pypardiso is not installed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Attributes<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>factorizations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of the factorizations done.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.solvers.Pardiso" title="fempy.solvers.Pardiso"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Pardiso</span></code></a></dt><dd><p>Direct solver of MKL, multithreaded.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>The solver keeps its last factorization. The same matrix again is solved
+with it. A matrix equal to it up to round-off, such as that of a time step
+that differs by an ulp, is solved by refinement with it. <a class="reference internal" href="#fempy.solvers.SuperLU.free" title="fempy.solvers.SuperLU.free"><code class="xref py py-meth docutils literal notranslate"><span class="pre">free()</span></code></a> drops
+the factorization. The matrices are scaled to a unit diagonal before the
+factorization.</p>
+<p class="rubric">Examples</p>
+<p>A system of three equations and its transposed system are solved:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SuperLU</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+<span class="gp">... </span>                   <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">],</span>
+<span class="gp">... </span>                   <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span> <span class="o">=</span> <span class="n">SuperLU</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]))</span>
+<span class="go">array([1., 1., 1.])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),</span> <span class="n">transpose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">array([1., 1., 1.])</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.solvers.SuperLU.free">
+<span class="sig-name descname"><span class="pre">free</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#SuperLU.free"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.SuperLU.free" title="Link to this definition">¶</a></dt>
+<dd><p>Drop the factorization.</p>
+<p>The next call factorizes the matrix again.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fempy.solvers.CuDSS">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">CuDSS</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symmetric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#CuDSS"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.CuDSS" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Direct solver cuDSS of NVIDIA, on the GPU.</p>
+<p>A solver <code class="docutils literal notranslate"><span class="pre">f</span></code> solves by its call, as <a class="reference internal" href="#fempy.solvers.Pardiso" title="fempy.solvers.Pardiso"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pardiso</span></code></a> does:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">f(A,</span> <span class="pre">b)</span></code> is the solution of <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">x</span> <span class="pre">=</span> <span class="pre">b</span></code>, with <code class="docutils literal notranslate"><span class="pre">A</span></code> a SciPy sparse
+matrix and <code class="docutils literal notranslate"><span class="pre">b</span></code> a vector <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> or <code class="docutils literal notranslate"><span class="pre">m</span></code> columns <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>. All the
+columns are solved with one factorization.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f(A,</span> <span class="pre">b,</span> <span class="pre">transpose=True)</span></code> is the solution of <code class="docutils literal notranslate"><span class="pre">A^T</span> <span class="pre">x</span> <span class="pre">=</span> <span class="pre">b</span></code>.</p></li>
+</ul>
+<p>The matrix and the right-hand sides go from the host to the GPU, and the
+solution comes back. This takes a small part of the time of a
+factorization. The solver needs nvmath-python 1.1 or newer with cuDSS 1.x
+(<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;fempy[cudss-cu12]&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;fempy[cudss-cu13]&quot;</span></code>, after the
+CUDA of JAX).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>symmetric</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Whether the matrices are factorized as symmetric. By default, the
+symmetry is detected at each call.</p></li>
+<li><p><strong>spd</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether a symmetric matrix is factorized as positive definite, by
+Cholesky, which is faster. If that fails, the matrix is factorized as
+symmetric indefinite instead.</p></li>
+<li><p><strong>keep</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">1</span></code>) – Number of the structures, that is, of the matrix types and sparsity
+patterns, whose analyses and factorizations are kept (see Notes).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>symmetric</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – As given.</p></li>
+<li><p><strong>spd</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>) – As given.</p></li>
+<li><p><strong>keep</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – As given.</p></li>
+<li><p><strong>analyses</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of the reorderings and symbolic analyses done.</p></li>
+<li><p><strong>factorizations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of the factorizations done.</p></li>
+<li><p><strong>fallbacks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of the Cholesky factorizations that failed and were done again
+as symmetric indefinite.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If nvmath-python is not installed.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">keep</span></code> is less than 1.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.solvers.Pardiso" title="fempy.solvers.Pardiso"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Pardiso</span></code></a></dt><dd><p>Direct solver of MKL, on the CPU.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>A symmetric matrix is factorized as symmetric indefinite (LDL^T with
+pivoting). This also solves the saddle points of Lagrange multipliers and
+of singular blocks bordered by constraints. The reordering and the symbolic
+analysis are done on the CPU, multithreaded. They are kept while the matrix
+type and the sparsity pattern stay the same, and the factorization is kept
+while the matrix does. The same matrix again is solved with it, and a
+matrix equal to it up to round-off by refinement with it. The analysis is a
+large part of a first solve.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">keep</span></code> above 1, several structures are kept at once. Alternating
+matrices, such as the bordered system of <a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> and the matrix of
+its tangent solves, are thus each analysed once. Each kept factorization
+holds its memory on the GPU, a large part of it for a large 3D problem. The
+memory is held until one of the following:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#fempy.solvers.CuDSS.free" title="fempy.solvers.CuDSS.free"><code class="xref py py-meth docutils literal notranslate"><span class="pre">free()</span></code></a> is called.</p></li>
+<li><p>The solver is deleted.</p></li>
+<li><p>The GPU runs out of memory in a new analysis or factorization. The other
+kept factorizations are then released, and the new one is tried again.</p></li>
+</ul>
+<p>The solver of <code class="docutils literal notranslate"><span class="pre">solver=&quot;cudss&quot;</span></code> is one <code class="docutils literal notranslate"><span class="pre">CuDSS(keep=2)</span></code>. It is kept
+across the calls of <a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a> and <a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> and their derivatives,
+so that repeated solves of one matrix are solves only. <a class="reference internal" href="#fempy.solvers.free_shared" title="fempy.solvers.free_shared"><code class="xref py py-func docutils literal notranslate"><span class="pre">free_shared()</span></code></a>
+releases its memory, for example before JAX needs it. A solver given as an
+object is the caller’s, and its <a class="reference internal" href="#fempy.solvers.CuDSS.free" title="fempy.solvers.CuDSS.free"><code class="xref py py-meth docutils literal notranslate"><span class="pre">free()</span></code></a> releases it.</p>
+<p>The matrices are scaled to a unit diagonal before the factorization. cuDSS
+has no transposed solve. The transposed solve of an unsymmetric matrix
+therefore factorizes <code class="docutils literal notranslate"><span class="pre">A^T</span></code> apart, once per factorization of <code class="docutils literal notranslate"><span class="pre">A</span></code>. JAX on
+the same GPU preallocates 75 % of its memory and leaves the rest to cuDSS.
+Large factors thus need <code class="docutils literal notranslate"><span class="pre">XLA_PYTHON_CLIENT_PREALLOCATE=false</span></code> or a
+smaller <code class="docutils literal notranslate"><span class="pre">XLA_PYTHON_CLIENT_MEM_FRACTION</span></code>.</p>
+<p class="rubric">Examples</p>
+<p>A solver is kept over two solutions of an elastic beam, at the load and at
+twice the load. The matrix is analysed and factorized once:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dirichlet</span><span class="p">,</span> <span class="n">Load</span><span class="p">,</span> <span class="n">Mechanics</span><span class="p">,</span> <span class="n">shapes</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">materials</span> <span class="k">as</span> <span class="n">M</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CuDSS</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">etype</span><span class="o">=</span><span class="s2">"quad8"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">m</span> <span class="o">=</span> <span class="n">Mechanics</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">M</span><span class="o">.</span><span class="n">Elastic</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">isotropic</span><span class="p">(</span><span class="mf">200e3</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">)),</span>
+<span class="gp">... </span>              <span class="n">plane</span><span class="o">=</span><span class="s2">"stress"</span><span class="p">,</span> <span class="n">constraints</span><span class="o">=</span><span class="p">[</span><span class="n">Dirichlet</span><span class="p">(</span><span class="s2">"left"</span><span class="p">)],</span>
+<span class="gp">... </span>              <span class="n">loads</span><span class="o">=</span><span class="p">[</span><span class="n">Load</span><span class="p">(</span><span class="s2">"right"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">],</span>
+<span class="gp">... </span>                          <span class="n">amplitude</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="p">)])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span> <span class="o">=</span> <span class="n">CuDSS</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">u1</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">t</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="n">f</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">u2</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">u1</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="n">f</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="o">.</span><span class="n">analyses</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">factorizations</span>
+<span class="go">(1, 1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="o">.</span><span class="n">free</span><span class="p">()</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.solvers.CuDSS.batch">
+<span class="sig-name descname"><span class="pre">batch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">As</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Bs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transpose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#CuDSS.batch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.CuDSS.batch" title="Link to this definition">¶</a></dt>
+<dd><p>Solve many matrices of one sparsity pattern together.</p>
+<p>The matrices are solved as uniform batches of cuDSS. They are analysed
+once, and factorized and solved together on the GPU. An example is the
+cells of a batch of <a class="reference internal" href="fempy.homogenization.html#fempy.homogenization.apparent" title="fempy.homogenization.apparent"><code class="xref py py-func docutils literal notranslate"><span class="pre">apparent()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>As</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>) – Matrices, SciPy sparse matrices of one size.</p></li>
+<li><p><strong>Bs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a> of <a class="reference internal" href="fempy.application.html#fempy.application.Study.arrays" title="fempy.application.Study.arrays"><code class="xref py py-class docutils literal notranslate"><span class="pre">arrays</span></code></a>) – Right-hand sides, one per matrix. Each is a vector <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> or
+columns <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></li>
+<li><p><strong>transpose</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether the transposed systems <code class="docutils literal notranslate"><span class="pre">A_i^T</span> <span class="pre">x</span> <span class="pre">=</span> <span class="pre">b_i</span></code> are solved.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a> of <code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code> – Solutions, of the shapes of the right-hand sides.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Each matrix is prepared as in a call, that is, by its type, its upper
+triangle if symmetric, and the scaling. Matrices of different types or
+patterns are solved in turn instead, and so are the transposed systems
+of unsymmetric ones. A batch holds at most 40 million entries in all.
+It is halved while the GPU runs out of memory. The factorizations are
+kept, so the same values again are solves only.</p>
+<p>The batches pay off most for many small matrices, such as those of 2D
+cells, which one by one would not occupy the GPU. For large 3D cells,
+which occupy it alone, the gain is smaller.</p>
+<p class="rubric">Examples</p>
+<p>Two matrices, one twice the other, are solved together:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CuDSS</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+<span class="gp">... </span>                   <span class="p">[</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">],</span>
+<span class="gp">... </span>                   <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span> <span class="o">=</span> <span class="n">CuDSS</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="o">.</span><span class="n">batch</span><span class="p">([</span><span class="n">A</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">A</span><span class="p">],</span> <span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="p">])</span>
+<span class="go">[array([1., 1., 1.]), array([0.5, 0.5, 0.5])]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.solvers.CuDSS.free">
+<span class="sig-name descname"><span class="pre">free</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#CuDSS.free"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.CuDSS.free" title="Link to this definition">¶</a></dt>
+<dd><p>Release the memory on the GPU.</p>
+<p>The analyses and the factorizations of all the kept structures
+are dropped: the next call analyses and factorizes again.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fempy.solvers.AMG">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">AMG</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nullspace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxiter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symmetric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#AMG"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.AMG" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Algebraic multigrid of pyamg, preconditioning CG or GMRES, on the CPU.</p>
+<p>AMG is an iterative solver for large problems. Its memory and time grow
+about linearly with the size of the problem. Smoothed aggregation
+preconditions CG for symmetric matrices and GMRES for others. The solver is
+given to <a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a>, <a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> or an analysis as their <code class="docutils literal notranslate"><span class="pre">solver</span></code>,
+to set its options. The name <code class="docutils literal notranslate"><span class="pre">solver=&quot;amg&quot;</span></code> stands for <code class="docutils literal notranslate"><span class="pre">AMG()</span></code>. The
+solver needs pyamg (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;fempy[amg]&quot;</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nullspace</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>) – Near-nullspace modes, an array <code class="docutils literal notranslate"><span class="pre">(ndof,</span> <span class="pre">m)</span></code> over all the degrees of
+freedom. With “auto”, they are built from the domain of the right-hand
+side (see Notes).</p></li>
+<li><p><strong>tol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">1e-10</span></code>) – Residual at which the iterations stop, relative to the right-hand side.</p></li>
+<li><p><strong>maxiter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">500</span></code>) – Largest number of iterations.</p></li>
+<li><p><strong>symmetric</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Whether CG (True) or GMRES (False) is used. By default, the symmetry is
+detected.</p></li>
+<li><p><strong>**options</strong> – Options of <code class="docutils literal notranslate"><span class="pre">pyamg.smoothed_aggregation_solver</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>nullspace</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code>) – As given.</p></li>
+<li><p><strong>tol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – As given.</p></li>
+<li><p><strong>maxiter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – As given.</p></li>
+<li><p><strong>symmetric</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – As given.</p></li>
+<li><p><strong>options</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>) – As given.</p></li>
+<li><p><strong>iterations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Number of the iterations of the last solve, the largest over its
+right-hand sides.</p></li>
+<li><p><strong>setup</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">pyamg.multilevel.MultilevelSolver</span></code> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Hierarchy of the last solve.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If pyamg is not installed.</p>
+</dd>
+<dt class="field-even">Warns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeWarning</strong> – When a solve reaches <code class="docutils literal notranslate"><span class="pre">maxiter</span></code> iterations.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.solvers.CG" title="fempy.solvers.CG"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CG</span></code></a></dt><dd><p>Krylov iterations in JAX, also preconditioned by multigrid.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>The hierarchy is set up again for each matrix. Under differentiation, the
+tangent solves with a symmetric matrix use the hierarchy of its solve.</p>
+<p>The near-nullspace of the operator consists of the modes of zero energy of
+the problem without supports. Smoothed aggregation needs it to interpolate.
+By default, it is a constant for each component. For a vector field with as
+many components as the space has dimensions, that is, for displacements,
+the rigid rotations are added. A right-hand side given as a flat array,
+without a domain, has the constants only. Wrong extra modes cost only time
+of the setup, while missing ones cost iterations.</p>
+<p class="rubric">Examples</p>
+<p>Steady heat conduction in a square between T = 0 and T = 1 on its left and
+right sides is solved. The temperature is <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">x</span></code>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Heat</span><span class="p">,</span> <span class="n">shapes</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">materials</span> <span class="k">as</span> <span class="n">M</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AMG</span><span class="p">,</span> <span class="n">dofs</span><span class="p">,</span> <span class="n">solve</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">heat</span> <span class="o">=</span> <span class="n">Heat</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">M</span><span class="o">.</span><span class="n">Fourier</span><span class="p">(</span><span class="mf">1.0</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">T</span> <span class="o">=</span> <span class="n">heat</span><span class="o">.</span><span class="n">zero</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="p">,</span> <span class="n">K</span> <span class="o">=</span> <span class="n">heat</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">heat</span><span class="o">.</span><span class="n">initial_state</span><span class="p">(),</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">dofs</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">),</span> <span class="n">dofs</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dT</span> <span class="o">=</span> <span class="n">solve</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">],</span>
+<span class="gp">... </span>           <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="mf">0.0</span> <span class="o">*</span> <span class="n">left</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.0</span> <span class="o">*</span> <span class="n">right</span><span class="p">],</span> <span class="n">solver</span><span class="o">=</span><span class="n">AMG</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">dT</span><span class="p">[:]</span> <span class="o">-</span> <span class="n">d</span><span class="o">.</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.solvers.AMG.free">
+<span class="sig-name descname"><span class="pre">free</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#AMG.free"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.AMG.free" title="Link to this definition">¶</a></dt>
+<dd><p>Drop the hierarchy of the last solve.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fempy.solvers.CG">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">CG</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxiter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symmetric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">precond</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'jacobi'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nullspace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rebuild</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#CG"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.CG" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Conjugate gradients in JAX, on the device of JAX.</p>
+<p>CG is a preconditioned Krylov solver. It uses CG for symmetric matrices and
+BiCGSTAB for others. The matrix, the right-hand side and the solution stay
+on the device, such as the GPU. The solver is given to <a class="reference internal" href="#fempy.solvers.solve" title="fempy.solvers.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a>,
+<a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a> or an analysis as their <code class="docutils literal notranslate"><span class="pre">solver</span></code>, to set its options. The
+name <code class="docutils literal notranslate"><span class="pre">solver=&quot;cg&quot;</span></code> stands for <code class="docutils literal notranslate"><span class="pre">CG()</span></code>, and <code class="docutils literal notranslate"><span class="pre">solver=&quot;cg-amg&quot;</span></code> for
+<code class="docutils literal notranslate"><span class="pre">CG(precond=&quot;amg&quot;)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">1e-10</span></code>) – Residual at which the iterations stop, relative to the right-hand side.</p></li>
+<li><p><strong>maxiter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Largest number of iterations. By default, it is the number of the
+degrees of freedom, and at most 500 with <code class="docutils literal notranslate"><span class="pre">precond=&quot;amg&quot;</span></code>.</p></li>
+<li><p><strong>symmetric</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Whether CG (True) or BiCGSTAB (False) is used. By default, the symmetry
+is detected. This needs a concrete matrix, so inside <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jit.html#jax.jit" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jit()</span></code></a> or
+<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.grad.html#jax.grad" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.grad()</span></code></a> it is to be given.</p></li>
+<li><p><strong>precond</strong> (<code class="docutils literal notranslate"><span class="pre">{&quot;jacobi&quot;,</span> <span class="pre">&quot;amg&quot;}</span></code>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>) – Preconditioner, one of the following (see Notes):</p>
+<ul>
+<li><p>“jacobi”: block Jacobi, that is, the inverses of the diagonal blocks
+of the nodes.</p></li>
+<li><p>“amg”: a V-cycle of algebraic multigrid. It needs pyamg (<code class="docutils literal notranslate"><span class="pre">pip</span>
+<span class="pre">install</span> <span class="pre">&quot;fempy[amg]&quot;</span></code>).</p></li>
+</ul>
+</li>
+<li><p><strong>nullspace</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>) – Near-nullspace modes of the multigrid, as of <a class="reference internal" href="#fempy.solvers.AMG" title="fempy.solvers.AMG"><code class="xref py py-class docutils literal notranslate"><span class="pre">AMG</span></code></a>.</p></li>
+<li><p><strong>rebuild</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>default</em> <code class="docutils literal notranslate"><span class="pre">2.0</span></code>) – Threshold at which the multigrid hierarchy is set up again (see Notes).</p></li>
+<li><p><strong>**options</strong> – Options of the multigrid, as of <code class="docutils literal notranslate"><span class="pre">pyamg.smoothed_aggregation_solver</span></code>
+(see Notes).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>tol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – As given.</p></li>
+<li><p><strong>maxiter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – As given.</p></li>
+<li><p><strong>symmetric</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – As given.</p></li>
+<li><p><strong>precond</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>) – As given.</p></li>
+<li><p><strong>nullspace</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">array</span></code>) – As given.</p></li>
+<li><p><strong>rebuild</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – As given.</p></li>
+<li><p><strong>options</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>) – Options of the multigrid. By default, <code class="docutils literal notranslate"><span class="pre">improve_candidates=None</span></code>.</p></li>
+<li><p><strong>iterations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Number of the iterations of the last solve outside the transformations
+of JAX, the largest over its right-hand sides.</p></li>
+<li><p><strong>setups</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of the multigrid setups done.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">precond</span></code> is not known.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">precond=&quot;amg&quot;</span></code> and pyamg is not installed.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Warns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeWarning</strong> – When a solve reaches <code class="docutils literal notranslate"><span class="pre">maxiter</span></code> iterations.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#fempy.solvers.AMG" title="fempy.solvers.AMG"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AMG</span></code></a></dt><dd><p>Algebraic multigrid of pyamg, on the CPU.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>Block Jacobi is cheap, but the iterations grow with the mesh and with
+ill-conditioning, such as that of slender or nearly incompressible bodies.
+With multigrid, their number is about constant, but its setup costs about
+as much as a few solves with block Jacobi. Multigrid thus pays off over
+Newton iterations, where the hierarchy is kept, over several solves or for
+slender bodies.</p>
+<p>The hierarchy is smoothed aggregation, set up on the device in single
+precision. pyamg only aggregates the nodes, and numba, if installed, speeds
+this part up on the host. The cycle runs on the device with Chebyshev
+smoothing. The device setup takes the options <code class="docutils literal notranslate"><span class="pre">max_coarse</span></code>,
+<code class="docutils literal notranslate"><span class="pre">max_levels</span></code> and <code class="docutils literal notranslate"><span class="pre">smooth=(&quot;jacobi&quot;,</span> <span class="pre">{&quot;omega&quot;:</span> <span class="pre">omega})</span></code>. Other options
+use pyamg’s own setup, on the host.</p>
+<p>The hierarchy is kept while the sparsity pattern, the free degrees of
+freedom and the ties stay the same. Only its finest level follows the
+matrix, for example over Newton iterations. The hierarchy is set up again
+for the next solve in two cases: when the iterations per decade of the
+residual exceed <code class="docutils literal notranslate"><span class="pre">rebuild</span></code> times those right after its setup, or when a
+solve fails. Inside <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.jit.html#jax.jit" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.jit()</span></code></a> or <a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.grad.html#jax.grad" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.grad()</span></code></a>, it is set up from
+the traced matrix and not kept, unless a kept one fits.</p>
+<p>The solution is differentiable. The adjoint solve with <code class="docutils literal notranslate"><span class="pre">K^T</span></code> uses the
+same preconditioner for a symmetric matrix, and block Jacobi otherwise.</p>
+<p class="rubric">Examples</p>
+<p>The square of the example of <a class="reference internal" href="#fempy.solvers.AMG" title="fempy.solvers.AMG"><code class="xref py py-class docutils literal notranslate"><span class="pre">AMG</span></code></a>, between T = 0 and T = 1, is
+solved again. The temperature is <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">x</span></code>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Heat</span><span class="p">,</span> <span class="n">shapes</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">materials</span> <span class="k">as</span> <span class="n">M</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy.solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CG</span><span class="p">,</span> <span class="n">dofs</span><span class="p">,</span> <span class="n">solve</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">shapes</span><span class="o">.</span><span class="n">rectangle</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">heat</span> <span class="o">=</span> <span class="n">Heat</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">M</span><span class="o">.</span><span class="n">Fourier</span><span class="p">(</span><span class="mf">1.0</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">T</span> <span class="o">=</span> <span class="n">heat</span><span class="o">.</span><span class="n">zero</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="p">,</span> <span class="n">K</span> <span class="o">=</span> <span class="n">heat</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">heat</span><span class="o">.</span><span class="n">initial_state</span><span class="p">(),</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">dofs</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">),</span> <span class="n">dofs</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dT</span> <span class="o">=</span> <span class="n">solve</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">],</span>
+<span class="gp">... </span>           <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="mf">0.0</span> <span class="o">*</span> <span class="n">left</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.0</span> <span class="o">*</span> <span class="n">right</span><span class="p">],</span> <span class="n">solver</span><span class="o">=</span><span class="n">CG</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">dT</span><span class="p">[:]</span> <span class="o">-</span> <span class="n">d</span><span class="o">.</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.solvers.CG.free">
+<span class="sig-name descname"><span class="pre">free</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/solvers.html#CG.free"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.CG.free" title="Link to this definition">¶</a></dt>
+<dd><p>Drop the kept multigrid hierarchy.</p>
+<p>The next solve with <code class="docutils literal notranslate"><span class="pre">precond=&quot;amg&quot;</span></code> sets it up again.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="fempy.solvers.ConvergenceError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ConvergenceError</span></span><a class="reference internal" href="../../_modules/fempy/solvers.html#ConvergenceError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.solvers.ConvergenceError" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a></p>
+<p>Error of an iterative solution that did not converge.</p>
+<p>The error is raised in the following cases:</p>
+<ul class="simple">
+<li><p>By <a class="reference internal" href="#fempy.solvers.newton" title="fempy.solvers.newton"><code class="xref py py-func docutils literal notranslate"><span class="pre">newton()</span></code></a>, when its iterations do not converge, when its residual
+is not finite after the step halvings or, with <code class="docutils literal notranslate"><span class="pre">linear</span></code>, when the
+matrix of its step is singular.</p></li>
+<li><p>By an <a class="reference internal" href="fempy.analysis.html#fempy.analysis.Analysis" title="fempy.analysis.Analysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">Analysis</span></code></a>, when a step does not converge
+after its step cuts.</p></li>
+<li><p>By the staggered iterations of a
+<a class="reference internal" href="fempy.coupling.html#fempy.coupling.CoupledAnalysis" title="fempy.coupling.CoupledAnalysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">CoupledAnalysis</span></code></a>.</p></li>
+<li><p>By <a class="reference internal" href="fempy.homogenization.html#fempy.homogenization.self_consistent" title="fempy.homogenization.self_consistent"><code class="xref py py-func docutils literal notranslate"><span class="pre">self_consistent()</span></code></a>.</p></li>
+</ul>
+<p>It often marks a result rather than an error, such as a limit load or a
+failure of the material. The runs of <a class="reference internal" href="fempy.application.html#module-fempy.application" title="fempy.application"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.application</span></code></a> record it as
+such.</p>
+</dd></dl>
+
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="fempy.monitor.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">fempy.monitor</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="fempy.homogenization.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">fempy.homogenization</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">fempy.solvers</a><ul>
+<li><a class="reference internal" href="#fempy.solvers.solve"><code class="docutils literal notranslate"><span class="pre">solve()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.solvers.newton"><code class="docutils literal notranslate"><span class="pre">newton()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.solvers.dofs"><code class="docutils literal notranslate"><span class="pre">dofs()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.solvers.free_shared"><code class="docutils literal notranslate"><span class="pre">free_shared()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.solvers.Pardiso"><code class="docutils literal notranslate"><span class="pre">Pardiso</span></code></a><ul>
+<li><a class="reference internal" href="#fempy.solvers.Pardiso.free"><code class="docutils literal notranslate"><span class="pre">Pardiso.free()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fempy.solvers.SuperLU"><code class="docutils literal notranslate"><span class="pre">SuperLU</span></code></a><ul>
+<li><a class="reference internal" href="#fempy.solvers.SuperLU.free"><code class="docutils literal notranslate"><span class="pre">SuperLU.free()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fempy.solvers.CuDSS"><code class="docutils literal notranslate"><span class="pre">CuDSS</span></code></a><ul>
+<li><a class="reference internal" href="#fempy.solvers.CuDSS.batch"><code class="docutils literal notranslate"><span class="pre">CuDSS.batch()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.solvers.CuDSS.free"><code class="docutils literal notranslate"><span class="pre">CuDSS.free()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fempy.solvers.AMG"><code class="docutils literal notranslate"><span class="pre">AMG</span></code></a><ul>
+<li><a class="reference internal" href="#fempy.solvers.AMG.free"><code class="docutils literal notranslate"><span class="pre">AMG.free()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fempy.solvers.CG"><code class="docutils literal notranslate"><span class="pre">CG</span></code></a><ul>
+<li><a class="reference internal" href="#fempy.solvers.CG.free"><code class="docutils literal notranslate"><span class="pre">CG.free()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fempy.solvers.ConvergenceError"><code class="docutils literal notranslate"><span class="pre">ConvergenceError</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

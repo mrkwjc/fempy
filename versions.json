@@ -1,0 +1,12 @@
+[
+ {
+  "folder": "stable",
+  "version": "0.5",
+  "title": "0.5 (stable)"
+ },
+ {
+  "folder": "dev",
+  "version": "dev",
+  "title": "dev (main)"
+ }
+]

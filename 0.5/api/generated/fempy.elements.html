@@ -1,0 +1,1054 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="fempy.quadrature" href="fempy.quadrature.html"><link rel="prev" title="fempy.domain" href="fempy.domain.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>fempy.elements - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../theory/index.html">Theory</a><input aria-label="Toggle navigation of Theory" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/laws/freezing.html">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../theory/verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/api/generated/fempy.elements.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="module-fempy.elements">
+<span id="fempy-elements"></span><h1>fempy.elements<a class="headerlink" href="#module-fempy.elements" title="Link to this heading">¶</a></h1>
+<p>Finite elements: the reference elements, their shape functions and quadrature.</p>
+<p>The type of the elements of a domain is given by its name, such as
+<code class="docutils literal notranslate"><span class="pre">Domain(coors,</span> <span class="pre">conec,</span> <span class="pre">&quot;tria6&quot;)</span></code> or <code class="docutils literal notranslate"><span class="pre">shapes.rectangle(etype=&quot;quad8&quot;)</span></code>.
+<a class="reference internal" href="#fempy.elements.element" title="fempy.elements.element"><code class="xref py py-func docutils literal notranslate"><span class="pre">element()</span></code></a> gives the element itself, also with another quadrature. The
+types are:</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>nodes</p></th>
+<th class="head"><p>shape functions</p></th>
+<th class="head"><p>quadrature</p></th>
+<th class="head"><p>reduced</p></th>
+<th class="head"><p>faces</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>point</p></td>
+<td><p>1</p></td>
+<td><p>one, of a point</p></td>
+<td><p>–</p></td>
+<td><p>–</p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>line2</p></td>
+<td><p>2</p></td>
+<td><p>linear</p></td>
+<td><p>1 (1)</p></td>
+<td><p>–</p></td>
+<td><p>point</p></td>
+</tr>
+<tr class="row-even"><td><p>line3</p></td>
+<td><p>3</p></td>
+<td><p>quadratic</p></td>
+<td><p>3 (2)</p></td>
+<td><p>–</p></td>
+<td><p>point</p></td>
+</tr>
+<tr class="row-odd"><td><p>line4</p></td>
+<td><p>4</p></td>
+<td><p>cubic</p></td>
+<td><p>5 (3)</p></td>
+<td><p>–</p></td>
+<td><p>point</p></td>
+</tr>
+<tr class="row-even"><td><p>tria3</p></td>
+<td><p>3</p></td>
+<td><p>linear</p></td>
+<td><p>1 (1)</p></td>
+<td><p>–</p></td>
+<td><p>line2</p></td>
+</tr>
+<tr class="row-odd"><td><p>tria6</p></td>
+<td><p>6</p></td>
+<td><p>quadratic</p></td>
+<td><p>2 (3)</p></td>
+<td><p>–</p></td>
+<td><p>line3</p></td>
+</tr>
+<tr class="row-even"><td><p>tria10</p></td>
+<td><p>10</p></td>
+<td><p>cubic</p></td>
+<td><p>4 (7)</p></td>
+<td><p>–</p></td>
+<td><p>line4</p></td>
+</tr>
+<tr class="row-odd"><td><p>quad4</p></td>
+<td><p>4</p></td>
+<td><p>bilinear</p></td>
+<td><p>3 (4)</p></td>
+<td><p>1 (1)</p></td>
+<td><p>line2</p></td>
+</tr>
+<tr class="row-even"><td><p>quad8</p></td>
+<td><p>8</p></td>
+<td><p>quadratic, serendipity</p></td>
+<td><p>5 (9)</p></td>
+<td><p>3 (4)</p></td>
+<td><p>line3</p></td>
+</tr>
+<tr class="row-odd"><td><p>quad9</p></td>
+<td><p>9</p></td>
+<td><p>biquadratic</p></td>
+<td><p>5 (9)</p></td>
+<td><p>3 (4)</p></td>
+<td><p>line3</p></td>
+</tr>
+<tr class="row-even"><td><p>tetr4</p></td>
+<td><p>4</p></td>
+<td><p>linear</p></td>
+<td><p>1 (1)</p></td>
+<td><p>–</p></td>
+<td><p>tria3</p></td>
+</tr>
+<tr class="row-odd"><td><p>tetr10</p></td>
+<td><p>10</p></td>
+<td><p>quadratic</p></td>
+<td><p>2 (4)</p></td>
+<td><p>–</p></td>
+<td><p>tria6</p></td>
+</tr>
+<tr class="row-even"><td><p>tetr20</p></td>
+<td><p>20</p></td>
+<td><p>cubic</p></td>
+<td><p>4 (14)</p></td>
+<td><p>–</p></td>
+<td><p>tria10</p></td>
+</tr>
+<tr class="row-odd"><td><p>hexa8</p></td>
+<td><p>8</p></td>
+<td><p>trilinear</p></td>
+<td><p>3 (8)</p></td>
+<td><p>1 (1)</p></td>
+<td><p>quad4</p></td>
+</tr>
+<tr class="row-even"><td><p>hexa20</p></td>
+<td><p>20</p></td>
+<td><p>quadratic, serendipity</p></td>
+<td><p>5 (27)</p></td>
+<td><p>3 (8)</p></td>
+<td><p>quad8</p></td>
+</tr>
+<tr class="row-odd"><td><p>hexa27</p></td>
+<td><p>27</p></td>
+<td><p>triquadratic</p></td>
+<td><p>5 (27)</p></td>
+<td><p>3 (8)</p></td>
+<td><p>quad9</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The quadrature is given by its degree, with the number of the points in
+brackets. The column “reduced” gives the same for the version of reduced
+integration, named with an “r”, such as “quad8r”. The faces are the elements of
+the boundary, such as those of <a class="reference internal" href="fempy.domain.html#fempy.domain.Domain.boundary" title="fempy.domain.Domain.boundary"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Domain.boundary</span></code></a>. Points are the faces of lines, and the
+elements of domains of points.</p>
+<p>The lines, the quadrilaterals and the hexahedra are defined on <span class="math notranslate nohighlight">\([-1,
+1]^{d_e}\)</span>, where <span class="math notranslate nohighlight">\(d_e\)</span> is the dimension of the element. The triangles and
+the tetrahedra are defined on the simplex of the corners 0 and the unit
+vectors. The nodes are in the order of gmsh: the corners first, then the nodes
+on the edges, on the faces and inside. Their local coordinates are <code class="docutils literal notranslate"><span class="pre">ncoors</span></code>
+of <a class="reference internal" href="#fempy.elements.Element" title="fempy.elements.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a>.</p>
+<p>The degree of a quadrature is that of the polynomials it integrates exactly:</p>
+<ul class="simple">
+<li><p>On lines, quadrilaterals and hexahedra, the degree in each coordinate. It is
+given by <span class="math notranslate nohighlight">\(n\)</span> Gauss points in each direction, of the degree <span class="math notranslate nohighlight">\(2n -
+1\)</span>.</p></li>
+<li><p>On triangles and tetrahedra, the degree of the whole polynomial. It is given
+by symmetric rules up to the degree 5 and by collapsed Gauss rules above it.</p></li>
+</ul>
+<p>The defaults integrate the stiffness of straight elements exactly, that is, the
+products of the gradients <span class="math notranslate nohighlight">\(\nabla N_a \cdot \nabla N_b\)</span>. The reduced
+versions use fewer points. They are cheaper and reduce the locking of nearly
+incompressible materials and of bending. Their modes of zero energy differ:</p>
+<ul class="simple">
+<li><p>A single element of quad8r or hexa20r has modes of zero energy, but a mesh of
+them has none. For hexa20r, the mesh must have at least two elements in two
+directions: a single row keeps some.</p></li>
+<li><p>The elements quad4r and hexa8r, of one point, and quad9r and hexa27r have
+such modes (hourglass modes) in a mesh too.</p></li>
+</ul>
+<p>Lines, triangles and tetrahedra have no reduced versions. With straight sides,
+their stiffness is a polynomial, which the default rules integrate exactly. A
+lower rule leaves modes of zero energy, such as one point in tria6 or tetr10.</p>
+<p>The terms without derivatives, such as the mass <span class="math notranslate nohighlight">\(\int \rho N_a N_b \,
+dV\)</span>, need the degree <span class="math notranslate nohighlight">\(2p\)</span> for the elements of the order <span class="math notranslate nohighlight">\(p\)</span>
+(<code class="docutils literal notranslate"><span class="pre">order</span></code> of <a class="reference internal" href="#fempy.elements.Element" title="fempy.elements.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a>). This is two more than the stiffness needs. The
+default rules give it in quadrilaterals and hexahedra. They do not give it in
+lines, triangles and tetrahedra, nor on the faces of quad4 and of quad8 and
+quad9. A model therefore integrates these terms on a rule of their own, of the
+degree <span class="math notranslate nohighlight">\(2p\)</span>, one more for an axisymmetric body and <span class="math notranslate nohighlight">\(p\)</span> more for a
+measure given at the nodes (see <a class="reference internal" href="fempy.domain.html#fempy.domain.Domain.with_quadrature" title="fempy.domain.Domain.with_quadrature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Domain.with_quadrature</span></code></a>). These terms are the mass and the body
+forces of the density, the capacity, the values of the loads, dashpots,
+springs, convection, reactions and radiation. The stiffness, the materials and
+their state stay at the Gauss points of the elements.</p>
+<p>An element is a function of the local coordinates. Called at a point, it gives
+the values of its shape functions there. <a class="reference internal" href="#fempy.elements.Element.d" title="fempy.elements.Element.d"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.d()</span></code></a> and
+<a class="reference internal" href="#fempy.elements.Element.d2" title="fempy.elements.Element.d2"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.d2()</span></code></a> give their derivatives, by automatic differentiation. The
+element holds their tables at the nodes, at the Gauss points and at the Gauss
+points of its faces. It computes the geometry of an element of given
+coordinates of the nodes, such as <a class="reference internal" href="#fempy.elements.Element.gvol" title="fempy.elements.Element.gvol"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.gvol()</span></code></a> and
+<a class="reference internal" href="#fempy.elements.Element.grad" title="fempy.elements.Element.grad"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.grad()</span></code></a>, which a domain does for all its elements. Elements are
+pytrees (<a class="reference internal" href="fempy.pytree.html#fempy.pytree.Pytree" title="fempy.pytree.Pytree"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pytree</span></code></a>): the tables are JAX arrays, and the
+degrees are static.</p>
+<p>The elements of <a class="reference internal" href="#fempy.elements.element" title="fempy.elements.element"><code class="xref py py-func docutils literal notranslate"><span class="pre">element()</span></code></a> are cached, so that one type and its degrees
+are one object, by which domains and compiled functions know it. They are also
+attributes of this module, as in <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">fempy.elements</span> <span class="pre">import</span> <span class="pre">tria6,</span> <span class="pre">quad8r</span></code>.
+A new type of element is a subclass of <a class="reference internal" href="#fempy.elements.Element" title="fempy.elements.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a>, registered by its
+name.</p>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.elements.element" title="fempy.elements.element"><code class="xref py py-obj docutils literal notranslate"><span class="pre">element</span></code></a>(name[, degree, bdegree, reduced])</p></td>
+<td><p>Return an element by its name.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fempy.elements.Element" title="fempy.elements.Element"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Element</span></code></a>([degree, bdegree, reduced])</p></td>
+<td><p>Reference finite element.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="fempy.elements.element">
+<span class="sig-name descname"><span class="pre">element</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">degree</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bdegree</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduced</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#element"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.element" title="Link to this definition">¶</a></dt>
+<dd><p>Return an element by its name.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>) – Name of the type (see the module), with an “r” for its reduced version,
+such as “quad8r”.</p></li>
+<li><p><strong>degree</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Degree of the quadrature. By default, that of the type.</p></li>
+<li><p><strong>bdegree</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Degree of the quadrature of the faces. By default, that of the face
+element.</p></li>
+<li><p><strong>reduced</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether the quadrature is reduced, as by the name with an “r” (see
+<a class="reference internal" href="#fempy.elements.Element" title="fempy.elements.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#fempy.elements.Element" title="fempy.elements.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> – Cached element. One type and its degrees give one object, so that
+<code class="docutils literal notranslate"><span class="pre">element(&quot;hexa8r&quot;)</span> <span class="pre">is</span> <span class="pre">element(&quot;hexa8&quot;,</span> <span class="pre">reduced=True)</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the type is unknown or has no reduced version, or if a degree is not
+    a non-negative integer.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The reduced version is one object, however it is named, and it has fewer
+Gauss points:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">element</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">element</span><span class="p">(</span><span class="s2">"quad8r"</span><span class="p">)</span> <span class="ow">is</span> <span class="n">element</span><span class="p">(</span><span class="s2">"quad8"</span><span class="p">,</span> <span class="n">reduced</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">element</span><span class="p">(</span><span class="s2">"quad8"</span><span class="p">)</span><span class="o">.</span><span class="n">ngauss</span><span class="p">,</span> <span class="n">element</span><span class="p">(</span><span class="s2">"quad8r"</span><span class="p">)</span><span class="o">.</span><span class="n">ngauss</span>
+<span class="go">(9, 4)</span>
+</pre></div>
+</div>
+<p>The mass of the reference triangle of tria3, the integrals of <span class="math notranslate nohighlight">\(N_a
+N_b\)</span> (times 24), is exact at the degree 2, and not at the default 1:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">mass</span><span class="p">(</span><span class="n">e</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="mi">24</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"g,gi,gj-&gt;ij"</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">gweights</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">gshp</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">gshp</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">mass</span><span class="p">(</span><span class="n">element</span><span class="p">(</span><span class="s2">"tria3"</span><span class="p">,</span> <span class="n">degree</span><span class="o">=</span><span class="mi">2</span><span class="p">)),</span> <span class="mi">6</span><span class="p">))</span>
+<span class="go">[[2. 1. 1.]</span>
+<span class="go"> [1. 2. 1.]</span>
+<span class="go"> [1. 1. 2.]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">mass</span><span class="p">(</span><span class="n">element</span><span class="p">(</span><span class="s2">"tria3"</span><span class="p">)),</span> <span class="mi">3</span><span class="p">))</span>
+<span class="go">[[1.333 1.333 1.333]</span>
+<span class="go"> [1.333 1.333 1.333]</span>
+<span class="go"> [1.333 1.333 1.333]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fempy.elements.Element">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Element</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">degree</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bdegree</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduced</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="fempy.pytree.html#fempy.pytree.Pytree" title="fempy.pytree.Pytree"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pytree</span></code></a></p>
+<p>Reference finite element.</p>
+<p>Called at a point <code class="docutils literal notranslate"><span class="pre">x</span></code> of the local coordinates, <code class="docutils literal notranslate"><span class="pre">(ndime,)</span></code>, an element
+returns the values of its shape functions there, <code class="docutils literal notranslate"><span class="pre">(nnode,)</span></code>. Elements are
+made by <a class="reference internal" href="#fempy.elements.element" title="fempy.elements.element"><code class="xref py py-func docutils literal notranslate"><span class="pre">element()</span></code></a>, by name, rather than by their classes, whose
+instances are not cached.</p>
+<p>A subclass that defines <code class="docutils literal notranslate"><span class="pre">name</span></code> is a new type of element, registered by
+that name. It defines the class attributes <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">order</span></code>, <code class="docutils literal notranslate"><span class="pre">ncoors</span></code>,
+<code class="docutils literal notranslate"><span class="pre">faces</span></code>, <code class="docutils literal notranslate"><span class="pre">facetype</span></code>, <code class="docutils literal notranslate"><span class="pre">rule</span></code>, <code class="docutils literal notranslate"><span class="pre">degree</span></code> and <code class="docutils literal notranslate"><span class="pre">reduced</span></code>. It also
+defines the shape functions, <code class="docutils literal notranslate"><span class="pre">__call__(x)</span></code>. The derivatives follow by
+automatic differentiation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>degree</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Degree of the quadrature of the element. By default, that of its type.</p></li>
+<li><p><strong>bdegree</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Degree of the quadrature of its faces. By default, that of the face
+element.</p></li>
+<li><p><strong>reduced</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>default</em> <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>) – Whether the quadrature is reduced. The element then uses the degree
+<code class="docutils literal notranslate"><span class="pre">reduced</span></code> of the type. Its faces use the reduced version of the face
+element, if it has one. The degrees given override it.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>) – Name of the type, such as “quad8”, also of its reduced version.</p></li>
+<li><p><strong>order</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Order <span class="math notranslate nohighlight">\(p\)</span> of the shape functions, that is, their degree. On
+quadrilaterals and hexahedra, it is the degree in each coordinate (2 of
+quad8 and quad9). It is 0 of a point. A product of two shape functions,
+such as in a mass, is of the degree <span class="math notranslate nohighlight">\(2 p\)</span>.</p></li>
+<li><p><strong>ncoors</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a>) – Local coordinates of the nodes, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndime)</span></code>.</p></li>
+<li><p><strong>faces</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Local numbers of the nodes of each face, <code class="docutils literal notranslate"><span class="pre">(nfaces,</span> <span class="pre">nbnode)</span></code>, in the
+order of the nodes of the face element.</p></li>
+<li><p><strong>facetype</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Name of the face element.</p></li>
+<li><p><strong>rule</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">callable</span></code>) – Quadrature, as a function of the degree that returns a rule of
+<a class="reference internal" href="fempy.quadrature.html#module-fempy.quadrature" title="fempy.quadrature"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.quadrature</span></code></a>.</p></li>
+<li><p><strong>reduced</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Degree of the reduced quadrature of the type, None if it has no reduced
+version. Unlike the parameter, it is a class attribute.</p></li>
+<li><p><strong>degree</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Degree of the quadrature of the element.</p></li>
+<li><p><strong>bdegree</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Degree of the quadrature of its faces, None for points.</p></li>
+<li><p><strong>btype</strong> (<a class="reference internal" href="#fempy.elements.Element" title="fempy.elements.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Face element.</p></li>
+<li><p><strong>gcoors</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a>) – Gauss points, <code class="docutils literal notranslate"><span class="pre">(ngauss,</span> <span class="pre">ndime)</span></code>.</p></li>
+<li><p><strong>gweights</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a>) – Weights of the Gauss points, <code class="docutils literal notranslate"><span class="pre">(ngauss,)</span></code>.</p></li>
+<li><p><strong>nshp</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a>) – Shape functions at the nodes, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">nnode)</span></code>.</p></li>
+<li><p><strong>nshpd</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a>) – Derivatives of the shape functions at the nodes, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">nnode,</span>
+<span class="pre">ndime)</span></code>.</p></li>
+<li><p><strong>gshp</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a>) – Shape functions at the Gauss points, <code class="docutils literal notranslate"><span class="pre">(ngauss,</span> <span class="pre">nnode)</span></code>.</p></li>
+<li><p><strong>gshpd</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a>) – Derivatives of the shape functions at the Gauss points, <code class="docutils literal notranslate"><span class="pre">(ngauss,</span>
+<span class="pre">nnode,</span> <span class="pre">ndime)</span></code>.</p></li>
+<li><p><strong>gshpd2</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a>) – Second derivatives of the shape functions at the Gauss points,
+<code class="docutils literal notranslate"><span class="pre">(ngauss,</span> <span class="pre">nnode,</span> <span class="pre">ndime,</span> <span class="pre">ndime)</span></code>.</p></li>
+<li><p><strong>bncoors</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Local coordinates of the nodes of the faces, <code class="docutils literal notranslate"><span class="pre">(nfaces,</span> <span class="pre">nbnode,</span>
+<span class="pre">ndime)</span></code>.</p></li>
+<li><p><strong>bgcoors</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Gauss points of the faces, in the local coordinates of the element,
+<code class="docutils literal notranslate"><span class="pre">(nfaces,</span> <span class="pre">nbgauss,</span> <span class="pre">ndime)</span></code>.</p></li>
+<li><p><strong>bgshp</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Shape functions of the element at the Gauss points of the faces,
+<code class="docutils literal notranslate"><span class="pre">(nfaces,</span> <span class="pre">nbgauss,</span> <span class="pre">nnode)</span></code>.</p></li>
+<li><p><strong>bgshpd</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Derivatives of the shape functions at the Gauss points of the faces,
+<code class="docutils literal notranslate"><span class="pre">(nfaces,</span> <span class="pre">nbgauss,</span> <span class="pre">nnode,</span> <span class="pre">ndime)</span></code>.</p></li>
+<li><p><strong>bgshpd2</strong> (<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>) – Second derivatives of the shape functions at the Gauss points of the
+faces, <code class="docutils literal notranslate"><span class="pre">(nfaces,</span> <span class="pre">nbgauss,</span> <span class="pre">nnode,</span> <span class="pre">ndime,</span> <span class="pre">ndime)</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">reduced</span></code> is given and the type has no reduced version, or if a
+    degree is not a non-negative integer.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>The methods of the geometry take the coordinates of the nodes of one
+element, <code class="docutils literal notranslate"><span class="pre">xe</span></code>, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndim)</span></code>. They apply to many elements by
+<a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.vmap.html#jax.vmap" title="(in JAX)"><code class="xref py py-func docutils literal notranslate"><span class="pre">jax.vmap()</span></code></a>.</p>
+<p>The dimension of the space <code class="docutils literal notranslate"><span class="pre">ndim</span></code> may exceed that of the element, as for
+a curve in the plane. The determinants and the inverses of the Jacobians
+are then the generalized ones, and the gradients are tangential.</p>
+<p class="rubric">Examples</p>
+<p>An element of the type quad8 is made, and its sizes and face element are
+shown:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fempy</span><span class="w"> </span><span class="kn">import</span> <span class="n">element</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span> <span class="o">=</span> <span class="n">element</span><span class="p">(</span><span class="s2">"quad8"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span>
+<span class="go">Quad8(degree=5)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span><span class="o">.</span><span class="n">nnode</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">ndime</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">ngauss</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">nfaces</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">btype</span>
+<span class="go">(8, 2, 9, 4, Line3(degree=3))</span>
+</pre></div>
+</div>
+<p>The shape functions of quad4 are evaluated at its centre. The area of a
+rectangle 2 x 1 is then found from the Gauss points of one element:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">q</span> <span class="o">=</span> <span class="n">element</span><span class="p">(</span><span class="s2">"quad4"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">q</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">))))</span>
+<span class="go">[0.25 0.25 0.25 0.25]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">xe</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">gvol</span><span class="p">(</span><span class="n">xe</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="go">2.0</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.d">
+<span class="sig-name descname"><span class="pre">d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.d"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.d" title="Link to this definition">¶</a></dt>
+<dd><p>Return the first derivatives of the shape functions at a point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Local coordinates, <code class="docutils literal notranslate"><span class="pre">(ndime,)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Derivatives, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndime)</span></code>, found by automatic
+differentiation.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.d2">
+<span class="sig-name descname"><span class="pre">d2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.d2"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.d2" title="Link to this definition">¶</a></dt>
+<dd><p>Return the second derivatives of the shape functions at a point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Local coordinates, <code class="docutils literal notranslate"><span class="pre">(ndime,)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Second derivatives, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndime,</span> <span class="pre">ndime)</span></code>, found by automatic
+differentiation.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fempy.elements.Element.nnode">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">nnode</span></span><a class="headerlink" href="#fempy.elements.Element.nnode" title="Link to this definition">¶</a></dt>
+<dd><p>Number of the nodes.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fempy.elements.Element.ndime">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ndime</span></span><a class="headerlink" href="#fempy.elements.Element.ndime" title="Link to this definition">¶</a></dt>
+<dd><p>Dimension of the element, that is, of its local coordinates.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fempy.elements.Element.ngauss">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ngauss</span></span><a class="headerlink" href="#fempy.elements.Element.ngauss" title="Link to this definition">¶</a></dt>
+<dd><p>Number of the Gauss points.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fempy.elements.Element.nfaces">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">nfaces</span></span><a class="headerlink" href="#fempy.elements.Element.nfaces" title="Link to this definition">¶</a></dt>
+<dd><p>Number of the faces, None for points.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fempy.elements.Element.bnormals">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">bnormals</span></span><a class="headerlink" href="#fempy.elements.Element.bnormals" title="Link to this definition">¶</a></dt>
+<dd><p>Outward unit normals of the faces of the reference element.</p>
+<p>The normals form an array <code class="docutils literal notranslate"><span class="pre">(nfaces,</span> <span class="pre">ndime)</span></code>, in the local
+coordinates. They are None for points.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.interp">
+<span class="sig-name descname"><span class="pre">interp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ue</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.interp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.interp" title="Link to this definition">¶</a></dt>
+<dd><p>Interpolate values at the nodes to the Gauss points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ue</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Values at the nodes, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">...)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Values at the Gauss points, <code class="docutils literal notranslate"><span class="pre">(ngauss,</span> <span class="pre">...)</span></code>. Interpolated from
+the coordinates of the nodes, they are the coordinates of the Gauss
+points.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.jac">
+<span class="sig-name descname"><span class="pre">jac</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xe</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.jac"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.jac" title="Link to this definition">¶</a></dt>
+<dd><p>Return the Jacobians at the Gauss points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xe</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Coordinates of the nodes of the element, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndim)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Jacobians <span class="math notranslate nohighlight">\(\partial x / \partial \xi\)</span>, <code class="docutils literal notranslate"><span class="pre">(ngauss,</span> <span class="pre">ndim,</span>
+<span class="pre">ndime)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.det">
+<span class="sig-name descname"><span class="pre">det</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xe</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.det"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.det" title="Link to this definition">¶</a></dt>
+<dd><p>Return the determinants of the Jacobians at the Gauss points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xe</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Coordinates of the nodes of the element, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndim)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Determinants, <code class="docutils literal notranslate"><span class="pre">(ngauss,)</span></code>. For an element of fewer dimensions
+than the space, they are <span class="math notranslate nohighlight">\(\sqrt{\det(J^T J)}\)</span>. For a point,
+they are 1.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.ijac">
+<span class="sig-name descname"><span class="pre">ijac</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xe</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.ijac"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.ijac" title="Link to this definition">¶</a></dt>
+<dd><p>Return the inverses of the Jacobians at the Gauss points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xe</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Coordinates of the nodes of the element, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndim)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Inverses <span class="math notranslate nohighlight">\(\partial \xi / \partial x\)</span>, <code class="docutils literal notranslate"><span class="pre">(ngauss,</span> <span class="pre">ndime,</span>
+<span class="pre">ndim)</span></code>. For an element of fewer dimensions than the space, they
+are the pseudo-inverses <span class="math notranslate nohighlight">\((J^T J)^{-1} J^T\)</span>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.gvol">
+<span class="sig-name descname"><span class="pre">gvol</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xe</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.gvol"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.gvol" title="Link to this definition">¶</a></dt>
+<dd><p>Return the weights of the integration at the Gauss points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xe</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Coordinates of the nodes of the element, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndim)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Weights, <code class="docutils literal notranslate"><span class="pre">(ngauss,)</span></code>, the determinants times the weights of the
+rule. Their sum is the volume of the element, that is, its area or
+length.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.gnk">
+<span class="sig-name descname"><span class="pre">gnk</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xe</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.gnk"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.gnk" title="Link to this definition">¶</a></dt>
+<dd><p>Return the gradients of the shape functions at the Gauss points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xe</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Coordinates of the nodes of the element, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndim)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Gradients, <code class="docutils literal notranslate"><span class="pre">(ngauss,</span> <span class="pre">nnode,</span> <span class="pre">ndim)</span></code>. For an element of fewer
+dimensions than the space, they are tangential.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.grad">
+<span class="sig-name descname"><span class="pre">grad</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xe</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ue</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.grad"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.grad" title="Link to this definition">¶</a></dt>
+<dd><p>Return the gradient of values at the nodes, at the Gauss points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xe</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Coordinates of the nodes of the element, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndim)</span></code>.</p></li>
+<li><p><strong>ue</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Values at the nodes, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">...)</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Gradient, <code class="docutils literal notranslate"><span class="pre">(ngauss,</span> <span class="pre">...,</span> <span class="pre">ndim)</span></code>, with the axis of the gradient
+last. For an element of fewer dimensions than the space, it is
+tangential.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.normal">
+<span class="sig-name descname"><span class="pre">normal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xe</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.normal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.normal" title="Link to this definition">¶</a></dt>
+<dd><p>Return the unit normals at the Gauss points of an element of one
+dimension less than the space.</p>
+<p>The normal follows the orientation of the element. In two dimensions,
+it is the tangent turned clockwise. In three, it is the cross product
+of the tangents.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xe</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Coordinates of the nodes of the element, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndim)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Normals, <code class="docutils literal notranslate"><span class="pre">(ngauss,</span> <span class="pre">ndim)</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the element is not of one dimension less than the space.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fempy.elements.Element.bnormal">
+<span class="sig-name descname"><span class="pre">bnormal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xe</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">face</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fempy/elements.html#Element.bnormal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fempy.elements.Element.bnormal" title="Link to this definition">¶</a></dt>
+<dd><p>Return the outward unit normals at the Gauss points of a face.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xe</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">array_like</span></code>) – Coordinates of the nodes of the element, <code class="docutils literal notranslate"><span class="pre">(nnode,</span> <span class="pre">ndim)</span></code>.</p></li>
+<li><p><strong>face</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of the face.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.html#jax.Array" title="(in JAX)"><code class="xref py py-class docutils literal notranslate"><span class="pre">jax.Array</span></code></a> – Normals, <code class="docutils literal notranslate"><span class="pre">(nbgauss,</span> <span class="pre">ndim)</span></code>. For an element of fewer dimensions
+than the space, they lie in its tangent space.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="fempy.quadrature.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">fempy.quadrature</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="fempy.domain.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">fempy.domain</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">fempy.elements</a><ul>
+<li><a class="reference internal" href="#fempy.elements.element"><code class="docutils literal notranslate"><span class="pre">element()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element"><code class="docutils literal notranslate"><span class="pre">Element</span></code></a><ul>
+<li><a class="reference internal" href="#fempy.elements.Element.d"><code class="docutils literal notranslate"><span class="pre">Element.d()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.d2"><code class="docutils literal notranslate"><span class="pre">Element.d2()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.nnode"><code class="docutils literal notranslate"><span class="pre">Element.nnode</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.ndime"><code class="docutils literal notranslate"><span class="pre">Element.ndime</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.ngauss"><code class="docutils literal notranslate"><span class="pre">Element.ngauss</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.nfaces"><code class="docutils literal notranslate"><span class="pre">Element.nfaces</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.bnormals"><code class="docutils literal notranslate"><span class="pre">Element.bnormals</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.interp"><code class="docutils literal notranslate"><span class="pre">Element.interp()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.jac"><code class="docutils literal notranslate"><span class="pre">Element.jac()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.det"><code class="docutils literal notranslate"><span class="pre">Element.det()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.ijac"><code class="docutils literal notranslate"><span class="pre">Element.ijac()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.gvol"><code class="docutils literal notranslate"><span class="pre">Element.gvol()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.gnk"><code class="docutils literal notranslate"><span class="pre">Element.gnk()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.grad"><code class="docutils literal notranslate"><span class="pre">Element.grad()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.normal"><code class="docutils literal notranslate"><span class="pre">Element.normal()</span></code></a></li>
+<li><a class="reference internal" href="#fempy.elements.Element.bnormal"><code class="docutils literal notranslate"><span class="pre">Element.bnormal()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>

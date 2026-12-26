@@ -1,0 +1,1239 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="10. Coupled fields" href="../methods/coupling.html"><link rel="prev" title="8. Diffusion and storage" href="diffusion.html">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-light.svg" as="image">
+        <link rel="prefetch" href="../../_static/logo/fempy-wordmark-dark.svg" as="image">
+
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>9. Freezing - fempy 0.5.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=fee52029" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #3b528b;
+  --color-brand-content: #2a788e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #5ec962;
+  --color-brand-content: #35b779;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">fempy 0.5.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><div class="sidebar-scroll"><a class="sidebar-brand" href="../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../_static/logo/fempy-wordmark-light.svg" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../_static/logo/fempy-wordmark-dark.svg" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-versions" hidden>
+  <select aria-label="Documentation version"></select>
+  <p class="sidebar-versions-note"></p>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling;
+  var here = document.documentElement.dataset.content_root;
+  if (here === undefined || location.protocol === "file:") return;
+  var root = new URL(here + "../", location.href);
+  if (location.pathname.indexOf(root.pathname) !== 0) return;
+  var rest = location.pathname.slice(root.pathname.length);
+  var cut = rest.indexOf("/");
+  if (cut < 1) return;
+  var current = rest.slice(0, cut), page = rest.slice(cut + 1);
+  fetch(new URL("versions.json", root)).then(function (r) {
+    return r.ok ? r.json() : Promise.reject(r.status);
+  }).then(function (versions) {
+    var select = box.querySelector("select");
+    var stable = versions.filter(function (v) { return v.folder === "stable"; })[0];
+    versions.forEach(function (v) { select.add(new Option(v.title, v.folder)); });
+    if (versions.some(function (v) { return v.folder === current; })) {
+      select.value = current;
+    } else if (stable && current === stable.version) {
+      select.value = "stable";
+    } else {
+      select.add(new Option(current, current), 0);
+      select.value = current;
+    }
+    var note = box.querySelector("p");
+    if (current === "dev") {
+      note.textContent = "Unreleased: the main branch.";
+    } else if (current !== "stable" && stable && current !== stable.version) {
+      note.textContent = "An older version.";
+    } else {
+      note.remove();
+    }
+    select.addEventListener("change", function () {
+      var start = new URL(select.value + "/", root);
+      var target = new URL(select.value + "/" + page, root);
+      fetch(target, {method: "HEAD"}).then(function (r) {
+        location.href = r.ok ? target : start;
+      }, function () { location.href = start; });
+    });
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../guide/index.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/when-to-use.html">When to use fempy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/domains.html">Domains, elements and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/models.html">Models and analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/coupled.html">Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/files.html">Results in files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/monitoring.html">Monitoring, checkpoints and restarts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/applications.html">Applications and studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/batches.html">Batched runs and GPU workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guide/extending.html">Extending fempy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><input aria-label="Toggle navigation of Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/cantilever.html">Cantilever beam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/large_deflection.html">Large deflection of a cantilever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/minimal_surface.html">Minimal surface between two rings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/plasticity.html">Thick-walled cylinder under internal pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/anisotropic_damage.html">Damage under a load turned through a right angle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/footing.html">Bearing capacity of a strip footing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/slope.html">Factor of safety of a slope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/fwd.html">Falling weight deflectometer test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pumping_test.html">Pumping test: checkpoints and restart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/floor_heating.html">Floor heating: meshes and result files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/rve_homogenization.html">Apparent stiffness of a composite cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/sve_ensemble.html">An ensemble of random cells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/logo.html">The logo: the derivative of a transient field</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/bar.html">A necked bar in gmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/live_wave.html">A live view in gmsh</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">Theory</a><input aria-label="Toggle navigation of Theory" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../notation.html">1. Notation and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/discretization.html">2. Weak form and discretization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="elasticity.html">3. Elasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plasticity.html">4. Plasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="damage.html">5. Damage and fatigue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="viscoelasticity.html">6. Viscoelasticity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="regularization.html">7. Regularizations in time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffusion.html">8. Diffusion and storage</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">9. Freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/coupling.html">10. Coupled fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/time-integration.html">11. Time integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/nonlinear-solution.html">12. Nonlinear solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/linear-solvers.html">13. Linear solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/constraints.html">14. Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../methods/derivatives.html">15. Derivatives of analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../verification.html">Verification studies</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.domain.html">fempy.domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.elements.html">fempy.elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.quadrature.html">fempy.quadrature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.shapes.html">fempy.shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.mesh.html">fempy.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.fields.html">fempy.fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.assembly.html">fempy.assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.tensor.html">fempy.tensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.pytree.html">fempy.pytree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.model.html">fempy.model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.analysis.html">fempy.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.materials.html">fempy.materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.linearity.html">fempy.linearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.constraints.html">fempy.constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.coupling.html">fempy.coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.geomechanics.html">fempy.geomechanics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.freezing.html">fempy.freezing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.homogenization.html">fempy.homogenization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.solvers.html">fempy.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.monitor.html">fempy.monitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.io.html">fempy.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/generated/fempy.application.html">fempy.application</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing fempy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/mrkwjc/fempy">Source code on GitHub</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/theory/laws/freezing.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section class="tex2jax_ignore mathjax_ignore" id="freezing">
+<h1><span class="section-number">9. </span>Freezing<a class="headerlink" href="#freezing" title="Link to this heading">¶</a></h1>
+<p>When water-saturated porous materials, such as soils, rocks or concrete,
+are exposed to temperatures below zero, the water in their pores
+freezes. This process affects both the heat transfer and the mechanical
+behaviour of the material. Water in small pores freezes at lower
+temperatures than water in large ones, so that freezing takes place over
+a range of temperatures, and the latent heat is released gradually
+within this range. The ice that forms has a different conductivity and
+heat capacity than liquid water. Moreover, ice is less dense than water,
+so it occupies a larger volume. As a result, liquid water is expelled
+from the pores or, if it cannot escape, the pore pressure rises and the
+solid skeleton is loaded.</p>
+<p>Both of these aspects are covered by the module <a class="reference internal" href="../../api/generated/fempy.freezing.html#module-fempy.freezing" title="fempy.freezing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fempy.freezing</span></code></a>.
+The heat transfer is described by the law
+<a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a>, which is a storage law with the
+enthalpy as its content and the ice saturation as its state variable.
+The mechanical part is described by
+<a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a>, which gives the water content
+of freezing pores according to Coussy<a class="footnote-reference brackets" href="#footcite-coussy2005" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. This
+effect couples the temperature, the pressure of the liquid and the
+deformation of the skeleton.</p>
+<p>In what follows, the enthalpy and the freezing curve are introduced
+first. Then the supercooling of water and the resulting hysteresis of
+the ice saturation are discussed. Next, the pressure of ice in the pores
+is given, and the water content of freezing pores is presented. Finally,
+the properties of water and ice used in fempy are listed. The notation
+follows <a class="reference internal" href="../notation.html"><span class="std std-doc">Notation and conventions</span></a>, and the heat
+balance, with its transient term in the content form, is described in
+<a class="reference internal" href="diffusion.html"><span class="std std-doc">Diffusion and storage</span></a>.</p>
+<section id="enthalpy-and-the-freezing-curve">
+<h2>Enthalpy and the freezing curve<a class="headerlink" href="#enthalpy-and-the-freezing-curve" title="Link to this heading">¶</a></h2>
+<p>Let us consider a porous material whose pores are fully saturated with
+water. The fraction of the pore volume that is filled with ice is called
+the <em>ice saturation</em> and is denoted by <span class="math notranslate nohighlight">\(S\)</span>. The remaining part of the
+pores, <span class="math notranslate nohighlight">\(1 - S\)</span>, is filled with liquid water. In equilibrium, the ice
+saturation depends on the temperature <span class="math notranslate nohighlight">\(T\)</span> only, and this relation is
+called the <em>freezing curve</em>. It is assumed that the ice saturation grows
+from zero at the melting point <span class="math notranslate nohighlight">\(T_f\)</span> to one at the temperature <span class="math notranslate nohighlight">\(T_f -
+\Delta T\)</span>, where <span class="math notranslate nohighlight">\(\Delta T\)</span> is the <em>freezing range</em>. The width of this
+range reflects the distribution of pore sizes, since water in smaller
+pores freezes at a larger undercooling<a class="footnote-reference brackets" href="#footcite-coussy2005" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. In
+<a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a>, the freezing curve has the following
+smooth form:</p>
+<div class="math-wrapper docutils container" id="equation-fz-curve">
+<div class="math notranslate nohighlight" id="equation-fz-curve">
+<span class="eqno">(9.1)<a class="headerlink" href="#equation-fz-curve" title="Link to this equation">¶</a></span>\[S_f(T) = 3 \xi^2 - 2 \xi^3, \qquad
+\xi = \min\left[ \max\left( \frac{T_f - T}{\Delta T}, 0 \right), 1
+\right].\]</div>
+</div>
+<p>The slope of this curve vanishes at both ends of the freezing range.
+Thus both the ice saturation and its derivative are continuous functions
+of the temperature.</p>
+<p>The heat content of the material is its <em>enthalpy</em> per unit volume,
+measured from the liquid state at the melting point. It is given by:</p>
+<div class="math-wrapper docutils container" id="equation-fz-enthalpy">
+<div class="math notranslate nohighlight" id="equation-fz-enthalpy">
+<span class="eqno">(9.2)<a class="headerlink" href="#equation-fz-enthalpy" title="Link to this equation">¶</a></span>\[H = C(S) \, (T - T_f) - L \, S,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(L\)</span> is the latent heat per unit volume of a material whose pores
+are completely filled with ice. It is computed as <span class="math notranslate nohighlight">\(L = \rho_i \, L_i \,
+\phi\)</span>, where <span class="math notranslate nohighlight">\(\rho_i\)</span> is the density of ice, <span class="math notranslate nohighlight">\(L_i\)</span> is the latent heat of
+fusion of ice per unit mass and <span class="math notranslate nohighlight">\(\phi\)</span> is the porosity. For example, for
+a porosity of 0.12 one obtains <span class="math notranslate nohighlight">\(L \approx 36.7\)</span> MJ/m³. The heat capacity
+and the conductivity also change with the ice saturation. It is assumed
+that they vary linearly between the values for the unfrozen material,
+<span class="math notranslate nohighlight">\(C\)</span> and <span class="math notranslate nohighlight">\(\mathbf{k}\)</span>, and the values for the frozen one, <span class="math notranslate nohighlight">\(C_f\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{k}_f\)</span>, i.e.:</p>
+<div class="math-wrapper docutils container" id="equation-fz-mixing">
+<div class="math notranslate nohighlight" id="equation-fz-mixing">
+<span class="eqno">(9.3)<a class="headerlink" href="#equation-fz-mixing" title="Link to this equation">¶</a></span>\[C(S) = C + (C_f - C) \, S, \qquad
+\mathbf{k}(S) = \mathbf{k} + (\mathbf{k}_f - \mathbf{k}) \, S.\]</div>
+</div>
+<p>The heat flux is given by Fourier’s law, <span class="math notranslate nohighlight">\(\mathbf{q} = -\mathbf{k}(S) \,
+\nabla T\)</span>. The ice saturation used in the flux is the one computed for
+the current temperature, as described in <a class="reference internal" href="diffusion.html#capacity-and-storage"><span class="std std-ref">Capacity and
+storage</span></a>. The conductivities can be
+given as numbers or as tensors, in the same way as in
+<a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Fourier" title="fempy.materials.Fourier"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fourier</span></code></a>. If a number is mixed with a tensor,
+it is treated as an isotropic tensor.</p>
+<p>The derivative of the enthalpy with respect to the temperature along the
+freezing curve is called the <em>apparent heat capacity</em>. It follows from
+Eqs. <a class="reference internal" href="#equation-fz-enthalpy">(9.2)</a> and <a class="reference internal" href="#equation-fz-mixing">(9.3)</a> that:</p>
+<div class="math-wrapper docutils container" id="equation-fz-apparent">
+<div class="math notranslate nohighlight" id="equation-fz-apparent">
+<span class="eqno">(9.4)<a class="headerlink" href="#equation-fz-apparent" title="Link to this equation">¶</a></span>\[\frac{dH}{dT} = C(S) + \left[ L - (C_f - C) \, (T - T_f) \right]
+\left| \frac{dS_f}{dT} \right|.\]</div>
+</div>
+<p>The second term represents the latent heat. It is largest in the middle
+of the freezing range, where the slope of the curve <a class="reference internal" href="#equation-fz-curve">(9.1)</a> is
+equal to <span class="math notranslate nohighlight">\(3 / (2 \Delta T)\)</span>. Thus the latent heat <span class="math notranslate nohighlight">\(L\)</span> is released over
+the freezing range with a peak of about <span class="math notranslate nohighlight">\(3 L / (2 \Delta T)\)</span>. For a
+porosity of 0.12 and a freezing range of 1 K, this peak is about 55
+MJ/m³/K, which is approximately 25 times the heat capacity of concrete.</p>
+<p>For this reason, <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a> is formulated as a
+storage law, with the enthalpy <a class="reference internal" href="#equation-fz-enthalpy">(9.2)</a> as its content. The
+reasoning for this choice is as follows. If the transient term were
+written as <span class="math notranslate nohighlight">\((dH / dT) \, \dot{T}\)</span> with the apparent heat capacity, the
+capacity at a single temperature would be used for the whole step. When
+the temperature at a point crosses a part of the freezing range within a
+step, some latent heat would then be lost or gained. In the content
+form, the change of the enthalpy in a step is computed exactly, as the
+difference of its values (see <a class="reference internal" href="diffusion.html#capacity-and-storage"><span class="std std-ref">Capacity and
+storage</span></a>). This is known as the
+enthalpy method for phase change problems on a fixed
+mesh<a class="footnote-reference brackets" href="#footcite-voller1990" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. As a result, the enthalpy of a closed body
+is conserved to round-off. The apparent heat capacity <a class="reference internal" href="#equation-fz-apparent">(9.4)</a>
+is used only as the tangent in Newton’s iterations. It is obtained by
+automatic differentiation and is never coded explicitly in fempy.
+However, for a narrow freezing range the tangent changes rapidly within
+a step, and Newton’s method needs a line search to converge. Therefore
+an analysis turns the line search on automatically for models with
+storage laws.</p>
+<p>The ice saturation is the state variable of the law. Other physics can
+read it under the name “T.ice”, e.g. in an <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.of" title="fempy.materials.of"><code class="xref py py-class docutils literal notranslate"><span class="pre">of</span></code></a>
+of a solid that becomes stiffer when frozen. At the start of an
+analysis, the ice saturation is equal to zero, unless it is given to the
+analysis, e.g. <code class="docutils literal notranslate"><span class="pre">Analysis(heat,</span> <span class="pre">u=T_init,</span> <span class="pre">state={&quot;ice&quot;:</span> <span class="pre">S_init})</span></code>. The
+content at the start is then <span class="math notranslate nohighlight">\(H(T_{init}, S_{init})\)</span>, where <span class="math notranslate nohighlight">\(T_{init}\)</span>
+and <span class="math notranslate nohighlight">\(S_{init}\)</span> are the initial temperature and ice saturation. Thus it
+includes the latent heat of the initial ice. Without undercooling (see
+below), the ice saturation follows the temperature alone, so that a body
+below the melting point starts with the ice of its temperature. With
+undercooling, the given ice saturation is kept between the freezing and
+the melting curves, e.g. in a body that froze earlier and is now warmed,
+while a value outside them is moved onto the nearer curve at the start,
+without exchanging heat.</p>
+<p>Freezing curves are often measured as the frozen fraction <span class="math notranslate nohighlight">\(f\)</span> of the
+pore water by mass. Such a curve can be converted to the ice saturation
+using the relation:</p>
+<div class="math-wrapper docutils container" id="equation-fz-mass-fraction">
+<div class="math notranslate nohighlight" id="equation-fz-mass-fraction">
+<span class="eqno">(9.5)<a class="headerlink" href="#equation-fz-mass-fraction" title="Link to this equation">¶</a></span>\[S = \frac{\rho_w \, f}{\rho_w \, f + \rho_i \, (1 - f)},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\rho_w\)</span> is the density of water. The ice saturation is larger
+than the mass fraction, since ice occupies a larger volume than the same
+mass of water. The symbols used above correspond to the arguments and
+the state of the law as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{k}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{k}_f\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">k</span></code>, <code class="docutils literal notranslate"><span class="pre">k_f</span></code></p></td>
+<td><p>the conductivities of the unfrozen and the frozen material, numbers or tensors (<code class="docutils literal notranslate"><span class="pre">k_f</span></code> by default <code class="docutils literal notranslate"><span class="pre">k</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(C\)</span>, <span class="math notranslate nohighlight">\(C_f\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C</span></code>, <code class="docutils literal notranslate"><span class="pre">C_f</span></code></p></td>
+<td><p>the heat capacities per volume, <span class="math notranslate nohighlight">\(\rho \, c_p\)</span>, with the density <span class="math notranslate nohighlight">\(\rho\)</span> and the specific heat <span class="math notranslate nohighlight">\(c_p\)</span> (<code class="docutils literal notranslate"><span class="pre">C_f</span></code> by default <code class="docutils literal notranslate"><span class="pre">C</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(L\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">L</span></code></p></td>
+<td><p>the latent heat per volume of pores full of ice, <code class="docutils literal notranslate"><span class="pre">L_ICE</span> <span class="pre">*</span> <span class="pre">RHO_ICE</span> <span class="pre">*</span> <span class="pre">phi</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(T_f\)</span>, <span class="math notranslate nohighlight">\(\Delta T\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tf</span></code>, <code class="docutils literal notranslate"><span class="pre">dT</span></code></p></td>
+<td><p>the melting point (by default 0) and the freezing range (by default 1)</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\Delta T_s\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">supercool</span></code></p></td>
+<td><p>the undercooling of nucleation (by default 0), see below</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(S\)</span></p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;ice&quot;</span></code></p></td>
+<td><p>the ice saturation, “T.ice” for other physics</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(H\)</span></p></td>
+<td><p>result <code class="docutils literal notranslate"><span class="pre">&quot;content&quot;</span></code></p></td>
+<td><p>the enthalpy</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="supercooling-and-hysteresis">
+<h2>Supercooling and hysteresis<a class="headerlink" href="#supercooling-and-hysteresis" title="Link to this heading">¶</a></h2>
+<p>Water in a pore does not freeze at the equilibrium temperature unless
+ice crystals are already present to grow from. Without nucleation, the
+water remains liquid below this temperature, i.e. it is <em>supercooled</em>.
+On the other hand, ice that has already formed melts close to the
+equilibrium temperature. As a result, freezing and melting follow
+different curves. In <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a>, the melting
+curve is assumed to be the equilibrium curve <a class="reference internal" href="#equation-fz-curve">(9.1)</a>. The
+freezing curve is the same curve shifted by the <em>undercooling of
+nucleation</em> <span class="math notranslate nohighlight">\(\Delta T_s\)</span>. Between these two curves the ice saturation
+does not change. This is written as follows:</p>
+<div class="math-wrapper docutils container" id="equation-fz-hysteresis">
+<div class="math notranslate nohighlight" id="equation-fz-hysteresis">
+<span class="eqno">(9.6)<a class="headerlink" href="#equation-fz-hysteresis" title="Link to this equation">¶</a></span>\[S = \min\left\{ \max\left[ S_n, \, S_f(T + \Delta T_s) \right], \,
+S_f(T) \right\},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(S_n\)</span> is the ice saturation at the end of the previous step.</p>
+<p>Let us consider the consequences of this rule. On cooling, the water
+remains liquid down to the temperature <span class="math notranslate nohighlight">\(T_f - \Delta T_s\)</span>, and then it
+freezes along the shifted curve. On warming, the ice melts along the
+curve that starts at the melting point. When the temperature change is
+reversed between the curves, the ice saturation remains constant until
+the temperature reaches the other curve. In this region <span class="math notranslate nohighlight">\(dS / dT = 0\)</span>,
+so the apparent heat capacity is equal to <span class="math notranslate nohighlight">\(C(S)\)</span>, and no latent heat is
+released or absorbed. It should be noted that the rule does not depend
+on the rate of the temperature change. Moreover, for a given <span class="math notranslate nohighlight">\(S_n\)</span>, the
+ice saturation within a step depends on the temperature only. Thus the
+content and its tangent are obtained in the same way as above. In the
+default case, <span class="math notranslate nohighlight">\(\Delta T_s = 0\)</span>, both curves coincide and <span class="math notranslate nohighlight">\(S = S_f(T)\)</span>,
+so that the ice saturation has no memory.</p>
+</section>
+<section id="pressure-of-the-ice">
+<h2>Pressure of the ice<a class="headerlink" href="#pressure-of-the-ice" title="Link to this heading">¶</a></h2>
+<p>Below the melting point, ice and liquid water can coexist in a pore in
+equilibrium only if their pressures differ. This difference is the
+capillary pressure of the curved interface between the ice and the
+liquid. It follows from the Clapeyron equation, linearized about the
+melting point at atmospheric pressure<a class="footnote-reference brackets" href="#footcite-coussy2005" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Thus the
+pressure of ice <span class="math notranslate nohighlight">\(p_C\)</span> is given by:</p>
+<div class="math-wrapper docutils container" id="equation-fz-ice-pressure">
+<div class="math notranslate nohighlight" id="equation-fz-ice-pressure">
+<span class="eqno">(9.7)<a class="headerlink" href="#equation-fz-ice-pressure" title="Link to this equation">¶</a></span>\[p_C = p + \Delta s \, \langle T_f - T \rangle, \qquad
+\Delta s = \frac{\rho_i \, L_i}{T_m},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(p\)</span> is the pressure of the liquid, <span class="math notranslate nohighlight">\(\langle \cdot \rangle\)</span> denotes
+the positive part and <span class="math notranslate nohighlight">\(T_m = 273.15\)</span> K is the melting point on the
+absolute scale. The coefficient <span class="math notranslate nohighlight">\(\Delta s \approx 1.12\)</span> MPa/K is the
+entropy of fusion per unit volume of ice. The subscript <span class="math notranslate nohighlight">\(C\)</span> (crystal)
+follows the notation of Coussy. In fempy, the pressure of ice is
+computed by <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.ice_pressure" title="fempy.freezing.ice_pressure"><code class="xref py py-func docutils literal notranslate"><span class="pre">ice_pressure()</span></code></a>.</p>
+<p>Equation <a class="reference internal" href="#equation-fz-ice-pressure">(9.7)</a> also gives another interpretation of the
+freezing curve. Since the capillary pressure <span class="math notranslate nohighlight">\(p_C - p = \Delta s \,
+(T_f - T)\)</span> is proportional to the undercooling, the ice saturation can
+be regarded as a function of the capillary pressure. Thus the freezing
+curve may be read as the capillary curve of ice and liquid water. In
+particular, a freezing range of 1 K corresponds to capillary pressures
+up to about 1.12 MPa. The pressure of ice loads the solid skeleton, as
+described in the next section.</p>
+</section>
+<section id="water-content-of-freezing-pores">
+<h2>Water content of freezing pores<a class="headerlink" href="#water-content-of-freezing-pores" title="Link to this heading">¶</a></h2>
+<p>Let us now consider the flow of liquid water in freezing pores. The
+liquid flows according to Darcy’s law, in a <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Flow" title="fempy.model.Flow"><code class="xref py py-class docutils literal notranslate"><span class="pre">Flow</span></code></a>
+model of its pressure <span class="math notranslate nohighlight">\(p\)</span>, while the ice does not move. Therefore the
+total mass of water, both liquid and frozen, is conserved. This mass per
+unit volume, divided by the reference density of the liquid <span class="math notranslate nohighlight">\(\rho_{L0}\)</span>,
+is the content <span class="math notranslate nohighlight">\(m\)</span> in the balance equation <a class="reference internal" href="diffusion.html#equation-df-balance">(8.1)</a> of the flow.
+It is given by:</p>
+<div class="math-wrapper docutils container" id="equation-fz-water-content">
+<div class="math notranslate nohighlight" id="equation-fz-water-content">
+<span class="eqno">(9.8)<a class="headerlink" href="#equation-fz-water-content" title="Link to this equation">¶</a></span>\[m = \frac{\phi_L \, \rho_L + \phi_C \, \rho_C}{\rho_{L0}},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\phi_L\)</span> and <span class="math notranslate nohighlight">\(\phi_C\)</span> are the <em>partial porosities</em> of the liquid
+and the ice, i.e. their volumes per unit reference volume of the
+material, and <span class="math notranslate nohighlight">\(\rho_L\)</span> and <span class="math notranslate nohighlight">\(\rho_C\)</span> are their densities.</p>
+<p>The partial porosities follow from Coussy’s linearized poroelasticity of
+freezing materials<a class="footnote-reference brackets" href="#footcite-coussy2005" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-coussy2008" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The main idea is
+that the pore volume changes with the strain, the pressures and the
+temperature, and that each phase takes a part of this change
+proportional to its saturation. This is written as follows:</p>
+<div class="math-wrapper docutils container" id="equation-fz-porosities">
+<div class="math notranslate nohighlight" id="equation-fz-porosities">
+<span class="eqno">(9.9)<a class="headerlink" href="#equation-fz-porosities" title="Link to this equation">¶</a></span>\[\phi_J = S_J \left[ \phi + b \operatorname{tr}
+\boldsymbol{\varepsilon} + \frac{p^*}{N} - a_\phi \, (T - T_0)
+\right], \qquad
+p^* = S_L \, p + S_C \, p_C, \qquad J = L, C,\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(S_C = S\)</span> and <span class="math notranslate nohighlight">\(S_L = 1 - S\)</span> are the saturations of the ice and the
+liquid, <span class="math notranslate nohighlight">\(b\)</span> is the Biot coefficient and <span class="math notranslate nohighlight">\(p^*\)</span> is the <em>equivalent pore
+pressure</em>. The Biot modulus <span class="math notranslate nohighlight">\(N\)</span> of the solid matrix is given by <span class="math notranslate nohighlight">\(1 / N =
+(b - \phi) / K_s\)</span>, where <span class="math notranslate nohighlight">\(K_s\)</span> is the bulk modulus of the solid grains.
+The thermal expansion of the pores is <span class="math notranslate nohighlight">\(a_\phi = 3 \alpha \, (b - \phi)\)</span>,
+where <span class="math notranslate nohighlight">\(\alpha\)</span> is the coefficient of linear thermal expansion of the
+skeleton, and <span class="math notranslate nohighlight">\(T_0\)</span> is the temperature at which there is no thermal
+strain.</p>
+<p>Both the liquid and the ice are compressible, and their densities change
+with the temperature. This is taken into account as follows:</p>
+<div class="math-wrapper docutils container" id="equation-fz-densities">
+<div class="math notranslate nohighlight" id="equation-fz-densities">
+<span class="eqno">(9.10)<a class="headerlink" href="#equation-fz-densities" title="Link to this equation">¶</a></span>\[\rho_L = \rho_w(T) \left( 1 + \frac{p}{K_w} \right), \qquad
+\rho_C = \rho_i \left[ 1 + \frac{p_C}{K_i} - \beta_i \,
+(T - T_f) \right],\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\rho_w(T)\)</span> is the density of water at atmospheric pressure, which
+is anomalous below 4 °C (see <a class="reference internal" href="#water-and-ice">Water and ice</a>), <span class="math notranslate nohighlight">\(K_w\)</span> and
+<span class="math notranslate nohighlight">\(K_i\)</span> are the bulk moduli of water and ice, and <span class="math notranslate nohighlight">\(\beta_i\)</span> is the
+coefficient of volumetric thermal expansion of ice. The reference
+density of the liquid is <span class="math notranslate nohighlight">\(\rho_{L0} = \rho_w(T_0)\)</span>.</p>
+<p>The changes of the porosities and the densities are small. Thus, when
+Eqs. <a class="reference internal" href="#equation-fz-porosities">(9.9)</a> and <a class="reference internal" href="#equation-fz-densities">(9.10)</a> are substituted into Eq.
+<a class="reference internal" href="#equation-fz-water-content">(9.8)</a> and the products of these small changes are
+neglected, the following linearized form of the content is obtained:</p>
+<div class="math-wrapper docutils container" id="equation-fz-content-linear">
+<div class="math notranslate nohighlight" id="equation-fz-content-linear">
+<span class="eqno">(9.11)<a class="headerlink" href="#equation-fz-content-linear" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+m = \phi &amp;- (1 - r) \, \phi \, S
++ \phi \left[ (1 - S) \left( \frac{p}{K_w} + w \right)
++ r \, S \left( \frac{p_C}{K_i} - \beta_i \, (T - T_f) \right)
+\right]
+\\
+&amp;+ (1 - S + r \, S) \left[ b \operatorname{tr}
+\boldsymbol{\varepsilon} + \frac{p^*}{N} - a_\phi \, (T - T_0)
+\right],
+\end{aligned}\end{split}\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(r = \rho_i / \rho_{L0}\)</span> and <span class="math notranslate nohighlight">\(w = \rho_w(T) / \rho_{L0} - 1\)</span>. Each
+term of this equation has a clear physical meaning. The second term is
+the water expelled by freezing. Since ice occupies about 9% more volume
+than the water it forms from, the content of the pores decreases by <span class="math notranslate nohighlight">\(1 -
+r \approx 0.083\)</span> per unit of the pore volume that freezes. The third
+term accounts for the compressibility of the liquid and the ice, and for
+their thermal expansion. Finally, the last term is the change of the
+pore volume, which is shared by the liquid and the ice. This change is
+caused by the strain, by the equivalent pressure <span class="math notranslate nohighlight">\(p^*\)</span> and by the
+temperature. It should be noted that <span class="math notranslate nohighlight">\(p^*\)</span> includes the pressure of ice,
+which compresses the pores filled with the liquid.</p>
+<p>Two special cases are worth mentioning. First, in unfrozen pores, where
+<span class="math notranslate nohighlight">\(S = 0\)</span>, the content reduces to that of Biot’s poroelasticity with the
+thermal terms, <span class="math notranslate nohighlight">\(m - \phi = b \operatorname{tr}
+\boldsymbol{\varepsilon} + p / M + \phi \, w - a_\phi \, (T - T_0)\)</span>.
+Here <span class="math notranslate nohighlight">\(1 / M = \phi / K_w + 1 / N\)</span> is the storage coefficient, as in
+<a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.BiotStorage" title="fempy.coupling.BiotStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">BiotStorage</span></code></a>. Second, if the grains, the liquid
+and the ice are incompressible and the thermal terms are neglected, only
+three terms remain. These are the Biot term, the expulsion and the share
+of the ice in the change of the pore volume, i.e. <span class="math notranslate nohighlight">\(m - \phi = b
+\operatorname{tr} \boldsymbol{\varepsilon} - (1 - r) \, \phi \, S - (1 -
+r) \, b \, S \operatorname{tr} \boldsymbol{\varepsilon}\)</span>.</p>
+<p>In fempy, the content <a class="reference internal" href="#equation-fz-content-linear">(9.11)</a>, without its constant term
+<span class="math notranslate nohighlight">\(\phi\)</span>, is added to the flow model by
+<a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a>. It depends on the pressure,
+the temperature, the ice saturation “T.ice” of a
+<a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a> law and the strain of the solid. Its
+tangent with respect to all these variables is obtained by automatic
+differentiation. <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a> replaces both
+<a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.BiotStorage" title="fempy.coupling.BiotStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">BiotStorage</span></code></a> and the storage coefficient of the
+material, so it is an error to use it together with either of them.</p>
+<p>The corresponding stress in the solid is given by:</p>
+<div class="math-wrapper docutils container" id="equation-fz-stress">
+<div class="math notranslate nohighlight" id="equation-fz-stress">
+<span class="eqno">(9.12)<a class="headerlink" href="#equation-fz-stress" title="Link to this equation">¶</a></span>\[\boldsymbol{\sigma} = \boldsymbol{\sigma}' - b \, p^* \, \mathbf{I}
+= \boldsymbol{\sigma}' - b \, (S_L \, p + S_C \, p_C) \, \mathbf{I}.\]</div>
+</div>
+<p>This stress is obtained with an <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.EffectiveStress" title="fempy.coupling.EffectiveStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">EffectiveStress</span></code></a>
+of the two pressures, weighted by their saturations, together with a
+<a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.ThermalExpansion" title="fempy.coupling.ThermalExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">ThermalExpansion</span></code></a> of the skeleton. It should be
+noted that the weights <span class="math notranslate nohighlight">\(b \, S_J\)</span> of the pressures in the stress are
+equal to the coefficients of the strain in the partial porosities
+<a class="reference internal" href="#equation-fz-porosities">(9.9)</a>. This is required by the symmetry of Coussy’s
+equations.</p>
+<p>The model predicts two different responses of an undrained specimen,
+depending on the stiffness of its skeleton<a class="footnote-reference brackets" href="#footcite-coussy2008" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. If
+the skeleton is stiff, the expelled water raises the pressure of the
+liquid. On the other hand, if the skeleton is soft, the pressure of ice
+opens the pores and the liquid is sucked in, so that <span class="math notranslate nohighlight">\(p &lt; 0\)</span>. The latter
+effect is called <em>cryo-suction</em>.</p>
+<p>The model has some limitations. First, air voids and unsaturated pores
+are not taken into account. Second, the freezing curve is a function of
+the temperature, <span class="math notranslate nohighlight">\(S(T)\)</span>, and not of the capillary pressure, <span class="math notranslate nohighlight">\(S(p_C -
+p)\)</span>. Third, only small changes of the porosity are considered. In
+addition, the permeability of partly frozen pores is not changed by the
+model. It is defined by the flow law, which may depend on the ice
+saturation, e.g. <code class="docutils literal notranslate"><span class="pre">flow=of(&quot;T.ice&quot;,</span> <span class="pre">lambda</span> <span class="pre">s:</span> <span class="pre">Darcy(K(s)))</span></code>.</p>
+<p>The parameters of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a>, other than
+the names of the fields, are taken from the materials of the element
+groups. The values given to the effect are used as defaults. The symbols
+correspond to these parameters as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>fempy</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(b\)</span>, <span class="math notranslate nohighlight">\(\phi\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">biot</span></code>, <code class="docutils literal notranslate"><span class="pre">porosity</span></code></p></td>
+<td><p>the Biot coefficient and the porosity</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(K_s\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">K_s</span></code></p></td>
+<td><p>the bulk modulus of the grains, by default <span class="math notranslate nohighlight">\(K / (1 - b)\)</span> with the drained bulk modulus <span class="math notranslate nohighlight">\(K\)</span> (<code class="docutils literal notranslate"><span class="pre">K</span></code> or that of an elastic <code class="docutils literal notranslate"><span class="pre">solid</span></code>); <code class="docutils literal notranslate"><span class="pre">np.inf</span></code>: incompressible</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(K_w\)</span>, <span class="math notranslate nohighlight">\(K_i\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">K_water</span></code>, <code class="docutils literal notranslate"><span class="pre">K_ice</span></code></p></td>
+<td><p>the bulk moduli of the water and the ice</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\rho_w\)</span>, <span class="math notranslate nohighlight">\(\rho_i\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho_water</span></code>, <code class="docutils literal notranslate"><span class="pre">rho_ice</span></code></p></td>
+<td><p>the densities: of the water, a number or a function of <span class="math notranslate nohighlight">\(T\)</span> (by default Kell’s, <span class="math notranslate nohighlight">\(T\)</span> in °C), and of the ice</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\beta_i\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">beta_ice</span></code></p></td>
+<td><p>the volumetric thermal expansion of the ice</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\alpha\)</span>, <span class="math notranslate nohighlight">\(T_0\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>, <code class="docutils literal notranslate"><span class="pre">T0</span></code></p></td>
+<td><p>the linear thermal expansion of the skeleton (a tensor: <span class="math notranslate nohighlight">\(3 \alpha\)</span> is its trace) and the temperature without thermal strain, as of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.ThermalExpansion" title="fempy.coupling.ThermalExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">ThermalExpansion</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(T_f\)</span>, <span class="math notranslate nohighlight">\(\Delta s\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tf</span></code>, <code class="docutils literal notranslate"><span class="pre">ds</span></code></p></td>
+<td><p>the melting point, as of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a> (by default 0), and the coefficient of the ice pressure</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">thermal</span></code></p></td>
+<td><p>whether the thermal terms are included (by default yes); without them <span class="math notranslate nohighlight">\(w = 0\)</span>, <span class="math notranslate nohighlight">\(a_\phi = \beta_i = 0\)</span> and <span class="math notranslate nohighlight">\(\rho_{L0} = \rho_w(T_f)\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(S\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;T.ice&quot;</span></code></p></td>
+<td><p>the ice saturation of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="water-and-ice">
+<h2>Water and ice<a class="headerlink" href="#water-and-ice" title="Link to this heading">¶</a></h2>
+<p>The density of liquid water at atmospheric pressure is computed in fempy
+by Kell’s formula<a class="footnote-reference brackets" href="#footcite-kell1975" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, implemented in
+<a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.water_density" title="fempy.freezing.water_density"><code class="xref py py-func docutils literal notranslate"><span class="pre">water_density()</span></code></a>. The coefficient of volumetric
+thermal expansion of water, <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.water_expansion" title="fempy.freezing.water_expansion"><code class="xref py py-func docutils literal notranslate"><span class="pre">water_expansion()</span></code></a>, is
+obtained from its derivative. Both are given by:</p>
+<div class="math-wrapper docutils container" id="equation-fz-kell">
+<div class="math notranslate nohighlight" id="equation-fz-kell">
+<span class="eqno">(9.13)<a class="headerlink" href="#equation-fz-kell" title="Link to this equation">¶</a></span>\[\rho_w(T) = \frac{a_0 + a_1 T + a_2 T^2 + a_3 T^3 + a_4 T^4
++ a_5 T^5}{1 + a_6 T}, \qquad
+\beta_w = -\frac{d \ln \rho_w}{dT},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(T\)</span> is in °C and <span class="math notranslate nohighlight">\(a_k\)</span> are Kell’s coefficients, with <span class="math notranslate nohighlight">\(a_0 =
+999.83952\)</span> kg/m³. The formula was fitted to the data between 0 and 150
+°C. Nevertheless, it agrees with the tabulated densities within 0.005
+kg/m³ between -30 and 40 °C, including supercooled water. The density
+has its maximum at 3.98 °C, and below this temperature the thermal
+expansion coefficient is negative. For example, it is equal to <span class="math notranslate nohighlight">\(-6.8
+\cdot 10^{-5}\)</span> 1/K at 0 °C and <span class="math notranslate nohighlight">\(-6.6 \cdot 10^{-4}\)</span> 1/K at -20 °C, while
+at 20 °C it is equal to <span class="math notranslate nohighlight">\(2.07 \cdot 10^{-4}\)</span> 1/K.</p>
+<p>The constants of water and ice at 0 °C and atmospheric pressure are
+listed below. They are used as the defaults of
+<a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a> and
+<a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.ice_pressure" title="fempy.freezing.ice_pressure"><code class="xref py py-func docutils literal notranslate"><span class="pre">ice_pressure()</span></code></a>.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>constant</p></th>
+<th class="head"><p>value</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.RHO_WATER" title="fempy.freezing.RHO_WATER"><code class="xref py py-data docutils literal notranslate"><span class="pre">RHO_WATER</span></code></a></p></td>
+<td><p>999.84 kg/m³</p></td>
+<td><p>the density of water, <span class="math notranslate nohighlight">\(\rho_w(0)\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.RHO_ICE" title="fempy.freezing.RHO_ICE"><code class="xref py py-data docutils literal notranslate"><span class="pre">RHO_ICE</span></code></a></p></td>
+<td><p>916.7 kg/m³</p></td>
+<td><p>the density of ice Ih, <span class="math notranslate nohighlight">\(\rho_i\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.K_WATER" title="fempy.freezing.K_WATER"><code class="xref py py-data docutils literal notranslate"><span class="pre">K_WATER</span></code></a></p></td>
+<td><p>1.97 GPa</p></td>
+<td><p>the bulk modulus of water, <span class="math notranslate nohighlight">\(K_w\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.K_ICE" title="fempy.freezing.K_ICE"><code class="xref py py-data docutils literal notranslate"><span class="pre">K_ICE</span></code></a></p></td>
+<td><p>8.8 GPa</p></td>
+<td><p>the bulk modulus of ice, <span class="math notranslate nohighlight">\(K_i\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.BETA_ICE" title="fempy.freezing.BETA_ICE"><code class="xref py py-data docutils literal notranslate"><span class="pre">BETA_ICE</span></code></a></p></td>
+<td><p><span class="math notranslate nohighlight">\(1.6 \cdot 10^{-4}\)</span> 1/K</p></td>
+<td><p>the volumetric thermal expansion of ice, <span class="math notranslate nohighlight">\(\beta_i\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.MU_WATER" title="fempy.freezing.MU_WATER"><code class="xref py py-data docutils literal notranslate"><span class="pre">MU_WATER</span></code></a></p></td>
+<td><p><span class="math notranslate nohighlight">\(1.79 \cdot 10^{-3}\)</span> Pa s</p></td>
+<td><p>the viscosity of water, e.g. for Darcy’s law</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.L_ICE" title="fempy.freezing.L_ICE"><code class="xref py py-data docutils literal notranslate"><span class="pre">L_ICE</span></code></a></p></td>
+<td><p>333.55 kJ/kg</p></td>
+<td><p>the latent heat of fusion of ice, <span class="math notranslate nohighlight">\(L_i\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.T_MELT" title="fempy.freezing.T_MELT"><code class="xref py py-data docutils literal notranslate"><span class="pre">T_MELT</span></code></a></p></td>
+<td><p>273.15 K</p></td>
+<td><p>the melting point of ice, <span class="math notranslate nohighlight">\(T_m\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.DS_ICE" title="fempy.freezing.DS_ICE"><code class="xref py py-data docutils literal notranslate"><span class="pre">DS_ICE</span></code></a></p></td>
+<td><p>1.119 MPa/K</p></td>
+<td><p><span class="math notranslate nohighlight">\(\Delta s = \rho_i \, L_i / T_m\)</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="related-laws">
+<h2>Related laws<a class="headerlink" href="#related-laws" title="Link to this heading">¶</a></h2>
+<p>The law <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a> is a storage law, as described
+in <a class="reference internal" href="diffusion.html"><span class="std std-doc">Diffusion and storage</span></a>. In this respect it is similar
+to <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.VanGenuchten" title="fempy.materials.VanGenuchten"><code class="xref py py-class docutils literal notranslate"><span class="pre">VanGenuchten</span></code></a>, whose retention curve of
+water and air plays the role of the freezing curve. The ice saturation,
+read as “T.ice”, can be used in the laws of other physics, for example
+to describe the stiffness of frozen soil or the permeability of partly
+frozen pores. <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a> is a coupling
+effect which extends <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.BiotStorage" title="fempy.coupling.BiotStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">BiotStorage</span></code></a>, and it is
+used together with <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.EffectiveStress" title="fempy.coupling.EffectiveStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">EffectiveStress</span></code></a> and
+<a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.ThermalExpansion" title="fempy.coupling.ThermalExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">ThermalExpansion</span></code></a>. These effects and the schemes
+of the solution are described in <a class="reference internal" href="../methods/coupling.html"><span class="std std-doc">Coupled
+fields</span></a>. Finally, the stresses caused by ice can
+drive the damage and fatigue described in <a class="reference internal" href="damage.html"><span class="std std-doc">Damage and
+fatigue</span></a> during cycles of freezing and thawing.</p>
+</section>
+<section id="symbols">
+<h2>Symbols<a class="headerlink" href="#symbols" title="Link to this heading">¶</a></h2>
+<p>The symbols of this page, in addition to the <a class="reference internal" href="../notation.html#common-symbols"><span class="std std-ref">common
+symbols</span></a>, are as follows:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>symbol</p></th>
+<th class="head"><p>meaning</p></th>
+<th class="head"><p>fempy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(S\)</span></p></td>
+<td><p>ice saturation, the fraction of the pore volume filled with ice</p></td>
+<td><p>state <code class="docutils literal notranslate"><span class="pre">&quot;ice&quot;</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a>, read as <code class="docutils literal notranslate"><span class="pre">&quot;T.ice&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(T\)</span></p></td>
+<td><p>temperature</p></td>
+<td><p>the field <code class="docutils literal notranslate"><span class="pre">T</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Heat" title="fempy.model.Heat"><code class="xref py py-class docutils literal notranslate"><span class="pre">Heat</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(T_f\)</span></p></td>
+<td><p>melting point</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tf</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\Delta T\)</span></p></td>
+<td><p>freezing range</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dT</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(S_f\)</span></p></td>
+<td><p>equilibrium freezing curve, Eq. <a class="reference internal" href="#equation-fz-curve">(9.1)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\xi\)</span></p></td>
+<td><p>normalized undercooling in the freezing range</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(H\)</span></p></td>
+<td><p>enthalpy per unit volume, Eq. <a class="reference internal" href="#equation-fz-enthalpy">(9.2)</a></p></td>
+<td><p>result <code class="docutils literal notranslate"><span class="pre">&quot;content&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(C(S)\)</span>, <span class="math notranslate nohighlight">\(\mathbf{k}(S)\)</span></p></td>
+<td><p>heat capacity and conductivity of a partly frozen material, Eq. <a class="reference internal" href="#equation-fz-mixing">(9.3)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(C\)</span>, <span class="math notranslate nohighlight">\(C_f\)</span></p></td>
+<td><p>heat capacities per unit volume of the unfrozen and the frozen material</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C</span></code>, <code class="docutils literal notranslate"><span class="pre">C_f</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(L\)</span></p></td>
+<td><p>latent heat per unit volume of pores full of ice</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">L</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\rho_i\)</span></p></td>
+<td><p>density of ice</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho_ice</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.RHO_ICE" title="fempy.freezing.RHO_ICE"><code class="xref py py-data docutils literal notranslate"><span class="pre">RHO_ICE</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(L_i\)</span></p></td>
+<td><p>latent heat of fusion of ice per unit mass</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.L_ICE" title="fempy.freezing.L_ICE"><code class="xref py py-data docutils literal notranslate"><span class="pre">L_ICE</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\phi\)</span></p></td>
+<td><p>porosity</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">porosity</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathbf{k}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{k}_f\)</span></p></td>
+<td><p>conductivities of the unfrozen and the frozen material</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">k</span></code>, <code class="docutils literal notranslate"><span class="pre">k_f</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbf{q}\)</span></p></td>
+<td><p>heat flux</p></td>
+<td><p>result <code class="docutils literal notranslate"><span class="pre">&quot;flux&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(T_{init}\)</span>, <span class="math notranslate nohighlight">\(S_{init}\)</span></p></td>
+<td><p>initial temperature and ice saturation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">u</span></code> and <code class="docutils literal notranslate"><span class="pre">state</span></code> of <a class="reference internal" href="../../api/generated/fempy.analysis.html#fempy.analysis.Analysis" title="fempy.analysis.Analysis"><code class="xref py py-class docutils literal notranslate"><span class="pre">Analysis</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(f\)</span></p></td>
+<td><p>frozen fraction of the pore water by mass</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\rho_w\)</span></p></td>
+<td><p>density of water at atmospheric pressure, Eq. <a class="reference internal" href="#equation-fz-kell">(9.13)</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho_water</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.water_density" title="fempy.freezing.water_density"><code class="xref py py-func docutils literal notranslate"><span class="pre">water_density()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\rho\)</span>, <span class="math notranslate nohighlight">\(c_p\)</span></p></td>
+<td><p>density and specific heat of the material</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code>, <code class="docutils literal notranslate"><span class="pre">c</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Material" title="fempy.materials.Material"><code class="xref py py-class docutils literal notranslate"><span class="pre">Material</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\Delta T_s\)</span></p></td>
+<td><p>undercooling of nucleation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">supercool</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing" title="fempy.freezing.Freezing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Freezing</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(S_n\)</span></p></td>
+<td><p>ice saturation at the end of the previous step</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S_old</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.Freezing.ice" title="fempy.freezing.Freezing.ice"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Freezing.ice</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(p_C\)</span></p></td>
+<td><p>pressure of ice, Eq. <a class="reference internal" href="#equation-fz-ice-pressure">(9.7)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.ice_pressure" title="fempy.freezing.ice_pressure"><code class="xref py py-func docutils literal notranslate"><span class="pre">ice_pressure()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(p\)</span></p></td>
+<td><p>pressure of the liquid</p></td>
+<td><p>the field <code class="docutils literal notranslate"><span class="pre">p</span></code> of <a class="reference internal" href="../../api/generated/fempy.model.html#fempy.model.Flow" title="fempy.model.Flow"><code class="xref py py-class docutils literal notranslate"><span class="pre">Flow</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\Delta s\)</span></p></td>
+<td><p>entropy of fusion per unit volume of ice</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ds</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.ice_pressure" title="fempy.freezing.ice_pressure"><code class="xref py py-func docutils literal notranslate"><span class="pre">ice_pressure()</span></code></a>, <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.DS_ICE" title="fempy.freezing.DS_ICE"><code class="xref py py-data docutils literal notranslate"><span class="pre">DS_ICE</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(T_m\)</span></p></td>
+<td><p>melting point on the absolute scale</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.T_MELT" title="fempy.freezing.T_MELT"><code class="xref py py-data docutils literal notranslate"><span class="pre">T_MELT</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\rho_{L0}\)</span></p></td>
+<td><p>reference density of the liquid</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m\)</span></p></td>
+<td><p>water content, Eq. <a class="reference internal" href="#equation-fz-content-linear">(9.11)</a></p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\phi_L\)</span>, <span class="math notranslate nohighlight">\(\phi_C\)</span></p></td>
+<td><p>partial porosities of the liquid and the ice, Eq. <a class="reference internal" href="#equation-fz-porosities">(9.9)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\rho_L\)</span>, <span class="math notranslate nohighlight">\(\rho_C\)</span></p></td>
+<td><p>densities of the liquid and the ice, Eq. <a class="reference internal" href="#equation-fz-densities">(9.10)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(S_L\)</span>, <span class="math notranslate nohighlight">\(S_C\)</span></p></td>
+<td><p>saturations of the liquid and the ice, <span class="math notranslate nohighlight">\(1 - S\)</span> and <span class="math notranslate nohighlight">\(S\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(p^*\)</span></p></td>
+<td><p>equivalent pore pressure</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p</span></code> of <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.EffectiveStress" title="fempy.coupling.EffectiveStress"><code class="xref py py-class docutils literal notranslate"><span class="pre">EffectiveStress</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p>Biot modulus of the solid matrix</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(a_\phi\)</span></p></td>
+<td><p>volumetric thermal expansion of the pores</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(T_0\)</span></p></td>
+<td><p>temperature without thermal strain</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">T0</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a> and <a class="reference internal" href="../../api/generated/fempy.coupling.html#fempy.coupling.ThermalExpansion" title="fempy.coupling.ThermalExpansion"><code class="xref py py-class docutils literal notranslate"><span class="pre">ThermalExpansion</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(K_s\)</span></p></td>
+<td><p>bulk modulus of the solid grains</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">K_s</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\alpha\)</span></p></td>
+<td><p>linear thermal expansion of the skeleton</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(K_w\)</span>, <span class="math notranslate nohighlight">\(K_i\)</span></p></td>
+<td><p>bulk moduli of water and ice</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">K_water</span></code>, <code class="docutils literal notranslate"><span class="pre">K_ice</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\beta_i\)</span></p></td>
+<td><p>volumetric thermal expansion of ice</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">beta_ice</span></code> of <a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.FreezingStorage" title="fempy.freezing.FreezingStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">FreezingStorage</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(r\)</span></p></td>
+<td><p>ratio of the densities of ice and of the liquid</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(w\)</span></p></td>
+<td><p>relative change of the density of water with the temperature</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(1 / M\)</span></p></td>
+<td><p>storage coefficient of unfrozen pores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">storage</span></code> of <a class="reference internal" href="../../api/generated/fempy.materials.html#fempy.materials.Material" title="fempy.materials.Material"><code class="xref py py-class docutils literal notranslate"><span class="pre">Material</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(a_k\)</span></p></td>
+<td><p>Kell’s coefficients, Eq. <a class="reference internal" href="#equation-fz-kell">(9.13)</a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\beta_w\)</span></p></td>
+<td><p>volumetric thermal expansion of water</p></td>
+<td><p><a class="reference internal" href="../../api/generated/fempy.freezing.html#fempy.freezing.water_expansion" title="fempy.freezing.water_expansion"><code class="xref py py-func docutils literal notranslate"><span class="pre">water_expansion()</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading">¶</a></h2>
+<p>The laws are verified by the tests in <code class="docutils literal notranslate"><span class="pre">fempy/tests/test_storage.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_freezing_storage.py</span></code> and
+<code class="docutils literal notranslate"><span class="pre">fempy/tests/test_initial_state.py</span></code>. The following problems are
+considered:</p>
+<ul class="simple">
+<li><p>The freezing front in a slab is compared with Neumann’s solution of
+the Stefan problem<a class="footnote-reference brackets" href="#footcite-carslaw1959" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>. The slab is initially at
+5 °C, and its face is held at -10 °C for one day. The properties of
+ice and water are equal, and the freezing range is narrow. The
+temperature agrees within 0.1 K and the position of the front within 2
+mm, for BDF of the first and the second order.</p></li>
+<li><p>The enthalpy of an insulated slab, initially half frozen and half
+warm, is conserved to round-off over one day, for both orders of BDF.
+The hysteresis and different properties of the frozen material are
+included.</p></li>
+<li><p>The ice saturation is followed through a cycle with an undercooling of
+2 and a freezing range of 1. The water is liquid at -1, frozen at -4,
+still frozen at -1 on warming, half frozen at -0.5 and melted at 1.</p></li>
+<li><p>A storage law is integrated by BDF by default, while a steady analysis
+by Static ignores the enthalpy. In addition, a solid that is twice as
+stiff when frozen reads the ice saturation “T.ice”.</p></li>
+<li><p>An insulated body at -5 °C with an undercooling of 10 is heated by
+<span class="math notranslate nohighlight">\(10^8\)</span> J/m³. Without initial ice it ends at 45 °C. With an initial ice
+saturation of 0.4, the ice melts and its latent heat is taken, so that
+the body ends at 25 °C, and the derivative of the final temperature
+with respect to the initial ice saturation is <span class="math notranslate nohighlight">\(-L/C\)</span>. A solid whose
+stiffness grows with the ice saturation reads the given ice from the
+first step.</p></li>
+<li><p>The density of water is compared with the tabulated values between -30
+and 40 °C. Its maximum at 4 °C and the negative thermal expansion
+below it are checked.</p></li>
+<li><p>An undrained specimen frozen at -5 °C, with half of the pores filled
+with ice, is compared with the closed-form solution. The
+compressibilities lower the pressure of the expelled water in a stiff
+skeleton about four times, and a soft skeleton sucks the liquid in.</p></li>
+<li><p>The undrained cooling of Coussy and Monteiro, from 5 to -20 °C, is
+compared with the closed-form solution at each step, for the
+monolithic and the staggered schemes. The specimen contracts while
+unfrozen, dilates when freezing and contracts again once frozen.</p></li>
+<li><p>The thermal pressurization of an undrained, constrained and unfrozen
+specimen, heated from 5 to 40 °C, is compared with the closed-form
+solution.</p></li>
+<li><p>For incompressible phases without the thermal terms, the content is
+reduced to Biot’s content with the expulsion and the share of the ice.
+The fields of a drained run are equal to those of this reduced model
+within <span class="math notranslate nohighlight">\(10^{-9}\)</span>.</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<div class="docutils container" id="id10">
+</div>
+</section>
+</section>
+<hr class="footnotes docutils" />
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-coussy2005" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id2">2</a>,<a role="doc-backlink" href="#id4">3</a>,<a role="doc-backlink" href="#id5">4</a>)</span>
+<p>Olivier Coussy. Poromechanics of freezing materials. <em>Journal of the Mechanics and Physics of Solids</em>, 53(8):1689–1718, 2005. <a class="reference external" href="https://doi.org/10.1016/j.jmps.2005.04.001">doi:10.1016/j.jmps.2005.04.001</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-voller1990" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">2</a><span class="fn-bracket">]</span></span>
+<p>V. R. Voller, C. R. Swaminathan, and B. G. Thomas. Fixed grid techniques for phase change problems: a review. <em>International Journal for Numerical Methods in Engineering</em>, 30(4):875–898, 1990. <a class="reference external" href="https://doi.org/10.1002/nme.1620300419">doi:10.1002/nme.1620300419</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-coussy2008" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id6">1</a>,<a role="doc-backlink" href="#id7">2</a>)</span>
+<p>Olivier Coussy and Paulo J. M. Monteiro. Poroelastic model for concrete exposed to freezing temperatures. <em>Cement and Concrete Research</em>, 38(1):40–48, 2008. <a class="reference external" href="https://doi.org/10.1016/j.cemconres.2007.06.006">doi:10.1016/j.cemconres.2007.06.006</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-kell1975" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">4</a><span class="fn-bracket">]</span></span>
+<p>George S. Kell. Density, thermal expansivity, and compressibility of liquid water from 0 °c to 150 °c: correlations and tables for atmospheric pressure and saturation reviewed and expressed on 1968 temperature scale. <em>Journal of Chemical and Engineering Data</em>, 20(1):97–105, 1975. <a class="reference external" href="https://doi.org/10.1021/je60064a005">doi:10.1021/je60064a005</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-carslaw1959" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">5</a><span class="fn-bracket">]</span></span>
+<p>H. S. Carslaw and J. C. Jaeger. <em>Conduction of Heat in Solids</em>. Clarendon Press, Oxford, 2 edition, 1959.</p>
+</aside>
+</aside>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../methods/coupling.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"><span class="section-number">10. </span>Coupled fields</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="diffusion.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">8. </span>Diffusion and storage</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Marek Wojciechowski
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/mrkwjc/fempy" aria-label="GitHub"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">9. Freezing</a><ul>
+<li><a class="reference internal" href="#enthalpy-and-the-freezing-curve">Enthalpy and the freezing curve</a></li>
+<li><a class="reference internal" href="#supercooling-and-hysteresis">Supercooling and hysteresis</a></li>
+<li><a class="reference internal" href="#pressure-of-the-ice">Pressure of the ice</a></li>
+<li><a class="reference internal" href="#water-content-of-freezing-pores">Water content of freezing pores</a></li>
+<li><a class="reference internal" href="#water-and-ice">Water and ice</a></li>
+<li><a class="reference internal" href="#related-laws">Related laws</a></li>
+<li><a class="reference internal" href="#symbols">Symbols</a></li>
+<li><a class="reference internal" href="#verification">Verification</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=2a2fe768"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/anchor.js?v=49eb273c"></script>
+    </body>
+</html>
