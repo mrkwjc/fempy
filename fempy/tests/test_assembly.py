@@ -548,6 +548,39 @@ def test_matrix_ell_transpose_diagonal():
             assert bool(K.is_symmetric()) == sym
 
 
+def test_matrix_slot_product():
+    """The slot-major product of the Krylov loops (Matrix._slots,
+    _slot_product) equals K @ x: a vector, one and several columns, unused
+    nodes, batched by jax.vmap; its derivatives in the blocks those of
+    K @ x."""
+    from fempy.assembly import _slot_product
+    d = grid(4, "quad8")
+    u = nField(d, [0.0, 0.0])
+    adv = weak(lambda v, gv, u, gu, x: T.ddot(gu, gv) + gu[:, 0] @ v)
+    rng = np.random.default_rng(4)
+    for dom in (d, d.subdomain(np.arange(6))):
+        K = tangent(dom, adv, u)
+        B, C = K._slots()
+        n = K.shape[0]
+        for x in (rng.random(n), rng.random((n, 1)), rng.random((n, 3))):
+            assert allc(_slot_product(B, C, x), K @ x)
+        for X in (rng.random((4, n)), rng.random((4, n, 1))):
+            Y = jax.vmap(lambda x: _slot_product(B, C, x))(X)
+            assert allc(Y, jax.vmap(lambda x: K @ x)(X))
+    x = rng.random(n)
+
+    def f(a):
+        return _slot_product(*Matrix(a, K.pattern)._slots(), x)
+
+    def g(a):
+        return Matrix(a, K.pattern) @ x
+    da = rng.random(K.data.shape)
+    assert allc(jax.jvp(f, (K.data,), (da,))[1],
+                jax.jvp(g, (K.data,), (da,))[1])
+    ct = rng.random(n)
+    assert allc(jax.vjp(f, K.data)[1](ct)[0], jax.vjp(g, K.data)[1](ct)[0])
+
+
 def test_matrix_product_pullback_keeps_x():
     """The reverse pass of K @ x keeps x, not the gathered x[col] (row
     width times larger, per step of a run); its cotangents those of the

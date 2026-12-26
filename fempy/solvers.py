@@ -124,7 +124,7 @@ from jax.custom_derivatives import SymbolicZero
 
 from fempy import _amg, _linalg
 from fempy._jax import einsum
-from fempy.assembly import Matrix
+from fempy.assembly import Matrix, _slot_product
 from fempy.fields import nField
 
 
@@ -1284,13 +1284,23 @@ def _tie_maps(tie, k):
     return Tf, Tt
 
 
-def _operator(K, free, tie):
+def _operator(K, free, tie, repeated=False):
     """
     (A, Di): the product with K on the dofs 'free' (float mask (n,), identity
     rows elsewhere; with 'tie' = (rep, A) T^T K T) and its inverse
-    diagonal blocks (nnode, k, k), in the dtype of K.
+    diagonal blocks (nnode, k, k), in the dtype of K. 'repeated' (a
+    Krylov loop): by the blocks copied slot-major once (Matrix._slots),
+    faster for many products.
     """
     k = K.k
+    if repeated:
+        B, C = K._slots()
+
+        def mul(x):
+            return _slot_product(B, C, x)
+    else:
+        def mul(x):
+            return K @ x
     m = free.reshape(-1, k)
     eye = jnp.eye(k, dtype=K.dtype)
     if tie is None:
@@ -1306,7 +1316,7 @@ def _operator(K, free, tie):
 
     def A(x):                           # x (n,) or (n, m)
         f = free.reshape(free.shape + (1,) * (x.ndim - 1))
-        return f * Tt(K @ Tf(f * x)) + (1 - f) * x
+        return f * Tt(mul(Tf(f * x))) + (1 - f) * x
     D = K.diagonal()
     if tie is not None:
         D = jax.ops.segment_sum(
@@ -1316,8 +1326,13 @@ def _operator(K, free, tie):
 
 
 def _bmul(Di, x):
-    """Block-diagonal product: Di (n, k, k) times x (n*k,) or (n*k, m)."""
+    """Block-diagonal product: Di (n, k, k) times x (n*k,) or (n*k, m); on
+    a GPU a single column as a vector, by broadcast products (as in
+    fempy.assembly._slot_product)."""
     k = Di.shape[-1]
+    if jax.default_backend() != "cpu" and x.ndim == 2 and x.shape[1] == 1:
+        X = jax.lax.optimization_barrier(x.reshape(-1, k))
+        return jnp.sum(Di * X[:, None, :], axis=-1).reshape(x.shape)
     X = x.reshape((-1, k) + x.shape[1:])
     return einsum("nij,nj...->ni...", Di, X, barrier=True).reshape(x.shape)
 
@@ -1466,14 +1481,14 @@ def _krylov(K, b, free, tol, maxiter, symmetric, tie=None, H=None):
     b = b.reshape(shape[0], -1)
     if tie is not None:
         Tf, Tt = _tie_maps(tie, K.k)
-    A, Di = _operator(K, free, tie)
+    A, Di = _operator(K, free, tie, repeated=True)
     if H is None:
         def M(x):
             return _bmul(Di, x)
     else:
         lo = jnp.float32
         A0, _ = _operator(Matrix(K.data.astype(lo), K.pattern),
-                          free.astype(lo), tie)
+                          free.astype(lo), tie, repeated=True)
         Di0 = Di.astype(lo)
         ops = [(A0, Di0, None)]
         if H["levels"]:
@@ -1490,7 +1505,7 @@ def _krylov(K, b, free, tol, maxiter, symmetric, tie=None, H=None):
         return method(A, M, rhs, tol, maxiter)
 
     def transpose_solve(_, rhs):
-        At, Dt = _operator(K.T, free, tie)
+        At, Dt = _operator(K.T, free, tie, repeated=True)
         return method(At, lambda x: _bmul(Dt, x), rhs, tol, maxiter)
 
     rhs = free[:, None] * (b if tie is None else Tt(b))

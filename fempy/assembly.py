@@ -1104,6 +1104,16 @@ class Pattern:
         return self._ell
 
     @property
+    def ell_slots(self):
+        """The arrays of :attr:`ell` slot-major, (w, nnode) each and
+        contiguous: the blocks of one slot of all the rows lie together
+        (Matrix._slots)."""
+        if getattr(self, "_ell_slots", None) is None:
+            self._ell_slots = tuple(np.ascontiguousarray(a.T)
+                                    for a in self.ell)
+        return self._ell_slots
+
+    @property
     def transpose(self):
         """Position of block (j, i) for each block (i, j), (nnzb,)."""
         if self._transpose is None:
@@ -1168,6 +1178,40 @@ def _ell_product(data, slot, col, mask, X):
     the gathered X[col] (row width times more; per step of a run)."""
     blocks = jnp.where(mask[:, :, None, None], data[jindex(slot)], 0.0)
     return einsum("nwij,nwj...->ni...", blocks, X[jindex(col)])
+
+
+@jax.jit
+def _slot_blocks(data, slot, mask):
+    """The blocks of the ELL rows slot-major (Pattern.ell_slots), (w,
+    nnode, ki, kj), zero in the padding."""
+    return jnp.where(mask[:, :, None, None], data[jindex(slot)], 0.0)
+
+
+def _slot_product(B, C, x):
+    """
+    The product of slot-major blocks B (w, nnode, ki, kj) at the columns C
+    (w, nnode) (Matrix._slots) with x (nnode kj,) or (nnode kj, m),
+    summed slot by slot in one fused pass. Each slot's blocks are read
+    contiguously; for repeated products, as in a Krylov solver, ~2.7x
+    faster on a GPU than K @ x, whose blocks of one slot lie a row apart.
+    On a GPU, a single column is multiplied as a vector (as a column
+    ~2.5x slower at 2M dofs), by broadcast products: also batched, e.g.
+    by jax.vmap over the directions of the forward mode, they stay one
+    fused pass (as a matrix-vector product ~6x slower). On the CPU, the
+    matrix-vector products are faster (broadcast ~3x slower).
+    """
+    gpu = jax.default_backend() != "cpu"
+    if gpu and x.ndim == 2 and x.shape[1] == 1:
+        return _slot_product(B, C, x[:, 0])[:, None]
+    X = x.reshape((-1, B.shape[-1]) + x.shape[1:])
+    y = None
+    for s in range(B.shape[0]):
+        if gpu and x.ndim == 1:
+            t = jnp.sum(B[s] * X[C[s]][:, None, :], axis=-1)
+        else:
+            t = einsum("nij,nj...->ni...", B[s], X[C[s]])
+        y = t if y is None else y + t
+    return y.reshape((-1,) + x.shape[1:])
 
 
 @functools.partial(jax.jit, static_argnums=4)
@@ -1287,6 +1331,13 @@ class Matrix(Pytree):
         X = x.reshape((p.nnode, self.k) + x.shape[1:])
         return _ell_product(self.data, slot, col, mask, X).reshape(
             (-1,) + x.shape[1:])
+
+    def _slots(self):
+        """(B, C): the blocks slot-major and their columns, for repeated
+        products _slot_product(B, C, x) = self @ x. One more copy of the
+        blocks, padded to the row width."""
+        slot, col, mask = self.pattern.ell_slots
+        return _slot_blocks(self.data, slot, mask), jindex(col)
 
     def _padded(self):
         """data with a zero block appended (position nnzb)."""
