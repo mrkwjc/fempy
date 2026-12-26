@@ -5,10 +5,14 @@ title: "fempy: finite element method in Python, built on JAX"
 type: software
 version: 0.5.3
 date-released: "2026-12-26"
+doi: 10.5281/zenodo.25658388
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25490518
     description: "All versions (the concept DOI, resolves to the latest)"
+  - type: doi
+    value: 10.5281/zenodo.25658388
+    description: "Version 0.5.3"
 authors:
   - family-names: Wojciechowski
     given-names: Marek
