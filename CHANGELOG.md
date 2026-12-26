@@ -7,6 +7,8 @@ version 1.0, a minor version may change the API.
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-26
+
 ### Changed
 
 - `CG` multiplies by the matrix faster in its iterations. It copies the
