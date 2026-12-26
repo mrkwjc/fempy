@@ -16,6 +16,9 @@ version 1.0, a minor version may change the API.
   GPU takes 11.5 s instead of 20.2 s. On the CPU, a solve of an elastic
   cube of 824 000 degrees of freedom with the multigrid takes 19 s
   instead of 24 s.
+- Newmark's method no longer evaluates the internal and damping forces
+  once more after each step. Only the generalized-alpha method uses
+  them.
 
 ### Fixed
 

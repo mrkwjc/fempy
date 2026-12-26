@@ -249,9 +249,12 @@ class Newmark:
               (c0, c1, c2, dt, self.am, self.af, g))
         u = newton(_dynamic(base), an.u, an.model.fixed,
                    args=(inner, fe, tr), **kw)
-        inner = _solved_inner(inner, kw)
         v, a = _rates(u.data, un, vn, an_, (c0, c1, c2, dt, g))
-        rn = _forces_of(base)(u, inner, f, C, v)   # at t, for the next
+        if self.af:
+            # the forces at t, for the next step; plain Newmark (af = 0)
+            # does not use them (an analysis keeps its integrator)
+            inner = _solved_inner(inner, kw)
+            rn = _forces_of(base)(u, inner, f, C, v)
         return u, v, a, dict(an._carry, rn=rn)
 
     @staticmethod
