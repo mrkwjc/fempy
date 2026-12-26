@@ -201,6 +201,19 @@ class Newmark:
     gamma : float, default 0.5
         Parameter of the velocity update.
 
+    Attributes
+    ----------
+    beta : float
+        As given.
+    gamma : float
+        As given.
+    am : float
+        Weight of the previous step in the inertia, zero here (see
+        :class:`GeneralizedAlpha`).
+    af : float
+        Weight of the previous step in the internal, damping and external
+        forces, zero here.
+
     See Also
     --------
     GeneralizedAlpha : With numerical damping of the high frequencies.
@@ -249,9 +262,12 @@ class Newmark:
               (c0, c1, c2, dt, self.am, self.af, g))
         u = newton(_dynamic(base), an.u, an.model.fixed,
                    args=(inner, fe, tr), **kw)
-        inner = _solved_inner(inner, kw)
         v, a = _rates(u.data, un, vn, an_, (c0, c1, c2, dt, g))
-        rn = _forces_of(base)(u, inner, f, C, v)   # at t, for the next
+        if self.af:
+            # the forces at t, for the next step; plain Newmark (af = 0)
+            # does not use them (an analysis keeps its integrator)
+            inner = _solved_inner(inner, kw)
+            rn = _forces_of(base)(u, inner, f, C, v)
         return u, v, a, dict(an._carry, rn=rn)
 
     @staticmethod
@@ -299,6 +315,21 @@ class GeneralizedAlpha(Newmark):
         equilibrium, as by a sudden load. Its displacement is zero after
         the first step. In the second step, however, it returns at minus
         half of its initial value.
+
+    Attributes
+    ----------
+    rho_inf : float
+        As given.
+    am : float
+        Weight of the previous step in the inertia,
+        ``(2 rho_inf - 1) / (rho_inf + 1)``.
+    af : float
+        Weight of the previous step in the internal, damping and external
+        forces, ``rho_inf / (rho_inf + 1)``.
+    beta : float
+        Parameter of the displacement update, ``(1 - am + af)^2 / 4``.
+    gamma : float
+        Parameter of the velocity update, ``1/2 - am + af``.
 
     Raises
     ------

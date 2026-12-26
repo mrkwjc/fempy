@@ -112,7 +112,10 @@ steps in memory. Therefore the forward mode is cheaper when there are
 fewer parameters than components of the result, e.g. a history of forces
 of a few material parameters. The reverse mode pays off for a scalar of
 many parameters, e.g. a misfit or a design objective of a field of
-properties. The costs of both modes, measured as multiples of a plain
+properties. An iterative solver, e.g. "cg", has no factorization to
+share. Each direction then needs a solve of its own in each step, and
+the reverse mode is usually cheaper already for a scalar of a few
+parameters. The costs of both modes, measured as multiples of a plain
 run, are given on the theory page in [Cost of the
 derivatives](../theory/methods/derivatives.md#cost-of-the-derivatives).
 Directional derivatives are given by {func}`jax.jvp` and products with
