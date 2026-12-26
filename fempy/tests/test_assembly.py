@@ -548,6 +548,30 @@ def test_matrix_ell_transpose_diagonal():
             assert bool(K.is_symmetric()) == sym
 
 
+def test_matrix_symmetric_mixed_units():
+    """is_symmetric compares the matrix scaled to a unit diagonal: an
+    unsymmetric coupling in the rows of small units (entries ~1e-16 and ~1
+    next to ~1e16) is found, which a test relative to max|K| misses; rows
+    without a diagonal are scaled by their largest entry; also under
+    jax.jit."""
+    d = shapes.rectangle(1, 1, 4, 4, "quad4")
+    u = nField(d, [0.0, 0.0])
+    psi = energy(lambda u, gu, x: 0.5 * T.ddot(gu, gu) + 0.3 * gu[0] @ gu[1])
+    K = tangent(d, psi, u)
+    D = jnp.array([1e8, 1e-8])          # (rows of very different units)
+    S = K.data * D[:, None] * D[None, :]
+    U = S.at[:, 1, 0].multiply(2.0)     # (K_pu = 2 K_up^T)
+    for data, sym in ((S, True), (U, False),
+                      (S.at[:, 1, 1].set(0.0), True),
+                      (U.at[:, 1, 1].set(0.0), False)):
+        M = Matrix(data, K.pattern)
+        assert bool(M.is_symmetric()) == sym
+        assert bool(jax.jit(lambda M: M.is_symmetric())(M)) == sym
+    unscaled = jnp.abs(U - Matrix(U, K.pattern).T.data).max() <= \
+        1e-12 * jnp.abs(U).max()
+    assert bool(unscaled)               # (the old test: symmetric)
+
+
 def test_matrix_slot_product():
     """The slot-major product of the Krylov loops (Matrix._slots,
     _slot_product) equals K @ x: a vector, one and several columns, unused

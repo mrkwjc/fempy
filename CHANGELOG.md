@@ -17,6 +17,15 @@ version 1.0, a minor version may change the API.
   cube of 824 000 degrees of freedom with the multigrid takes 19 s
   instead of 24 s.
 
+### Fixed
+
+- `CG` tested the symmetry of the matrix without scaling it. An
+  unsymmetric coupling in the rows of small units, e.g. in a coupled
+  system in SI units, could then pass as symmetric, and the conjugate
+  gradients were used instead of BiCGSTAB. `Matrix.is_symmetric` now
+  compares the matrix scaled to a unit diagonal, as the direct solvers
+  do.
+
 ## [0.5.2] - 2026-12-25
 
 ### Changed

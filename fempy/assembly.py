@@ -1368,19 +1368,35 @@ class Matrix(Pytree):
         """
         Return whether the matrix is symmetric.
 
+        The matrix is compared with its transpose after the scaling to a
+        unit diagonal, ``S K S`` with ``S_ii = |K_ii|^(-1/2)``, as in the
+        direct solvers. A row without a diagonal entry is scaled by its
+        largest entry instead. The rows of a coupled system may be of very
+        different units. Without the scaling, an unsymmetric coupling in
+        the rows of small units would not count.
+
         Parameters
         ----------
         rtol : float, default 1e-12
-            Tolerance, relative to the largest absolute entry.
+            Tolerance, relative to the largest absolute entry of the scaled
+            matrix.
 
         Returns
         -------
         jax.Array
-            Boolean scalar, whether ``|K - K.T| <= rtol max|K|``.
+            Boolean scalar, whether ``|S K S - S K.T S| <= rtol max|S K S|``.
         """
-        a = jnp.abs(self.data)
-        return jnp.max(jnp.abs(self.data - self.T.data), initial=0.0) <= \
-            rtol * jnp.max(a, initial=0.0)
+        p = self.pattern
+        rows, cols = jindex(p.rows), jindex(p.indices)
+        d = jnp.abs(jnp.diagonal(self.diagonal(), axis1=-2, axis2=-1))
+        big = jax.ops.segment_max(jnp.max(jnp.abs(self.data), axis=-1), rows,
+                                  num_segments=p.nnode)
+        d = jnp.where(d > 0, d, big)    # (no diagonal: the row's largest)
+        s = 1.0 / jnp.sqrt(jnp.where(d > 0, d, 1.0))
+        sc = s[rows][:, :, None] * s[cols][:, None, :]
+        A, At = sc * self.data, sc * self.T.data
+        return jnp.max(jnp.abs(A - At), initial=0.0) <= \
+            rtol * jnp.max(jnp.abs(A), initial=0.0)
 
     def _same(self, other):
         if other.k != self.k or other.pattern.nnode != self.pattern.nnode:

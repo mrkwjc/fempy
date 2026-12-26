@@ -346,7 +346,9 @@ degrees of freedom and zeros elsewhere, and $\mathbf{T} = \mathbf{I}$
 without ties. A symmetric matrix is solved by the preconditioned
 conjugate gradients{footcite:p}`hestenes1952`, and an unsymmetric one by
 BiCGSTAB{footcite:p}`vandervorst1992` with the preconditioner on the
-right. Each right-hand side is iterated until:
+right. The symmetry is detected by Eq. {eq}`ls-symmetry` on the blocks
+of the matrix, unless the option `symmetric` gives it. Each right-hand
+side is iterated until:
 
 $$
 \lVert \mathbf{b} - \mathbf{A} \, \mathbf{v} \rVert \le \text{tol} \, \lVert \mathbf{b} \rVert,
@@ -690,9 +692,9 @@ symbols](../notation.md#common-symbols), are as follows:
 ## Verification
 
 The linear solvers are verified by the tests in
-`fempy/tests/test_solvers.py`, `fempy/tests/test_amg.py` and
-`fempy/tests/test_cudss_batch.py`. In these tests, the following
-properties are checked:
+`fempy/tests/test_solvers.py`, `fempy/tests/test_amg.py`,
+`fempy/tests/test_cudss_batch.py` and `fempy/tests/test_assembly.py`. In
+these tests, the following properties are checked:
 
 - Every solver gives the solution of SuperLU, for a symmetric and an
   unsymmetric matrix, with and without prescribed values. Several
@@ -709,7 +711,8 @@ properties are checked:
 - The Darcy matrix in SI units and the saddle point of mixed units are
   solved to round-off by all the direct solvers, also by the kept
   factorization and transposed. An unsymmetric coupling in the rows of
-  small units is detected as unsymmetric.
+  small units is detected as unsymmetric, also on the blocks of the
+  matrix, as for CG.
 - The homogenized stiffness under the minimal kinematic boundary
   conditions agrees with that of SuperLU within $10^{-12}$ after the
   fallback of PARDISO to LU, while the symmetric factorization errs by
