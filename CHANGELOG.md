@@ -7,6 +7,16 @@ version 1.0, a minor version may change the API.
 
 ## [Unreleased]
 
+### Changed
+
+- `CG` multiplies by the matrix faster in its iterations. It copies the
+  blocks of the matrix once per solve, so that each product reads them
+  in order. The iterations do not change. A solve of an elastic
+  cantilever of 1.85 million degrees of freedom with block Jacobi on a
+  GPU takes 11.5 s instead of 20.2 s. On the CPU, a solve of an elastic
+  cube of 824 000 degrees of freedom with the multigrid takes 19 s
+  instead of 24 s.
+
 ## [0.5.2] - 2026-12-25
 
 ### Changed

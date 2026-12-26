@@ -23,7 +23,8 @@ node of the GPU:
     ... theory_solvers.py gpu OUT.json whole 24 32 40
 
 (whole: PARDISO, AMG and CG with multigrid on the CPU; cuDSS and CG with
-multigrid on the GPU.)
+multigrid on the GPU; WHOLE=cg-mg, a comma-separated list, for some of
+them only.)
 """
 
 import json
@@ -178,6 +179,8 @@ def main():
         sizes = [int(a) for a in sys.argv[sys.argv.index("whole") + 1:]]
         names = ["pardiso", "amg", "cg-mg"] if dev == "cpu" else \
             ["cudss", "cg-mg"]
+        if os.environ.get("WHOLE"):
+            names = [s for s in names if s in os.environ["WHOLE"].split(",")]
         for n in sizes:
             for name in names:
                 if name == "pardiso" and n > 64:

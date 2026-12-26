@@ -1,5 +1,5 @@
 {
- "note": "fempy 0.5.0, jax 0.12.1; solvers at commit 27297e3, derivatives and batches at 40823ae (after the ELL padding fix); CPU: 24 cores of a Xeon Gold 5220R (one NUMA node); GPU: V100S 32 GB; measured 2026-12-21 by the theory_*.py scripts",
+ "note": "fempy 0.5.0, jax 0.12.1; solvers at commit 27297e3, derivatives and batches at 40823ae (after the ELL padding fix); CPU: 24 cores of a Xeon Gold 5220R (one NUMA node); GPU: V100S 32 GB; measured 2026-12-21 by the theory_*.py scripts; the whole solves by CG with the multigrid measured again 2026-12-26 at d87a578, after the slot-major products of the Krylov loops (on the GPU the best of 5)",
  "solvers_cpu": {
   "device": "cpu:0",
   "kind": "cpu",
@@ -131,34 +131,34 @@
   },
   "cg-mg": {
    "24": {
-    "t": 1.2763316538184881,
+    "t": 0.9376509636640549,
     "ndof": 46875,
-    "iterations": null
+    "iterations": 16
    },
    "32": {
-    "t": 2.811907511902973,
+    "t": 2.0039997892454267,
     "ndof": 107811,
-    "iterations": null
+    "iterations": 17
    },
    "40": {
-    "t": 5.258241249946877,
+    "t": 3.6742236181162298,
     "ndof": 206763,
-    "iterations": null
+    "iterations": 16
    },
    "48": {
-    "t": 9.708983092103153,
+    "t": 7.160082494840026,
     "ndof": 352947,
-    "iterations": null
+    "iterations": 17
    },
    "56": {
-    "t": 19.92222249787301,
+    "t": 16.081752059981227,
     "ndof": 555579,
-    "iterations": null
+    "iterations": 19
    },
    "64": {
-    "t": 24.41366445599124,
+    "t": 19.193751932121813,
     "ndof": 823875,
-    "iterations": null
+    "iterations": 17
    }
   }
  },
@@ -182,19 +182,19 @@
   },
   "cg-mg": {
    "24": {
-    "t": 0.08924214192666113,
+    "t": 0.0921232053078711,
     "ndof": 46875,
-    "iterations": null
+    "iterations": 16
    },
    "32": {
-    "t": 0.17940319795161486,
+    "t": 0.16546266712248325,
     "ndof": 107811,
-    "iterations": null
+    "iterations": 17
    },
    "40": {
-    "t": 0.32655472797341645,
+    "t": 0.2875164090655744,
     "ndof": 206763,
-    "iterations": null
+    "iterations": 16
    }
   }
  },

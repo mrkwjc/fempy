@@ -611,19 +611,19 @@ in seconds, on the CPU and the GPU given above:
 
 | Degrees of freedom | PARDISO | cuDSS | AMG | CG, multigrid, CPU | CG, multigrid, GPU |
 |---|---|---|---|---|---|
-| 46 875 | 0.54 | 0.31 | 1.73 | 1.28 | 0.089 |
-| 107 811 | 1.79 | 0.71 | 4.68 | 2.81 | 0.18 |
-| 206 763 | 5.17 | 1.47 | 9.38 | 5.26 | 0.33 |
+| 46 875 | 0.54 | 0.31 | 1.73 | 0.94 | 0.092 |
+| 107 811 | 1.79 | 0.71 | 4.68 | 2.00 | 0.17 |
+| 206 763 | 5.17 | 1.47 | 9.38 | 3.67 | 0.29 |
 
 In this range, the time of PARDISO grows as $n^{1.5}$ with the number of
 the degrees of freedom $n$, and that of AMG as $n^{1.15}$. On the CPU,
 the conjugate gradients with the multigrid thus overtake PARDISO at
-about 200 000 degrees of freedom, and AMG at about 580 000. At 556 000
-degrees of freedom, they take 20 s and 31 s against the 29 s of PARDISO,
-and at 824 000, the three take 24 s, 43 s and 66 s, respectively. At
+about 130 000 degrees of freedom, and AMG at about 580 000. At 556 000
+degrees of freedom, they take 16 s and 31 s against the 29 s of PARDISO,
+and at 824 000, the three take 19 s, 43 s and 66 s, respectively. At
 about 200 000 degrees of freedom, cuDSS is more than three times faster
 than PARDISO, and the conjugate gradients with the multigrid on the GPU
-about sixteen times. The latter are thus the choice for large problems
+about eighteen times. The latter are thus the choice for large problems
 which suit them, e.g. elasticity and diffusion, whereas the direct
 solvers remain the default for the others, e.g. the saddle points of
 mixed formulations and constraints. In a nonlinear analysis, moreover,
