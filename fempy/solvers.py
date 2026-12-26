@@ -3264,10 +3264,30 @@ class _Blocks:
 
 _REDUCED = [None]               # (K, free, its reduced CSR): _solve_host
 _TOKENS = itertools.count()     # forward solves of _HostLinear
-_NOT_OWNED = -2                 # (a token no factorization has)
+_RUNS = {}                      # newton call's token -> its solver (weak)
+_RUNS_MAX = 1 << 16
 _HOST = {}                      # cached _HostLinear (see _host_linear_for)
 _HOSTS = weakref.WeakSet()      # all of them (compiled rules keep theirs)
 _HOST_SIZE = 8
+
+
+def _run_solver_set(token, f):
+    """Record f as the solver of the newton call 'token' (weakly: it
+    stays the run's, e.g. its Analysis's)."""
+    try:
+        _RUNS[token] = weakref.ref(f)
+    except TypeError:                   # (not weakly referable)
+        return
+    if len(_RUNS) > _RUNS_MAX:
+        # the older half, by a copy of the keys (other threads add)
+        for t in list(_RUNS)[:len(_RUNS) - _RUNS_MAX // 2]:
+            _RUNS.pop(t, None)
+
+
+def _run_solver(token):
+    """The solver of the newton call 'token', if it is still alive."""
+    ref = _RUNS.get(token)
+    return None if ref is None else ref()
 
 
 def release_kept(tokens):
@@ -3298,7 +3318,8 @@ def free_shared():
 
     The objects stay, since compiled functions call them, and their next solve
     analyses and factorizes again. A solver given as an object is the caller's,
-    and its own ``free()`` releases it.
+    and its own ``free()`` releases it. On Linux, the memory freed is then
+    returned to the system.
     """
     seen = set()
 
@@ -3312,6 +3333,29 @@ def free_shared():
         for f in h.__dict__.get("_pool", ()):
             release(f)
         h.release(list(h.__dict__.get("_kept", ())))
+    _trim_heap()
+
+
+_MALLOC_TRIM = None
+
+
+def _trim_heap():
+    """
+    Return the memory freed in the heap to the system (glibc: Linux). The
+    host solvers called back from JAX allocate their factorizations in
+    the arenas of JAX's threads, which glibc does not trim by itself: the
+    memory freed stayed resident and grew with each derivative (1.5 GiB
+    per gradient of a plastic run of 185k dofs with PARDISO). About 1 ms.
+    """
+    global _MALLOC_TRIM
+    if _MALLOC_TRIM is None:
+        try:
+            import ctypes
+            _MALLOC_TRIM = ctypes.CDLL("libc.so.6").malloc_trim
+        except (OSError, AttributeError):   # (not glibc)
+            _MALLOC_TRIM = False
+    if _MALLOC_TRIM:
+        _MALLOC_TRIM(0)
 
 
 def _shared_solver(solver):
@@ -3531,6 +3575,7 @@ class _HostLinear:
     def __init__(self, f, owned, K, tie, coors):
         self.f, self.owned, self.tie, self.coors = f, owned, tie, coors
         _HOSTS.add(self)
+        self.used = 0                   # the callbacks made (_scan.released)
         self.pattern, self.k = K.pattern, K.k
         self.shape = K.shape
         self._cbs = {}
@@ -3566,6 +3611,7 @@ class _HostLinear:
         """X = S(K) B (NumPy), K of the blocks 'data'; keep: also a token
         of this solve, whose factorization is kept for the tangent.
         Batches (jax.vmap): 'data' (..., nnzb, k, k), B (..., n, m)."""
+        self.used += 1
         data, B = np.asarray(data), np.asarray(B)
         if data.ndim > 3 or B.ndim > 2:
             return self._batch(data, B, free, keep)
@@ -3640,6 +3686,7 @@ class _HostLinear:
         right-hand sides as columns); 'data' and 'token' may carry batch
         axes. The forward factorization 'token' is reused if still kept.
         """
+        self.used += 1
         data, rhs = np.asarray(data), np.asarray(rhs)
         token = int(np.asarray(token).reshape(-1)[0])
         lead = np.broadcast_shapes(rhs.shape[:-2], data.shape[:-3])
@@ -3671,7 +3718,7 @@ class _HostLinear:
         return X.astype(rhs.dtype)
 
     def _reduced(self, data, rhs, token, free, transpose, f=None):
-        f = self.f if f is None else f
+        f = self._of_run(token) if f is None else f
         try:
             X = None
             if getattr(f, "_kept", None) == token:      # (AMG)
@@ -3688,6 +3735,20 @@ class _HostLinear:
                 if hasattr(f, "_kept"):
                     f._kept = None
                 f.free()
+
+    def _of_run(self, token):
+        """The solver of the tangent solves of the newton call 'token':
+        its run's, if it is one like self.f. The derivative rule is
+        compiled once for the solvers of equal settings, while an
+        Analysis makes its own solver: with self.f, that of the rule's
+        first trace, a later run's tangents were factorized again beside
+        its own factorization (twice the memory, a factorization per
+        step more), instead of being solved with it."""
+        g = _run_solver(token)
+        if g is None or g is self.f or type(g) is not type(self.f) or \
+                _solver_key(g) != _solver_key(self.f):
+            return self.f
+        return g
 
     def tangent(self, data, C, free, token=-1):
         """S(K) C in JAX, linear in C and transposable (reverse mode):
@@ -5350,15 +5411,16 @@ def _newton(system, u, fixed, tol, maxiter, jit, solver, constraints,
                         # test passed): K of its evaluation is the tangent
                         # at the solution, for the derivative rule
                         state["K"] = K
-                    # the solver's factorization owned by this solve if
-                    # made here: its tangent solves may refine with it (not
-                    # with another problem's, e.g. the previous cell's)
+                    # this call's token: its solver for the tangent
+                    # solves (_run_solver), and the solver's factorization
+                    # owned by this solve if made here: its tangent solves
+                    # may refine with it (not with another problem's, e.g.
+                    # the previous cell's)
+                    state["owner"] = token = next(_TOKENS) % (1 << 31)
+                    _run_solver_set(token, lin)
                     if nfact is not None and \
                             getattr(lin, "factorizations", None) != nfact:
-                        state["owner"] = lin._owner = next(_TOKENS) % (
-                            1 << 31)
-                    else:
-                        state["owner"] = _NOT_OWNED
+                        lin._owner = token
                 if gl and gp is None:   # (none free: the resultants)
                     a = _globals_set(gl, args, jnp.asarray(z[nzm:]))
                     gp = [np.asarray(x) for x in _at(_global_parts, jit)(

@@ -1894,6 +1894,72 @@ def test_near_refines_only_an_own_factorization(name, monkeypatch):
 
 @pytest.mark.parametrize("name", [pytest.param("pardiso", marks=pardiso),
                                   "scipy"])
+def test_tangents_solved_with_the_runs_solver(name):
+    """newton's derivative rule, compiled once for the solvers of equal
+    settings, solves the tangents of a run with the run's solver (an
+    Analysis makes its own): the first run's solver does not factorize in
+    a later run (it did: twice the memory, a factorization per step
+    more), both runs do the same work, with the same derivatives."""
+    from fempy import Analysis, Dirichlet, Load
+    from fempy import materials as M
+    d = shapes.rectangle(4.0, 1.0, 20, 5)       # (one domain: one rule)
+    ans = []
+
+    def plastic(sy):
+        an = Analysis(d, M.Plastic(M.isotropic(200.0, 0.3), M.Mises(sy)),
+                      constraints=[Dirichlet("left")],
+                      loads=[Load("right", [0.0, -0.06],
+                                  amplitude=lambda t: t / 3.0)],
+                      solver=name)
+        ans.append(an)
+        for t in (1.0, 2.0, 3.0):
+            an.step(t)
+        return an.u.data
+    du1 = jax.jvp(plastic, (1.0,), (1.0,))[1]
+    s1 = ans[0].options["solver"]
+    n1 = s1.factorizations
+    du2 = jax.jvp(plastic, (1.0,), (1.0,))[1]
+    s2 = ans[1].options["solver"]
+    assert s2 is not s1 and type(s2) is type(s1)
+    assert s1.factorizations == n1 and s2.factorizations == n1
+    assert np.abs(du2 - du1).max() <= 1e-12 * np.abs(du1).max()
+
+
+@pytest.mark.parametrize("name", [pytest.param("pardiso", marks=pardiso),
+                                  "scipy"])
+def test_application_derivative_frees_its_runs_solvers(name):
+    """After a derivative computed in full by an Application, the solvers
+    of its runs keep no factorization (those shared per name aside): the
+    cache of host solves held the last run's, beside which the next run
+    factorized."""
+    import fempy.solvers as S
+    from fempy import Analysis
+    from fempy import materials as M
+    from fempy.assembly import Pattern
+    from fempy.tests.test_application import Bar, C
+
+    class Bar2(Bar):
+        def build(self, p):
+            return Analysis(self.domain,
+                            M.Plastic(C, M.Mises(p["sy"]), H=p["H"]),
+                            constraints=self.constraints(), solver=name)
+
+    def factored(f):
+        return (f._factor if isinstance(f, Pardiso) else f._lu) is not None
+    app = Bar2()
+    pattern = Pattern.of(app.domain)
+    for mode in ("forward", "reverse", "forward"):
+        app.grad("peak", mode=mode, sy=260.0)
+        shared = {id(f) for f in S._SHARED.values()}    # (kept: by design)
+        hosts = [h for h in S._HOSTS if h.pattern is pattern]
+        assert hosts
+        assert not any(factored(h.f) for h in hosts if id(h.f) not in shared)
+        assert not any(h.pattern is pattern for h in S._HOST.values()
+                       if id(h.f) not in shared)
+
+
+@pytest.mark.parametrize("name", [pytest.param("pardiso", marks=pardiso),
+                                  "scipy"])
 def test_free_shared_releases_kept_solvers(name):
     """free_shared() releases the shared solvers and those of the members
     of batches; the objects stay: the compiled derivative rules (cached
